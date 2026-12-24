@@ -2389,6 +2389,8 @@ def main():
         for lit in (False, True):
             save(woodpile(end, lit), f"block/woodpile_{'end' if end else 'side'}{'_lit' if lit else ''}")
     save(charcoal_heap(), "block/charcoal_heap")
+    # Charred along the grain, and cracked.
+    save(layered("charred wood", CHAR, (24, 34, 28, 14), ((2, 8, 0.8), (1, 4, 0.5), (4, 2, 0.4))), "block/charred_wood")
     save(daub(), "block/kiln_side")
     for state in ("", "_fueled", "_lit"):
         save(kiln_front(state), f"block/kiln_front{state}")

@@ -1,0 +1,9 @@
+{
+ "parent": "from-ashes:block/boat/hollow",
+ "textures": {
+  "bark": "minecraft:block/cherry_log",
+  "end": "minecraft:block/cherry_log_top",
+  "cut": "minecraft:block/stripped_cherry_log",
+  "inside": "minecraft:block/stripped_cherry_log"
+ }
+}

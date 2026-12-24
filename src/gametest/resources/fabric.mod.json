@@ -36,6 +36,7 @@
 			"dev.trashpanda.fromashes.test.RefiningTests",
       "dev.trashpanda.fromashes.test.CopperTests",
       "dev.trashpanda.fromashes.test.RuinsTests",
+			"dev.trashpanda.fromashes.test.BoatTests",
 			"dev.trashpanda.fromashes.test.CartTests",
 			"dev.trashpanda.fromashes.test.ShadowTests"
 		],

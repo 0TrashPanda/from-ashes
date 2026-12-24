@@ -1,0 +1,9 @@
+{
+ "parent": "from-ashes:block/boat/cut",
+ "textures": {
+  "bark": "minecraft:block/acacia_log",
+  "end": "minecraft:block/acacia_log_top",
+  "cut": "minecraft:block/stripped_acacia_log",
+  "inside": "minecraft:block/stripped_acacia_log"
+ }
+}

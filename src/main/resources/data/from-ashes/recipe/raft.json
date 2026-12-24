@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R R",
+    "BBB"
+  ],
+  "key": {
+    "B": "minecraft:bamboo_block",
+    "R": "from-ashes:rope"
+  },
+  "result": {
+    "id": "minecraft:bamboo_raft"
+  }
+}

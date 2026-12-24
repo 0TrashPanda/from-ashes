@@ -39,6 +39,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `flax` | Growing flax, soaking, combing and spinning it; rope and linen | core, climate, harvest, preserving |
 | `carts` | Mine carts, trains and rails | core, geology |
 | `refining` | Crushing chunks, sorting the mineral out, and hammering copper | core, material, geology, tools |
+| `boats` | Hollowing two logs into a boat, with an axe and with fire | core |
 | `charcoal` | Woodpiles that turn into charcoal under earth | core |
 | `kiln` | The kiln and its heat, for pots and copper | core, pottery, refining |
 | `ruins` | What is left in vanilla structures, and which of them exist | core, material, tools, fire, carts, refining, kiln |

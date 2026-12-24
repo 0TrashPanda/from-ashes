@@ -31,6 +31,7 @@ In building order. Each step has to work and be tested before the next one start
 - [x] 17. **Flax:** growing, retting, drying, combing, spinning; rope and linen
 - [x] 18. **More tools:** spear, bow and arrows, bone needles and awls, tendon bindings, splitting logs with an axe
 - [x] 19. **Growing:** crops, wild plants and trees that follow the seasons; snow in winter; rich soil and compost
+- [x] **Boats:** two logs hollowed out with an axe and fire; rafts of bamboo and rope
 - [x] **Tally bone:** counting the days until winter with notches in a bone
 - [x] **Shadow post:** a noon shadow that is long in winter and short in summer, with a lower winter sun and short winter days
 

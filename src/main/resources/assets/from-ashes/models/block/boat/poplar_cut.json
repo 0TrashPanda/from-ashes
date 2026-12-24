@@ -1,0 +1,9 @@
+{
+ "parent": "from-ashes:block/boat/cut",
+ "textures": {
+  "bark": "minecraft:block/poplar_log",
+  "end": "minecraft:block/poplar_log_top",
+  "cut": "minecraft:block/stripped_poplar_log",
+  "inside": "minecraft:block/stripped_poplar_log"
+ }
+}
