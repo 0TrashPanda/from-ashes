@@ -2,6 +2,9 @@ package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.animals.Animals;
 import dev.trashpanda.fromashes.corpse.Corpses;
+import dev.trashpanda.fromashes.material.Materials;
+import dev.trashpanda.fromashes.tools.ToolItems;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -10,7 +13,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -44,6 +49,28 @@ public class AnimalTests {
 		}).thenSucceed();
 	}
 
+	@GameTest
+	public void woolIsCutOffASheepThatTrustsYou(final GameTestHelper helper) {
+		ServerPlayer player = field(helper, new BlockPos(1, 1, 1));
+		Sheep sheep = helper.spawnWithNoFreeWill(EntityTypes.SHEEP, new BlockPos(2, 1, 2));
+		sheep.setColor(DyeColor.BROWN);
+		ItemStack knife = new ItemStack(ToolItems.KNIFE);
+		player.setItemInHand(InteractionHand.MAIN_HAND, knife);
+		cut(player, sheep);
+		helper.assertTrue(!sheep.isSheared() && knife.getDamageValue() == 0, "a wild sheep holds still");
+		Animals.feed(sheep);
+		cut(player, sheep);
+		helper.assertTrue(sheep.isSheared() && knife.getDamageValue() == 1, "the wool stays on");
+		helper.assertItemEntityPresent(Items.WOOL.brown());
+		cut(player, sheep);
+		helper.assertTrue(knife.getDamageValue() == 1, "it is cut twice");
+		sheep.ate();
+		player.setItemInHand(InteractionHand.MAIN_HAND, ToolItems.SHARD.of(helper.getLevel().registryAccess().lookupOrThrow(Materials.REGISTRY).getOrThrow(Materials.key("flint")), 1));
+		cut(player, sheep);
+		helper.assertTrue(sheep.isSheared(), "it does not grow back, or a shard is not sharp");
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 300)
 	public void aHurtBoarCharges(final GameTestHelper helper) {
 		ServerPlayer player = field(helper, new BlockPos(2, 1, 2));
@@ -72,6 +99,10 @@ public class AnimalTests {
 			helper.assertTrue(Corpses.belongings(body).countItem(Items.STICK) == 3, "it took the sticks");
 			body.discard();
 		});
+	}
+
+	private static void cut(final ServerPlayer player, final Animal animal) {
+		UseEntityCallback.EVENT.invoker().interact(player, player.level(), InteractionHand.MAIN_HAND, animal, null);
 	}
 
 	private static <T extends Animal> T spawn(final GameTestHelper helper, final EntityType<T> type, final BlockPos pos) {

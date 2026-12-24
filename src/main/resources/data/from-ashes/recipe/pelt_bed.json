@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "###",
+    "###"
+  ],
+  "key": {
+    "P": "from-ashes:pelt",
+    "#": "#from-ashes:bedding"
+  },
+  "result": {
+    "id": "from-ashes:pelt_bed"
+  }
+}

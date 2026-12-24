@@ -39,6 +39,7 @@ public final class Animals implements AshesModule {
 
 	@Override
 	public void initialize() {
+		Shearing.initialize();
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (AshesConfig.get().wildAnimals && entity instanceof PathfinderMob mob) {
 				makeWild(mob);

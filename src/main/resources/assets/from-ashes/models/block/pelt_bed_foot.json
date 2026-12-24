@@ -1,0 +1,455 @@
+{
+  "textures": {
+    "bedding": "from-ashes:block/pelt_bed_bedding",
+    "pelt": "from-ashes:block/pelt_bed",
+    "particle": "from-ashes:block/pelt_bed_bedding"
+  },
+  "elements": [
+    {
+      "name": "bedding",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        4,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#bedding",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#bedding",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#bedding",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#bedding"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#bedding",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "pelts",
+      "from": [
+        0,
+        4,
+        0
+      ],
+      "to": [
+        16,
+        5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            0.5
+          ],
+          "texture": "#pelt",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            8
+          ],
+          "texture": "#pelt",
+          "rotation": 90,
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            0,
+            8,
+            8
+          ],
+          "texture": "#pelt",
+          "rotation": 90,
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#pelt"
+        }
+      }
+    },
+    {
+      "name": "hanging",
+      "from": [
+        0,
+        3,
+        -0.05
+      ],
+      "to": [
+        16,
+        5,
+        -0.05
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            14.5,
+            16,
+            15.5
+          ],
+          "texture": "#pelt",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            8,
+            14.5,
+            16,
+            15.5
+          ],
+          "texture": "#pelt",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "name": "hanging",
+      "from": [
+        -0.05,
+        3,
+        0
+      ],
+      "to": [
+        -0.05,
+        5,
+        16
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            8,
+            14.5,
+            16,
+            15.5
+          ],
+          "texture": "#pelt",
+          "cullface": "west"
+        },
+        "west": {
+          "uv": [
+            8,
+            14.5,
+            16,
+            15.5
+          ],
+          "texture": "#pelt",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "name": "hanging",
+      "from": [
+        16.05,
+        3,
+        0
+      ],
+      "to": [
+        16.05,
+        5,
+        16
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            8,
+            14.5,
+            16,
+            15.5
+          ],
+          "texture": "#pelt",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            8,
+            14.5,
+            16,
+            15.5
+          ],
+          "texture": "#pelt",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "name": "straw",
+      "from": [
+        0,
+        0.1,
+        -3
+      ],
+      "to": [
+        16,
+        0.1,
+        0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8,
+            12,
+            16,
+            13.5
+          ],
+          "texture": "#pelt",
+          "rotation": 180,
+          "cullface": "north"
+        },
+        "down": {
+          "uv": [
+            8,
+            12,
+            16,
+            13.5
+          ],
+          "texture": "#pelt",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "name": "straw",
+      "from": [
+        -3,
+        0.12,
+        0
+      ],
+      "to": [
+        0,
+        0.12,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8,
+            12,
+            16,
+            13.5
+          ],
+          "texture": "#pelt",
+          "rotation": 90,
+          "cullface": "west"
+        },
+        "down": {
+          "uv": [
+            8,
+            12,
+            16,
+            13.5
+          ],
+          "texture": "#pelt",
+          "rotation": 90,
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "name": "straw",
+      "from": [
+        16,
+        0.12,
+        0
+      ],
+      "to": [
+        19,
+        0.12,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8,
+            12,
+            16,
+            13.5
+          ],
+          "texture": "#pelt",
+          "rotation": 270,
+          "cullface": "east"
+        },
+        "down": {
+          "uv": [
+            8,
+            12,
+            16,
+            13.5
+          ],
+          "texture": "#pelt",
+          "rotation": 270,
+          "cullface": "east"
+        }
+      }
+    }
+  ],
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        30,
+        340,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        30,
+        340,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        -2
+      ],
+      "scale": [
+        0.23,
+        0.23,
+        0.23
+      ]
+    },
+    "head": {
+      "translation": [
+        0,
+        10,
+        -8
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        340,
+        0
+      ],
+      "translation": [
+        2,
+        3,
+        0
+      ],
+      "scale": [
+        0.5325,
+        0.5325,
+        0.5325
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        2
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        270,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        4,
+        -3
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "on_shelf": {
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        14.5,
+        2.5
+      ],
+      "scale": [
+        0.9375,
+        0.9375,
+        0.9375
+      ]
+    }
+  }
+}

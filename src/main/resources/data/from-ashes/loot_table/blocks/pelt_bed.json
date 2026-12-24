@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "from-ashes:pelt_bed",
+            "state": {
+              "part": "head"
+            }
+          },
+          "name": "from-ashes:pelt_bed"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/pelt_bed"
+}

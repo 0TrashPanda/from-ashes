@@ -2,6 +2,8 @@ package dev.trashpanda.fromashes.butchering;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
@@ -11,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What a body can be taken apart into, in that order: the hide first, then what is under it.
+ * What a body can be taken apart into, in that order: the wool and the hide first, then what is under it.
  *
  * @param drag how much slower you are when you pull it along, 0 to 1
  */
@@ -20,6 +22,8 @@ record Cuts(double drag, List<Cut> parts) {
 	record Cut(Item item, int count) {
 	}
 
+	/** As much as shearing gives on average. A living sheep grows it back, a dead one does not. */
+	private static final int WOOL = 2;
 	private static final Map<EntityType<?>, Cuts> OF = new HashMap<>();
 
 	static {
@@ -65,7 +69,14 @@ record Cuts(double drag, List<Cut> parts) {
 		return OF.containsKey(type);
 	}
 
-	static Cuts of(final EntityType<?> type) {
-		return OF.get(type);
+	static Cuts of(final Mob mob) {
+		Cuts cuts = OF.get(mob.getType());
+		return mob instanceof Sheep sheep && sheep.readyForShearing() ? cuts.under(new Cut(Items.WOOL.pick(sheep.getColor()), WOOL)) : cuts;
+	}
+
+	private Cuts under(final Cut fleece) {
+		List<Cut> all = new ArrayList<>(this.parts);
+		all.addFirst(fleece);
+		return new Cuts(this.drag, all);
 	}
 }

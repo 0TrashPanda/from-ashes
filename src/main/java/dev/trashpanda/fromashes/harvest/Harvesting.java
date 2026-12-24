@@ -28,6 +28,8 @@ public final class Harvesting implements AshesModule {
 	public static final TagKey<Block> BREAKABLE_BY_HAND = Ashes.blockTag("breakable_by_hand");
 	/** Plants that give fibre when cut. */
 	public static final TagKey<Block> FIBRE_PLANTS = Ashes.blockTag("fibre_plants");
+	/** Plants that come off in one piece with a sharp edge, and give nothing otherwise. Vanilla wants shears for them. */
+	public static final TagKey<Block> CUT_WHOLE = Ashes.blockTag("cut_whole");
 	private static final TagKey<Block> CONIFERS = Ashes.blockTag("conifers");
 
 	public static final Item PLANT_FIBRE = Ashes.item("plant_fibre", Item::new, new Item.Properties());
@@ -74,8 +76,10 @@ public final class Harvesting implements AshesModule {
 
 	private static void gather(final ServerLevel level, final Player player, final BlockPos pos, final BlockState state) {
 		ItemStack held = player.getMainHandItem();
-		if (state.is(FIBRE_PLANTS) && held.is(CuttingTools.TAG)) {
-			if (level.getRandom().nextFloat() < FIBRE_CHANCE) {
+		if ((state.is(FIBRE_PLANTS) || state.is(CUT_WHOLE)) && held.is(CuttingTools.TAG)) {
+			if (state.is(CUT_WHOLE)) {
+				Block.popResource(level, pos, new ItemStack(state.getBlock()));
+			} else if (level.getRandom().nextFloat() < FIBRE_CHANCE) {
 				Block.popResource(level, pos, new ItemStack(PLANT_FIBRE));
 			}
 

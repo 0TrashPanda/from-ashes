@@ -14,6 +14,8 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -83,6 +85,29 @@ public class ButcheringTests {
 		helper.assertTrue(second.is(Items.MUTTON) && second.getCount() == 1 && second.has(Spoiling.FRESHNESS), "eaten meat is back, or has no date");
 		sheep.discard();
 		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 200)
+	public void aDeadSheepGivesItsWoolOnce(final GameTestHelper helper) {
+		ServerPlayer player = field(helper, new BlockPos(1, 1, 1));
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ToolItems.KNIFE));
+		Sheep woolly = sheep(helper, new BlockPos(3, 1, 3), false);
+		Sheep shorn = sheep(helper, new BlockPos(1, 1, 3), true);
+		helper.startSequence()
+			.thenExecuteFor(36, () -> use(player, woolly))
+			.thenExecute(() -> helper.assertTrue(player.getInventory().countItem(Items.WOOL.black()) == 2 && !woolly.isRemoved(), "no black wool"))
+			.thenExecuteFor(36, () -> use(player, shorn))
+			.thenExecute(() -> helper.assertTrue(player.getInventory().countItem(Items.WOOL.black()) == 2 && player.getInventory().countItem(Butchering.RAW_HIDE) == 1,
+				"a shorn sheep still has wool"))
+			.thenSucceed();
+	}
+
+	private static Sheep sheep(final GameTestHelper helper, final BlockPos pos, final boolean shorn) {
+		Sheep sheep = helper.spawnWithNoFreeWill(EntityTypes.SHEEP, pos);
+		sheep.setColor(DyeColor.BLACK);
+		sheep.setSheared(shorn);
+		sheep.kill(helper.getLevel());
+		return sheep;
 	}
 
 	private static void use(final ServerPlayer player, final Mob mob) {
