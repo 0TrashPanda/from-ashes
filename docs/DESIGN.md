@@ -62,7 +62,7 @@ Check every idea against how the game actually behaves:
 - Minerals follow geology, not climate, so the best copper might be somewhere freezing.
 - A mineral that is nearly useless early on can become valuable with better technology. Keeping it until then costs storage space.
 - Surface signs can be ambiguous: orange ground means iron, but not always iron worth mining.
-- The land hints at the rock, climate decides what grows on it. Built so far: plateaus, steps and bare rock (see section 11). Still to come: granite domes and tors, sinkholes and more caves in limestone, basalt columns, redder sandstone, lusher growth on basalt.
+- The land hints at the rock, climate decides what grows on it. Built so far: plateaus, steps and bare rock (see section 11). Still to come: granite domes and tors, sinkholes and more caves in limestone, basalt columns, lusher growth on basalt.
 
 **Example minerals**
 
@@ -307,7 +307,7 @@ The mod's name does not have to be part of the lore. It means starting with noth
 
 ## 11. Already in the mod
 
-- **Ground:** limestone, sandstone, granite and basalt in large regions with folded beds, each with its own soil. Flint, hematite, native copper, malachite and pyrite in large bodies of changing concentration. Rust in the soil shows iron or pyrite, green crusts show copper.
+- **Ground:** limestone, sandstone, granite and basalt in large regions with folded beds, each with its own soil. Sandstone is rusty red, so a cliff shows at a glance where it lies on pale limestone, and hematite makes dark bands in it. Flint, hematite, native copper, malachite and pyrite in large bodies of changing concentration. Rust in the soil shows iron or pyrite, green crusts show copper.
 - **Shape of the land:** hills in new terrain hint at the rock below. Basalt makes flat plateaus with steep edges, 30 blocks apart. Limestone and sandstone make steps that follow their tilted beds, with limestone on top in some areas and sandstone in others. Granite stays round, but the soil is thin and bare rock shows through, more so higher up. Everywhere, slopes too steep for soil are bare rock. Land below y 68 keeps its shape, and about a third of the land shows little or nothing. Where rocks and minerals are does not change. Next to land that was generated before, hills can end in an edge of up to 13 blocks; `rockShapesLand` in the config turns it off.
 - **Digging:** a block breaks into three pieces of rock or mineral, following the concentration at that spot. Chunks stack to 8.
 - **First tools:** loose rocks that match the ground, knapping shards, plant fibre and cord, a digging stick, and a knife, axe and hammer built from a head, a handle and a binding. The material decides how a tool behaves: obsidian is the sharpest and breaks the soonest.

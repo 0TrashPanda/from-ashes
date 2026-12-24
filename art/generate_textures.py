@@ -26,13 +26,13 @@ def palette(text):
 # From dark to light.
 ROCKS = {
     "limestone": palette("8f8c84 9d9a90 a9a69b b3b0a4 bebbae c9c6b9"),
-    "sandstone": palette("95805f a38e6b ae9a76 b8a581 c2b08d ccbc9a"),
+    "sandstone": palette("8a5a41 99674a a77454 b38060 be8e6d c99d7d"),
     "granite": palette("565253 7a706e 8f7f7a 9d8b84 a69b96 b8b0aa"),
     "basalt": palette("393a40 434449 4c4d52 55565a 5f6063 6b6b6c"),
 }
 MINERALS = {
     "flint": palette("55555a 626166 6f6e72 7d7c7e d0cdc0"),
-    "hematite": palette("7f6048 8b684c 957356 9f7d5f a98a69"),
+    "hematite": palette("5a3a33 66443a 724e43 7f594c 93705f"),
     "native_copper": palette("44443f 63503f 7d5f4c 936e58 ab866d"),
     "malachite": palette("3d4a45 47584f 53695e 62796c 768b7e"),
     "pyrite": palette("62543f 7a694a 927e56 ab9666 c8b586"),
@@ -40,13 +40,13 @@ MINERALS = {
 SOILS = {
     # What each rock weathers into: red clay, sand, grit with quartz in it, and dark crumbly earth.
     "limestone": palette("5a392c 6a4433 784e3a 855842 92644c 9c7058"),
-    "sandstone": palette("79664a 8a7555 978161 a28c6b ad9878 b9a688"),
+    "sandstone": palette("7d5f45 8d6d50 9a7a5b a68666 b19373 bda284"),
     "granite": palette("5a4b3d 6c5b4a 7a6855 877560 96856f b0a698"),
     "basalt": palette("352a24 41342c 4c3d33 57473b 635244 716154"),
 }
 CHUNKS = {
     "limestone": palette("55524b 77746a 928f84 a9a69a bebbaf d3d0c5"),
-    "sandstone": palette("5a4b34 7f6b4c 9c8763 b29d78 c5b28e d8c8a8"),
+    "sandstone": palette("52301f 754a33 97664a ad7a5b c2916f d8ae8e"),
     "granite": palette("403a3b 645a5a 82756f 998b84 ada099 c8beb7"),
     "basalt": palette("1f2025 313238 43444a 55565b 696a6d 838384"),
     "obsidian": palette("0d0b12 17141f 221d2e 30293f 483f5b 756a8b"),
@@ -2511,7 +2511,7 @@ def main():
     for name in ROCKS:
         save(soil(name), f"block/{name}_soil")
     # Rust in the sand above iron, and a few crusted bits of rock above copper.
-    save(stained_soil("sandstone", palette("75583c 836142 906b49 9b7651 a5825c"), 95), "block/iron_stained_soil")
+    save(stained_soil("sandstone", palette("70452a 7f5131 8d5e3a 9a6a44 a5774f"), 95), "block/iron_stained_soil")
     save(stained_soil("basalt", palette("3f4a42 49564b 536256 5f6f62 6d7d6f"), 42), "block/copper_stained_soil")
     for name in CHUNKS:
         save(loose(name), f"block/loose_{name}")

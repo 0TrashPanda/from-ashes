@@ -195,7 +195,7 @@ def main():
     for name in ROCKS:
         save(rock(name), name)
         save(soil(name), f"{name}_soil")
-    save(stained("sandstone", palette("75583c 836142 906b49 9b7651 a5825c"), 95), "iron_stained_soil")
+    save(stained("sandstone", palette("70452a 7f5131 8d5e3a 9a6a44 a5774f"), 95), "iron_stained_soil")
     save(stained("basalt", palette("3f4a42 49564b 536256 5f6f62 6d7d6f"), 42), "copper_stained_soil")
     for name, host in {"flint": "limestone", "hematite": "sandstone", "native_copper": "basalt", "malachite": "basalt", "pyrite": "granite"}.items():
         for i, image in enumerate(minerals(name, host)):
