@@ -55,6 +55,7 @@ Splitting is worth it once a second mod really exists. Until then one project is
 ## Rules that keep it simple
 
 - **The ground is calculated, not stored.** `Geology` works out the rock and the concentrations at any position from the world seed. Generation, drops and loose rocks all ask it, so they always agree. It does not touch Minecraft, so it can be tested in seconds.
+- **Rock shapes the land, never the other way round.** `Landforms` only reads the region and the beds from `Geology`. `LandformFunction` adds its result to vanilla's `offset` (the height of the land), and `depth` and `preliminary_surface_level` use that sum, so ground, soil and water move together. Amplified worlds are left alone.
 - **Properties, not special cases.** A tool looks at its material's numbers. Nothing in the code says "if obsidian".
 - **Data before code.** Materials, recipes and tags are JSON, so a modpack can change them.
 - **Season source can be swapped.** Everything asks `Seasons`. Another mod can take over with `Seasons.use(...)`.
@@ -64,7 +65,7 @@ Splitting is worth it once a second mod really exists. Until then one project is
 **A material** (such as copper for tools): add `data/from-ashes/from-ashes/material/<name>.json` and a name in the language file.
 
 **A rock:**
-1. Add it to `Rock`, and to `Geology.Column.rock` so it has a place in the world.
+1. Add it to `Rock`, and to `Geology.Column.rock` so it has a place in the world. Decide in `Landforms` how it shapes the land; without that, the land stays as it was.
 2. Give it a hardness in `GeologyBlocks`.
 3. Add its material and names.
 4. Add palettes to `art/generate_textures.py` and a look to `art/ground_textures.py`, and run both.
@@ -88,6 +89,6 @@ Splitting is worth it once a second mod really exists. Until then one project is
 | `./gradlew runGameTest` | The first steps of the stone age, inside a real server |
 | `./gradlew runClientGameTest` | A new world in the real client, with screenshots in `build/run/clientGameTest/screenshots` |
 
-To run one set of screenshots, set the environment variable `ASHES_SCREENSHOTS` to its class name, such as `HudScreenshots`.
+To run one set of screenshots, set the environment variable `ASHES_SCREENSHOTS` to its class name, such as `HudScreenshots`. `LandformScreenshots` also measures what the shape of the land costs in world generation, when `ASHES_TIMING` is set to a number of extra rounds.
 
 None of them touch the worlds in `run/saves`.

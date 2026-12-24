@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:add",
+    "left": "minecraft:overworld_large_biomes/offset",
+    "right": {
+      "type": "minecraft:mul",
+      "left": {
+        "type": "minecraft:blend_alpha"
+      },
+      "right": {
+        "type": "from-ashes:landforms",
+        "land": "minecraft:overworld_large_biomes/offset"
+      }
+    }
+  }
+}

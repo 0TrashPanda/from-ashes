@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.geology;
 
 import com.mojang.serialization.MapCodec;
+import dev.trashpanda.fromashes.core.AshesConfig;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -14,6 +15,8 @@ import java.util.Set;
 /**
  * Runs another rule and swaps generic stone, and vanilla's ore veins, for real rock, and dirt for the soil that rock turns into. Because it wraps the original rule, biome
  * surfaces and other mods' changes to them keep working.
+ *
+ * <p>Slopes are too steep for soil, and granite has little of it, so there the rock comes to the surface.
  */
 public record GeologyMaterialRule(MaterialRule base) implements MaterialRule {
 	public static final MapCodec<GeologyMaterialRule> CODEC = MaterialRule.CODEC.fieldOf("base").xmap(GeologyMaterialRule::new, GeologyMaterialRule::base);
@@ -23,6 +26,9 @@ public record GeologyMaterialRule(MaterialRule base) implements MaterialRule {
 		Blocks.COPPER_ORE, Blocks.RAW_COPPER_BLOCK, Blocks.DEEPSLATE_IRON_ORE, Blocks.RAW_IRON_BLOCK
 	);
 	private static final Set<Block> SOIL = Set.of(Blocks.DIRT, Blocks.GRASS_BLOCK, Blocks.COARSE_DIRT, Blocks.PODZOL, Blocks.GRAVEL);
+	private static final Set<Block> SAND = Set.of(Blocks.SAND, Blocks.RED_SAND);
+	/** Blocks up or down over a distance of two. */
+	private static final int STEEP = 3;
 
 	@Override
 	public MapCodec<GeologyMaterialRule> codec() {
@@ -31,20 +37,24 @@ public record GeologyMaterialRule(MaterialRule base) implements MaterialRule {
 
 	@Override
 	public RuleEvaluator compile(final MaterialRuleContext context) {
-		return new Evaluator(this.base.compile(context), WorldGeology.of(context.getOrCreateRandomFactory(WorldGeology.randomId())));
+		return new Evaluator(context, this.base.compile(context), WorldGeology.of(context.getOrCreateRandomFactory(WorldGeology.randomId())));
 	}
 
 	/** One per chunk being built, so remembering the current column is safe. */
 	private static final class Evaluator implements RuleEvaluator {
+		private final MaterialRuleContext context;
 		private final RuleEvaluator base;
 		private final Geology geology;
+		private final @Nullable Landforms landforms;
 		private Geology.@Nullable Column column;
 		private int columnX;
 		private int columnZ;
 
-		private Evaluator(final RuleEvaluator base, final Geology geology) {
+		private Evaluator(final MaterialRuleContext context, final RuleEvaluator base, final Geology geology) {
+			this.context = context;
 			this.base = base;
 			this.geology = geology;
+			this.landforms = AshesConfig.get().rockShapesLand ? new Landforms(geology) : null;
 		}
 
 		@Override
@@ -54,7 +64,7 @@ public record GeologyMaterialRule(MaterialRule base) implements MaterialRule {
 				return null;
 			}
 
-			if (GENERIC_STONE.contains(state.getBlock())) {
+			if (GENERIC_STONE.contains(state.getBlock()) || this.isWornOff(state.getBlock(), x, y, z)) {
 				return GeologyBlocks.ground(this.column(x, z), y);
 			}
 
@@ -70,6 +80,21 @@ public record GeologyMaterialRule(MaterialRule base) implements MaterialRule {
 			}
 
 			return state;
+		}
+
+		/** Whether there should be soil, but it did not stay. */
+		private boolean isWornOff(final Block block, final int x, final int y, final int z) {
+			if (this.landforms == null || y <= Landforms.LOW_LAND) {
+				return false;
+			}
+
+			boolean soil = SOIL.contains(block);
+			if (!soil && !SAND.contains(block)) {
+				return false;
+			}
+
+			return Math.max(Math.abs(this.context.surfaceGradientX()), Math.abs(this.context.surfaceGradientZ())) >= STEEP
+				|| soil && this.landforms.isBare(this.column(x, z), x, y, z);
 		}
 
 		private Geology.Column column(final int x, final int z) {
