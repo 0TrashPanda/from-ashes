@@ -24,8 +24,8 @@ public final class FruitLeavesBlock extends TintedParticleLeavesBlock implements
 	private final Rhythm rhythm;
 	private final int bearsOneIn;
 
-	public FruitLeavesBlock(final Properties properties, final Rhythm rhythm, final int bearsOneIn) {
-		super(FALLING_LEAVES, properties);
+	public FruitLeavesBlock(final Properties properties, final Rhythm rhythm, final int bearsOneIn, final boolean evergreen) {
+		super(evergreen ? 0.0F : FALLING_LEAVES, properties);
 		this.rhythm = rhythm;
 		this.bearsOneIn = bearsOneIn;
 		this.registerDefaultState(this.defaultBlockState().setValue(STAGE, Stage.RESTING));

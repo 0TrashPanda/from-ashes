@@ -76,6 +76,51 @@ NUTS = """
     zyzy
     yxyx"""
 
+PEAR = """
+    .wv.
+    .zy.
+    .zy.
+    zyyx
+    zyyx
+    .xx."""
+CHERRIES = """
+    ..v..
+    .v.v.
+    .v.v.
+    zy.zy
+    yx.yx"""
+PLUM = """
+    .yy.
+    yzyx
+    yzyx
+    yyxx
+    .xx."""
+WALNUT = """
+    .yy.
+    yzyx
+    yywx
+    .xx."""
+FIG = """
+    ..w.
+    .yy.
+    yzyy
+    yzyx
+    yyyx
+    .xx."""
+DATES = """
+    ..w..
+    .wvw.
+    yzwyz
+    zxyzx
+    yzxyz
+    .xyx.
+    ..z.."""
+SPRAY = """
+    ..x..
+    .yzy.
+    yzyzy
+    z.z.z"""
+
 
 def blank():
     return Image.new("RGBA", (16, 16))
@@ -92,7 +137,7 @@ def stamp(image, x, y, colors, text):
     for row, line in enumerate(rows):
         for column, char in enumerate(line):
             if char != ".":
-                dot(image, x - len(line) // 2 + column, y - len(rows) + 1 + row, colors["xyzw".index(char)])
+                dot(image, x - len(line) // 2 + column, y - len(rows) + 1 + row, colors["xyzwv".index(char)])
 
 
 def herb(seed, colors, stalks, leaves=2, every=2, up=False, top=None, stalk=None, bare=0):
@@ -381,9 +426,9 @@ def young_tree(seed, leaf, wood=WOODY, wide=5.5):
     return image
 
 
-def fruit_tree(name, leaf, blossom, unripe, fruit):
+def fruit_tree(name, leaves, blossom, unripe, fruit):
     """Each of the three is (colours, stamp, how many, how far apart)."""
-    save(young_tree(name, leaf), f"block/{name}_sapling")
+    save(young_tree(name, leaves), f"block/{name}_sapling")
     for stage, layer in (("blossom", blossom), ("unripe", unripe), ("fruit", fruit)):
         save(hanging(name + stage, *layer), f"block/{name}_{stage}")
 
@@ -425,6 +470,132 @@ def seeds(seed, colors, count=11, long=2):
         for step in range(long):
             dot(image, x + dx * step, y + dy * step, colors[2 if step == 0 else 1])
     return image
+
+
+def foliage(seed, colors, shape, count):
+    """Leaves with their own shape and colour, for a tree that is green all year. `shape` is a list of ways a leaf can lie."""
+    rng = random.Random(seed)
+    image = blank()
+    for number in range(count):
+        x, y, lie = rng.randrange(16), rng.randrange(16), rng.choice(shape)
+        # The first ones are in the shade of the others.
+        shade = min(3, 1 + number * 3 // count)
+        for step, (dx, dy) in enumerate(lie):
+            image.putpixel(((x + dx) % 16, (y + dy) % 16), colors[min(4, shade + (step == 0))])
+    return image
+
+
+def ball(image, x, y, wide, tall, colors):
+    """A round fruit with the light from the top left. It stands on its middle."""
+    for py in range(16):
+        for px in range(16):
+            dx, dy = (px - x) / wide, (py - y) / tall
+            away = dx * dx + dy * dy
+            if away <= 1:
+                light = 0.55 - 0.45 * (dx + dy) - 0.35 * away
+                dot(image, px, py, colors[0] if away > 0.72 and dx + dy > 0.2 else colors[max(1, min(4, int(1 + light * 3.4)))])
+
+
+def stalk(image, points, color):
+    for x, y in points:
+        dot(image, x, y, color)
+
+
+def leaf(image, x, y, colors, side=1):
+    """A small leaf that points away from the stalk."""
+    for dx, dy, color in ((0, 0, 1), (1, 0, 2), (1, -1, 3), (2, -1, 3), (2, 0, 1), (3, -1, 2), (3, -2, 3), (4, -2, 2)):
+        dot(image, x + side * dx, y + dy, colors[color])
+
+
+def bowl_of(colors):
+    """A bowl with something that is not water: the same surface in another colour."""
+    image, empty = water_bowl("clean"), water_bowl("empty")
+    surface = [(x, y) for x in range(16) for y in range(16) if image.getpixel((x, y)) != empty.getpixel((x, y))]
+    shades = sorted({image.getpixel(at) for at in surface}, key=lambda color: sum(color[:3]))
+    for at in surface:
+        image.putpixel(at, colors[shades.index(image.getpixel(at)) * len(colors) // len(shades)])
+    return image
+
+
+def fruit_items():
+    image = blank()
+    pear = palette("5f5a1c 8d8a2e b5b03f d3cb5c ebe48f")
+    ball(image, 7.5, 5.5, 2.6, 3.2, pear)
+    ball(image, 7.5, 10, 4.6, 4.4, pear)
+    stalk(image, ((7, 2), (8, 1), (8, 0)), WOODY[1])
+    leaf(image, 9, 2, GREEN)
+    save(image, "item/pear")
+
+    image = blank()
+    cherry = palette("4a0c12 7e1420 ae1f2c d4404a f09a92")
+    stalk(image, ((9, 1), (8, 2), (7, 3), (6, 4), (5, 5), (5, 6), (10, 2), (10, 3), (11, 4), (11, 5), (11, 6), (11, 7)), GREEN[1])
+    leaf(image, 9, 1, GREEN, -1)
+    ball(image, 4.5, 9.5, 3.1, 3.1, cherry)
+    ball(image, 11, 11, 3.1, 3.1, cherry)
+    save(image, "item/cherries")
+
+    image = blank()
+    plum = palette("241433 3f2356 5e3a78 84609c b79cc4")
+    ball(image, 7.5, 9, 4.8, 5.4, plum)
+    stalk(image, ((9, 5), (9, 6), (9, 7), (10, 8), (10, 9), (10, 10), (9, 11)), plum[1])
+    stalk(image, ((8, 3), (8, 2), (9, 1)), WOODY[1])
+    leaf(image, 9, 3, GREEN)
+    save(image, "item/plum")
+
+    image = blank()
+    nut = palette("4a3018 6f4a26 98693a bd9057 dcb983")
+    for x, y in ((5, 6), (11, 7.5), (7, 11)):
+        ball(image, x, y, 3.3, 3.1, nut)
+        for step in (-2, -1, 0, 1, 2):
+            dot(image, round(x) + (step % 2), round(y) + step, nut[1])
+    save(image, "item/walnuts")
+
+    image = blank()
+    hull = palette("241a10 3b2b18 564223 6f6a34 8f9147")
+    for x, y, wide in ((5, 7, 3.6), (10.5, 10, 3.8)):
+        ball(image, x, y, wide, 3.4, hull)
+        ball(image, x + 0.6, y - 0.6, wide * 0.55, 1.7, palette("1a120a 241a10 2f2214 3b2b18 4a381f"))
+    ball(image, 11, 4.5, 2.4, 1.9, hull)
+    save(image, "item/walnut_hulls")
+
+    image = blank()
+    fig = palette("2b1626 4a2640 6b3b57 8f5c74 c094a0")
+    ball(image, 7.5, 10, 4.9, 4.2, fig)
+    ball(image, 7.5, 6.5, 2.6, 3.0, fig)
+    stalk(image, ((7, 3), (8, 3), (8, 2), (8, 1)), GREEN[2])
+    stalk(image, ((5, 9), (5, 10), (6, 12), (9, 8), (10, 10), (9, 12)), fig[1])
+    save(image, "item/fig")
+
+    image = blank()
+    olive = palette("33381a 525a28 747d38 98a050 c3c885")
+    dark = palette("1d1622 32263a 4c3b54 6d5a74 9f90a4")
+    for step in range(12):
+        dot(image, 2 + step, 12 - round(step * 0.8), WOODY[2])
+    leaves = palette("4a5a42 65775a 869878 a8b89a c4d0b6")
+    leaf(image, 4, 8, leaves)
+    leaf(image, 9, 11, leaves)
+    leaf(image, 8, 3, leaves)
+    for x, y, colors in ((4, 12.5, olive), (8.5, 11, dark), (12, 7.5, olive)):
+        ball(image, x, y, 2.2, 2.5, colors)
+    save(image, "item/olives")
+
+    image = blank()
+    salt = palette("c9c6bd e6e4dd fbfaf6")
+    for x, y, colors in ((4.5, 6, olive), (10.5, 5, dark), (7.5, 9, olive), (3.5, 11, dark), (12, 10.5, olive)):
+        ball(image, x, y, 2.4, 2.2, colors)
+        dot(image, round(x), round(y) - 1, salt[2])
+        dot(image, round(x) + 1, round(y) + 1, salt[1])
+    for x, y in ((7, 4), (1, 8), (14, 7), (6, 13), (9, 13), (11, 14), (4, 14)):
+        dot(image, x, y, salt[1])
+    save(image, "item/salted_olives")
+    save(bowl_of(palette("7d7a20 a9a22e cfc548 ece58c")), "item/olive_oil")
+
+    image = blank()
+    date = palette("3d1c0c 6a3214 93501f ba7534 e0ab68")
+    stalk(image, ((8, 0), (8, 1), (7, 2), (8, 2), (9, 2), (6, 3), (10, 3), (8, 3), (5, 4), (11, 4), (8, 4)), palette("c9a04a")[0])
+    for x, y in ((4.5, 7), (11.5, 7), (8, 7), (6, 10.5), (10, 11), (8, 13)):
+        ball(image, x, y, 1.9, 2.6, date)
+    save(image, "item/dates")
 
 
 def main():
@@ -489,6 +660,33 @@ def main():
     hazel = palette("6b4422 9c6a35 cf9d5c 7d9a45")
     fruit_tree("hazel", LEAF, ((catkins,), CATKIN, 18, 2), ((palette("6f8a3c 93ab52 b9cc78"),), SMALL, 4, 5), ((hazel,), NUTS, 4, 5))
     save(from_letters(dict(zip("01234", GREEN)) | dict(zip("bcde", palette("5f3a1c 8f5c2c b98246 deb47a"))), HAZELNUTS), "item/hazelnuts")
+
+    # Every fruit has its own colour and shape, because the leaves are much the same.
+    stem = [WOODY[1], GREEN[1]]
+    snow = palette("dfe3d6 f7f8f1 e9e2a8")
+    fruit_tree("pear", GREEN, ((snow,), BLOSSOM, 24, 3), ((palette("55702c 7d9a3c a7c05a"),), SMALL, 3, 6),
+        ((palette("9a8f2a c9bd45 ece58a") + stem,), PEAR, 3, 6))
+    rose = palette("e39ab4 f5c6d4 fdeef0")
+    fruit_tree("cherry", LEAF, ((rose,), BLOSSOM, 26, 3), ((palette("6f8a3c 93ab52 b9cc78"),), SMALL, 4, 5),
+        ((palette("8a1220 cc2230 f58a80") + [WOODY[1], GREEN[1]],), CHERRIES, 4, 6))
+    fruit_tree("plum", GREEN, ((snow, white), SMALL, 26, 2), ((palette("55702c 7d9a3c a7c05a"),), SMALL, 3, 6),
+        ((palette("35194d 5f3480 a585c4"),), PLUM, 4, 6))
+    fruit_tree("walnut", LEAF, ((palette("7a8a2c a5b440 c9d46a c9d46a"),), CATKIN, 14, 3), ((palette("4a6a2a 6f9038 93b254"),), SMALL, 3, 6),
+        ((palette("7a6a24 c3cf5a eef0a0 5a2f14"),), WALNUT, 4, 6))
+    fruit_tree("fig", GREEN, ((palette("7d9a3c a7c05a c9dc86"),), SMALL, 5, 4), ((palette("55702c 7d9a3c a7c05a 4c7636"),), FIG, 3, 5),
+        ((palette("4a2140 8f4a76 d9a0bd a7c05a"),), FIG, 4, 6))
+    silver = palette("3f4c38 5a6a50 7a8b6c 9aab8a b9c8a8")
+    along = [[(0, 0), (1, 0), (2, 0)], [(0, 0), (0, 1), (0, 2)], [(0, 0), (1, 1), (2, 2)], [(0, 0), (-1, 1), (-2, 2)]]
+    save(foliage("olive", silver, along, 85), "block/olive_leaves")
+    fruit_tree("olive", silver, ((palette("cfcba0 ebe8c6 f8f6e2"),), SMALL, 14, 3), ((palette("6f8a3c 93ab52 c4d48a"),), SMALL, 6, 4),
+        ((palette("170f1e 2c1c38 6d5a86"), palette("231530 45305a 8a78a0")), SMALL, 11, 3))
+    palm = palette("3a4a22 52662e 6e853c 8ea250 b4c270")
+    fronds = [[(0, 0), (1, 1), (2, 2), (3, 3), (4, 4)], [(0, 0), (-1, 1), (-2, 2), (-3, 3), (-4, 4)], [(0, 0), (0, 1), (0, 2), (0, 3), (0, 4)]]
+    save(foliage("date", palm, fronds, 42), "block/date_leaves")
+    fruit_tree("date", palm, ((palette("d8c27a efe0a8 fbf4d4"),), SPRAY, 4, 5), ((palette("7a8a2c a5b440 c9d46a c9a04a a07a30"),), DATES, 3, 6),
+        ((palette("8a3a10 cc6a1c f0a848 d8a83c a07a30"),), DATES, 3, 6))
+    save(merge(rosette(palm, [(0, 9), (3, 4), (12, 4), (15, 9)], wide=1), rosette(palm, [(1, 13), (7, 1), (14, 13)], wide=1)), "block/date_sapling")
+    fruit_items()
 
 
 if __name__ == "__main__":

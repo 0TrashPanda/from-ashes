@@ -9,6 +9,11 @@
     "minecraft:orange_poplar_leaves",
     "minecraft:yellow_poplar_leaves",
     "from-ashes:apple_leaves",
-    "from-ashes:hazel_leaves"
+    "from-ashes:hazel_leaves",
+    "from-ashes:pear_leaves",
+    "from-ashes:cherry_leaves",
+    "from-ashes:plum_leaves",
+    "from-ashes:walnut_leaves",
+    "from-ashes:fig_leaves"
   ]
 }

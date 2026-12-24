@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=resting": {
+      "model": "from-ashes:block/plum_leaves"
+    },
+    "stage=young": {
+      "model": "from-ashes:block/plum_leaves"
+    },
+    "stage=bloom": {
+      "model": "from-ashes:block/plum_blossom"
+    },
+    "stage=green": {
+      "model": "from-ashes:block/plum_unripe"
+    },
+    "stage=ripe": {
+      "model": "from-ashes:block/plum_fruit"
+    },
+    "stage=picked": {
+      "model": "from-ashes:block/plum_leaves"
+    }
+  }
+}

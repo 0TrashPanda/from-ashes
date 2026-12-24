@@ -2,7 +2,9 @@ package dev.trashpanda.fromashes.plants;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.grower.TreeGrower;
@@ -19,9 +21,17 @@ public final class FruitSaplingBlock extends SaplingBlock {
 	/** A block gets a random tick about every 68 seconds. Six of these steps are twelve days. */
 	private static final int STEP_ONE_IN = 35;
 
-	public FruitSaplingBlock(final Properties properties, final TreeGrower grower) {
+	private final TagKey<Block> soil;
+
+	public FruitSaplingBlock(final Properties properties, final TreeGrower grower, final TagKey<Block> soil) {
 		super(grower, properties);
+		this.soil = soil;
 		this.registerDefaultState(this.defaultBlockState().setValue(AGE, 0));
+	}
+
+	@Override
+	protected boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos) {
+		return state.is(this.soil);
 	}
 
 	@Override

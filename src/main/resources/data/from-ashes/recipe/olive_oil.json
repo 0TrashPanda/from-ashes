@@ -1,0 +1,15 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "misc",
+  "tool": "from-ashes:hammer",
+  "ingredients": [
+    "minecraft:bowl",
+    "from-ashes:olives",
+    "from-ashes:olives",
+    "from-ashes:olives",
+    "from-ashes:olives"
+  ],
+  "result": {
+    "id": "from-ashes:olive_oil"
+  }
+}

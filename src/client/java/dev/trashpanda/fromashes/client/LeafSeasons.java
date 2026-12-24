@@ -169,7 +169,7 @@ public final class LeafSeasons {
 			public int colorInWorld(final BlockState state, final BlockAndTintGetter level, final BlockPos pos) {
 				return BiomeColors.getAverageFoliageColor(level, pos);
 			}
-		}), FruitTree.all().stream().map(FruitTree::leaves).toArray(Block[]::new));
+		}), FruitTree.all().stream().filter(tree -> !tree.evergreen()).map(FruitTree::leaves).toArray(Block[]::new));
 		// Vanilla's poplars wear their autumn colours all year. Here they are green until it is autumn.
 		BlockColorRegistry.register(List.of(new BlockTintSource() {
 			@Override
@@ -214,7 +214,7 @@ public final class LeafSeasons {
 			Blocks.OAK_LEAVES, "oak", Blocks.DARK_OAK_LEAVES, "dark_oak", Blocks.CHERRY_LEAVES, "dark_oak", Blocks.BIRCH_LEAVES, "birch",
 			Blocks.PALE_OAK_LEAVES, "pale", POPLARS.get(0), "pale", POPLARS.get(1), "pale", POPLARS.get(2), "pale"
 		));
-		FruitTree.all().forEach(tree -> wood.put(tree.leaves(), "oak"));
+		FruitTree.all().stream().filter(tree -> !tree.evergreen()).forEach(tree -> wood.put(tree.leaves(), "oak"));
 		Map<String, ExtraModelKey<BlockStateModel>> models = new HashMap<>();
 		wood.forEach((leaves, name) -> BARE.put(leaves, models.computeIfAbsent(name, key -> ExtraModelKey.create(() -> "bare " + key))));
 		ModelLoadingPlugin.register(context -> {

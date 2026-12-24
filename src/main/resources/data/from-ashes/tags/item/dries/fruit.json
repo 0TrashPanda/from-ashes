@@ -3,6 +3,10 @@
     "minecraft:apple",
     "minecraft:sweet_berries",
     "minecraft:glow_berries",
-    "minecraft:melon_slice"
+    "minecraft:melon_slice",
+    "from-ashes:pear",
+    "from-ashes:cherries",
+    "from-ashes:plum",
+    "from-ashes:fig"
   ]
 }

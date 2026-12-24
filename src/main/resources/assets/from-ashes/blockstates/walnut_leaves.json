@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=resting": {
+      "model": "from-ashes:block/walnut_leaves"
+    },
+    "stage=young": {
+      "model": "from-ashes:block/walnut_leaves"
+    },
+    "stage=bloom": {
+      "model": "from-ashes:block/walnut_blossom"
+    },
+    "stage=green": {
+      "model": "from-ashes:block/walnut_unripe"
+    },
+    "stage=ripe": {
+      "model": "from-ashes:block/walnut_fruit"
+    },
+    "stage=picked": {
+      "model": "from-ashes:block/walnut_leaves"
+    }
+  }
+}

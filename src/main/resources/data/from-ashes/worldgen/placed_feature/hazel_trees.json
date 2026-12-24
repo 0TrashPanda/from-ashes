@@ -38,8 +38,17 @@
     {
       "type": "minecraft:block_predicate_filter",
       "predicate": {
-        "type": "minecraft:would_survive",
-        "state": "from-ashes:hazel_sapling"
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "from-ashes:climate_suits",
+            "plant": "from-ashes:hazel_leaves"
+          },
+          {
+            "type": "minecraft:would_survive",
+            "state": "from-ashes:hazel_sapling"
+          }
+        ]
       }
     }
   ]

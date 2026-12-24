@@ -72,7 +72,32 @@ public final class Plants implements AshesModule {
 	public static final FruitTree APPLE = FruitTree.create("apple", 3, FruitTree.year(0.3, 0.8, 2.0, 3.0).between(3.0F, 18.0F));
 	public static final FruitTree HAZEL = FruitTree.create("hazel", 3, FruitTree.year(0.1, 0.5, 2.0, 3.0).between(1.0F, 17.0F));
 
+	/** Stands tall and narrow. */
+	public static final FruitTree PEAR = FruitTree.create("pear", 3, FruitTree.year(0.25, 0.7, 1.8, 2.8).between(4.0F, 19.0F));
+	/** The first fruit of the year, and soon gone. */
+	public static final FruitTree CHERRY = FruitTree.create("cherry", 3, FruitTree.year(0.2, 0.6, 1.0, 1.7).between(4.0F, 18.0F));
+	public static final FruitTree PLUM = FruitTree.create("plum", 3, FruitTree.year(0.2, 0.6, 1.6, 2.2).between(4.0F, 20.0F));
+	public static final FruitTree WALNUT = FruitTree.create("walnut", 4, FruitTree.year(0.4, 0.8, 2.1, 3.0).between(8.0F, 24.0F));
+	// The warm land.
+	public static final FruitTree FIG = FruitTree.create("fig", 3, FruitTree.year(0.2, 0.6, 1.5, 2.3).between(12.0F, 32.0F));
+	/** Picked when the other trees are bare. */
+	public static final FruitTree OLIVE = FruitTree.evergreen("olive", 3, FruitTree.year(0.7, 1.2, 2.6, 3.7).between(13.0F, 32.0F), BlockTags.SUPPORTS_VEGETATION);
+	public static final FruitTree DATE = FruitTree.evergreen("date", 3, FruitTree.year(0.3, 0.9, 2.0, 2.9).between(17.0F, 100.0F), BlockTags.SUPPORTS_DRY_VEGETATION);
+
 	public static final Item HAZELNUTS = food("hazelnuts", 2);
+	public static final Item PEARS = food("pear", 4);
+	public static final Item CHERRIES = food("cherries", 2);
+	public static final Item PLUMS = food("plum", 3);
+	public static final Item WALNUTS = food("walnuts", 3);
+	/** They stain hands and cloth brown. */
+	public static final Item WALNUT_HULLS = gathered("walnut_hulls");
+	public static final Item FIGS = food("fig", 3);
+	/** Bitter until salt has drawn that out. */
+	public static final Item OLIVES = gathered("olives");
+	public static final Item SALTED_OLIVES = food("salted_olives", 3);
+	/** For a lamp. */
+	public static final Item OLIVE_OIL = Ashes.item("olive_oil", Item::new, new Item.Properties().craftRemainder(Items.BOWL).stacksTo(16));
+	public static final Item DATES = food("dates", 4);
 
 	/** They sting until they are cooked. */
 	public static final Item NETTLE_TOPS = gathered("nettle_tops");
@@ -91,10 +116,18 @@ public final class Plants implements AshesModule {
 		}
 
 		Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, Ashes.id("round_crown"), RoundCrown.TYPE);
+		Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, Ashes.id("palm_crown"), PalmCrown.TYPE);
 		Planting.initialize();
 		Planting.grows(ACORN, Blocks.OAK_SAPLING);
 		Planting.grows(Items.APPLE, APPLE.sapling());
 		Planting.grows(HAZELNUTS, HAZEL.sapling());
+		Planting.grows(PEARS, PEAR.sapling());
+		Planting.grows(CHERRIES, CHERRY.sapling());
+		Planting.grows(PLUMS, PLUM.sapling());
+		Planting.grows(WALNUTS, WALNUT.sapling());
+		Planting.grows(FIGS, FIG.sapling());
+		Planting.grows(OLIVES, OLIVE.sapling());
+		Planting.grows(DATES, DATE.sapling());
 	}
 
 	/** @param name of its biome tag and its placed feature */

@@ -3,12 +3,15 @@ package dev.trashpanda.fromashes.test;
 import dev.trashpanda.fromashes.climate.SeasonEvents;
 import dev.trashpanda.fromashes.climate.SeasonTime;
 import dev.trashpanda.fromashes.core.AshesConfig;
+import dev.trashpanda.fromashes.cooking.Cooking;
 import dev.trashpanda.fromashes.cooking.DyeBath;
+import dev.trashpanda.fromashes.growing.Foliage;
 import dev.trashpanda.fromashes.growing.Stage;
 import dev.trashpanda.fromashes.growing.YearlyPlant;
 import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.plants.FruitTree;
 import dev.trashpanda.fromashes.plants.Plants;
+import dev.trashpanda.fromashes.tools.ToolItems;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -25,6 +28,8 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
@@ -37,6 +42,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 public class PlantTests {
 	private static final String SPRING = "from-ashes-test:mid_spring";
@@ -244,6 +250,82 @@ public class PlantTests {
 	public void fruitAndNutsGrowIntoTheirTrees(final GameTestHelper helper) {
 		plants(helper, Items.APPLE, Plants.APPLE.sapling());
 		plants(helper, Plants.HAZELNUTS, Plants.HAZEL.sapling());
+		plants(helper, Plants.PEARS, Plants.PEAR.sapling());
+		plants(helper, Plants.CHERRIES, Plants.CHERRY.sapling());
+		plants(helper, Plants.PLUMS, Plants.PLUM.sapling());
+		plants(helper, Plants.WALNUTS, Plants.WALNUT.sapling());
+		plants(helper, Plants.FIGS, Plants.FIG.sapling());
+		plants(helper, Plants.OLIVES, Plants.OLIVE.sapling());
+		plants(helper, Plants.DATES, Plants.DATE.sapling());
+		helper.succeed();
+	}
+
+	@GameTest
+	public void onlyAPalmGrowsInSand(final GameTestHelper helper) {
+		helper.setBlock(PLACE.below(), Blocks.SAND);
+		for (FruitTree tree : FruitTree.all()) {
+			helper.assertTrue(tree.sapling().defaultBlockState().canSurvive(helper.getLevel(), helper.absolutePos(PLACE)) == (tree == Plants.DATE), tree.name());
+		}
+
+		helper.succeed();
+	}
+
+	/** Cherries are over long before the pears are ripe. */
+	@GameTest(environment = SUMMER)
+	public void cherriesComeFirst(final GameTestHelper helper) {
+		BlockPos leaves = crown(helper, Plants.CHERRY, Stage.GREEN);
+		letTimePass(helper, leaves);
+		helper.assertBlockProperty(leaves, YearlyPlant.STAGE, Stage.RIPE);
+		leaves = crown(helper, Plants.PEAR, Stage.GREEN);
+		letTimePass(helper, leaves);
+		helper.assertBlockProperty(leaves, YearlyPlant.STAGE, Stage.GREEN);
+		helper.succeed();
+	}
+
+	@GameTest(environment = AUTUMN)
+	public void walnutsComeWithHullsThatDyeBrown(final GameTestHelper helper) {
+		BlockPos leaves = crown(helper, Plants.WALNUT, Stage.RIPE);
+		helper.useBlock(leaves, TestPlayers.survival(helper, new BlockPos(1, 1, 1)));
+		helper.assertItemEntityPresent(Plants.WALNUTS, leaves, 2.0);
+		helper.assertItemEntityPresent(Plants.WALNUT_HULLS, leaves, 2.0);
+		helper.assertTrue(DyeBath.color(new ItemStack(Plants.WALNUT_HULLS)) == DyeColor.BROWN, "hulls");
+		helper.assertTrue(DyeBath.color(new ItemStack(Plants.WALNUTS)) == null, "the nut itself is food");
+		helper.succeed();
+	}
+
+	/** The test world has a year of 10 degrees. */
+	@GameTest(environment = AUTUMN)
+	public void southernTreesBearNothingWhereItIsTooCold(final GameTestHelper helper) {
+		for (FruitTree tree : List.of(Plants.FIG, Plants.OLIVE, Plants.DATE)) {
+			BlockPos leaves = crown(helper, tree, Stage.GREEN);
+			letTimePass(helper, leaves);
+			helper.assertBlockProperty(leaves, YearlyPlant.STAGE, Stage.RESTING);
+		}
+
+		helper.succeed();
+	}
+
+	@GameTest
+	public void olivesNeedSaltOrAHammer(final GameTestHelper helper) {
+		helper.assertTrue(!new ItemStack(Plants.OLIVES).has(DataComponents.FOOD), "raw olives are bitter");
+		craft(helper, Plants.SALTED_OLIVES, Plants.OLIVES, Cooking.SALT);
+		craft(helper, Plants.OLIVE_OIL, Items.BOWL, Plants.OLIVES, Plants.OLIVES, Plants.OLIVES, Plants.OLIVES, ToolItems.HAMMER);
+		helper.succeed();
+	}
+
+	private static void craft(final GameTestHelper helper, final Item result, final Item... items) {
+		ServerLevel level = helper.getLevel();
+		CraftingInput input = CraftingInput.of(3, 2, IntStream.range(0, 6).mapToObj(slot -> slot < items.length ? new ItemStack(items[slot]) : ItemStack.EMPTY).toList());
+		ItemStack made = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level).orElseThrow(() -> helper.assertionException("no recipe for " + result)).value().assemble(input);
+		helper.assertTrue(made.is(result), "made " + made);
+	}
+
+	@GameTest(environment = WINTER)
+	public void olivesAndPalmsStayGreen(final GameTestHelper helper) {
+		for (FruitTree tree : FruitTree.all()) {
+			helper.assertTrue(tree.leaves().defaultBlockState().is(Foliage.SHEDS) != tree.evergreen(), tree.name());
+		}
+
 		helper.succeed();
 	}
 

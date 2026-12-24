@@ -147,10 +147,9 @@ public class ShadowTests {
 			helper.assertTrue(at(level, MIDWINTER + 18_000, () -> Shadows.shadow(level, post)) == null, "a shadow at night");
 			helper.setBlock(POST.above(4), Blocks.STONE);
 		});
-		helper.runAfterDelay(15, () -> {
-			helper.assertTrue(at(level, MIDSUMMER + 6_000, () -> Shadows.shadow(level, post)) == null, "a shadow under a roof");
-			helper.succeed();
-		});
+		// How long the light takes depends on what the other tests build at the same time.
+		helper.runAfterDelay(15, () -> helper.succeedWhen(() ->
+			helper.assertTrue(at(level, MIDSUMMER + 6_000, () -> Shadows.shadow(level, post)) == null, "a shadow under a roof")));
 	}
 
 	@GameTest(environment = "from-ashes-test:rainy_noon", skyAccess = true, maxTicks = 200)

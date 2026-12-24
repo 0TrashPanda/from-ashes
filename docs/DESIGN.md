@@ -346,7 +346,7 @@ The mod's name does not have to be part of the lore. It means starting with noth
   | Light gray | Clay | Crafting grid | Oxeye daisy, azure bluet, white tulip; black or gray with white |
   | Gray | Charcoal and clay | Crafting grid | Black with white |
   | Black | Charcoal | Crafting grid | Bark with red ochre (tannin and iron, the old black ink); ink sac |
-  | Brown | Bark | Cooking pot | Iron-stained soil with charcoal (umber); cocoa beans |
+  | Brown | Bark, walnut hulls | Cooking pot | Iron-stained soil with charcoal (umber); cocoa beans |
   | Red | Red ochre | Crafting grid | Madder roots, poppy, red tulip, rose bush, beetroot |
   | Orange | Iron-stained soil | Crafting grid | Orange tulip; red with yellow |
   | Yellow | Leaf litter | Cooking pot | Weld, dandelion, wildflowers, sunflower |
@@ -375,11 +375,27 @@ The mod's name does not have to be part of the lore. It means starting with noth
   - *Acorns* fall from oak leaves you break in autumn. Boars love them as bait. They are too bitter to eat raw, but fine in a stew. Put one in the ground and it becomes an oak.
   - *Willow bark*, cut from willow shoots with a knife, all year. Its tea brings a fever down for half a day. You still have the infection, so clean the wound too.
   - *Woad* (blue), *weld* (yellow) and *madder* (red) give strong dyes in the cooking pot. Woad grows on cool plains and in meadows, weld on dry ground, both ripe in summer; madder grows in warm land, and its roots are ready in autumn. They also give seeds, to sow in opened ground: what is sown in spring is picked in the same year. The plants stay on the field. Where it is too cold or too hot they live but bear nothing, and an empty hand tells so.
-- **Fruit trees:** apple trees and hazels stand in small, rare groups in new land: apples on plains, in meadows and light forests, hazels, which are wide bushes, in cool forests and along rivers. All of the crown blossoms in spring, so you see one from afar. Then small green fruit hangs in some of the leaves, and it is ripe in autumn. Pick it with an empty hand: the tree stays, and what nobody picked falls in winter.
+- **Fruit trees:** nine kinds stand in small, rare groups in new land, in the open and in gaps of the forest. The crown blossoms, so you see one from afar. Then small green fruit hangs in some of the leaves, and later it is ripe. Pick it with an empty hand: the tree stays, and what nobody picked falls at the end of its season. Where they grow follows from the climate as well as from the biome.
+
+  | Tree | Where | Ripe | Looks like |
+  |---|---|---|---|
+  | Cherry | light forests, cool land | first half of summer | pink blossom, red pairs of fruit |
+  | Plum | plains and light forests | end of summer | small, white blossom before the others |
+  | Pear | plains, meadows, light forests | end of summer, autumn | tall and narrow |
+  | Apple | plains, meadows, light forests | autumn | round |
+  | Hazel | cool forests, along rivers | autumn | a wide bush |
+  | Walnut | warmer forests | autumn | the largest crown |
+  | Fig | savanna, warm plains, edge of the jungle | end of summer | low and wide |
+  | Olive | savanna, warm plains | end of autumn, winter | silver leaves, forked trunk, never bare |
+  | Date palm | hot land, close to water | autumn | hanging fronds, never bare |
+
   - *Planting:* sneak and use a fruit or nut on the ground. There are no pips and no saplings to carry. It takes about twelve warm days to grow into a tree, and the tree bears after its first blossom, so mostly in the next year.
   - Where the year is too cold or too hot, a tree lives but bears nothing.
-  - The wood is that of an oak. Oaks themselves no longer drop apples, they have acorns.
-  - Hazelnuts count with the grain, so they do not stop scurvy, and they keep for as long as you like.
+  - Dates grow from sand too; the others need earth.
+  - The wood is that of an oak, and of the vanilla cherry and jungle tree for cherries and palms. Oaks themselves no longer drop apples, they have acorns.
+  - Hazelnuts and walnuts count with the grain, so they do not stop scurvy, and they keep for as long as you like. Of the fruit, dates keep longest, then pears, then plums; cherries and figs are soon bad, but dry well.
+  - Walnuts come with their hulls, which dye brown in the cooking pot.
+  - Raw olives are too bitter to eat. With salt they become food that keeps 32 warm days. Four olives, a bowl and a hammer give a bowl of oil, which works wherever fat or wax does: in a lamp, or to make a waterskin. The lamp gives the bowl back.
 - **Boats:** no longer made of planks. Lay two logs of the same wood end to end on the ground, and hold use with an axe on top of them: five strokes, and the axe gets no deeper. Light the hollow with any fire tool or a torch. It burns for a quarter of a day and goes out by itself; rain puts it out earlier, but then it can be lit again and goes on where it was. Five more strokes scrape out the charred wood, and the boat is done. Breaking it halfway leaves only sticks. A raft needs no fire, because bamboo is hollow already: three blocks of bamboo and two ropes. A chest still fits in both; it holds less than a mine cart and goes only where there is water.
 - **Rope:** tie it to the top of a wall and use more rope on it to let it down as far as you like. Sneak and use it with an empty hand to pull it up again. It can be made of rough cord or of string.
 - **More tools:** a shard on the whetstone can now also become a spear head; the stone asks which. A spear takes two sticks, reaches further than anything else and hits harder the faster you run. Tools can be bound with cord, string or tendon: string lasts longer than cord, tendon longest. Bows are strung with tendon or string, and arrows tipped with a shard or flint. A knife makes a needle or an awl from bone. Fur is sewn with the needle, leather and waterskins need the awl. Logs are split into planks with an axe in the crafting grid. The tool wears and stays in the grid. An axe also strips the bark off a log, as in vanilla.

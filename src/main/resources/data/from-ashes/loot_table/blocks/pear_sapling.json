@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:pear"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/pear_sapling"
+}

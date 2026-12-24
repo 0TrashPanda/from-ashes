@@ -42,6 +42,7 @@ public class PlantScreenshots implements FabricClientGameTest {
 	private static final String SUMMER = "438000";
 	private static final String LATE_SUMMER = "534000";
 	private static final String AUTUMN = "726000";
+	private static final String LATE_AUTUMN = "820000";
 	private static final String WINTER = "1014000";
 	private static final int SOUTH = 5000;
 	private static final List<Find> FINDS = List.of(
@@ -49,7 +50,10 @@ public class PlantScreenshots implements FabricClientGameTest {
 		new Find(Plants.WILD_WHEAT, "wild_wheat", SUMMER), new Find(Plants.NETTLES, "nettles", SPRING), new Find(Plants.WILD_GARLIC, "wild_garlic", SPRING), new Find(Plants.YARROW, "yarrow", SUMMER),
 		new Find(Plants.WILD_ROSE, "wild_rose", AUTUMN),
 		new Find(Plants.WOAD, "woad", SUMMER), new Find(Plants.WELD, "weld", LATE_SUMMER), new Find(Plants.MADDER, "madder", AUTUMN, SOUTH),
-		new Find(Plants.APPLE.leaves(), "apple_trees", AUTUMN), new Find(Plants.HAZEL.leaves(), "hazel_trees", AUTUMN)
+		new Find(Plants.APPLE.leaves(), "apple_trees", AUTUMN), new Find(Plants.HAZEL.leaves(), "hazel_trees", AUTUMN),
+		new Find(Plants.PEAR.leaves(), "pear_trees", AUTUMN), new Find(Plants.CHERRY.leaves(), "cherry_trees", SUMMER), new Find(Plants.PLUM.leaves(), "plum_trees", LATE_SUMMER),
+		new Find(Plants.WALNUT.leaves(), "walnut_trees", AUTUMN), new Find(Plants.FIG.leaves(), "fig_trees", LATE_SUMMER, SOUTH), new Find(Plants.OLIVE.leaves(), "olive_trees", LATE_AUTUMN, SOUTH),
+		new Find(Plants.DATE.leaves(), "date_trees", AUTUMN, SOUTH)
 	);
 	/** Only these, by name, separated by commas. Everything when it is empty. */
 	private static final List<String> WANTED = Arrays.stream(Objects.requireNonNullElse(System.getenv("ASHES_PLANTS"), "").split(",")).filter(name -> !name.isBlank()).toList();
@@ -173,7 +177,7 @@ public class PlantScreenshots implements FabricClientGameTest {
 						tree.sapling().advanceTree(level, root, level.getBlockState(root), level.getRandom());
 					}
 
-					for (BlockPos pos : BlockPos.betweenClosed(root.offset(-4, 0, -4), root.offset(4, 14, 4))) {
+					for (BlockPos pos : BlockPos.betweenClosed(root.offset(-5, 0, -5), root.offset(5, 14, 5))) {
 						BlockState state = level.getBlockState(pos);
 						if (state.is(tree.leaves()) && state.getValue(YearlyPlant.STAGE) == Stage.RESTING && (stages.get(i) == Stage.BLOOM || tree.leaves().bears(state, pos))) {
 							level.setBlock(pos, state.setValue(YearlyPlant.STAGE, stages.get(i)), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
@@ -207,7 +211,8 @@ public class PlantScreenshots implements FabricClientGameTest {
 					Vec3 eyes = Vec3.atBottomCenterOf(stand).add(0.0, player.getEyeHeight(), 0.0);
 					Vec3 target = Vec3.atCenterOf(crown);
 					BlockHitResult hit = level.clip(new ClipContext(eyes, target, ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, player));
-					if (level.getBlockState(stand.below()).is(BlockTags.LEAVES) || level.getBrightness(LightLayer.SKY, stand) < light || !level.getBlockState(hit.getBlockPos()).is(leaves) || hit.getLocation().distanceTo(eyes) < 3.0) {
+					// Not from the bottom of a ravine.
+					if (crown.getY() - stand.getY() > 9 || level.getBlockState(stand.below()).is(BlockTags.LEAVES) || level.getBrightness(LightLayer.SKY, stand) < light || !level.getBlockState(hit.getBlockPos()).is(leaves) || hit.getLocation().distanceTo(eyes) < 3.0) {
 						continue;
 					}
 
@@ -255,6 +260,13 @@ public class PlantScreenshots implements FabricClientGameTest {
 			// Some of this ground was there before the clock was set.
 			found.forEach(pos -> level.getBlockState(pos).randomTick(level, pos, level.getRandom()));
 			if (find.isTree()) {
+				// A tree does not turn from bare to ripe by itself, because it would have missed its blossom.
+				found.forEach(top -> BlockPos.betweenClosed(top.below(12), top).forEach(pos -> {
+					BlockState state = level.getBlockState(pos);
+					if (state.is(plant)) {
+						level.setBlock(pos, ((YearlyPlant) plant).turned(state, level, level.getOverworldClockTime(), pos), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+					}
+				}));
 				this.standBefore(player, level, found, name);
 				return;
 			}
