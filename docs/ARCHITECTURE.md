@@ -82,6 +82,8 @@ Splitting is worth it once a second mod really exists. Until then one project is
 
 **A dye:** a plant that gives its colour in the cooking pot goes in the item tag `dye_stuffs/<colour>`; the tooltip follows by itself. Food always becomes stew, so leave that out. Something that is only ground up is an ordinary recipe.
 
+**Something to mend:** a recipe of type `from-ashes:mending` says which tool, which item, what goes into it, and which share of its life comes back.
+
 **An age:** a new module, or a few. Add them to `FromAshes` and to the table above.
 
 **A wild plant:** one line in `Plants`, and four files with its name: a biome tag for where it grows, a feature and a placed feature for how rare it is, and a loot table. List it in `spreads_in_spring` so that it comes back.

@@ -77,10 +77,14 @@ public final class ToolCraftingRecipe extends CustomRecipe {
 
 	@Override
 	public NonNullList<ItemStack> getRemainingItems(final CraftingInput input) {
-		NonNullList<ItemStack> left = super.getRemainingItems(input);
+		return wear(this.tool, input, super.getRemainingItems(input));
+	}
+
+	/** Puts the tool back in its slot, one use older. */
+	static NonNullList<ItemStack> wear(final Ingredient tool, final CraftingInput input, final NonNullList<ItemStack> left) {
 		for (int slot = 0; slot < input.size(); slot++) {
 			ItemStack used = input.getItem(slot);
-			if (this.tool.test(used) && used.has(DataComponents.MAX_DAMAGE)) {
+			if (tool.test(used) && used.has(DataComponents.MAX_DAMAGE)) {
 				ItemStack worn = used.copyWithCount(1);
 				worn.setDamageValue(worn.getDamageValue() + 1);
 				left.set(slot, worn.getDamageValue() >= worn.getMaxDamage() ? ItemStack.EMPTY : worn);

@@ -5,6 +5,7 @@ import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.Rock;
 import dev.trashpanda.fromashes.harvest.Harvesting;
+import dev.trashpanda.fromashes.hides.Hides;
 import dev.trashpanda.fromashes.material.Materials;
 import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.tools.ToolItems;
@@ -13,9 +14,11 @@ import dev.trashpanda.fromashes.vanilla.RemovedRecipe;
 import dev.trashpanda.fromashes.vanilla.VanillaChanges;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,6 +26,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
@@ -70,6 +74,41 @@ public class RecipeTests {
 			materials.getOrThrow(Materials.key("plant_fibre"))));
 		knife.setDamageValue(10);
 		helper.assertTrue(craft(helper, List.of(knife, knife.copy())).isEmpty(), "two knives were combined");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void clothesAreMended(final GameTestHelper helper) {
+		record Mend(Item clothes, Item stuff, float share) {
+		}
+
+		ItemStack needle = new ItemStack(ToolItems.BONE_NEEDLE);
+		ItemStack thread = new ItemStack(Harvesting.CORD);
+		for (Mend mend : List.of(new Mend(Hides.FUR_HAT, Hides.PELT, 1.0F), new Mend(Hides.FUR_COAT, Hides.PELT, 0.5F), new Mend(Hides.FUR_TROUSERS, Hides.PELT, 0.75F),
+			new Mend(Hides.FUR_BOOTS, Hides.PELT, 1.0F), new Mend(Items.LEATHER_HELMET, Items.LEATHER, 1.0F), new Mend(Items.LEATHER_CHESTPLATE, Items.LEATHER, 0.5F),
+			new Mend(Items.LEATHER_LEGGINGS, Items.LEATHER, 0.75F), new Mend(Items.LEATHER_BOOTS, Items.LEATHER, 1.0F))) {
+			ItemStack worn = new ItemStack(mend.clothes);
+			ItemStack stuff = new ItemStack(mend.stuff);
+			helper.assertTrue(craft(helper, List.of(needle, thread, stuff, worn)).isEmpty(), "there is nothing to mend on a new " + worn);
+			int life = worn.getMaxDamage();
+			worn.setDamageValue(life - 1);
+			worn.set(DataComponents.DYED_COLOR, new DyedItemColor(0x336699));
+			worn.set(DataComponents.CUSTOM_NAME, Component.literal("Old friend"));
+			List<ItemStack> parts = List.of(needle, thread, stuff, worn);
+			ItemStack mended = craft(helper, parts);
+			helper.assertTrue(mended.is(mend.clothes) && mended.getDamageValue() == Math.max(0, life - 1 - (int)Math.ceil(life * mend.share)), "mended to " + mended + mended.getDamageValue());
+			ItemStack compare = worn.copy();
+			compare.setDamageValue(mended.getDamageValue());
+			helper.assertTrue(ItemStack.matches(mended, compare), "something else changed about " + mended);
+			List<ItemStack> left = find(helper, grid(parts)).getRemainingItems(grid(parts)).stream().filter(stack -> !stack.isEmpty()).toList();
+			helper.assertTrue(left.size() == 1 && left.getFirst().is(ToolItems.BONE_NEEDLE) && left.getFirst().getDamageValue() == 1, "left are " + left);
+
+			Item other = mend.stuff == Items.LEATHER ? Hides.PELT : Items.LEATHER;
+			helper.assertTrue(craft(helper, List.of(needle, thread, new ItemStack(other), worn)).isEmpty(), "mended with " + other);
+			worn.setDamageValue(1);
+			helper.assertTrue(craft(helper, List.of(needle, thread, stuff, worn)).getDamageValue() == 0, "better than new");
+		}
+
 		helper.succeed();
 	}
 
