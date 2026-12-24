@@ -32,6 +32,8 @@ public final class AshesConfig {
 	public boolean monsters = false;
 	/** Kinds of structures that new terrain does without. Take one off the list to have it back. */
 	public List<String> structuresLeftOut = List.of("minecraft:villages", "minecraft:pillager_outposts", "minecraft:woodland_mansions", "minecraft:trial_chambers");
+	/** Biomes that new terrain does without, because nothing like them exists. Take one off the list to have it back. */
+	public List<String> biomesLeftOut = List.of("minecraft:sulfur_caves", "minecraft:lush_caves", "minecraft:deep_dark", "minecraft:pale_garden", "minecraft:ice_spikes", "minecraft:mushroom_fields");
 	/** Other structures and their chests hold nothing from later ages. */
 	public boolean emptyRuins = true;
 	public boolean wanderingTraders = false;
@@ -112,6 +114,7 @@ public final class AshesConfig {
 		this.thirstSpeed = Math.max(0.0, this.thirstSpeed);
 		this.healingSpeed = Math.max(0.0, this.healingSpeed);
 		this.structuresLeftOut = this.structuresLeftOut == null ? List.of() : this.structuresLeftOut;
+		this.biomesLeftOut = this.biomesLeftOut == null ? List.of() : this.biomesLeftOut;
 		this.startSeason = this.startSeason == null ? "spring" : this.startSeason;
 	}
 }

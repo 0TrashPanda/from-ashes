@@ -13,7 +13,9 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowyBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -31,14 +33,73 @@ public final class SnowAndIce {
 	/** Everything melts at the first chance from here on. */
 	private static final float MELTS_FAST = 12.0F;
 
+	/** Says which blocks snow falls through, although they are solid. */
+	private static Open open = (level, pos, state) -> false;
+
 	/** While a chunk is brought up to date, the whole day counts and not the hour. Only used on the server thread. */
 	private static boolean settling;
+
+	/** The block is given, because ground that is still being made cannot be asked for through the level. */
+	@FunctionalInterface
+	public interface Open {
+		boolean isOpen(Level level, BlockPos pos, BlockState state);
+	}
 
 	private SnowAndIce() {
 	}
 
 	static void register() {
 		SeasonEvents.RETURN.register((level, chunk, since) -> settle(level, chunk));
+	}
+
+	/** The trees tell which crowns are bare. */
+	public static void fallsThrough(final Open blocks) {
+		open = blocks;
+	}
+
+	/** Whether snow stays on top of a block. */
+	public static boolean staysOn(final LevelReader reader, final BlockPos pos) {
+		Level level = seasonal(reader);
+		return level == null || !open.isOpen(level, pos, reader.getBlockState(pos));
+	}
+
+	/** New ground, right after vanilla has laid its snow on top of everything. */
+	public static void snowUnderTrees(final WorldGenLevel level, final BlockPos corner) {
+		for (int x = 0; x < 16; x++) {
+			for (int z = 0; z < 16; z++) {
+				sift(level, corner.offset(x, 0, z), true);
+			}
+		}
+	}
+
+	/** Snow on a bare crown drops to the ground, and new snow falls there directly. */
+	private static void sift(final WorldGenLevel level, final BlockPos column, final boolean snowing) {
+		BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column);
+		if (staysOn(level, top.below())) {
+			return;
+		}
+
+		boolean covered = level.getBlockState(top).is(Blocks.SNOW);
+		if (covered) {
+			level.removeBlock(top, false);
+		}
+
+		BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+		if ((covered || snowing) && canLie(level, ground)) {
+			level.setBlock(ground, Blocks.SNOW.defaultBlockState(), Block.UPDATE_ALL);
+			BlockState below = level.getBlockState(ground.below());
+			if (below.hasProperty(SnowyBlock.SNOWY)) {
+				level.setBlock(ground.below(), below.setValue(SnowyBlock.SNOWY, true), Block.UPDATE_CLIENTS);
+			}
+		}
+	}
+
+	private static boolean canLie(final WorldGenLevel level, final BlockPos pos) {
+		BlockState there = level.getBlockState(pos);
+		return (there.isAir() || there.is(Blocks.LEAF_LITTER))
+			&& precipitation(level, pos, level.getBiome(pos).value().getPrecipitationAt(pos, level.getSeaLevel())) == Biome.Precipitation.SNOW
+			&& level.getBrightness(LightLayer.BLOCK, pos) < 10
+			&& Blocks.SNOW.defaultBlockState().canSurvive(level, pos);
 	}
 
 	/** Called for a random column of every chunk near a player, a few times per second. */
@@ -56,6 +117,10 @@ public final class SnowAndIce {
 
 		if (last != null && now - last >= MISSED) {
 			SeasonEvents.RETURN.invoker().catchUp(level, chunk, last);
+		}
+
+		if (seasonal(level) != null) {
+			sift(level, column, level.isRaining());
 		}
 
 		SeasonEvents.COLUMN.invoker().tick(level, column);
@@ -107,8 +172,11 @@ public final class SnowAndIce {
 				BlockPos below = top.below();
 				float celsius = Climate.outsideAllDay(level, top, level.getOverworldClockTime());
 				if (celsius > MELTS_ABOVE) {
-					if (level.getBlockState(top).is(Blocks.SNOW)) {
-						level.removeBlock(top, false);
+					BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, top);
+					for (BlockPos snow : new BlockPos[]{top, ground}) {
+						if (level.getBlockState(snow).is(Blocks.SNOW)) {
+							level.removeBlock(snow, false);
+						}
 					}
 
 					if (level.getBlockState(below).is(Blocks.ICE)) {
@@ -122,6 +190,8 @@ public final class SnowAndIce {
 					} else if (there.isAir() && biome.shouldSnow(level, top)) {
 						level.setBlockAndUpdate(top, Blocks.SNOW.defaultBlockState());
 					}
+
+					sift(level, top, true);
 				}
 			}
 		}

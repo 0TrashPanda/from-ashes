@@ -10,6 +10,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * How the leaves are doing. Not every tree turns on the same day. This is only what is seen: the leaf blocks stay where they are, bare or not.
@@ -65,6 +66,11 @@ public record Foliage(float turned, boolean bare) {
 		SeasonTime time = Seasons.now(level);
 		float moment = yearTime(time);
 		return AshesConfig.get().seasonalLeaves && yearAverage(pos.getZ()) < MILD && moment > TURNS + TURNING && moment < FALLS + SPREAD;
+	}
+
+	/** Leaf blocks that are only twigs at the moment. */
+	static boolean isBare(final Level level, final BlockPos pos, final BlockState state) {
+		return state.is(SHEDS) && at(Seasons.now(level), pos).bare();
 	}
 
 	/** 0 in summer, 1 in the dead of winter. For grass, which fades instead of falling. */

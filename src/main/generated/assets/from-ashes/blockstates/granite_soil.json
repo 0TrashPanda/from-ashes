@@ -1,21 +1,7 @@
 {
   "variants": {
-    "": [
-      {
-        "model": "from-ashes:block/granite_soil"
-      },
-      {
-        "model": "from-ashes:block/granite_soil",
-        "y": 90
-      },
-      {
-        "model": "from-ashes:block/granite_soil",
-        "y": 180
-      },
-      {
-        "model": "from-ashes:block/granite_soil",
-        "y": 270
-      }
-    ]
+    "": {
+      "model": "from-ashes:block/ground/granite_soil"
+    }
   }
 }

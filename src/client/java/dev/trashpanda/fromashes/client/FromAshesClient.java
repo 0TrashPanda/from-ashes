@@ -48,5 +48,6 @@ public class FromAshesClient implements ClientModInitializer {
 		ThirstClient.register();
 		FoodClient.register();
 		LeafSeasons.register();
+		GroundTextures.register();
 	}
 }

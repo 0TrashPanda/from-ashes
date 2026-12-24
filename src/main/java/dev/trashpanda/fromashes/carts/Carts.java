@@ -30,7 +30,7 @@ public final class Carts implements AshesModule {
 	public static final MenuType<CartMenu> MENU = Registry.register(BuiltInRegistries.MENU, Ashes.id("mine_cart"), new MenuType<>(CartMenu::new, FeatureFlags.VANILLA_SET));
 	public static final Item CART_ITEM = Ashes.item("mine_cart", MineCartItem::new, new Item.Properties().stacksTo(1));
 
-	/** Two beams of split wood on sleepers. Iron rails come much later. */
+	/** Two beams of split wood on sleepers. Carts are slow on them and do not roll far. Iron rails come much later. */
 	public static final RailBlock WOODEN_RAIL = Ashes.block("wooden_rail", RailBlock::new,
 		BlockBehaviour.Properties.of().noCollision().strength(0.3F).sound(BlockSoundSets.WOOD).pushReaction(PushReaction.PUSH));
 	public static final Item WOODEN_RAIL_ITEM = Ashes.item("wooden_rail", properties -> new RailItem(WOODEN_RAIL, properties), new Item.Properties().useBlockDescriptionPrefix());

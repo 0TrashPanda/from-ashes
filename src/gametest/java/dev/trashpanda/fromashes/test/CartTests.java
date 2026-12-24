@@ -125,9 +125,57 @@ public class CartTests {
 		});
 	}
 
-	/** Around a corner, up a step and to the end. */
-	@GameTest(maxTicks = 200)
-	public void aTrainStaysTogether(final GameTestHelper helper) {
+	@GameTest(maxTicks = 120)
+	public void woodSlowsACartDown(final GameTestHelper helper) {
+		for (int z = 0; z < 8; z++) {
+			rail(helper, new BlockPos(1, 1, z), RailShape.NORTH_SOUTH);
+			rail(helper, new BlockPos(4, 1, z), RailShape.NORTH_SOUTH);
+			helper.setBlock(new BlockPos(4, 1, z), Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.NORTH_SOUTH));
+		}
+
+		MineCart onWood = cart(helper, new BlockPos(1, 1, 0));
+		MineCart onIron = cart(helper, new BlockPos(4, 1, 0));
+		onWood.push(0.0, 0.0, 0.1);
+		onIron.push(0.0, 0.0, 0.1);
+		helper.runAfterDelay(100, () -> {
+			double wood = helper.relativeVec(onWood.position()).z - 0.5;
+			double iron = helper.relativeVec(onIron.position()).z - 0.5;
+			helper.assertTrue(wood > 1.5 && wood < 3.5, "on wood it rolled " + wood);
+			helper.assertTrue(iron > wood + 1.5, "on iron it rolled " + iron + ", on wood " + wood);
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 100)
+	public void aCartGoesDownhillOnWoodAtWalkingSpeed(final GameTestHelper helper) {
+		for (int z = 0; z < 5; z++) {
+			for (int y = 1; y < 5 - z; y++) {
+				helper.setBlock(new BlockPos(2, y, z), Blocks.STONE);
+			}
+
+			rail(helper, new BlockPos(2, 5 - z, z), z == 0 ? RailShape.NORTH_SOUTH : RailShape.ASCENDING_NORTH);
+		}
+
+		for (int z = 5; z < 8; z++) {
+			rail(helper, new BlockPos(2, 1, z), RailShape.NORTH_SOUTH);
+		}
+
+		MineCart cart = cart(helper, new BlockPos(2, 4, 1));
+		double[] fastest = {0.0};
+		Vec3[] last = {cart.position()};
+		helper.onEachTick(() -> {
+			fastest[0] = Math.max(fastest[0], cart.position().subtract(last[0]).horizontalDistance());
+			last[0] = cart.position();
+		});
+		helper.runAfterDelay(90, () -> {
+			helper.assertTrue(helper.relativeVec(cart.position()).z > 5.0, "it stayed at " + helper.relativeVec(cart.position()));
+			helper.assertTrue(fastest[0] > 0.1 && fastest[0] < 0.21, "it went " + fastest[0]);
+			helper.succeed();
+		});
+	}
+
+	/** Around a corner, up a step and to a wall. */
+	private static List<MineCart> threeCartsBeforeASlope(final GameTestHelper helper) {
 		for (int z = 0; z < 6; z++) {
 			rail(helper, new BlockPos(1, 1, z), RailShape.NORTH_SOUTH);
 		}
@@ -147,10 +195,14 @@ public class CartTests {
 		tie(helper, player, carts.get(0));
 		tie(helper, player, carts.get(1));
 		helper.assertTrue(carts.get(1).roped() == 2 && player.getMainHandItem().getCount() == 3, "not tied: " + carts.get(1).roped());
+		return carts;
+	}
+
+	@GameTest(maxTicks = 200)
+	public void aTrainStaysTogether(final GameTestHelper helper) {
+		List<MineCart> carts = threeCartsBeforeASlope(helper);
 		helper.onEachTick(() -> {
-			if (helper.relativeVec(carts.get(0).position()).x < 5.0) {
-				carts.get(2).push(0.0, 0.0, 0.02);
-			}
+			carts.get(2).push(0.0, 0.0, 0.02);
 
 			for (int i = 1; i < 3; i++) {
 				double gap = carts.get(i).distanceTo(carts.get(i - 1));
@@ -167,6 +219,29 @@ public class CartTests {
 			helper.assertTrue(first.x > 5.0 && first.y > 2.0, "the first got to " + first);
 			double gap = carts.get(0).distanceTo(carts.get(1));
 			helper.assertTrue(gap > 1.35 && gap < 1.75, "the rope is " + gap);
+			helper.succeed();
+		});
+	}
+
+	/** On wood a train does not stay on a slope by itself, and it has to come down on the rails. */
+	@GameTest(maxTicks = 220)
+	public void aTrainRollsBackDownASlope(final GameTestHelper helper) {
+		List<MineCart> carts = threeCartsBeforeASlope(helper);
+		boolean[] up = {false};
+		helper.onEachTick(() -> {
+			double first = helper.relativeVec(carts.get(0).position()).x;
+			up[0] |= first > 5.0;
+			if (!up[0]) {
+				carts.get(2).push(0.0, 0.0, 0.02);
+			}
+
+			for (MineCart cart : carts) {
+				helper.assertTrue(BaseRailBlock.isRail(helper.getLevel(), cart.getCurrentBlockPosOrRailBelow()), "off the rails at " + helper.relativeVec(cart.position()));
+			}
+		});
+		helper.runAfterDelay(200, () -> {
+			double first = helper.relativeVec(carts.get(0).position()).x;
+			helper.assertTrue(up[0] && first < 4.5, "up: " + up[0] + ", now at " + first);
 			helper.succeed();
 		});
 	}

@@ -1,20 +1,7 @@
 {
   "variants": {
-    "": [
-      {
-        "model": "from-ashes:block/granite"
-      },
-      {
-        "model": "from-ashes:block/granite_mirrored"
-      },
-      {
-        "model": "from-ashes:block/granite",
-        "y": 180
-      },
-      {
-        "model": "from-ashes:block/granite_mirrored",
-        "y": 180
-      }
-    ]
+    "": {
+      "model": "from-ashes:block/ground/granite"
+    }
   }
 }

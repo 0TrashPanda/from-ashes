@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes;
 
 import dev.trashpanda.fromashes.animals.Animals;
 import dev.trashpanda.fromashes.baskets.Baskets;
+import dev.trashpanda.fromashes.biomes.BiomeChanges;
 import dev.trashpanda.fromashes.butchering.Butchering;
 import dev.trashpanda.fromashes.carts.Carts;
 import dev.trashpanda.fromashes.charcoal.Charcoal;
@@ -44,6 +45,7 @@ public class FromAshes implements ModInitializer {
 	private static final List<AshesModule> MODULES = List.of(
 		new Materials(),
 		new GeologyBlocks(),
+		new BiomeChanges(),
 		new ToolItems(),
 		new Knapping(),
 		new Whetstones(),

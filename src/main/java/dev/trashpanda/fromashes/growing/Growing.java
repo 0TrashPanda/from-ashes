@@ -5,6 +5,7 @@ import dev.trashpanda.fromashes.climate.Drying;
 import dev.trashpanda.fromashes.climate.Season;
 import dev.trashpanda.fromashes.climate.SeasonEvents;
 import dev.trashpanda.fromashes.climate.Seasons;
+import dev.trashpanda.fromashes.climate.SnowAndIce;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.core.AshesModule;
@@ -51,6 +52,7 @@ public final class Growing implements AshesModule {
 
 	@Override
 	public void initialize() {
+		SnowAndIce.fallsThrough(Foliage::isBare);
 		SeasonEvents.RETURN.register(CatchUp::grow);
 		SeasonEvents.COLUMN.register(WildPlants::tick);
 		UseBlockCallback.EVENT.register(Growing::look);

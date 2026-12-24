@@ -1,20 +1,7 @@
 {
   "variants": {
-    "": [
-      {
-        "model": "from-ashes:block/basalt"
-      },
-      {
-        "model": "from-ashes:block/basalt_mirrored"
-      },
-      {
-        "model": "from-ashes:block/basalt",
-        "y": 180
-      },
-      {
-        "model": "from-ashes:block/basalt_mirrored",
-        "y": 180
-      }
-    ]
+    "": {
+      "model": "from-ashes:block/ground/basalt"
+    }
   }
 }

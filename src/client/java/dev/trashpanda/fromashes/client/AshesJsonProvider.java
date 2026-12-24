@@ -62,22 +62,20 @@ public class AshesJsonProvider implements DataProvider {
 		for (Rock rock : Rock.values()) {
 			String block = name(GeologyBlocks.rock(rock));
 			this.item(block, block);
-			this.asset("blockstates/" + block, "{'variants':{'':[%s]}}", this.mirrored(block));
+			this.asset("blockstates/" + block, "{'variants':{'':%s}}", this.ground(block));
 		}
 
 		for (Mineral mineral : Mineral.values()) {
 			String block = name(GeologyBlocks.rock(mineral));
 			this.item(block, block + "_3");
 			this.asset("blockstates/" + block, "{'variants':{%s}}", MineralRockBlock.AMOUNT.getPossibleValues().stream()
-				.map(amount -> "'amount=" + amount + "':[" + this.mirrored(block + "_" + amount) + "," + this.mirrored(block + "_" + amount + "b") + "]")
+				.map(amount -> "'amount=" + amount + "':" + this.ground(block + "_" + amount))
 				.collect(Collectors.joining(",")));
 		}
 
 		soils.forEach(block -> {
-			this.cube(block);
 			this.item(block, block);
-			this.asset("blockstates/" + block, "{'variants':{'':[{'model':'from-ashes:block/%1$s'},{'model':'from-ashes:block/%1$s','y':90},"
-				+ "{'model':'from-ashes:block/%1$s','y':180},{'model':'from-ashes:block/%1$s','y':270}]}}", block);
+			this.asset("blockstates/" + block, "{'variants':{'':%s}}", this.ground(block));
 		});
 		soils.forEach(soil -> this.dropsItself(soil, soil));
 		GeologyBlocks.looseRocks().forEach(this::looseRock);
@@ -93,12 +91,11 @@ public class AshesJsonProvider implements DataProvider {
 			.toArray(CompletableFuture[]::new));
 	}
 
-	/** Mirrored at random, so a cliff does not repeat. Not rotated: beds have to stay level. */
-	private String mirrored(final String texture) {
+	/** The block shows a part of a large picture, see GroundTextures. As an item, and in the bits that fly off, it has a texture of its own. */
+	private String ground(final String texture) {
 		this.cube(texture);
-		this.asset("models/block/" + texture + "_mirrored", "{'parent':'minecraft:block/cube_mirrored_all','textures':{'all':'from-ashes:block/%s'}}", texture);
-		return ("{'model':'from-ashes:block/%1$s'},{'model':'from-ashes:block/%1$s_mirrored'},"
-			+ "{'model':'from-ashes:block/%1$s','y':180},{'model':'from-ashes:block/%1$s_mirrored','y':180}").formatted(texture);
+		this.asset("models/block/ground/" + texture, "{'parent':'minecraft:block/cube_all','textures':{'all':'from-ashes:block/ground/%1$s','particle':'from-ashes:block/%1$s'}}", texture);
+		return "{'model':'from-ashes:block/ground/" + texture + "'}";
 	}
 
 	private void cube(final String texture) {

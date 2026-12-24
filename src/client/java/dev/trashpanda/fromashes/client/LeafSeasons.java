@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.model.loading.v1.SimpleUnbakedExtraModel;
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorResolverRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -51,6 +52,9 @@ public final class LeafSeasons {
 	private static final int CHERRY_AUTUMN = 0xFFDCA36A;
 	private static final int FADED_GRASS = 0xFFA3966A;
 	private static final int WHITE = 0xFFFFFFFF;
+
+	/** The leaf colour of a biome without the autumn. Vines are never bare, so on them the gold would stay until spring. */
+	private static final ColorResolver EVERGREEN = (biome, x, z) -> biome.getFoliageColor();
 
 	private static final Map<Block, ExtraModelKey<BlockStateModel>> BARE = new HashMap<>();
 	private static final ExtraModelKey<BlockStateModel> GREEN_POPLAR = ExtraModelKey.create();
@@ -122,6 +126,20 @@ public final class LeafSeasons {
 	}
 
 	private static void registerColors() {
+		ColorResolverRegistry.register(EVERGREEN);
+		BlockColorRegistry.register(List.of(new BlockTintSource() {
+			@Override
+			public int color(final BlockState state) {
+				return 0xFF48B518;
+			}
+
+			@Override
+			public int colorInWorld(final BlockState state, final BlockAndTintGetter level, final BlockPos pos) {
+				SeasonTime time = shown;
+				int color = ARGB.opaque(level.getBlockTint(pos, EVERGREEN));
+				return time == null ? color : ARGB.srgbLerp(0.75F * Foliage.withered(time, pos.getZ()), color, FADED_GRASS);
+			}
+		}), Blocks.VINE);
 		BlockColorRegistry.register(List.of(leaves(BIRCH_SUMMER, BIRCH_AUTUMN)), Blocks.BIRCH_LEAVES);
 		BlockColorRegistry.register(List.of(leaves(WHITE, CHERRY_AUTUMN)), Blocks.CHERRY_LEAVES);
 		BlockColorRegistry.register(List.of(new BlockTintSource() {

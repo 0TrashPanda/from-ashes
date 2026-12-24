@@ -67,6 +67,17 @@ public class GrowingScreenshots implements FabricClientGameTest {
 			world.getConnection().waitForChunksRender();
 			context.takeScreenshot(TestScreenshotOptions.of("year_winter_clear").disableCounterPrefix().withSize(1920, 1080));
 
+			// Vines on trees that are still bare in early spring, and on some that are not.
+			server.runCommand("time set 1158000");
+			server.runCommand("execute as @a at @s run tp @s 0 224 -10 0 5");
+			context.waitTicks(20);
+			server.runCommand("fill -12 224 0 12 228 0 oak_leaves[persistent=true]");
+			server.runCommand("fill -12 224 -1 12 228 -1 vine[south=true]");
+			context.waitTicks(200);
+			world.getConnection().waitForChunksRender();
+			context.takeScreenshot(TestScreenshotOptions.of("vines_in_spring").disableCounterPrefix().withSize(1280, 720));
+			server.runCommand("fill -12 224 -1 12 228 0 air");
+
 			// A bed of frozen crops between living ones.
 			server.runCommand("time set 1014000");
 			server.runCommand("weather clear");

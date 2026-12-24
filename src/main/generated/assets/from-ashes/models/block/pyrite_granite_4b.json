@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "from-ashes:block/pyrite_granite_4b"
-  }
-}

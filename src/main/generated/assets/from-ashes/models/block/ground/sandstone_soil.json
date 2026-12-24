@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "from-ashes:block/ground/sandstone_soil",
+    "particle": "from-ashes:block/sandstone_soil"
+  }
+}

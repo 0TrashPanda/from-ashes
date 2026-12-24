@@ -218,16 +218,13 @@ AMOUNTS = (12, 38, 92, 158)
 SPREAD = {"flint": (1.7, 1.0), "hematite": (4.0, 0.9), "native_copper": (1.0, 1.0), "malachite": (1.2, 1.2), "pyrite": (1.3, 1.1)}
 
 
-def with_mineral(name, host, amount, variant):
-    """The rock with its flecks thinned out, or grown together, until they cover the wanted number of pixels.
-
-    A large face shows many blocks at once, so there are two variants to mix.
-    """
+def with_mineral(name, host, amount):
+    """The rock with its flecks thinned out, or grown together, until they cover the wanted number of pixels. For items and bits:
+    the block itself is drawn by ground_textures.py."""
     image = rock(host)
     colors = ROCKS[host]
-    shift_x, shift_y = (9, 5) if variant else (0, 0)
-    flecks = {((x + shift_x) % 16, (y + shift_y) % 16): char for y, row in enumerate(FLECKS[name].split()) for x, char in enumerate(row) if char != "."}
-    rng = random.Random(zlib.crc32((name + "b" * variant).encode()))
+    flecks = {(x, y): char for y, row in enumerate(FLECKS[name].split()) for x, char in enumerate(row) if char != "."}
+    rng = random.Random(zlib.crc32(name.encode()))
     clumps, fine = noise(rng, 4, 2), noise(rng, 2, 1)
     wide, tall = SPREAD[name]
 
@@ -2255,8 +2252,7 @@ def main():
         save(rock(name), f"block/{name}")
     for name, host in {"flint": "limestone", "hematite": "sandstone", "native_copper": "basalt", "malachite": "basalt", "pyrite": "granite"}.items():
         for i, amount in enumerate(AMOUNTS):
-            save(with_mineral(name, host, amount, 0), f"block/{name}_{host}_{i + 1}")
-            save(with_mineral(name, host, amount, 1), f"block/{name}_{host}_{i + 1}b")
+            save(with_mineral(name, host, amount), f"block/{name}_{host}_{i + 1}")
     for name, host in {"hematite": "sandstone", "native_copper": "basalt", "malachite": "basalt", "pyrite": "granite"}.items():
         save(crushed(name, host), f"item/crushed_{name}")
     save(grit(), "item/grit")

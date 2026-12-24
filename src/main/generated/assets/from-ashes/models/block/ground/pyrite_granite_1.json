@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "from-ashes:block/ground/pyrite_granite_1",
+    "particle": "from-ashes:block/pyrite_granite_1"
+  }
+}

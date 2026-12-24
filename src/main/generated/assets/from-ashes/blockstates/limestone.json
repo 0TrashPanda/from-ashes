@@ -1,20 +1,7 @@
 {
   "variants": {
-    "": [
-      {
-        "model": "from-ashes:block/limestone"
-      },
-      {
-        "model": "from-ashes:block/limestone_mirrored"
-      },
-      {
-        "model": "from-ashes:block/limestone",
-        "y": 180
-      },
-      {
-        "model": "from-ashes:block/limestone_mirrored",
-        "y": 180
-      }
-    ]
+    "": {
+      "model": "from-ashes:block/ground/limestone"
+    }
   }
 }

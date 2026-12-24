@@ -1,20 +1,7 @@
 {
   "variants": {
-    "": [
-      {
-        "model": "from-ashes:block/sandstone"
-      },
-      {
-        "model": "from-ashes:block/sandstone_mirrored"
-      },
-      {
-        "model": "from-ashes:block/sandstone",
-        "y": 180
-      },
-      {
-        "model": "from-ashes:block/sandstone_mirrored",
-        "y": 180
-      }
-    ]
+    "": {
+      "model": "from-ashes:block/ground/sandstone"
+    }
   }
 }

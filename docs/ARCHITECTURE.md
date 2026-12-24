@@ -11,6 +11,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `core` | Registering things, config, creative tab | nothing |
 | `material` | What things are made of: hardness, toughness, sharpness, colour | core |
 | `geology` | Rocks, soils, minerals and world generation | core, material |
+| `biomes` | Which vanilla biomes exist, and what takes the place of the others | core |
 | `tools` | Tools made of a head, a handle and a binding | core, material |
 | `knapping` | Striking shards off rocks | core, material, geology, tools |
 | `whetstone` | Grinding things into shape, and metal tools sharp again | core, material, tools |
@@ -41,7 +42,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `growing` | When plants grow, freeze, spread and shed their leaves | core, climate |
 | `vanilla` | Vanilla things that are removed or changed | core |
 | `debug` | `/fromashes here` and `/fromashes survey` | core, geology, climate, warmth, thirst |
-| `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, butchering, climate, corpse, fire, geology, growing, ruins, whetstone, wounds |
+| `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, ruins, whetstone, wounds |
 
 `ModuleBoundariesTest` fails when a module uses one it should not. Change the table and the test together, and on purpose.
 
@@ -66,7 +67,7 @@ Splitting is worth it once a second mod really exists. Until then one project is
 1. Add it to `Rock`, and to `Geology.Column.rock` so it has a place in the world.
 2. Give it a hardness in `GeologyBlocks`.
 3. Add its material and names.
-4. Add palettes to `art/generate_textures.py` and run it.
+4. Add palettes to `art/generate_textures.py` and a look to `art/ground_textures.py`, and run both.
 5. Run `./gradlew runDatagen`, which writes the models, drops and tags.
 
 **A mineral:** the same, with `Mineral` and its host rock. In `Geology`, give it a field that decides where its bodies are. The textures need a pattern of flecks, and the script grows it into four amounts.
@@ -77,7 +78,7 @@ Splitting is worth it once a second mod really exists. Until then one project is
 
 ## Textures
 
-`art/generate_textures.py` draws the mod's textures and `art/vanilla_textures.py` redraws vanilla ones that clash. Both explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
+`art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), and `art/vanilla_textures.py` redraws vanilla ones that clash. Both explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
 
 ## Checks
 

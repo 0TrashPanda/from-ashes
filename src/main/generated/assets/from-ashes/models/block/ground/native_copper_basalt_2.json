@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "from-ashes:block/ground/native_copper_basalt_2",
+    "particle": "from-ashes:block/native_copper_basalt_2"
+  }
+}

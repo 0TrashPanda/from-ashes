@@ -58,7 +58,10 @@ public final class MineCart extends AbstractMinecartContainer {
 	/** What a player adds per tick to a single empty cart. A slope takes 0.0078, so two full carts go uphill only with help. */
 	private static final double STRENGTH = 0.035;
 	private static final double LOAD_WEIGHS = 2.0;
+	/** The part of its speed a cart keeps each tick, and how fast it can go. Wood rubs, so a cart stops a few blocks after the last push. */
 	private static final double ROLLS = 0.985;
+	private static final double ROLLS_ON_WOOD = 0.96;
+	private static final double FASTEST_ON_WOOD = 0.2;
 	private static final int LOST_AFTER = 200;
 
 	private NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
@@ -122,7 +125,11 @@ public final class MineCart extends AbstractMinecartContainer {
 		this.checkBelowWorld();
 	}
 
-	void pulledTo(final Vec3 target) {
+	void pulledTo(final Vec3 onTrail) {
+		// Where a slope ends, the straight line between two points of the trail runs just below the rail.
+		BlockPos block = BlockPos.containing(onTrail);
+		boolean below = !BaseRailBlock.isRail(this.level(), block) && !BaseRailBlock.isRail(this.level(), block.below()) && BaseRailBlock.isRail(this.level(), block.above());
+		Vec3 target = below ? new Vec3(onTrail.x, block.getY() + 1.0625, onTrail.z) : onTrail;
 		Vec3 moved = target.subtract(this.position());
 		this.setOnRails(BaseRailBlock.isRail(this.level(), this.getCurrentBlockPosOrRailBelow()));
 		this.setPos(target);
@@ -207,8 +214,25 @@ public final class MineCart extends AbstractMinecartContainer {
 
 	@Override
 	protected Vec3 applyNaturalSlowdown(final Vec3 movement) {
-		double keep = this.isInWater() ? ROLLS * 0.95 : ROLLS;
+		boolean wood = this.isOnWood();
+		double keep = (wood ? ROLLS_ON_WOOD : ROLLS) * (this.isInWater() ? 0.95 : 1.0);
+		double speed = movement.horizontalDistance() * keep;
+		// What a slope adds beyond the top speed is lost, or it would come back as a long run at the bottom.
+		if (wood && speed > FASTEST_ON_WOOD) {
+			keep *= FASTEST_ON_WOOD / speed;
+		}
+
 		return movement.multiply(keep, 0.0, keep);
+	}
+
+	@Override
+	protected double getMaxSpeed(final ServerLevel level) {
+		double fastest = super.getMaxSpeed(level);
+		return this.isOnWood() ? Math.min(FASTEST_ON_WOOD, fastest) : fastest;
+	}
+
+	private boolean isOnWood() {
+		return this.level().getBlockState(this.getCurrentBlockPosOrRailBelow()).is(Carts.WOODEN_RAIL);
 	}
 
 	/** Whoever walks against a cart pushes it at walking speed. Standing next to it does nothing. */

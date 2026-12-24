@@ -17,6 +17,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmlandBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -189,6 +190,28 @@ public class GrowingTests {
 		helper.assertBlockPresent(Blocks.SNOW, PLACE);
 		SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(PLACE.east(2))), level.getOverworldClockTime() - 48_000L);
 		helper.assertBlockPresent(Blocks.ICE, PLACE.east(2).below());
+		helper.succeed();
+	}
+
+	@GameTest(environment = WINTER, skyAccess = true)
+	public void snowFallsThroughBareTrees(final GameTestHelper helper) {
+		helper.setBiome(Biomes.PLAINS);
+		BlockPos spruce = PLACE.east(2);
+		for (BlockPos pos : new BlockPos[]{PLACE, spruce}) {
+			helper.setBlock(pos.below(), Blocks.STONE);
+		}
+
+		helper.setBlock(PLACE.above(2), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+		helper.setBlock(PLACE.above(3), Blocks.SNOW);
+		helper.setBlock(spruce.above(2), Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+		ServerLevel level = helper.getLevel();
+		for (BlockPos pos : new BlockPos[]{PLACE, spruce}) {
+			SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(pos)), level.getOverworldClockTime() - 48_000L);
+		}
+
+		helper.assertBlockPresent(Blocks.AIR, PLACE.above(3));
+		helper.assertBlockPresent(Blocks.SNOW, PLACE);
+		helper.assertBlockPresent(Blocks.SNOW, spruce.above(3));
 		helper.succeed();
 	}
 
