@@ -25,7 +25,7 @@ In building order. Each step has to work and be tested before the next one start
 ## C. Crafts
 
 - [x] 13. **Pottery:** shaping clay, drying, pit firing; pots, jugs and bowls
-- [x] 14. **Cooking:** stews, boiling water, salt from sea water
+- [x] 14. **Cooking:** stews, boiling water, salt from sea water; bread from ground grain
 - [x] 15. **Preserving:** drying rack and smoking
 - [x] 16. **Baskets:** willow and reed baskets, storage that fits the age
 - [x] 17. **Flax:** growing, retting, drying, combing, spinning; rope and linen

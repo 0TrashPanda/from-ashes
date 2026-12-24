@@ -173,7 +173,7 @@ public class AshesJsonProvider implements DataProvider {
 			} else if (object.has("ingredient")) {
 				collect(object.get("ingredient"), found);
 			} else {
-				object.entrySet().forEach(entry -> collect(entry.getValue(), found));
+				object.entrySet().stream().filter(entry -> !entry.getKey().equals("fabric:type")).forEach(entry -> collect(entry.getValue(), found));
 			}
 		} else {
 			found.add(element.getAsString());

@@ -33,7 +33,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `traps` | Snares, covered pits, stakes, and bait | core |
 | `hides` | Scraping and drying hides, pelts, leather, fur clothes and the pelt bed | core, climate, butchering |
 | `pottery` | Building, drying and firing clay pots; jars | core, climate, thirst |
-| `cooking` | The cooking pot: stews, boiled water, salt | core, thirst, food, pottery |
+| `cooking` | The cooking pot: stews, boiled water, salt; flour, dough and bread | core, thirst, food, pottery, refining |
 | `preserving` | The drying rack, smoking and salting | core, climate, thirst, food |
 | `baskets` | Willow, baskets, the gathering basket and fish traps | core, climate, food |
 | `flax` | Growing flax, soaking, combing and spinning it; rope and linen | core, climate, harvest, preserving |

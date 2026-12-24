@@ -45,7 +45,7 @@ class ModuleBoundariesTest {
 		Map.entry("traps", Set.of("core")),
 		Map.entry("hides", Set.of("core", "climate", "butchering")),
 		Map.entry("pottery", Set.of("core", "climate", "thirst")),
-		Map.entry("cooking", Set.of("core", "thirst", "food", "pottery")),
+		Map.entry("cooking", Set.of("core", "thirst", "food", "pottery", "refining")),
 		Map.entry("preserving", Set.of("core", "climate", "thirst", "food")),
 		Map.entry("baskets", Set.of("core", "climate", "food")),
 		Map.entry("flax", Set.of("core", "climate", "harvest", "preserving")),

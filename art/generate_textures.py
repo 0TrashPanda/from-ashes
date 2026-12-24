@@ -937,6 +937,21 @@ def rotten_food():
     return image
 
 
+DOUGH = palette("8a6f49 a98d62 c6ab7d d9c296 e8d7b1 f4e9cc")
+
+
+def dough():
+    """A ball that has been pressed flat, with the dents of a hand in it."""
+    image = carve(DOUGH, [
+        (3, [(1, 10), (3, 6), (7, 4), (11, 5), (14, 8), (14, 12), (10, 13), (4, 13)]),
+        (4, [(3, 9), (5, 6), (8, 5), (11, 6), (9, 9), (5, 10)]),
+        (2, [(8, 11), (13, 9), (13, 11), (10, 12), (6, 12)]),
+    ], 0.15, "dough")
+    for x, y in ((6, 7), (7, 8), (10, 8), (9, 7)):
+        image.putpixel((x, y), DOUGH[2])
+    return image
+
+
 # What is in a bowl, from dark to light: boiled, river, pond, sea, and snow piled up.
 IN_BOWL = {
     "clean": palette("3a6f9c 4c86b4 6fa5cc a9cfe6"),
@@ -2484,6 +2499,8 @@ def main():
     save(lamp_wick(True), "block/lamp_wick_lit")
     save(layered("lamp fat", FAT, (12, 30, 38, 20), ((4, 4, 0.6), (2, 2, 0.4))), "block/lamp_fat")
     save(rotten_food(), "item/rotten_food")
+    save(dough(), "item/dough")
+    save(from_letters(dict(zip("abcde", palette("a8967a c9b999 ddd0b3 ebe1c9 f7f1e2"))), SALT), "item/flour")
     for kind in (kind for kind in IN_BOWL if kind not in ("tea", "honey")):
         save(water_bowl(kind), f"item/water_bowl_{kind}")
     for name, text in FIRE_TOOLS.items():

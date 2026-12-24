@@ -217,6 +217,8 @@
   "message.from-ashes.pottery.burning": "Firing: %s%%",
   "block.from-ashes.cooking_pot": "Cooking Pot",
   "item.from-ashes.salt": "Salt",
+  "item.from-ashes.flour": "Flour",
+  "item.from-ashes.dough": "Dough",
   "item.from-ashes.stew.meat": "Meat Stew",
   "item.from-ashes.stew.vegetable": "Vegetable Stew",
   "item.from-ashes.stew.hearty": "Hearty Stew",

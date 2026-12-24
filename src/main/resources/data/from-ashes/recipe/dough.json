@@ -1,0 +1,38 @@
+{
+  "type": "from-ashes:mixing",
+  "category": "misc",
+  "ingredients": [
+    {
+      "fabric:type": "fabric:any",
+      "ingredients": [
+        {
+          "fabric:type": "fabric:components",
+          "base": "from-ashes:water_bowl",
+          "components": {
+            "from-ashes:water": "clean"
+          }
+        },
+        {
+          "fabric:type": "fabric:components",
+          "base": "from-ashes:water_bowl",
+          "components": {
+            "from-ashes:water": "fresh"
+          }
+        },
+        {
+          "fabric:type": "fabric:components",
+          "base": "from-ashes:water_bowl",
+          "components": {
+            "from-ashes:water": "still"
+          }
+        }
+      ]
+    },
+    "from-ashes:flour",
+    "from-ashes:flour",
+    "from-ashes:flour"
+  ],
+  "result": {
+    "id": "from-ashes:dough"
+  }
+}
