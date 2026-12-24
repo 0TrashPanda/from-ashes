@@ -1627,6 +1627,65 @@ GATHERING_BASKET = """
         ....00000000...."""
 
 
+# The wild forms of crops. Leaves from dark to light, then what tells them apart: a flower or a red stalk.
+WILD_PLANTS = {
+    # Fine leaves below, flat white flower heads on thin stalks.
+    "wild_carrots": ("2f4a24 40612c 56793a 739550", "b9bfae dfe3d6 f7f8f1", """
+        ................
+        ....yzzy........
+        ..xzzyzzzx......
+        ...xyxyyx..xzy..
+        .....c....yzyzzx
+        .....b.....xyyx.
+        .xzy.b......c...
+        xzyzy.b.....b...
+        .xyx..b....b....
+        ..c...b....b.c..
+        ..b.c.b.d.b.c...
+        .d.b.cb..cb..d..
+        ..c.bdbc.bc.c...
+        d..cb.bbcb.b.cd.
+        .bca.b.abab.ab..
+        ..ab.ababa.aba.."""),
+    # A low bush of broad leaves, with purple flowers around a yellow heart.
+    "wild_potatoes": ("263d22 36552b 4a7038 658c4a", "6f5596 9a80c0 e2bd4a", """
+        ................
+        ................
+        ......y.........
+        .....yzy...y....
+        ..y...x...yzy...
+        .yzy..b....x....
+        ..x.ccb.cc.b.cc.
+        ..bcddcbddcbcddc
+        .ccbcccbcbcabccb
+        cddcbabcddcbcbb.
+        bcdcbccbcdcbddc.
+        .bbacddcabacdcb.
+        .ccbcdcbccbabb..
+        cddcabbacddcbcc.
+        bccbaabbbccbacdb
+        .bba.ab.abba.bb."""),
+    # Shiny leaves on red stalks, and a thin spike of green flowers.
+    "wild_beetroot": ("274426 365d2e 4b7a3a 6a9a4e", "5d1f33 862f48 a94a5f", """
+        ................
+        .......c........
+        ......dc........
+        .......yd.......
+        ......cy........
+        .......yc....cc.
+        ..cc..dy....cddb
+        .cddc..yc..cdycb
+        .cdycb.y..bdycb.
+        .bcdyc.yc.cdyb..
+        ..bcyb.y.bcyb...
+        .cc.yb.yb.yb.cc.
+        cddycbyyb.ybcddc
+        bcddyybycyyydycb
+        .bbbcyyyyyyccbb.
+        ....bbxyxyxbb..."""),
+}
+
+
 FLAX_GREEN = palette("35491f 47602a 5d7a36 769346 90aa5c")
 FLAX_RIPE = palette("5e4a1f 7f672c a0843d bb9f53 d2ba70")
 FLAX_RETTED = palette("3d3a2c 565240 706b54 8b866b a5a085")
@@ -2460,6 +2519,8 @@ def main():
         save(willow(age), f"block/willow_{age}")
     save(from_letters(dict(zip("abc", WILLOW_BARK[:1] + WILLOW_BARK[2:])) | dict(zip("lm", WILLOW_LEAF[2:4])) | dict(zip("vw", PLANT[1:5:2])), BUNCH), "item/willow_shoots")
     save(from_letters(dict(zip("012345", WICKER)), GATHERING_BASKET), "item/gathering_basket")
+    for name, (leaves, signs, text) in WILD_PLANTS.items():
+        save(from_letters(dict(zip("abcd", palette(leaves))) | dict(zip("xyz", palette(signs))), text), f"block/{name}")
     for stage in FLAX_STAGES:
         save(flax_plant(stage), f"block/flax_{stage}")
     ties = {"p": PLANT[1], "q": PLANT[3]}
