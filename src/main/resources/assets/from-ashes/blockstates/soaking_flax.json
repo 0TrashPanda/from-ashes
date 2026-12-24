@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "retted=false,sheaves=1": {
+      "model": "from-ashes:block/soaking_flax_1"
+    },
+    "retted=false,sheaves=2": {
+      "model": "from-ashes:block/soaking_flax_2"
+    },
+    "retted=false,sheaves=3": {
+      "model": "from-ashes:block/soaking_flax_3"
+    },
+    "retted=false,sheaves=4": {
+      "model": "from-ashes:block/soaking_flax_4"
+    },
+    "retted=true,sheaves=1": {
+      "model": "from-ashes:block/soaking_flax_1_retted"
+    },
+    "retted=true,sheaves=2": {
+      "model": "from-ashes:block/soaking_flax_2_retted"
+    },
+    "retted=true,sheaves=3": {
+      "model": "from-ashes:block/soaking_flax_3_retted"
+    },
+    "retted=true,sheaves=4": {
+      "model": "from-ashes:block/soaking_flax_4_retted"
+    }
+  }
+}

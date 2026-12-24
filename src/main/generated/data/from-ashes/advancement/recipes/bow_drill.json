@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_cord": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:cord"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_hand_drill": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:hand_drill"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_stick": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:stick"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:bow_drill"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cord",
+      "has_hand_drill",
+      "has_stick"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:bow_drill"
+    ]
+  }
+}

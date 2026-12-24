@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "from-ashes:block/limestone_soil"
+      },
+      {
+        "model": "from-ashes:block/limestone_soil",
+        "y": 90
+      },
+      {
+        "model": "from-ashes:block/limestone_soil",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/limestone_soil",
+        "y": 270
+      }
+    ]
+  }
+}

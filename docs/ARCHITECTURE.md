@@ -1,0 +1,92 @@
+# How the code is organised
+
+The mod has to grow through many ages, and parts of it may become separate mods. So it is built from modules that each do one thing and know as little as possible about each other.
+
+## Modules
+
+Every package under `dev.trashpanda.fromashes` is a module with one class that implements `AshesModule`. `FromAshes` starts them in order.
+
+| Module | What it does | May use |
+|---|---|---|
+| `core` | Registering things, config, creative tab | nothing |
+| `material` | What things are made of: hardness, toughness, sharpness, colour | core |
+| `geology` | Rocks, soils, minerals and world generation | core, material |
+| `tools` | Tools made of a head, a handle and a binding | core, material |
+| `knapping` | Striking shards off rocks | core, material, geology, tools |
+| `whetstone` | Grinding things into shape, and metal tools sharp again | core, material, tools |
+| `harvest` | What hands can break, fibre and cord | core |
+| `climate` | Seasons and temperature | core |
+| `warmth` | Body temperature: weather, walls, fires, water and clothes | core, climate |
+| `fire` | Campfires with fuel, fire tools and torches that burn down | core |
+| `thirst` | Drinking, water quality and boiling | core, warmth |
+| `food` | Spoiling and a varied diet | core, climate |
+| `wounds` | Bleeding, broken bones and deep wounds, their treatment, and slow healing | core, warmth, thirst, food |
+| `disease` | Upset stomach, infection, chill and scurvy | core, warmth, thirst, food, wounds |
+| `corpse` | The body you leave behind, and waking up weak | core, warmth, thirst |
+| `butchering` | Dead animals, cutting them up and dragging them home | core, food |
+| `animals` | Fleeing, charging and scavenging animals, and winning their trust | core, wounds, corpse, butchering |
+| `tracking` | Footprints and blood trails | core, wounds, butchering |
+| `traps` | Snares, covered pits, stakes, and bait | core |
+| `hides` | Scraping and drying hides, pelts, leather and fur clothes | core, climate, butchering |
+| `pottery` | Building, drying and firing clay pots; jars | core, climate, thirst |
+| `cooking` | The cooking pot: stews, boiled water, salt | core, thirst, food, pottery |
+| `preserving` | The drying rack, smoking and salting | core, climate, thirst, food |
+| `baskets` | Willow, baskets, the gathering basket and fish traps | core, climate, food |
+| `flax` | Growing flax, soaking, combing and spinning it; rope and linen | core, climate, harvest, preserving |
+| `carts` | Mine carts, trains and rails | core, geology |
+| `refining` | Crushing chunks, sorting the mineral out, and hammering copper | core, material, geology, tools |
+| `charcoal` | Woodpiles that turn into charcoal under earth | core |
+| `kiln` | The kiln and its heat, for pots and copper | core, pottery, refining |
+| `ruins` | What is left in vanilla structures, and which of them exist | core, material, tools, fire, carts, refining, kiln |
+| `growing` | When plants grow, freeze, spread and shed their leaves | core, climate |
+| `vanilla` | Vanilla things that are removed or changed | core |
+| `debug` | `/fromashes here` and `/fromashes survey` | core, geology, climate, warmth, thirst |
+| `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, butchering, climate, corpse, fire, geology, growing, ruins, whetstone, wounds |
+
+`ModuleBoundariesTest` fails when a module uses one it should not. Change the table and the test together, and on purpose.
+
+## Splitting it up
+
+`core` and `material` do not know about the rest, so together they can become the library mod. No outside library is needed for now. A butchery mod, for example, would depend only on that library.
+
+Splitting is worth it once a second mod really exists. Until then one project is easier to change.
+
+## Rules that keep it simple
+
+- **The ground is calculated, not stored.** `Geology` works out the rock and the concentrations at any position from the world seed. Generation, drops and loose rocks all ask it, so they always agree. It does not touch Minecraft, so it can be tested in seconds.
+- **Properties, not special cases.** A tool looks at its material's numbers. Nothing in the code says "if obsidian".
+- **Data before code.** Materials, recipes and tags are JSON, so a modpack can change them.
+- **Season source can be swapped.** Everything asks `Seasons`. Another mod can take over with `Seasons.use(...)`.
+
+## Adding things
+
+**A material** (such as copper for tools): add `data/from-ashes/from-ashes/material/<name>.json` and a name in the language file.
+
+**A rock:**
+1. Add it to `Rock`, and to `Geology.Column.rock` so it has a place in the world.
+2. Give it a hardness in `GeologyBlocks`.
+3. Add its material and names.
+4. Add palettes to `art/generate_textures.py` and run it.
+5. Run `./gradlew runDatagen`, which writes the models, drops and tags.
+
+**A mineral:** the same, with `Mineral` and its host rock. In `Geology`, give it a field that decides where its bodies are. The textures need a pattern of flecks, and the script grows it into four amounts.
+
+**A recipe:** put it in `data/from-ashes/recipe`. Datagen adds it to the recipe book, where it appears once you hold one of its ingredients.
+
+**An age:** a new module, or a few. Add them to `FromAshes` and to the table above.
+
+## Textures
+
+`art/generate_textures.py` draws the mod's textures and `art/vanilla_textures.py` redraws vanilla ones that clash. Both explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
+
+## Checks
+
+| Command | What it checks |
+|---|---|
+| `./gradlew test` | Geology, climate, tool numbers and module boundaries, in seconds |
+| `./gradlew runGameTest` | The first steps of the stone age, inside a real server |
+| `./gradlew runClientGameTest` | A new world in the real client, with screenshots in `build/run/clientGameTest/screenshots` |
+
+To run one set of screenshots, set the environment variable `ASHES_SCREENSHOTS` to its class name, such as `HudScreenshots`.
+
+None of them touch the worlds in `run/saves`.

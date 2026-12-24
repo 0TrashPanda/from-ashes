@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "from-ashes:red_ochre"
+  ],
+  "result": {
+    "id": "minecraft:red_dye"
+  }
+}

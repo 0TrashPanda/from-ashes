@@ -1,0 +1,13 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "#from-ashes:splits_wood",
+  "ingredients": [
+    "#minecraft:mangrove_logs"
+  ],
+  "result": {
+    "id": "minecraft:mangrove_planks",
+    "count": 4
+  },
+  "group": "planks"
+}

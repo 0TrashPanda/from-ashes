@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "fabric:type": "fabric:components",
+      "base": "from-ashes:water_bowl",
+      "components": {
+        "from-ashes:water": "clean"
+      }
+    },
+    "from-ashes:conifer_needles",
+    "from-ashes:conifer_needles"
+  ],
+  "result": {
+    "id": "from-ashes:needle_tea"
+  }
+}

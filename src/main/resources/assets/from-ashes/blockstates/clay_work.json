@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "clay=1": {
+      "model": "from-ashes:block/pottery/work_1"
+    },
+    "clay=2": {
+      "model": "from-ashes:block/pottery/work_2"
+    },
+    "clay=3": {
+      "model": "from-ashes:block/pottery/work_3"
+    },
+    "clay=4": {
+      "model": "from-ashes:block/pottery/work_4"
+    },
+    "clay=5": {
+      "model": "from-ashes:block/pottery/work_5"
+    },
+    "clay=6": {
+      "model": "from-ashes:block/pottery/work_6"
+    },
+    "clay=7": {
+      "model": "from-ashes:block/pottery/work_7"
+    },
+    "clay=8": {
+      "model": "from-ashes:block/pottery/work_8"
+    }
+  }
+}

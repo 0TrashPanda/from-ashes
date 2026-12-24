@@ -1,0 +1,200 @@
+package dev.trashpanda.fromashes.test;
+
+import dev.trashpanda.fromashes.climate.SeasonEvents;
+import dev.trashpanda.fromashes.core.AshesConfig;
+import dev.trashpanda.fromashes.flax.Flax;
+import dev.trashpanda.fromashes.growing.Growing;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.FarmlandBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.state.BlockState;
+
+public class GrowingTests {
+	private static final String SPRING = "from-ashes-test:mid_spring";
+	private static final String SUMMER = "from-ashes-test:midsummer";
+	private static final String AUTUMN = "from-ashes-test:late_autumn";
+	private static final String WINTER = "from-ashes-test:midwinter";
+	private static final BlockPos PLACE = new BlockPos(3, 1, 3);
+
+	/** Tests run anywhere in the world, from the coldest to the hottest place. This puts them all in the middle. */
+	public GrowingTests() {
+		AshesConfig.get().blocksFromHotToCold = Integer.MAX_VALUE;
+	}
+
+	private static void plant(final GameTestHelper helper, final BlockPos pos, final BlockState crop) {
+		helper.setBlock(pos.below(), Blocks.FARMLAND.defaultBlockState().setValue(FarmlandBlock.MOISTURE, 7));
+		helper.setBlock(pos, crop);
+	}
+
+	private static void letGrow(final GameTestHelper helper, final BlockPos pos, final int ticks) {
+		ServerLevel level = helper.getLevel();
+		BlockPos at = helper.absolutePos(pos);
+		for (int i = 0; i < ticks; i++) {
+			level.getBlockState(at).randomTick(level, at, level.getRandom());
+		}
+	}
+
+	private static int age(final GameTestHelper helper, final BlockPos pos) {
+		return helper.getBlockState(pos).getValue(CropBlock.AGE);
+	}
+
+	@GameTest(environment = SUMMER)
+	public void cropsRipenInSummer(final GameTestHelper helper) {
+		plant(helper, PLACE, Blocks.WHEAT.defaultBlockState());
+		letGrow(helper, PLACE, 1000);
+		helper.assertTrue(age(helper, PLACE) == 7, "age " + age(helper, PLACE));
+		helper.succeed();
+	}
+
+	@GameTest(environment = WINTER)
+	public void cropsWaitForWinterToPass(final GameTestHelper helper) {
+		plant(helper, PLACE, Blocks.WHEAT.defaultBlockState());
+		plant(helper, PLACE.east(2), Flax.CROP.defaultBlockState());
+		letGrow(helper, PLACE, 1000);
+		letGrow(helper, PLACE.east(2), 1000);
+		helper.assertTrue(age(helper, PLACE) == 0 && age(helper, PLACE.east(2)) == 0, "something grows in winter");
+		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(1, 1, 1));
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BONE_MEAL, 3));
+		helper.useBlock(PLACE, player);
+		helper.assertTrue(age(helper, PLACE) == 0 && player.getMainHandItem().getCount() == 3, "bone meal works in winter");
+		helper.succeed();
+	}
+
+	@GameTest(environment = WINTER)
+	public void frostKillsTenderCrops(final GameTestHelper helper) {
+		plant(helper, PLACE, Blocks.POTATOES.defaultBlockState().setValue(CropBlock.AGE, 7));
+		letGrow(helper, PLACE, 1);
+		helper.assertBlockPresent(Growing.WITHERED, PLACE);
+		helper.assertBlockPresent(Blocks.FARMLAND, PLACE.below());
+		helper.succeed();
+	}
+
+	@GameTest(environment = WINTER)
+	public void aFireKeepsAPlantGoing(final GameTestHelper helper) {
+		plant(helper, PLACE, Blocks.POTATOES.defaultBlockState());
+		helper.setBlock(PLACE.west(2), Blocks.CAMPFIRE);
+		letGrow(helper, PLACE, 1500);
+		helper.assertBlockPresent(Blocks.POTATOES, PLACE);
+		helper.assertTrue(age(helper, PLACE) > 0, "nothing grows next to the fire");
+		helper.succeed();
+	}
+
+	@GameTest(environment = SUMMER)
+	public void berriesRipenInSummer(final GameTestHelper helper) {
+		helper.setBlock(PLACE.below(), Blocks.GRASS_BLOCK);
+		helper.setBlock(PLACE, Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE, 1));
+		letGrow(helper, PLACE, 200);
+		helper.assertBlockProperty(PLACE, SweetBerryBushBlock.AGE, 3);
+		helper.succeed();
+	}
+
+	@GameTest(environment = SPRING)
+	public void springHasNoBerriesYet(final GameTestHelper helper) {
+		helper.setBlock(PLACE.below(), Blocks.GRASS_BLOCK);
+		helper.setBlock(PLACE, Blocks.SWEET_BERRY_BUSH);
+		letGrow(helper, PLACE, 500);
+		helper.assertBlockProperty(PLACE, SweetBerryBushBlock.AGE, 1);
+		helper.succeed();
+	}
+
+	@GameTest(environment = WINTER)
+	public void berriesAreGoneInWinter(final GameTestHelper helper) {
+		helper.setBlock(PLACE.below(), Blocks.GRASS_BLOCK);
+		helper.setBlock(PLACE, Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE, 3));
+		letGrow(helper, PLACE, 5);
+		helper.assertBlockProperty(PLACE, SweetBerryBushBlock.AGE, 1);
+		helper.succeed();
+	}
+
+	@GameTest(environment = SUMMER)
+	public void aFieldGrowsWhileYouAreAway(final GameTestHelper helper) {
+		plant(helper, PLACE, Blocks.WHEAT.defaultBlockState());
+		ServerLevel level = helper.getLevel();
+		long now = level.getOverworldClockTime();
+		SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(PLACE)), now - 10 * 24_000L);
+		helper.assertTrue(age(helper, PLACE) >= 3, "age " + age(helper, PLACE));
+		helper.succeed();
+	}
+
+	@GameTest(environment = SPRING, skyAccess = true)
+	public void wildPlantsComeBackInSpring(final GameTestHelper helper) {
+		for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 7, 0, 7)) {
+			helper.setBlock(pos, Blocks.GRASS_BLOCK);
+		}
+
+		helper.setBlock(PLACE, Flax.WILD);
+		visitAll(helper, 60);
+		int flax = 0;
+		for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 7, 1, 7)) {
+			flax += helper.getBlockState(pos).is(Flax.WILD) ? 1 : 0;
+		}
+
+		helper.assertTrue(flax >= 2 && flax <= 12, flax + " wild flax");
+		helper.succeed();
+	}
+
+	@GameTest(environment = AUTUMN, skyAccess = true)
+	public void leavesFallInAutumn(final GameTestHelper helper) {
+		helper.setBlock(PLACE.below(), Blocks.GRASS_BLOCK);
+		helper.setBlock(PLACE.above(4), Blocks.OAK_LEAVES);
+		visitAll(helper, 100);
+		helper.assertBlockPresent(Blocks.LEAF_LITTER, PLACE);
+		helper.succeed();
+	}
+
+	private static void visitAll(final GameTestHelper helper, final int times) {
+		for (int i = 0; i < times; i++) {
+			for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 7, 0, 7)) {
+				SeasonEvents.COLUMN.invoker().tick(helper.getLevel(), helper.absolutePos(pos));
+			}
+		}
+	}
+
+	@GameTest(environment = SUMMER)
+	public void snowAndIceMeltInSummer(final GameTestHelper helper) {
+		helper.setBlock(PLACE.below(), Blocks.STONE);
+		helper.setBlock(PLACE, Blocks.SNOW);
+		helper.setBlock(PLACE.east(2).below(), Blocks.ICE);
+		letGrow(helper, PLACE, 20);
+		letGrow(helper, PLACE.east(2).below(), 20);
+		helper.assertBlockPresent(Blocks.AIR, PLACE);
+		helper.assertBlockPresent(Blocks.WATER, PLACE.east(2).below());
+		helper.assertTrue(precipitation(helper) == Biome.Precipitation.RAIN, "snow in summer");
+		helper.succeed();
+	}
+
+	@GameTest(environment = WINTER, skyAccess = true)
+	public void winterBringsSnowAndIce(final GameTestHelper helper) {
+		helper.setBiome(Biomes.PLAINS);
+		helper.setBlock(PLACE.below(), Blocks.STONE);
+		helper.setBlock(PLACE.east(2).below(), Blocks.WATER);
+		helper.assertTrue(precipitation(helper) == Biome.Precipitation.SNOW, "rain in winter");
+		helper.setBlock(PLACE.south(2).below(), Blocks.STONE);
+		helper.setBlock(PLACE.south(2), Blocks.SNOW);
+		letGrow(helper, PLACE.south(2), 50);
+		helper.assertBlockPresent(Blocks.SNOW, PLACE.south(2));
+		ServerLevel level = helper.getLevel();
+		SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(PLACE)), level.getOverworldClockTime() - 48_000L);
+		helper.assertBlockPresent(Blocks.SNOW, PLACE);
+		SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(PLACE.east(2))), level.getOverworldClockTime() - 48_000L);
+		helper.assertBlockPresent(Blocks.ICE, PLACE.east(2).below());
+		helper.succeed();
+	}
+
+	private static Biome.Precipitation precipitation(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos pos = helper.absolutePos(PLACE);
+		return level.getBiome(pos).value().shouldSnow(level, pos) ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN;
+	}
+}

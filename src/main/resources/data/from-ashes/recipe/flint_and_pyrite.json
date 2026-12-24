@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "from-ashes:flint_chunk",
+    "from-ashes:pyrite_chunk"
+  ],
+  "result": {
+    "id": "from-ashes:flint_and_pyrite"
+  }
+}

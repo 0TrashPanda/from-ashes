@@ -1,0 +1,16 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "equipment",
+  "tool": "from-ashes:bone_needle",
+  "ingredients": [
+    "from-ashes:pelt",
+    "from-ashes:pelt",
+    "from-ashes:pelt",
+    "#from-ashes:thread",
+    "#from-ashes:thread",
+    "#from-ashes:thread"
+  ],
+  "result": {
+    "id": "from-ashes:fur_coat"
+  }
+}

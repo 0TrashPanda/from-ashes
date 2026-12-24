@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_cord": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:cord"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_spear_head": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:spear_head"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_stick": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:stick"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:spear"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cord",
+      "has_spear_head",
+      "has_stick"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:spear"
+    ]
+  }
+}

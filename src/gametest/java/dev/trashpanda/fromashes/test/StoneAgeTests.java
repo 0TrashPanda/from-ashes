@@ -1,0 +1,223 @@
+package dev.trashpanda.fromashes.test;
+
+import dev.trashpanda.fromashes.whetstone.WhetstoneDialog;
+import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.geology.GeologyBlocks;
+import dev.trashpanda.fromashes.geology.Mineral;
+import dev.trashpanda.fromashes.geology.Rock;
+import dev.trashpanda.fromashes.harvest.Harvesting;
+import dev.trashpanda.fromashes.knapping.Knapping;
+import dev.trashpanda.fromashes.material.Material;
+import dev.trashpanda.fromashes.material.Materials;
+import dev.trashpanda.fromashes.tools.ToolItems;
+import dev.trashpanda.fromashes.whetstone.WhetstoneBlockEntity;
+import dev.trashpanda.fromashes.whetstone.Whetstones;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+
+import java.util.List;
+import java.util.Optional;
+
+/** The first steps of the stone age, played in a real world. */
+public class StoneAgeTests {
+	private static final BlockPos POS = new BlockPos(3, 2, 3);
+
+	@GameTest
+	public void chunksKnowTheirMaterial(final GameTestHelper helper) {
+		for (Rock rock : Rock.values()) {
+			helper.assertTrue(new ItemStack(GeologyBlocks.chunk(rock)).has(Materials.MATERIAL), rock + " chunk has no material");
+		}
+
+		for (Mineral mineral : Mineral.values()) {
+			helper.assertTrue(new ItemStack(GeologyBlocks.chunk(mineral)).has(Materials.MATERIAL), mineral + " chunk has no material");
+		}
+
+		helper.succeed();
+	}
+
+	@GameTest
+	public void toolsAreAssembledAndObsidianIsFragile(final GameTestHelper helper) {
+		ItemStack obsidian = craft(helper, ToolItems.KNIFE_BLADE.of(material(helper, "obsidian"), 1), new ItemStack(Items.STICK), new ItemStack(Harvesting.CORD));
+		ItemStack flint = craft(helper, new ItemStack(Harvesting.CORD), ToolItems.KNIFE_BLADE.of(material(helper, "flint"), 1), new ItemStack(Items.STICK));
+		helper.assertTrue(obsidian.is(ToolItems.KNIFE) && flint.is(ToolItems.KNIFE), "no knife was crafted");
+		helper.assertTrue(obsidian.getMaxDamage() * 2 < flint.getMaxDamage(), "obsidian should break much sooner than flint");
+
+		ItemStack axe = craft(helper, ToolItems.CELT_HEAD.of(material(helper, "basalt"), 1), new ItemStack(Items.STICK), new ItemStack(Harvesting.CORD));
+		helper.assertTrue(axe.is(ToolItems.AXE) && axe.isCorrectToolForDrops(Blocks.OAK_LOG.defaultBlockState()), "the axe does not cut wood");
+		ItemStack hammer = craft(helper, ToolItems.HAMMER_HEAD.of(material(helper, "granite"), 1), new ItemStack(Items.STICK), new ItemStack(Harvesting.CORD));
+		for (Rock rock : Rock.values()) {
+			helper.assertTrue(hammer.isCorrectToolForDrops(GeologyBlocks.rock(rock).defaultBlockState()), "the hammer does not break " + rock);
+		}
+
+		helper.assertTrue(craft(helper, new ItemStack(Items.STICK), new ItemStack(Items.STICK), new ItemStack(Harvesting.CORD)).isEmpty(), "a tool without a head");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void vanillaShortcutsAreGone(final GameTestHelper helper) {
+		ItemStack planks = new ItemStack(Items.OAK_PLANKS);
+		ItemStack stick = new ItemStack(Items.STICK);
+		CraftingInput pickaxe = CraftingInput.of(3, 3, List.of(planks, planks, planks, ItemStack.EMPTY, stick, ItemStack.EMPTY, ItemStack.EMPTY, stick, ItemStack.EMPTY));
+		helper.assertTrue(craft(helper, pickaxe).isEmpty(), "wooden pickaxes can still be crafted");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void handsCannotFellTrees(final GameTestHelper helper) {
+		ItemStack hand = ItemStack.EMPTY;
+		helper.assertTrue(!Harvesting.canBreak(hand, Blocks.OAK_LOG.defaultBlockState()), "a log breaks by hand");
+		helper.assertTrue(!Harvesting.canBreak(hand, GeologyBlocks.rock(Rock.GRANITE).defaultBlockState()), "granite breaks by hand");
+		helper.assertTrue(!Harvesting.canBreak(hand, GeologyBlocks.soil(Rock.LIMESTONE).defaultBlockState()), "clay soil breaks by hand");
+		helper.assertTrue(Harvesting.canBreak(hand, Blocks.OAK_LEAVES.defaultBlockState()), "leaves do not break by hand");
+		helper.assertTrue(Harvesting.canBreak(hand, GeologyBlocks.loose(Rock.GRANITE).defaultBlockState()), "a loose rock cannot be picked up");
+		helper.assertTrue(Harvesting.canBreak(new ItemStack(ToolItems.DIGGING_STICK), GeologyBlocks.soil(Rock.LIMESTONE).defaultBlockState()), "a digging stick does not dig");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void strikingFlintGivesShards(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer player = player(helper, new ItemStack(GeologyBlocks.chunk(Rock.GRANITE), 8));
+		BlockState flint = GeologyBlocks.loose(Mineral.FLINT).defaultBlockState();
+		helper.setBlock(POS.below(), Blocks.GRASS_BLOCK);
+		for (int i = 0; i < 20; i++) {
+			helper.setBlock(POS, flint);
+			if (player.getMainHandItem().isEmpty()) {
+				hold(player, new ItemStack(GeologyBlocks.chunk(Rock.GRANITE), 8));
+			}
+
+			Knapping.strike(level, player, helper.absolutePos(POS), flint);
+		}
+
+		int shards = count(helper, ToolItems.SHARD);
+		helper.assertTrue(shards >= 10, "only " + shards + " shards from 20 blows");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void richRockGivesMoreMineral(final GameTestHelper helper) {
+		int poor = drops(helper, GeologyBlocks.rock(Mineral.HEMATITE).withConcentration(0.1F));
+		int rich = drops(helper, GeologyBlocks.rock(Mineral.HEMATITE).withConcentration(0.9F));
+		// 300 pieces, of which at least 62% should be mineral in the richest looking rock.
+		helper.assertTrue(poor < 60 && rich > 150, "rich " + rich + ", poor " + poor);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 400)
+	public void grindingTakesTimeAndKeepsTheMaterial(final GameTestHelper helper) {
+		Holder<Material> flint = material(helper, "flint");
+		ServerPlayer player = player(helper, ToolItems.SHARD.of(flint, 1));
+		helper.setBlock(POS.below(), Blocks.CLAY);
+		helper.setBlock(POS.below().east(), Blocks.WATER);
+		helper.setBlock(POS, Whetstones.FLAT_BOULDER);
+		for (BlockPos side : List.of(POS.below().east(2), POS.below().east().north(), POS.below().east().south(), POS.below(2).east())) {
+			helper.setBlock(side, Blocks.CLAY);
+		}
+
+		ItemStack shard = player.getMainHandItem().copy();
+		hold(player, ItemStack.EMPTY);
+		helper.useBlock(POS, player);
+		helper.assertBlockPresent(Whetstones.WHETSTONE, POS);
+		hold(player, shard);
+		helper.useBlock(POS, player);
+		WhetstoneBlockEntity whetstone = helper.getBlockEntity(POS, WhetstoneBlockEntity.class);
+		helper.assertTrue(!whetstone.isWorking(), "a shard can become a blade or a spear head, so it should ask");
+		player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(POS.west())));
+		CompoundTag choice = new CompoundTag();
+		choice.putLong("pos", helper.absolutePos(POS).asLong());
+		choice.putString("recipe", "from-ashes:whetstone/knife_blade");
+		WhetstoneDialog.handle(player, Ashes.id("whetstone_select"), Optional.of(choice));
+		helper.assertTrue(whetstone.isWorking() && player.getMainHandItem().isEmpty(), "the shard was not laid on the stone");
+		helper.useBlock(POS, player);
+		helper.useBlock(POS, player);
+		helper.assertTrue(whetstone.isWorking(), "clicking fast finished the blade at once");
+
+		helper.onEachTick(() -> {
+			if (whetstone.isWorking()) {
+				helper.useBlock(POS, player);
+			}
+		});
+		helper.succeedWhen(() -> {
+			helper.assertTrue(!whetstone.isWorking(), "still grinding");
+			ItemStack blade = player.getInventory().getNonEquipmentItems().stream().filter(stack -> stack.is(ToolItems.KNIFE_BLADE)).findFirst().orElse(ItemStack.EMPTY);
+			helper.assertTrue(!blade.isEmpty() && flint.equals(blade.get(Materials.MATERIAL)), "no flint blade in the inventory");
+		});
+	}
+
+	@GameTest
+	public void bucketsDoNotMoveSources(final GameTestHelper helper) {
+		ServerPlayer player = player(helper, new ItemStack(Items.BUCKET));
+		ServerLevel level = helper.getLevel();
+		helper.setBlock(POS, Blocks.WATER);
+		BlockPos water = helper.absolutePos(POS);
+		BlockState state = level.getBlockState(water);
+		ItemStack filled = ((net.minecraft.world.level.block.BucketPickup) state.getBlock()).pickupBlock(player, level, water, state);
+		helper.assertTrue(filled.is(Items.WATER_BUCKET), "the bucket stays empty");
+		helper.assertBlockPresent(Blocks.WATER, POS);
+		BlockPos dry = POS.above(3);
+		((net.minecraft.world.item.BucketItem) Items.WATER_BUCKET).emptyContents(player, level, helper.absolutePos(dry), null);
+		helper.assertBlockPresent(Blocks.AIR, dry);
+		helper.succeed();
+	}
+
+	private static int drops(final GameTestHelper helper, final BlockState state) {
+		int found = 0;
+		for (int i = 0; i < 100; i++) {
+			for (ItemStack stack : Block.getDrops(state, helper.getLevel(), helper.absolutePos(POS), null, null, ItemStack.EMPTY)) {
+				found += stack.is(GeologyBlocks.chunk(Mineral.HEMATITE)) ? stack.getCount() : 0;
+			}
+		}
+
+		return found;
+	}
+
+	private static int count(final GameTestHelper helper, final Item item) {
+		return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(POS)).inflate(3.0)).stream()
+			.filter(entity -> entity.getItem().is(item))
+			.mapToInt(entity -> entity.getItem().getCount())
+			.sum();
+	}
+
+	private static ServerPlayer player(final GameTestHelper helper, final ItemStack held) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		hold(player, held);
+		return player;
+	}
+
+	private static void hold(final ServerPlayer player, final ItemStack stack) {
+		player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+	}
+
+	private static Holder<Material> material(final GameTestHelper helper, final String name) {
+		return helper.getLevel().registryAccess().lookupOrThrow(Materials.REGISTRY).getOrThrow(Materials.key(name));
+	}
+
+	private static ItemStack craft(final GameTestHelper helper, final ItemStack... parts) {
+		return craft(helper, CraftingInput.of(3, 1, List.of(parts)));
+	}
+
+	private static ItemStack craft(final GameTestHelper helper, final CraftingInput input) {
+		return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
+			.map(recipe -> recipe.value().assemble(input))
+			.orElse(ItemStack.EMPTY);
+	}
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "C C",
+    "WWW"
+  ],
+  "key": {
+    "W": "#from-ashes:wicker",
+    "C": "from-ashes:cord"
+  },
+  "result": {
+    "id": "from-ashes:fish_trap"
+  }
+}

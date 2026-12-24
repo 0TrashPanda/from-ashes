@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:woodpile",
+        "state": {
+          "lit": "false"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:woodpile"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/woodpile"
+}

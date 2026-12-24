@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:stick",
+    "minecraft:stick",
+    "minecraft:stick",
+    "#from-ashes:brushwood",
+    "#from-ashes:brushwood"
+  ],
+  "result": {
+    "id": "from-ashes:pit_cover",
+    "count": 2
+  }
+}

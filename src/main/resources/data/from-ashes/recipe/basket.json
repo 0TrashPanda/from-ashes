@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "W W",
+    "W W",
+    "WWW"
+  ],
+  "key": {
+    "W": "#from-ashes:wicker"
+  },
+  "result": {
+    "id": "from-ashes:basket"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "from-ashes:boiling",
+  "ingredient": [
+    "from-ashes:water_bowl",
+    "from-ashes:jug"
+  ],
+  "result": {
+    "id": "from-ashes:water_bowl",
+    "components": {
+      "from-ashes:water": "clean"
+    }
+  },
+  "cookingtime": 600
+}

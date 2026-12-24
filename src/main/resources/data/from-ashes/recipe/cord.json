@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "from-ashes:plant_fibre",
+    "from-ashes:plant_fibre",
+    "from-ashes:plant_fibre"
+  ],
+  "result": {
+    "id": "from-ashes:cord"
+  }
+}

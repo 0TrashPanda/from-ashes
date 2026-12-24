@@ -1,0 +1,79 @@
+package dev.trashpanda.fromashes.knapping;
+
+import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.core.AshesModule;
+import dev.trashpanda.fromashes.geology.LooseRockBlock;
+import dev.trashpanda.fromashes.material.Material;
+import dev.trashpanda.fromashes.material.Materials;
+import dev.trashpanda.fromashes.tools.ToolItems;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * Breaking a rock on the ground with a tough stone in your hand. Rocks that take a sharp edge also flake well, so flint and
+ * obsidian give shards reliably, while granite mostly just breaks.
+ */
+public final class Knapping implements AshesModule {
+	/** Stones you can strike with. */
+	public static final TagKey<Item> HAMMERSTONES = Ashes.itemTag("hammerstones");
+	private static final float CORE_SURVIVES = 0.5F;
+	private static final float HAMMERSTONE_BREAKS = 0.6F;
+
+	@Override
+	public void initialize() {
+		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
+			if (level instanceof ServerLevel serverLevel && !player.isCreative()
+				&& state.getBlock() instanceof LooseRockBlock && player.getMainHandItem().is(HAMMERSTONES)) {
+				strike(serverLevel, player, pos, state);
+				return false;
+			}
+
+			return true;
+		});
+	}
+
+	/** One blow that has broken through the rock. */
+	public static void strike(final ServerLevel level, final Player player, final BlockPos pos, final BlockState state) {
+		RandomSource random = level.getRandom();
+		Holder<Material> core = new ItemStack(state.getBlock()).get(Materials.MATERIAL);
+		if (core == null) {
+			return;
+		}
+
+		float flaking = core.value().sharpness();
+		if (flaking >= ToolItems.MIN_USEFUL_SHARPNESS && random.nextFloat() < flaking) {
+			Block.popResource(level, pos, ToolItems.SHARD.of(core, 1 + random.nextInt(2)));
+		}
+
+		if (random.nextFloat() >= CORE_SURVIVES) {
+			level.destroyBlock(pos, false, player);
+		} else {
+			// The client already removed the rock.
+			level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+		}
+
+		wear(level, player, player.getMainHandItem());
+	}
+
+	private static void wear(final ServerLevel level, final Player player, final ItemStack hammerstone) {
+		Holder<Material> material = hammerstone.get(Materials.MATERIAL);
+		if (hammerstone.has(DataComponents.MAX_DAMAGE)) {
+			hammerstone.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+		} else if (material != null && level.getRandom().nextFloat() < (1.0F - material.value().toughness()) * HAMMERSTONE_BREAKS) {
+			hammerstone.consume(1, player);
+			player.sendOverlayMessage(Component.translatable("message.from-ashes.hammerstone_broke"));
+		}
+	}
+}

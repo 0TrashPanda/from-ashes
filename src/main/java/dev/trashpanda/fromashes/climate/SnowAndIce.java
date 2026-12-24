@@ -1,0 +1,140 @@
+package dev.trashpanda.fromashes.climate;
+
+import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.core.AshesConfig;
+import com.mojang.serialization.Codec;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+/** Snow and ice come and go with the temperature instead of belonging to a biome. */
+public final class SnowAndIce {
+	private static final AttachmentType<Long> LAST_SEEN = AttachmentRegistry.createPersistent(Ashes.id("last_seen"), Codec.LONG);
+	/** Often enough to notice a missed day, seldom enough not to save every chunk all the time. */
+	private static final int REMEMBER_EVERY = SeasonTime.TICKS_PER_DAY / 2;
+	private static final int MISSED = SeasonTime.TICKS_PER_DAY * 3 / 2;
+
+	private static final float SNOWS_BELOW = 2.0F;
+	private static final float FREEZES_BELOW = -1.0F;
+	private static final float MELTS_ABOVE = 2.0F;
+	/** Everything melts at the first chance from here on. */
+	private static final float MELTS_FAST = 12.0F;
+
+	/** While a chunk is brought up to date, the whole day counts and not the hour. Only used on the server thread. */
+	private static boolean settling;
+
+	private SnowAndIce() {
+	}
+
+	static void register() {
+		SeasonEvents.RETURN.register((level, chunk, since) -> settle(level, chunk));
+	}
+
+	/** Called for a random column of every chunk near a player, a few times per second. */
+	public static void visit(final ServerLevel level, final BlockPos column) {
+		if (level.dimension() != Level.OVERWORLD) {
+			return;
+		}
+
+		LevelChunk chunk = level.getChunkAt(column);
+		long now = level.getOverworldClockTime();
+		Long last = chunk.getAttached(LAST_SEEN);
+		if (last == null || now < last || now - last >= REMEMBER_EVERY) {
+			chunk.setAttached(LAST_SEEN, now);
+		}
+
+		if (last != null && now - last >= MISSED) {
+			SeasonEvents.RETURN.invoker().catchUp(level, chunk, last);
+		}
+
+		SeasonEvents.COLUMN.invoker().tick(level, column);
+	}
+
+	/** Rain or snow by the temperature of the moment. A dry biome stays dry. */
+	public static Biome.Precipitation precipitation(final LevelReader reader, final BlockPos pos, final Biome.Precipitation vanilla) {
+		Level level = seasonal(reader);
+		if (level == null || vanilla == Biome.Precipitation.NONE) {
+			return vanilla;
+		}
+
+		return temperature(reader, level, pos) < SNOWS_BELOW ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN;
+	}
+
+	public static boolean tooWarmForIce(final LevelReader reader, final BlockPos pos, final boolean vanilla) {
+		Level level = seasonal(reader);
+		return level == null ? vanilla : temperature(reader, level, pos) >= FREEZES_BELOW;
+	}
+
+	/** Whether snow or ice goes now. Out of reach of the sky it keeps, as in an ice house. */
+	public static boolean melts(final ServerLevel level, final BlockPos pos, final RandomSource random) {
+		if (seasonal(level) == null || level.getBrightness(LightLayer.SKY, pos.above()) == 0) {
+			return false;
+		}
+
+		float celsius = Climate.outside(level, pos, level.getOverworldClockTime());
+		return random.nextFloat() < (celsius - MELTS_ABOVE) / (MELTS_FAST - MELTS_ABOVE);
+	}
+
+	/** Brings a chunk to how it should look at this time of the year, all at once. */
+	public static void settle(final ServerLevel level, final LevelChunk chunk) {
+		if (seasonal(level) == null) {
+			return;
+		}
+
+		settling = true;
+		try {
+			settleColumns(level, chunk);
+		} finally {
+			settling = false;
+		}
+	}
+
+	private static void settleColumns(final ServerLevel level, final LevelChunk chunk) {
+		for (int x = 0; x < 16; x++) {
+			for (int z = 0; z < 16; z++) {
+				BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, chunk.getPos().getBlockAt(x, 0, z));
+				BlockPos below = top.below();
+				float celsius = Climate.outsideAllDay(level, top, level.getOverworldClockTime());
+				if (celsius > MELTS_ABOVE) {
+					if (level.getBlockState(top).is(Blocks.SNOW)) {
+						level.removeBlock(top, false);
+					}
+
+					if (level.getBlockState(below).is(Blocks.ICE)) {
+						level.setBlockAndUpdate(below, Blocks.WATER.defaultBlockState());
+					}
+				} else if (celsius < FREEZES_BELOW) {
+					Biome biome = level.getBiome(top).value();
+					BlockState there = level.getBlockState(top);
+					if (biome.shouldFreeze(level, below, false)) {
+						level.setBlockAndUpdate(below, Blocks.ICE.defaultBlockState());
+					} else if (there.isAir() && biome.shouldSnow(level, top)) {
+						level.setBlockAndUpdate(top, Blocks.SNOW.defaultBlockState());
+					}
+				}
+			}
+		}
+	}
+
+	/** New ground looks like the time of the year, not like the hour in which it was found. */
+	private static float temperature(final LevelReader reader, final Level level, final BlockPos pos) {
+		long clock = level.getOverworldClockTime();
+		return reader instanceof Level && !(settling && reader instanceof ServerLevel) ? Climate.outside(level, pos, clock) : Climate.outsideAllDay(level, pos, clock);
+	}
+
+	private static Level seasonal(final LevelReader reader) {
+		Level level = reader instanceof Level itself ? itself : reader instanceof WorldGenLevel generating ? generating.getLevel() : null;
+		return level != null && level.dimension() == Level.OVERWORLD && AshesConfig.get().seasonalWeather ? level : null;
+	}
+}

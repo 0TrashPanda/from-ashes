@@ -1,0 +1,6 @@
+{
+  "type": "from-ashes:salting",
+  "food": "#from-ashes:dries/fish",
+  "salt": "from-ashes:salt",
+  "result": "from-ashes:salted_fish"
+}

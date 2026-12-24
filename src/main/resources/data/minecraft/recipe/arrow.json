@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "X",
+    "#",
+    "Y"
+  ],
+  "key": {
+    "#": "minecraft:stick",
+    "X": "#from-ashes:arrow_points",
+    "Y": "minecraft:feather"
+  },
+  "result": {
+    "id": "minecraft:arrow",
+    "count": 2
+  }
+}

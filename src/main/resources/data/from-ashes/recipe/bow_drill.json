@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "from-ashes:hand_drill",
+    "minecraft:stick",
+    "from-ashes:cord"
+  ],
+  "result": {
+    "id": "from-ashes:bow_drill"
+  }
+}

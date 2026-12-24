@@ -1,10 +1,52 @@
 package dev.trashpanda.fromashes.client;
 
+import dev.trashpanda.fromashes.baskets.FishTrapBlockEntity;
+import dev.trashpanda.fromashes.carts.CartMenu;
+import dev.trashpanda.fromashes.carts.MineCart;
+import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.kiln.KilnBlockEntity;
+import dev.trashpanda.fromashes.preserving.RackBlockEntity;
+import dev.trashpanda.fromashes.refining.CrushingStoneBlockEntity;
+import dev.trashpanda.fromashes.refining.Refining;
+import dev.trashpanda.fromashes.refining.SluiceBlockEntity;
+import dev.trashpanda.fromashes.traps.TrapBlockEntity;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.minecraft.client.color.block.BlockTintSources;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.Registry;
+
+import java.util.List;
 
 public class FromAshesClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
-		// This entrypoint is suitable for setting up client-specific logic, such as rendering.
+		Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, Ashes.id("material"), MaterialTint.CODEC);
+		BlockEntityRendererProvider<TrapBlockEntity, BaitRenderer.State> bait = BaitRenderer::new;
+		Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, Ashes.id("trap"), bait);
+		BlockEntityRendererProvider<RackBlockEntity, RackRenderer.State> rack = RackRenderer::new;
+		Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, Ashes.id("drying_rack"), rack);
+		BlockEntityRendererProvider<FishTrapBlockEntity, FishTrapRenderer.State> fishTrap = FishTrapRenderer::new;
+		Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, Ashes.id("fish_trap"), fishTrap);
+		BlockEntityRendererProvider<CrushingStoneBlockEntity, HeapRenderer.State> crushingStone = HeapRenderer::new;
+		Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, Ashes.id("crushing_stone"), crushingStone);
+		BlockEntityRendererProvider<SluiceBlockEntity, HeapRenderer.State> sluice = HeapRenderer::new;
+		Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, Ashes.id("sluice"), sluice);
+		BlockEntityRendererProvider<KilnBlockEntity, HeapRenderer.State> kiln = HeapRenderer::new;
+		Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, Ashes.id("kiln"), kiln);
+		BlockColorRegistry.register(List.of(BlockTintSources.water()), Refining.SLUICE);
+		EntityRendererProvider<MineCart> cart = MineCartRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, Ashes.id("mine_cart"), cart);
+		ModelLayerRegistry.registerModelLayer(MineCartRenderer.LAYER, MineCartRenderer::createLayer);
+		MenuScreens.ScreenConstructor<CartMenu, CartScreen> cartScreen = CartScreen::new;
+		Registry.register(BuiltInClientRegistries.MENU_SCREEN, Ashes.id("mine_cart"), cartScreen);
+		BodyHud.register();
+		ThirstClient.register();
+		FoodClient.register();
+		LeafSeasons.register();
 	}
 }

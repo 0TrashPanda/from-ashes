@@ -1,0 +1,117 @@
+package dev.trashpanda.fromashes.core;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+/** Settings in {@code config/from-ashes.json}. The server's values decide; missing entries get their default. */
+public final class AshesConfig {
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	private static AshesConfig instance;
+
+	/** Minecraft days per season. A year is four seasons. */
+	public int daysPerSeason = 12;
+	/** spring, summer, autumn or winter. */
+	public String startSeason = "spring";
+	/** Blocks between the hottest and the coldest place. Changing it in an existing world leaves borders in the terrain. */
+	public int blocksFromHotToCold = 20_000;
+	/** Snow falls and water freezes where it is cold at the moment, and both melt when it gets warmer. */
+	public boolean seasonalWeather = true;
+	/** Crops and trees stand still in the cold, and tender crops freeze. */
+	public boolean seasonalGrowth = true;
+	/** Leaves turn in autumn and fall before winter. */
+	public boolean seasonalLeaves = true;
+	/** 2 makes crops ripen twice as fast. 3 is as fast as vanilla. */
+	public double cropSpeed = 1.0;
+	public boolean monsters = false;
+	/** Kinds of structures that new terrain does without. Take one off the list to have it back. */
+	public List<String> structuresLeftOut = List.of("minecraft:villages", "minecraft:pillager_outposts", "minecraft:woodland_mansions", "minecraft:trial_chambers");
+	/** Other structures and their chests hold nothing from later ages. */
+	public boolean emptyRuins = true;
+	public boolean wanderingTraders = false;
+	/** Animals are tougher, run from you, and some fight back. */
+	public boolean wildAnimals = true;
+	/** Animals leave footprints and blood. */
+	public boolean tracks = true;
+	/** Dead animals have to be cut up instead of dropping their loot. */
+	public boolean butchering = true;
+	/** Vanilla buckets: pick up and place whole source blocks. */
+	public boolean bucketsMoveSources = false;
+	/** Cold, heat and wet clothes affect players. */
+	public boolean bodyWarmth = true;
+	/** Players have to drink. */
+	public boolean thirst = true;
+	/** 2 dries you out twice as fast. */
+	public double thirstSpeed = 1.0;
+	/** Food rots, slower in the cold. */
+	public boolean foodSpoils = true;
+	/** 2 makes food rot twice as fast. */
+	public double spoilSpeed = 1.0;
+	/** Eating different kinds of food makes players stronger. */
+	public boolean diet = true;
+	/** Blows leave wounds that need treatment, and healing is slow. */
+	public boolean wounds = true;
+	/** 2 heals twice as fast. */
+	public double healingSpeed = 1.0;
+	/** Dirty water, bad food, open wounds, cold and one-sided food can make you ill. */
+	public boolean diseases = true;
+	/** Your things stay in your body when you die. */
+	public boolean corpses = true;
+	/** You respawn hurt, hungry, thirsty and cold. */
+	public boolean wakeWeak = true;
+	/** Campfires need fuel and torches burn down. */
+	public boolean firesBurnOut = true;
+	/** Multiplies how long shaping on a whetstone takes. */
+	public double grindingEffort = 1.0;
+
+	public static AshesConfig get() {
+		if (instance == null) {
+			instance = load(FabricLoader.getInstance().getConfigDir().resolve(Ashes.MOD_ID + ".json"));
+		}
+
+		return instance;
+	}
+
+	static AshesConfig load(final Path path) {
+		AshesConfig config = new AshesConfig();
+
+		if (Files.exists(path)) {
+			try {
+				AshesConfig read = GSON.fromJson(Files.readString(path), AshesConfig.class);
+				config = read != null ? read : config;
+			} catch (IOException | JsonParseException e) {
+				// Keep the broken file so the player can fix it.
+				Ashes.LOGGER.error("Could not read {}, using the default settings", path, e);
+				return config;
+			}
+		}
+
+		config.clamp();
+		try {
+			Files.createDirectories(path.getParent());
+			Files.writeString(path, GSON.toJson(config));
+		} catch (IOException e) {
+			Ashes.LOGGER.warn("Could not write {}", path, e);
+		}
+
+		return config;
+	}
+
+	private void clamp() {
+		this.daysPerSeason = Math.max(1, this.daysPerSeason);
+		this.blocksFromHotToCold = Math.max(1_000, this.blocksFromHotToCold);
+		this.grindingEffort = Math.max(0.0, this.grindingEffort);
+		this.cropSpeed = Math.max(0.0, this.cropSpeed);
+		this.spoilSpeed = Math.max(0.0, this.spoilSpeed);
+		this.thirstSpeed = Math.max(0.0, this.thirstSpeed);
+		this.healingSpeed = Math.max(0.0, this.healingSpeed);
+		this.structuresLeftOut = this.structuresLeftOut == null ? List.of() : this.structuresLeftOut;
+		this.startSeason = this.startSeason == null ? "spring" : this.startSeason;
+	}
+}

@@ -1,0 +1,146 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "flax": "from-ashes:block/flax_retted",
+    "end": "from-ashes:block/flax_retted_end",
+    "particle": "from-ashes:block/flax_retted"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        15,
+        4,
+        7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            9,
+            15,
+            13
+          ],
+          "texture": "#flax"
+        },
+        "south": {
+          "uv": [
+            1,
+            9,
+            15,
+            13
+          ],
+          "texture": "#flax"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            5,
+            4
+          ],
+          "texture": "#end"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            5,
+            4
+          ],
+          "texture": "#end"
+        },
+        "up": {
+          "uv": [
+            1,
+            3,
+            15,
+            8
+          ],
+          "texture": "#flax"
+        },
+        "down": {
+          "uv": [
+            1,
+            3,
+            15,
+            8
+          ],
+          "texture": "#flax"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        9
+      ],
+      "to": [
+        15,
+        4,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            9,
+            15,
+            13
+          ],
+          "texture": "#flax"
+        },
+        "south": {
+          "uv": [
+            1,
+            9,
+            15,
+            13
+          ],
+          "texture": "#flax"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            5,
+            4
+          ],
+          "texture": "#end"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            5,
+            4
+          ],
+          "texture": "#end"
+        },
+        "up": {
+          "uv": [
+            1,
+            3,
+            15,
+            8
+          ],
+          "texture": "#flax"
+        },
+        "down": {
+          "uv": [
+            1,
+            3,
+            15,
+            8
+          ],
+          "texture": "#flax"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "from-ashes:block/willow_0"
+    },
+    "age=1": {
+      "model": "from-ashes:block/willow_1"
+    },
+    "age=2": {
+      "model": "from-ashes:block/willow_2"
+    },
+    "age=3": {
+      "model": "from-ashes:block/willow_3"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#minecraft:substrate_overworld",
+    "#minecraft:sand",
+    "#from-ashes:natural_rock",
+    "minecraft:gravel",
+    "minecraft:clay",
+    "minecraft:snow_block"
+  ]
+}

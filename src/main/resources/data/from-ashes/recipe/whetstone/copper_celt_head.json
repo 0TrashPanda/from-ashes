@@ -1,0 +1,18 @@
+{
+  "type": "from-ashes:whetstone_shaping",
+  "ingredient": "minecraft:copper_ingot",
+  "result": {
+    "id": "from-ashes:celt_head",
+    "components": {
+      "from-ashes:material": "from-ashes:copper"
+    }
+  },
+  "strokes": 20,
+  "display_name": {
+    "translate": "item.from-ashes.celt_head"
+  },
+  "description": {
+    "translate": "dialog.from-ashes.whetstone.celt_head"
+  },
+  "show_notification": false
+}

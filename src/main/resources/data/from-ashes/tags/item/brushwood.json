@@ -1,0 +1,11 @@
+{
+  "values": [
+    "from-ashes:plant_fibre",
+    "from-ashes:conifer_needles",
+    "minecraft:leaf_litter",
+    "#minecraft:leaves",
+    "minecraft:fern",
+    "minecraft:short_grass",
+    "minecraft:tall_grass"
+  ]
+}

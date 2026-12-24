@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "from-ashes:linen"
+  ],
+  "result": {
+    "id": "from-ashes:bandage",
+    "count": 4
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "equipment",
+  "tool": "from-ashes:knife",
+  "ingredients": [
+    "#minecraft:planks",
+    "#minecraft:planks"
+  ],
+  "result": {
+    "id": "from-ashes:washing_pan"
+  }
+}

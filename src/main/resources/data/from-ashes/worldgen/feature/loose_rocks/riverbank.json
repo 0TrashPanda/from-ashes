@@ -1,0 +1,9 @@
+{
+  "type": "from-ashes:loose_rocks",
+  "min_count": 3,
+  "max_count": 7,
+  "spread": 6,
+  "water_distance": 2,
+  "boulder_chance": 0.3,
+  "boulder": "from-ashes:flat_boulder"
+}

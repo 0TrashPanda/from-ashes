@@ -1,0 +1,14 @@
+{
+  "values": [
+    "#minecraft:planks",
+    "#minecraft:wooden_stairs",
+    "#minecraft:wooden_fences",
+    "#minecraft:fence_gates",
+    "#minecraft:wooden_trapdoors",
+    "#minecraft:wooden_doors",
+    "minecraft:crafting_table",
+    "minecraft:ladder",
+    "minecraft:mangrove_roots",
+    "from-ashes:fat"
+  ]
+}

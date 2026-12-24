@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,stage=set": {
+      "model": "from-ashes:block/snare_set"
+    },
+    "facing=east,stage=set": {
+      "model": "from-ashes:block/snare_set",
+      "y": 90
+    },
+    "facing=south,stage=set": {
+      "model": "from-ashes:block/snare_set",
+      "y": 180
+    },
+    "facing=west,stage=set": {
+      "model": "from-ashes:block/snare_set",
+      "y": 270
+    },
+    "facing=north,stage=holding": {
+      "model": "from-ashes:block/snare_holding"
+    },
+    "facing=east,stage=holding": {
+      "model": "from-ashes:block/snare_holding",
+      "y": 90
+    },
+    "facing=south,stage=holding": {
+      "model": "from-ashes:block/snare_holding",
+      "y": 180
+    },
+    "facing=west,stage=holding": {
+      "model": "from-ashes:block/snare_holding",
+      "y": 270
+    },
+    "facing=north,stage=sprung": {
+      "model": "from-ashes:block/snare_sprung"
+    },
+    "facing=east,stage=sprung": {
+      "model": "from-ashes:block/snare_sprung",
+      "y": 90
+    },
+    "facing=south,stage=sprung": {
+      "model": "from-ashes:block/snare_sprung",
+      "y": 180
+    },
+    "facing=west,stage=sprung": {
+      "model": "from-ashes:block/snare_sprung",
+      "y": 270
+    }
+  }
+}

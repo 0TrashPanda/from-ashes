@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_conifer_needles": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:conifer_needles"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:needle_tea"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_water_bowl": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:water_bowl"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_conifer_needles",
+      "has_water_bowl"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:needle_tea"
+    ]
+  }
+}

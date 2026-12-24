@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "amount=1": [
+      {
+        "model": "from-ashes:block/flint_limestone_1"
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_1_mirrored"
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_1",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_1_mirrored",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_1b"
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_1b_mirrored"
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_1b",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_1b_mirrored",
+        "y": 180
+      }
+    ],
+    "amount=2": [
+      {
+        "model": "from-ashes:block/flint_limestone_2"
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_2_mirrored"
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_2",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_2_mirrored",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_2b"
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_2b_mirrored"
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_2b",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_2b_mirrored",
+        "y": 180
+      }
+    ],
+    "amount=3": [
+      {
+        "model": "from-ashes:block/flint_limestone_3"
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_3_mirrored"
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_3",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_3_mirrored",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_3b"
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_3b_mirrored"
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_3b",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_3b_mirrored",
+        "y": 180
+      }
+    ],
+    "amount=4": [
+      {
+        "model": "from-ashes:block/flint_limestone_4"
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_4_mirrored"
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_4",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_4_mirrored",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_4b"
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_4b_mirrored"
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_4b",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/flint_limestone_4b_mirrored",
+        "y": 180
+      }
+    ]
+  }
+}

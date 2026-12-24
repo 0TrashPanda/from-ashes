@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "from-ashes:block/loose_flint",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "from-ashes:block/loose_flint"
+    },
+    "facing=south": {
+      "model": "from-ashes:block/loose_flint",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "from-ashes:block/loose_flint",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "from-ashes:tool_assembly",
+  "tool": "from-ashes:spear",
+  "head": "from-ashes:spear_head",
+  "handle": {
+    "ingredient": "minecraft:stick",
+    "material": "from-ashes:wood"
+  },
+  "binding": {
+    "ingredient": "minecraft:string",
+    "material": "from-ashes:flax"
+  },
+  "handles": 2
+}

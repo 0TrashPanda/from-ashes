@@ -1,0 +1,13 @@
+{
+  "type": "from-ashes:whetstone_shaping",
+  "ingredient": "minecraft:stick",
+  "result": "from-ashes:digging_stick",
+  "strokes": 6,
+  "display_name": {
+    "translate": "item.from-ashes.digging_stick"
+  },
+  "description": {
+    "translate": "dialog.from-ashes.whetstone.digging_stick"
+  },
+  "show_notification": false
+}

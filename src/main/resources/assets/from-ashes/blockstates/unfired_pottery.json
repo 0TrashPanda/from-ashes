@@ -1,0 +1,100 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "shape": "bowl",
+        "stage": "wet"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/bowl_wet"
+      }
+    },
+    {
+      "when": {
+        "shape": "bowl",
+        "stage": "dry|stacked|ready"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/bowl_dry"
+      }
+    },
+    {
+      "when": {
+        "shape": "jug",
+        "stage": "wet"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/jug_wet"
+      }
+    },
+    {
+      "when": {
+        "shape": "jug",
+        "stage": "dry|stacked|ready"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/jug_dry"
+      }
+    },
+    {
+      "when": {
+        "shape": "pot",
+        "stage": "wet"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_wet"
+      }
+    },
+    {
+      "when": {
+        "shape": "pot",
+        "stage": "dry|stacked|ready"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_dry"
+      }
+    },
+    {
+      "when": {
+        "shape": "jar",
+        "stage": "wet"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/jar_wet"
+      }
+    },
+    {
+      "when": {
+        "shape": "jar",
+        "stage": "dry|stacked|ready"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/jar_dry"
+      }
+    },
+    {
+      "when": {
+        "stage": "stacked"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/logs_1"
+      }
+    },
+    {
+      "when": {
+        "stage": "ready"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/logs_2"
+      }
+    },
+    {
+      "when": {
+        "lit": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/fire"
+      }
+    }
+  ]
+}

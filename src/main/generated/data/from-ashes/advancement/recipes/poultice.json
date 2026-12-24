@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_bandage": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:bandage"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_healing_herbs": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#from-ashes:healing_herbs"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:poultice"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_healing_herbs",
+      "has_bandage"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:poultice"
+    ]
+  }
+}

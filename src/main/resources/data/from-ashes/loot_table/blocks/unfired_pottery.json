@@ -1,0 +1,302 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:clay_ball",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 3
+            }
+          ]
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:unfired_pottery",
+        "state": {
+          "shape": "bowl",
+          "stage": "wet"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:unfired_bowl"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:unfired_pottery",
+        "state": {
+          "shape": "bowl",
+          "stage": "dry"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:unfired_bowl"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:unfired_pottery",
+        "state": {
+          "shape": "bowl",
+          "stage": "stacked"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:unfired_bowl"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:unfired_pottery",
+        "state": {
+          "shape": "bowl",
+          "stage": "ready"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:clay_ball",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 5
+            }
+          ]
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:unfired_pottery",
+        "state": {
+          "shape": "jug",
+          "stage": "wet"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:unfired_jug"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:unfired_pottery",
+        "state": {
+          "shape": "jug",
+          "stage": "dry"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:unfired_jug"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:unfired_pottery",
+        "state": {
+          "shape": "jug",
+          "stage": "stacked"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:unfired_jug"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:unfired_pottery",
+        "state": {
+          "shape": "jug",
+          "stage": "ready"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:clay_ball",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 6
+            }
+          ]
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:unfired_pottery",
+        "state": {
+          "shape": "pot",
+          "stage": "wet"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:unfired_pot"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:unfired_pottery",
+        "state": {
+          "shape": "pot",
+          "stage": "dry"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:unfired_pot"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:unfired_pottery",
+        "state": {
+          "shape": "pot",
+          "stage": "stacked"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:unfired_pot"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:unfired_pottery",
+        "state": {
+          "shape": "pot",
+          "stage": "ready"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:clay_ball",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 8
+            }
+          ]
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:unfired_pottery",
+        "state": {
+          "shape": "jar",
+          "stage": "wet"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:unfired_jar"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:unfired_pottery",
+        "state": {
+          "shape": "jar",
+          "stage": "dry"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:unfired_jar"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:unfired_pottery",
+        "state": {
+          "shape": "jar",
+          "stage": "stacked"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:unfired_jar"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:unfired_pottery",
+        "state": {
+          "shape": "jar",
+          "stage": "ready"
+        }
+      }
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/unfired_pottery"
+}

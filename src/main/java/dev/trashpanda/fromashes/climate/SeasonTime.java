@@ -1,0 +1,31 @@
+package dev.trashpanda.fromashes.climate;
+
+/**
+ * A moment in the year.
+ *
+ * @param progress 0 at the start of the season, just under 1 at its end
+ * @param day      day of the season, starting at 1
+ * @param year     starting at 1
+ */
+public record SeasonTime(Season season, float progress, int day, int year) {
+	public static final int TICKS_PER_DAY = 24_000;
+
+	/** Pure calendar: the same clock always gives the same date. */
+	public static SeasonTime at(final long clock, final int daysPerSeason, final Season first) {
+		long seasonTicks = (long) daysPerSeason * TICKS_PER_DAY;
+		long shifted = Math.max(0L, clock) + first.ordinal() * seasonTicks;
+		long inSeason = shifted % seasonTicks;
+		return new SeasonTime(
+			Season.values()[(int) (shifted / seasonTicks % 4)],
+			(float) inSeason / seasonTicks,
+			(int) (inSeason / TICKS_PER_DAY) + 1,
+			(int) (Math.max(0L, clock) / (seasonTicks * 4)) + 1
+		);
+	}
+
+	/** -1 in the middle of winter, 1 in the middle of summer. */
+	public float warmth() {
+		float yearProgress = (this.season.ordinal() + this.progress) / 4.0F;
+		return (float) Math.sin((yearProgress - 0.125F) * Math.PI * 2.0);
+	}
+}

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "from-ashes:block/iron_stained_soil"
+      },
+      {
+        "model": "from-ashes:block/iron_stained_soil",
+        "y": 90
+      },
+      {
+        "model": "from-ashes:block/iron_stained_soil",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/iron_stained_soil",
+        "y": 270
+      }
+    ]
+  }
+}

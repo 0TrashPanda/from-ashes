@@ -1,0 +1,16 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "equipment",
+  "tool": "from-ashes:bone_awl",
+  "ingredients": [
+    "minecraft:leather",
+    "minecraft:leather",
+    "minecraft:leather",
+    "#from-ashes:thread",
+    "#from-ashes:thread",
+    "#from-ashes:thread"
+  ],
+  "result": {
+    "id": "minecraft:leather_chestplate"
+  }
+}

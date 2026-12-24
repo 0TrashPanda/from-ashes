@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:wooden_rail"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/wooden_rail"
+}

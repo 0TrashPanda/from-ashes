@@ -1,0 +1,202 @@
+package dev.trashpanda.fromashes.client;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.geology.GeologyBlocks;
+import dev.trashpanda.fromashes.geology.Mineral;
+import dev.trashpanda.fromashes.geology.MineralRockBlock;
+import dev.trashpanda.fromashes.geology.Rock;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.CachedOutput;
+import net.minecraft.data.DataProvider;
+import net.minecraft.world.level.block.Block;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+/**
+ * Writes the files that are the same for every rock: models, loot tables, tags, and what unlocks each recipe. Adding a rock or mineral only needs its enum
+ * constant, a material, a texture and a name. Anything with its own character is written by hand in src/main/resources.
+ */
+public class AshesJsonProvider implements DataProvider {
+	private final FabricPackOutput output;
+	private final Map<String, JsonElement> files = new TreeMap<>();
+
+	public AshesJsonProvider(final FabricPackOutput output) {
+		this.output = output;
+	}
+
+	@Override
+	public CompletableFuture<?> run(final CachedOutput cache) {
+		this.files.clear();
+		List<String> ground = new ArrayList<>();
+		for (Rock rock : Rock.values()) {
+			ground.add(name(GeologyBlocks.rock(rock)));
+		}
+
+		for (Mineral mineral : Mineral.values()) {
+			ground.add(name(GeologyBlocks.rock(mineral)));
+		}
+
+		List<String> soils = new ArrayList<>(List.of(name(GeologyBlocks.IRON_STAINED_SOIL), name(GeologyBlocks.COPPER_STAINED_SOIL)));
+		for (Rock rock : Rock.values()) {
+			soils.add(name(GeologyBlocks.soil(rock)));
+		}
+
+		for (Rock rock : Rock.values()) {
+			String block = name(GeologyBlocks.rock(rock));
+			this.item(block, block);
+			this.asset("blockstates/" + block, "{'variants':{'':[%s]}}", this.mirrored(block));
+		}
+
+		for (Mineral mineral : Mineral.values()) {
+			String block = name(GeologyBlocks.rock(mineral));
+			this.item(block, block + "_3");
+			this.asset("blockstates/" + block, "{'variants':{%s}}", MineralRockBlock.AMOUNT.getPossibleValues().stream()
+				.map(amount -> "'amount=" + amount + "':[" + this.mirrored(block + "_" + amount) + "," + this.mirrored(block + "_" + amount + "b") + "]")
+				.collect(Collectors.joining(",")));
+		}
+
+		soils.forEach(block -> {
+			this.cube(block);
+			this.item(block, block);
+			this.asset("blockstates/" + block, "{'variants':{'':[{'model':'from-ashes:block/%1$s'},{'model':'from-ashes:block/%1$s','y':90},"
+				+ "{'model':'from-ashes:block/%1$s','y':180},{'model':'from-ashes:block/%1$s','y':270}]}}", block);
+		});
+		soils.forEach(soil -> this.dropsItself(soil, soil));
+		GeologyBlocks.looseRocks().forEach(this::looseRock);
+
+		this.blockTag("natural_rock", ground);
+		this.blockTag("soil", soils);
+		this.blockTag("loose_rocks", GeologyBlocks.looseRocks().values().stream().map(AshesJsonProvider::name).toList());
+
+		this.unlockRecipes();
+
+		return CompletableFuture.allOf(this.files.entrySet().stream()
+			.map(file -> DataProvider.saveStable(cache, file.getValue(), this.output.getOutputFolder().resolve(file.getKey())))
+			.toArray(CompletableFuture[]::new));
+	}
+
+	/** Mirrored at random, so a cliff does not repeat. Not rotated: beds have to stay level. */
+	private String mirrored(final String texture) {
+		this.cube(texture);
+		this.asset("models/block/" + texture + "_mirrored", "{'parent':'minecraft:block/cube_mirrored_all','textures':{'all':'from-ashes:block/%s'}}", texture);
+		return ("{'model':'from-ashes:block/%1$s'},{'model':'from-ashes:block/%1$s_mirrored'},"
+			+ "{'model':'from-ashes:block/%1$s','y':180},{'model':'from-ashes:block/%1$s_mirrored','y':180}").formatted(texture);
+	}
+
+	private void cube(final String texture) {
+		this.asset("models/block/" + texture, "{'parent':'minecraft:block/cube_all','textures':{'all':'from-ashes:block/%s'}}", texture);
+	}
+
+	private void item(final String item, final String blockModel) {
+		this.asset("items/" + item, "{'model':{'type':'minecraft:model','model':'from-ashes:block/%s'}}", blockModel);
+	}
+
+	private void looseRock(final String material, final Block block) {
+		String name = name(block);
+		String model = "'model':'from-ashes:block/" + name + "'";
+		this.asset("blockstates/" + name, "{'variants':{'facing=north':{%1$s},'facing=south':{%1$s,'y':180},'facing=west':{%1$s,'y':270},'facing=east':{%1$s,'y':90}}}", model);
+		this.asset("models/block/" + name, "{'parent':'from-ashes:block/rock','textures':{'0':'from-ashes:block/%1$s','particle':'from-ashes:block/%1$s'}}", name);
+		this.asset("models/item/" + material + "_chunk", "{'parent':'minecraft:item/generated','textures':{'layer0':'from-ashes:item/%s_chunk'}}", material);
+		this.asset("items/" + material + "_chunk", "{'model':{'type':'minecraft:model','model':'from-ashes:item/%s_chunk'}}", material);
+		this.dropsItself(name, material + "_chunk");
+	}
+
+	private void dropsItself(final String block, final String item) {
+		this.json("data/from-ashes/loot_table/blocks/" + block, "{'type':'minecraft:block','pools':[{'rolls':1,'condition':{'type':'minecraft:survives_explosion'},"
+			+ "'entries':[{'type':'minecraft:item','name':'from-ashes:%s'}]}],'random_sequence':'from-ashes:blocks/%s'}", item, block);
+	}
+
+	private void blockTag(final String tag, final List<String> blocks) {
+		JsonArray values = new JsonArray();
+		blocks.forEach(block -> values.add(Ashes.MOD_ID + ":" + block));
+		JsonObject json = new JsonObject();
+		json.add("values", values);
+		this.files.put("data/from-ashes/tags/block/" + tag + ".json", json);
+	}
+
+	/** Puts every hand-written crafting recipe in the recipe book as soon as you hold one of its ingredients. */
+	private void unlockRecipes() {
+		Path recipes = FabricLoader.getInstance().getModContainer(Ashes.MOD_ID).orElseThrow().findPath("data/from-ashes/recipe").orElseThrow();
+		try (Stream<Path> files = Files.list(recipes)) {
+			for (Path file : files.filter(path -> path.toString().endsWith(".json")).toList()) {
+				String name = file.getFileName().toString().replace(".json", "");
+				Set<String> ingredients = new TreeSet<>();
+				findIngredients(JsonParser.parseString(Files.readString(file)).getAsJsonObject(), ingredients);
+				StringBuilder criteria = new StringBuilder("'has_the_recipe':{'trigger':'minecraft:recipe_unlocked','conditions':{'recipes':'from-ashes:" + name + "'}}");
+				StringBuilder names = new StringBuilder("'has_the_recipe'");
+				for (String ingredient : ingredients) {
+					String criterion = "has_" + ingredient.substring(ingredient.indexOf(':') + 1);
+					names.append(",'").append(criterion).append('\'');
+					criteria.append(",'").append(criterion).append("':{'trigger':'minecraft:inventory_changed','conditions':{'items':[{'items':'")
+						.append(ingredient).append("'}]}}");
+				}
+
+				this.json("data/from-ashes/advancement/recipes/" + name, "{'parent':'minecraft:recipes/root','criteria':{%s},'requirements':[[%s]],"
+					+ "'rewards':{'recipes':['from-ashes:%s']}}", criteria, names, name);
+			}
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	private static void findIngredients(final JsonObject recipe, final Set<String> found) {
+		for (String key : List.of("ingredients", "ingredient", "food", "salt", "key", "head", "handle", "binding")) {
+			if (recipe.has(key)) {
+				collect(recipe.get(key), found);
+			}
+		}
+	}
+
+	private static void collect(final JsonElement element, final Set<String> found) {
+		if (element.isJsonArray()) {
+			element.getAsJsonArray().forEach(child -> collect(child, found));
+		} else if (element.isJsonObject()) {
+			JsonObject object = element.getAsJsonObject();
+			if (object.has("base")) {
+				// An item that also has to have certain components.
+				collect(object.get("base"), found);
+			} else if (object.has("ingredient")) {
+				collect(object.get("ingredient"), found);
+			} else {
+				object.entrySet().forEach(entry -> collect(entry.getValue(), found));
+			}
+		} else {
+			found.add(element.getAsString());
+		}
+	}
+
+	private void asset(final String path, final String json, final Object... values) {
+		this.json("assets/from-ashes/" + path, json, values);
+	}
+
+	private void json(final String path, final String json, final Object... values) {
+		this.files.put(path + ".json", JsonParser.parseString(json.formatted(values).replace('\'', '"')));
+	}
+
+	private static String name(final Block block) {
+		return BuiltInRegistries.BLOCK.getKey(block).getPath();
+	}
+
+	@Override
+	public String getName() {
+		return "From Ashes rocks";
+	}
+}

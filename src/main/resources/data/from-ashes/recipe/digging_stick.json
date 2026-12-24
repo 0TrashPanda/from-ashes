@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:stick",
+    "from-ashes:rock_shard"
+  ],
+  "result": {
+    "id": "from-ashes:digging_stick"
+  }
+}

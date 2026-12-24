@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#minecraft:campfires",
+    "#minecraft:fire",
+    "minecraft:lava",
+    "minecraft:lava_cauldron",
+    "from-ashes:unfired_pottery",
+    "from-ashes:kiln"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_celt_head": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:celt_head"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_stick": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:stick"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_tendon": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:tendon"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:axe_with_tendon"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_celt_head",
+      "has_tendon",
+      "has_stick"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:axe_with_tendon"
+    ]
+  }
+}

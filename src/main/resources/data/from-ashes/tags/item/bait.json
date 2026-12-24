@@ -1,0 +1,12 @@
+{
+  "values": [
+    "#minecraft:rabbit_food",
+    "#minecraft:chicken_food",
+    "#minecraft:pig_food",
+    "#minecraft:cow_food",
+    "#minecraft:sheep_food",
+    "#minecraft:goat_food",
+    "#minecraft:fox_food",
+    "#minecraft:horse_food"
+  ]
+}

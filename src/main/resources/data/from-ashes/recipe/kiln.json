@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:clay",
+    "F": "from-ashes:plant_fibre"
+  },
+  "pattern": [
+    "CFC",
+    "C C",
+    "CFC"
+  ],
+  "result": {
+    "id": "from-ashes:kiln"
+  }
+}

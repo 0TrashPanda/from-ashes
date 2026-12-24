@@ -1,0 +1,16 @@
+{
+  "type": "from-ashes:whetstone_shaping",
+  "ingredient": [
+    "from-ashes:rock_shard",
+    "from-ashes:hammered_copper"
+  ],
+  "result": "from-ashes:spear_head",
+  "strokes": 14,
+  "display_name": {
+    "translate": "item.from-ashes.spear_head"
+  },
+  "description": {
+    "translate": "dialog.from-ashes.whetstone.spear_head"
+  },
+  "show_notification": false
+}

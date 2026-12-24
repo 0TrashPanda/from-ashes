@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "from-ashes:block/fish_trap"
+    },
+    "facing=east": {
+      "model": "from-ashes:block/fish_trap",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "from-ashes:block/fish_trap",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "from-ashes:block/fish_trap",
+      "y": 270
+    }
+  }
+}

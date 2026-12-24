@@ -1,0 +1,77 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "clay": "from-ashes:block/clay_wet",
+  "particle": "from-ashes:block/clay_wet"
+ },
+ "elements": [
+  {
+   "from": [
+    5,
+    0,
+    5
+   ],
+   "to": [
+    11,
+    1.5,
+    11
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5,
+      14.5,
+      11,
+      16
+     ],
+     "texture": "#clay"
+    },
+    "south": {
+     "uv": [
+      5,
+      14.5,
+      11,
+      16
+     ],
+     "texture": "#clay"
+    },
+    "west": {
+     "uv": [
+      5,
+      14.5,
+      11,
+      16
+     ],
+     "texture": "#clay"
+    },
+    "east": {
+     "uv": [
+      5,
+      14.5,
+      11,
+      16
+     ],
+     "texture": "#clay"
+    },
+    "up": {
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ],
+     "texture": "#clay"
+    },
+    "down": {
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ],
+     "texture": "#clay"
+    }
+   }
+  }
+ ]
+}

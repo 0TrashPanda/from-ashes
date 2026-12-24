@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_jug": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:jug"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:boiling"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_water_bowl": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:water_bowl"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_jug",
+      "has_water_bowl"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:boiling"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:stick",
+    "from-ashes:plant_fibre",
+    "from-ashes:plant_fibre"
+  ],
+  "result": {
+    "id": "from-ashes:torch"
+  }
+}

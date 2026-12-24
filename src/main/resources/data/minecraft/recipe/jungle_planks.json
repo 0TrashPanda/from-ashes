@@ -1,0 +1,13 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "#from-ashes:splits_wood",
+  "ingredients": [
+    "#minecraft:jungle_logs"
+  ],
+  "result": {
+    "id": "minecraft:jungle_planks",
+    "count": 4
+  },
+  "group": "planks"
+}

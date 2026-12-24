@@ -1,0 +1,135 @@
+package dev.trashpanda.fromashes.geology;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.Feature;
+
+/**
+ * Scatters loose rocks that match the ground below, so what lies around tells you where you are. Pieces of ore near a deposit are
+ * how you find it.
+ *
+ * @param waterDistance 0 to ignore water, otherwise how close water has to be
+ * @param boulder       a block to place instead now and then
+ */
+public record LooseRocksFeature(int minCount, int maxCount, int spread, int minSlope, int waterDistance, float boulderChance, Block boulder) implements Feature {
+	public static final MapCodec<LooseRocksFeature> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+		Codec.intRange(1, 32).fieldOf("min_count").forGetter(LooseRocksFeature::minCount),
+		Codec.intRange(1, 32).fieldOf("max_count").forGetter(LooseRocksFeature::maxCount),
+		Codec.intRange(0, 16).fieldOf("spread").forGetter(LooseRocksFeature::spread),
+		Codec.intRange(0, 8).optionalFieldOf("min_slope", 0).forGetter(LooseRocksFeature::minSlope),
+		Codec.intRange(0, 8).optionalFieldOf("water_distance", 0).forGetter(LooseRocksFeature::waterDistance),
+		Codec.floatRange(0.0F, 1.0F).optionalFieldOf("boulder_chance", 0.0F).forGetter(LooseRocksFeature::boulderChance),
+		BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("boulder", Blocks.AIR).forGetter(LooseRocksFeature::boulder)
+	).apply(instance, LooseRocksFeature::new));
+
+	/** Rivers and glaciers carry flint far from where it formed, so nobody starts without a cutting edge. */
+	private static final float FLINT_CHANCE = 0.12F;
+	private static final float OBSIDIAN_CHANCE = 0.03F;
+	private static final float ORE_CHANCE = 0.35F;
+
+	@Override
+	public MapCodec<LooseRocksFeature> codec() {
+		return CODEC;
+	}
+
+	@Override
+	public boolean place(final WorldGenLevel level, final ChunkGenerator generator, final RandomSource random, final BlockPos origin) {
+		Geology geology = WorldGeology.of(level.getLevel());
+		int wanted = this.minCount + random.nextInt(Math.max(1, this.maxCount - this.minCount + 1));
+		int placed = 0;
+
+		for (int attempt = 0; attempt < wanted * 4 && placed < wanted; attempt++) {
+			int x = origin.getX() + random.nextInt(this.spread + 1) - random.nextInt(this.spread + 1);
+			int z = origin.getZ() + random.nextInt(this.spread + 1) - random.nextInt(this.spread + 1);
+			BlockPos pos = new BlockPos(x, height(level, x, z), z);
+			if (!this.fits(level, pos)) {
+				continue;
+			}
+
+			Block block = random.nextFloat() < this.boulderChance ? this.boulder : choose(geology.column(x, z), pos.getY() - 1, random);
+			BlockState state = block.defaultBlockState();
+			if (state.hasProperty(HorizontalDirectionalBlock.FACING)) {
+				state = state.setValue(HorizontalDirectionalBlock.FACING, Direction.from2DDataValue(random.nextInt(4)));
+			}
+
+			level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+			placed++;
+		}
+
+		return placed > 0;
+	}
+
+	private static Block choose(final Geology.Column column, final int y, final RandomSource random) {
+		if (random.nextFloat() < FLINT_CHANCE) {
+			return GeologyBlocks.loose(Mineral.FLINT);
+		}
+
+		Rock rock = column.rock(y);
+		if (rock == Rock.BASALT) {
+			if (random.nextFloat() < OBSIDIAN_CHANCE) {
+				return GeologyBlocks.LOOSE_OBSIDIAN;
+			}
+
+			if (random.nextFloat() < ORE_CHANCE * column.field(Mineral.MALACHITE)) {
+				return GeologyBlocks.loose(random.nextInt(4) == 0 ? Mineral.NATIVE_COPPER : Mineral.MALACHITE);
+			}
+		} else if (rock == Rock.GRANITE) {
+			if (random.nextFloat() < ORE_CHANCE * column.field(Mineral.PYRITE)) {
+				return GeologyBlocks.loose(Mineral.PYRITE);
+			}
+		} else if (random.nextFloat() < ORE_CHANCE * column.field(Mineral.HEMATITE)) {
+			return GeologyBlocks.loose(Mineral.HEMATITE);
+		}
+
+		return GeologyBlocks.loose(rock);
+	}
+
+	private boolean fits(final WorldGenLevel level, final BlockPos pos) {
+		BlockState below = level.getBlockState(pos.below());
+		return level.getBlockState(pos).canBeReplaced()
+			&& level.getFluidState(pos).isEmpty()
+			&& below.is(GeologyBlocks.ROCKS_LIE_ON)
+			&& below.isFaceSturdy(level, pos.below(), Direction.UP)
+			&& slope(level, pos) >= this.minSlope
+			&& (this.waterDistance == 0 || nearWater(level, pos, this.waterDistance));
+	}
+
+	private static int height(final WorldGenLevel level, final int x, final int z) {
+		return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+	}
+
+	private static int slope(final WorldGenLevel level, final BlockPos pos) {
+		int min = pos.getY();
+		int max = pos.getY();
+		for (Direction direction : Direction.Plane.HORIZONTAL) {
+			int height = height(level, pos.getX() + direction.getStepX(), pos.getZ() + direction.getStepZ());
+			min = Math.min(min, height);
+			max = Math.max(max, height);
+		}
+
+		return max - min;
+	}
+
+	private static boolean nearWater(final WorldGenLevel level, final BlockPos pos, final int distance) {
+		for (BlockPos near : BlockPos.betweenClosed(pos.offset(-distance, -2, -distance), pos.offset(distance, -1, distance))) {
+			if (level.getFluidState(near).is(FluidTags.WATER)) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+}

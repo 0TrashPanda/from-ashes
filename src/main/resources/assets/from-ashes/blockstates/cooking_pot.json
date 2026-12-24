@@ -1,0 +1,49 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_fired"
+      }
+    },
+    {
+      "when": {
+        "hanging": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_poles"
+      }
+    },
+    {
+      "when": {
+        "content": "water"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_water"
+      }
+    },
+    {
+      "when": {
+        "content": "raw"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_raw"
+      }
+    },
+    {
+      "when": {
+        "content": "stew"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_stew"
+      }
+    },
+    {
+      "when": {
+        "content": "salt"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_salt"
+      }
+    }
+  ]
+}

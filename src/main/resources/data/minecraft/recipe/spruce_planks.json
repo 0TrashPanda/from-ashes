@@ -1,0 +1,13 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "#from-ashes:splits_wood",
+  "ingredients": [
+    "#minecraft:spruce_logs"
+  ],
+  "result": {
+    "id": "minecraft:spruce_planks",
+    "count": 4
+  },
+  "group": "planks"
+}

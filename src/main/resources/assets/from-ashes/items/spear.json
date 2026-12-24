@@ -1,0 +1,53 @@
+{
+  "swap_animation_scale": 1.95,
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "ground",
+          "fixed",
+          "on_shelf"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/spear",
+          "tints": [
+            {
+              "type": "from-ashes:material",
+              "part": "handle"
+            },
+            {
+              "type": "from-ashes:material",
+              "part": "head"
+            },
+            {
+              "type": "from-ashes:material",
+              "part": "binding"
+            }
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "from-ashes:item/spear_in_hand",
+      "tints": [
+        {
+          "type": "from-ashes:material",
+          "part": "handle"
+        },
+        {
+          "type": "from-ashes:material",
+          "part": "head"
+        },
+        {
+          "type": "from-ashes:material",
+          "part": "binding"
+        }
+      ]
+    }
+  }
+}

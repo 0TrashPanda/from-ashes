@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:rabbit_hide",
+    "minecraft:rabbit_hide",
+    "minecraft:rabbit_hide",
+    "minecraft:rabbit_hide",
+    "#from-ashes:thread"
+  ],
+  "result": {
+    "id": "from-ashes:raw_hide"
+  }
+}

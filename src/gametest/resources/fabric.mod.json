@@ -1,0 +1,59 @@
+{
+	"schemaVersion": 1,
+	"id": "from-ashes-test",
+	"version": "1.0.0",
+	"name": "From Ashes tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"dev.trashpanda.fromashes.test.StoneAgeTests",
+			"dev.trashpanda.fromashes.test.WarmthTests",
+			"dev.trashpanda.fromashes.test.FireTests",
+			"dev.trashpanda.fromashes.test.ThirstTests",
+			"dev.trashpanda.fromashes.test.FoodTests",
+			"dev.trashpanda.fromashes.test.CorpseTests",
+			"dev.trashpanda.fromashes.test.WoundTests",
+			"dev.trashpanda.fromashes.test.DiseaseTests",
+			"dev.trashpanda.fromashes.test.AnimalTests",
+			"dev.trashpanda.fromashes.test.ButcheringTests",
+			"dev.trashpanda.fromashes.test.TrackingTests",
+			"dev.trashpanda.fromashes.test.TrapTests",
+			"dev.trashpanda.fromashes.test.HideTests",
+			"dev.trashpanda.fromashes.test.PotteryTests",
+			"dev.trashpanda.fromashes.test.CookingTests",
+			"dev.trashpanda.fromashes.test.PreservingTests",
+			"dev.trashpanda.fromashes.test.BasketTests",
+			"dev.trashpanda.fromashes.test.FlaxTests",
+			"dev.trashpanda.fromashes.test.ToolTests",
+			"dev.trashpanda.fromashes.test.GrowingTests",
+			"dev.trashpanda.fromashes.test.RefiningTests",
+      "dev.trashpanda.fromashes.test.CopperTests",
+      "dev.trashpanda.fromashes.test.RuinsTests",
+			"dev.trashpanda.fromashes.test.CartTests"
+		],
+		"fabric-client-gametest": [
+			"dev.trashpanda.fromashes.test.WorldScreenshots",
+			"dev.trashpanda.fromashes.test.HudScreenshots",
+			"dev.trashpanda.fromashes.test.FoodScreenshots",
+			"dev.trashpanda.fromashes.test.CorpseScreenshots",
+			"dev.trashpanda.fromashes.test.WoundScreenshots",
+			"dev.trashpanda.fromashes.test.AnimalScreenshots",
+			"dev.trashpanda.fromashes.test.TrapScreenshots",
+			"dev.trashpanda.fromashes.test.HideScreenshots",
+			"dev.trashpanda.fromashes.test.PotteryScreenshots",
+			"dev.trashpanda.fromashes.test.PreservingScreenshots",
+			"dev.trashpanda.fromashes.test.BasketScreenshots",
+			"dev.trashpanda.fromashes.test.FlaxScreenshots",
+			"dev.trashpanda.fromashes.test.ToolScreenshots",
+			"dev.trashpanda.fromashes.test.FireScreenshots",
+			"dev.trashpanda.fromashes.test.GrowingScreenshots",
+			"dev.trashpanda.fromashes.test.RefiningScreenshots",
+      "dev.trashpanda.fromashes.test.CopperScreenshots",
+      "dev.trashpanda.fromashes.test.RuinsScreenshots",
+			"dev.trashpanda.fromashes.test.CartScreenshots"
+		]
+	},
+	"depends": {
+		"from-ashes": "*"
+	}
+}

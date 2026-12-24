@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "from-ashes:item/rock_shard"
+    "layer0": "from-ashes:item/celt_head"
   }
 }

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "from-ashes:bandage",
+    "#from-ashes:healing_herbs",
+    "#from-ashes:healing_herbs"
+  ],
+  "result": {
+    "id": "from-ashes:poultice"
+  }
+}

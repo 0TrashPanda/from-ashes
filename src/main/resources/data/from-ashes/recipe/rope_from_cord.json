@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S",
+    "S",
+    "S"
+  ],
+  "key": {
+    "S": "from-ashes:cord"
+  },
+  "result": {
+    "id": "from-ashes:rope",
+    "count": 2
+  }
+}

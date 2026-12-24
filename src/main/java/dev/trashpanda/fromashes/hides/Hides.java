@@ -1,0 +1,52 @@
+package dev.trashpanda.fromashes.hides;
+
+import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.core.AshesModule;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
+
+import java.util.Map;
+
+/** Turns raw hides into pelts or leather, and those into clothes. */
+public final class Hides implements AshesModule {
+	public static final FrameBlock FRAME = Ashes.block("hide_frame", FrameBlock::new,
+		BlockBehaviour.Properties.of().noOcclusion().strength(0.6F).sound(BlockSoundSets.WOOD).pushReaction(PushReaction.IMMOVEABLE));
+	public static final BlockEntityType<HideBlockEntity> BLOCK_ENTITY = Registry.register(
+		BuiltInRegistries.BLOCK_ENTITY_TYPE, Ashes.id("hide_frame"), FabricBlockEntityTypeBuilder.create(HideBlockEntity::new, FRAME).build()
+	);
+	/** What goes into an empty frame. */
+	static final TagKey<Item> STRETCHABLE = Ashes.itemTag("stretchable");
+
+	/** Little protection: it is worn for the winter. */
+	private static final ArmorMaterial FUR = new ArmorMaterial(6,
+		Map.of(ArmorType.HELMET, 1, ArmorType.CHESTPLATE, 2, ArmorType.LEGGINGS, 1, ArmorType.BOOTS, 1),
+		10, SoundEvents.ARMOR_EQUIP_LEATHER, 0.0F, 0.0F, Ashes.itemTag("repairs_fur"), ResourceKey.create(EquipmentAssets.ROOT_ID, Ashes.id("fur")));
+
+	public static final BlockItem FRAME_ITEM = Ashes.item("hide_frame", properties -> new BlockItem(FRAME, properties), new Item.Properties().useBlockDescriptionPrefix());
+	public static final Item PELT = Ashes.item("pelt", Item::new, new Item.Properties());
+	public static final Item FUR_HAT = clothes("fur_hat", ArmorType.HELMET);
+	public static final Item FUR_COAT = clothes("fur_coat", ArmorType.CHESTPLATE);
+	public static final Item FUR_TROUSERS = clothes("fur_trousers", ArmorType.LEGGINGS);
+	public static final Item FUR_BOOTS = clothes("fur_boots", ArmorType.BOOTS);
+
+	@Override
+	public void initialize() {
+	}
+
+	private static Item clothes(final String name, final ArmorType type) {
+		return Ashes.item(name, Item::new, new Item.Properties().humanoidArmor(FUR, type));
+	}
+}

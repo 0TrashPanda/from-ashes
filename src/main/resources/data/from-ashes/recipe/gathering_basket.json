@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "W W",
+    "WWW"
+  ],
+  "key": {
+    "W": "#from-ashes:wicker",
+    "C": "from-ashes:cord"
+  },
+  "result": {
+    "id": "from-ashes:gathering_basket"
+  }
+}

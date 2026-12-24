@@ -1,63 +1,85 @@
 package dev.trashpanda.fromashes;
 
-import dev.trashpanda.fromashes.block.ModBlocks;
-import dev.trashpanda.fromashes.block.entity.ModBlockEntities;
-import dev.trashpanda.fromashes.item.ModItems;
-import dev.trashpanda.fromashes.worldgen.FromAshesBiomeModifications;
-import dev.trashpanda.fromashes.worldgen.FromAshesWorldPlacedFeatures;
-import dev.trashpanda.fromashes.whetstone.recipe.ModWhetstoneRecipes;
-import dev.trashpanda.fromashes.worldgen.rock.ModFeatures;
+import dev.trashpanda.fromashes.animals.Animals;
+import dev.trashpanda.fromashes.baskets.Baskets;
+import dev.trashpanda.fromashes.butchering.Butchering;
+import dev.trashpanda.fromashes.carts.Carts;
+import dev.trashpanda.fromashes.charcoal.Charcoal;
+import dev.trashpanda.fromashes.climate.Climate;
+import dev.trashpanda.fromashes.core.AshesConfig;
+import dev.trashpanda.fromashes.core.AshesCreativeTab;
+import dev.trashpanda.fromashes.cooking.Cooking;
+import dev.trashpanda.fromashes.core.AshesModule;
+import dev.trashpanda.fromashes.corpse.Corpses;
+import dev.trashpanda.fromashes.debug.AshesCommand;
+import dev.trashpanda.fromashes.disease.Diseases;
+import dev.trashpanda.fromashes.fire.Fires;
+import dev.trashpanda.fromashes.flax.Flax;
+import dev.trashpanda.fromashes.food.Foods;
+import dev.trashpanda.fromashes.geology.GeologyBlocks;
+import dev.trashpanda.fromashes.growing.Growing;
+import dev.trashpanda.fromashes.harvest.Harvesting;
+import dev.trashpanda.fromashes.hides.Hides;
+import dev.trashpanda.fromashes.kiln.Kilns;
+import dev.trashpanda.fromashes.knapping.Knapping;
+import dev.trashpanda.fromashes.material.Materials;
+import dev.trashpanda.fromashes.pottery.Pottery;
+import dev.trashpanda.fromashes.preserving.Preserving;
+import dev.trashpanda.fromashes.refining.Refining;
+import dev.trashpanda.fromashes.ruins.Ruins;
+import dev.trashpanda.fromashes.thirst.Thirst;
+import dev.trashpanda.fromashes.tools.ToolItems;
+import dev.trashpanda.fromashes.tracking.Tracking;
+import dev.trashpanda.fromashes.traps.Traps;
+import dev.trashpanda.fromashes.vanilla.VanillaChanges;
+import dev.trashpanda.fromashes.warmth.Warmth;
+import dev.trashpanda.fromashes.whetstone.Whetstones;
+import dev.trashpanda.fromashes.wounds.Wounds;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
-import net.minecraft.tags.BiomeTags;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.GenerationStep;
+
+import java.util.List;
+
+/** Puts the modules together. A new part of the mod is a new package and one line here. */
 public class FromAshes implements ModInitializer {
-	public static final String MOD_ID = "from-ashes";
+	private static final List<AshesModule> MODULES = List.of(
+		new Materials(),
+		new GeologyBlocks(),
+		new ToolItems(),
+		new Knapping(),
+		new Whetstones(),
+		new Harvesting(),
+		new Climate(),
+		new Warmth(),
+		new Fires(),
+		new Thirst(),
+		new Foods(),
+		new Wounds(),
+		new Diseases(),
+		new Corpses(),
+		new Butchering(),
+		new Animals(),
+		new Tracking(),
+		new Traps(),
+		new Hides(),
+		new Pottery(),
+		new Cooking(),
+		new Preserving(),
+		new Baskets(),
+		new Flax(),
+		new Growing(),
+		new Carts(),
+		new Refining(),
+		new Charcoal(),
+		new Kilns(),
+		new Ruins(),
+		new VanillaChanges(),
+		new AshesCommand()
+	);
 
 	@Override
 	public void onInitialize() {
-		ModBlocks.initialize();
-		ModBlockEntities.initialize();
-		ModItems.initialize();
-        ModWhetstoneRecipes.initialize();
-		ModFeatures.initialize();
-		FromAshesBiomeModifications.initialize();
-
-		BiomeModifications.addFeature(
-			BiomeSelectors.tag(BiomeTags.IS_FOREST),
-			GenerationStep.Decoration.VEGETAL_DECORATION,
-			FromAshesWorldPlacedFeatures.DIAMOND_TREE_PLACED_KEY
-		);
-
-		AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
-			if (player.isCreative()) return InteractionResult.PASS; // allow creative players to break blocks
-			if (player.isSpectator()) return InteractionResult.PASS; // allow spectator players to break blocks
-			var state = world.getBlockState(pos);
-
-			if (!canPlayerBreak(player, state)) {
-				// Optional feedback
-				player.swing(hand); // or skip if you want zero feedback
-
-				return InteractionResult.FAIL; // stops everything
-			}
-
-			return InteractionResult.PASS;
-		});
-	}
-
-	private static boolean canPlayerBreak(Player player, BlockState state) {
-		// only allow breaking if player has the correct tool for the block
-		if (state.canBeReplaced()) {
-			return true; // allow breaking of replaceable blocks (like tall grass)
-		}
-		// intended tool hand and insta minable
-
-		var tool = player.getMainHandItem();
-		return tool.isCorrectToolForDrops(state);
+		AshesConfig.get();
+		MODULES.forEach(AshesModule::initialize);
+		AshesCreativeTab.register(ToolItems.SHARD);
 	}
 }

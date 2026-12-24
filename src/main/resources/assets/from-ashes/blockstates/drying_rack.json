@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,over_fire=false": {
+      "model": "from-ashes:block/drying_rack"
+    },
+    "facing=east,over_fire=false": {
+      "model": "from-ashes:block/drying_rack",
+      "y": 90
+    },
+    "facing=south,over_fire=false": {
+      "model": "from-ashes:block/drying_rack",
+      "y": 180
+    },
+    "facing=west,over_fire=false": {
+      "model": "from-ashes:block/drying_rack",
+      "y": 270
+    },
+    "facing=north,over_fire=true": {
+      "model": "from-ashes:block/drying_rack_tall"
+    },
+    "facing=east,over_fire=true": {
+      "model": "from-ashes:block/drying_rack_tall",
+      "y": 90
+    },
+    "facing=south,over_fire=true": {
+      "model": "from-ashes:block/drying_rack_tall",
+      "y": 180
+    },
+    "facing=west,over_fire=true": {
+      "model": "from-ashes:block/drying_rack_tall",
+      "y": 270
+    }
+  }
+}

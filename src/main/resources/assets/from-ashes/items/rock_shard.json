@@ -1,6 +1,12 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "from-ashes:item/rock_shard"
+    "model": "from-ashes:item/rock_shard",
+    "tints": [
+      {
+        "type": "from-ashes:material",
+        "part": "whole"
+      }
+    ]
   }
 }

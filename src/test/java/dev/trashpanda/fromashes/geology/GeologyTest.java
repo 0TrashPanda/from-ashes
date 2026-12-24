@@ -1,0 +1,141 @@
+package dev.trashpanda.fromashes.geology;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The geology is random, so these check its character over several worlds rather than single blocks. */
+class GeologyTest {
+	private static final long[] SEEDS = {1L, 42L, -7L, 123_456_789L, Long.MIN_VALUE + 3, 99L};
+	private static final int RANGE = 8_000;
+
+	@Test
+	void theSameSeedGivesTheSameGround() {
+		Geology first = new Geology(5);
+		Geology second = new Geology(5);
+		for (int i = -500; i < 500; i++) {
+			assertEquals(first.column(i * 13, i * 7).rock(i % 60), second.column(i * 13, i * 7).rock(i % 60));
+		}
+	}
+
+	@Test
+	void everyWorldHasAllRocksAndMineralsWithinReach() {
+		for (long seed : SEEDS) {
+			Geology geology = new Geology(seed);
+			Map<Rock, Integer> rocks = new EnumMap<>(Rock.class);
+			Map<Mineral, Integer> minerals = new EnumMap<>(Mineral.class);
+			int total = 0;
+			for (int x = -RANGE; x < RANGE; x += 53) {
+				for (int z = -RANGE; z < RANGE; z += 53) {
+					Geology.Column column = geology.column(x, z);
+					for (int y = 10; y < 90; y += 16) {
+						Rock rock = column.rock(y);
+						total++;
+						rocks.merge(rock, 1, Integer::sum);
+						Mineral mineral = column.visibleMineral(rock, y);
+						if (mineral != null) {
+							minerals.merge(mineral, 1, Integer::sum);
+						}
+					}
+				}
+			}
+
+			System.out.printf("seed %d rocks %s minerals %s of %d%n", seed, rocks, minerals, total);
+			for (Rock rock : Rock.values()) {
+				assertTrue(rocks.getOrDefault(rock, 0) > total * 0.05, rock + " is too rare in world " + seed);
+			}
+
+			for (Mineral mineral : Mineral.values()) {
+				double share = minerals.getOrDefault(mineral, 0) / (double) total;
+				assertTrue(share > 0.005 && share < 0.15, mineral + " makes up " + share + " of world " + seed);
+			}
+		}
+	}
+
+	@Test
+	void mineralsOnlyOccurInTheirHostRock() {
+		Geology geology = new Geology(11);
+		for (int x = 0; x < 4_000; x += 17) {
+			Geology.Column column = geology.column(x, x / 3);
+			for (int y = -60; y < 120; y += 5) {
+				Rock rock = column.rock(y);
+				for (Mineral mineral : Mineral.values()) {
+					float concentration = column.concentration(mineral, y);
+					assertTrue(concentration >= 0 && concentration <= 1);
+					assertTrue(rock == mineral.host() || concentration == 0);
+				}
+
+				Mineral visible = column.visibleMineral(rock, y);
+				assertTrue(visible == null || column.concentration(visible, y) >= Geology.VISIBLE);
+			}
+		}
+	}
+
+	/** Minerals should make a quarry, not a vein: walk straight on and measure how long you stay in the same body. */
+	@Test
+	void mineralsFormLargeBodiesThatGetRicherInwards() {
+		for (Mineral mineral : Mineral.values()) {
+			int bodies = 0;
+			int longest = 0;
+			long blocks = 0;
+			float richest = 0;
+			for (long seed : SEEDS) {
+				Geology geology = new Geology(seed);
+				for (int z = -RANGE; z < RANGE; z += 97) {
+					int start = Integer.MIN_VALUE;
+					for (int x = -RANGE; x < RANGE; x += 4) {
+						Geology.Column column = geology.column(x, z);
+						int y = mineral == Mineral.NATIVE_COPPER ? 20 : 66;
+						boolean inside = column.field(mineral) > 0.1F && column.concentration(mineral, y) > Geology.VISIBLE;
+						richest = Math.max(richest, column.concentration(mineral, y));
+						if (inside && start == Integer.MIN_VALUE) {
+							start = x;
+						} else if (!inside && start != Integer.MIN_VALUE) {
+							bodies++;
+							blocks += x - start;
+							longest = Math.max(longest, x - start);
+							start = Integer.MIN_VALUE;
+						}
+					}
+				}
+			}
+
+			System.out.printf("%s: bodies cut %d times, %d blocks across on average, %d at most, richest %.2f%n", mineral, bodies, blocks / bodies, longest, richest);
+			assertTrue(blocks / bodies >= 40, mineral + " comes in pieces that are too small");
+			assertTrue(longest >= 150);
+			assertTrue(richest > 0.55F);
+		}
+	}
+
+	@Test
+	void stainedSoilMeansThereIsOreBelow() {
+		Geology geology = new Geology(3);
+		int stains = 0;
+		int withOre = 0;
+		for (int x = -RANGE; x < RANGE; x += 29) {
+			for (int z = -RANGE; z < RANGE; z += 67) {
+				Geology.Column column = geology.column(x, z);
+				Mineral stain = column.stain(70);
+				if (stain == null) {
+					continue;
+				}
+
+				stains++;
+				for (int y = 70; y > 10; y--) {
+					if (column.visibleMineral(column.rock(y), y) == stain) {
+						withOre++;
+						break;
+					}
+				}
+			}
+		}
+
+		System.out.printf("%d stained columns, %d with ore within 60 blocks%n", stains, withOre);
+		assertTrue(stains > 50);
+		assertTrue(withOre > stains * 0.5 && withOre < stains, "a sign should be useful but not certain");
+	}
+}

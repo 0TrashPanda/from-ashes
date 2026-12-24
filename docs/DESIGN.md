@@ -1,0 +1,397 @@
+# From Ashes: design document
+
+A hard, slow survival overhaul for Minecraft. You start with nothing in the stone age and work your way, over a very long time, to spaceships.
+
+This document covers the overall vision and the stone age, which is the current focus.
+
+**How to read it**
+
+- **Decided:** agreed, build towards this.
+- **Suggested:** ideas that came up and fit, but are not confirmed.
+- **Open:** still needs an answer. All open questions are collected at the end.
+
+---
+
+## 1. Core rules
+
+### Decided
+
+1. **Realistic, but for Minecraft.** Start from how Minecraft's world works, then ask what would realistically follow. Do not copy real life where Minecraft's rules differ.
+2. **Hard, bordering on extreme.**
+3. **Long, slow progression** with realistic mechanics and recipes, from the stone age to spaceships.
+4. **Mainly singleplayer**, but it must also work with friends.
+
+### The Minecraft test
+
+Check every idea against how the game actually behaves:
+
+| Real life | In Minecraft | So |
+|---|---|---|
+| Mines cave in | Most blocks have no gravity | No cave-ins, no support beams, less deforestation around mines |
+| Mines leave waste piles | Dropped items vanish after 5 minutes | There is no waste, only stockpiles |
+| Mines flood | Water spreads a few blocks and stops | No flooding |
+| A roof is weeks of work | Blocks float, a roof takes a minute | Building a shelter is not a hurdle; keeping warm is |
+
+### Suggested
+
+- Hauling is a challenge for ore and big animals only. It is not a theme for everything.
+- Difficulty comes from planning, distance and knowledge, not from repeated clicking.
+- Everything tied to the year is set as part of a season, so it stays balanced when the season length changes.
+
+---
+
+## 2. The ground
+
+### Decided
+
+- World generation is fully redesigned.
+- **There is no generic stone.** The ground is made of soils, rocks and minerals, like in real life.
+- The ground is a mixture of minerals in different concentrations. Not every block is rich in something.
+- There are **many different minerals, each with its own yield**. The yield changes with the refining method.
+- **Ore blocks do not exist.** A mineral fills a massive patch of rock, large enough to open a quarry or a mine in. It is all just different concentrations: traces at the edge, rich towards the middle.
+- There are no poor, normal and rich versions of ores.
+- **Soils and minerals look and behave like in real life.** Each rock turns into its own soil, and minerals sit in the rock the way they really do.
+- Colours stay calm, at vanilla quality. You recognise a mineral up close, not from far away.
+- Vanilla items without a place, such as iron ore, are removed. Vanilla things that stay but clash, such as flint, amethyst and clay, get a new texture.
+- The surface can show what is below, such as orange ground where there is a lot of iron.
+- The first version uses a **small set of about 10 materials**: a few soils, clay, flint, basalt, sandstone, limestone, granite, native copper, malachite and an iron mineral.
+
+### Suggested
+
+- Large geological regions, each with its own rocks and minerals.
+- Minerals follow geology, not climate, so the best copper might be somewhere freezing.
+- A mineral that is nearly useless early on can become valuable with better technology. Keeping it until then costs storage space.
+- Surface signs can be ambiguous: orange ground means iron, but not always iron worth mining.
+
+**Example minerals**
+
+| Mineral | Character |
+|---|---|
+| Native copper | Already metal, can be hammered into shape |
+| Malachite | Green, easy to smelt early |
+| Chalcopyrite | Common, but needs roasting first |
+| Bog iron | Easy to find in swamps, but impure |
+| Hematite, magnetite | Rich, but need a proper furnace |
+
+**Stone age materials**
+
+| Material | Use |
+|---|---|
+| Flint, chert, obsidian | Sharp blades. Obsidian is sharpest but brittle |
+| Basalt and other tough rocks | Hammer heads, ground axes |
+| Sandstone | Whetstones and grinding stones |
+| Clay | Pots, then kilns |
+| Ochre and other colourful minerals | Pigments |
+
+Inspiration: [Gneiss Name](https://www.youtube.com/@gneissname), a geologist who compares Minecraft's ores with real ones.
+
+---
+
+## 3. Mining and hauling
+
+### Decided
+
+- Mined blocks drop chunks of different minerals that **fill your inventory quickly**. You never carry 1000 ore.
+- Chunks have to be carried to a refinery on the surface.
+- **Minecarts** hold items like a chest minecart, but with bundle mechanics.
+- **Rails are expensive**, so you pick them up and reuse them.
+
+### Suggested
+
+- Crushing and sorting at the mine, so you haul less but spend time doing it.
+- Rails are quick to pick up, and carts can be linked into trains.
+- Other storage, such as chest boats and donkeys, should not make rails pointless.
+
+---
+
+## 4. Fibre, rope and baskets
+
+### Decided
+
+- Rope, baskets and similar goods are made from plants such as flax.
+- Processing is realistic, including steps like **flax retting**.
+
+### Suggested
+
+- Flax: soak the stems, dry them, break and comb out the fibres, then twist or spin them. Retting takes days of waiting, not clicking.
+- Early rough cord comes from wild plants such as nettles or the inner bark of trees. Flax comes later, as a farmed crop.
+- Baskets use willow shoots or reeds. Flax is for rope, thread, linen and nets.
+- Plant cord gives a weak early tool, tendon a good one.
+
+---
+
+## 5. Animals and hunting
+
+### Decided
+
+- Animals are much harder to kill. Bigger animals can take more wounds.
+- Animals **flee**. You track them or set traps.
+- Some animals fight back.
+- A killed animal is **butchered** on the spot, or its corpse is carried back to base.
+- Skin, bones, flesh, tendons and other parts each have their own uses.
+
+### Suggested
+
+| Animal | Behaviour |
+|---|---|
+| Rabbit | Too quick to chase, use snares |
+| Deer | Flees early, needs stalking and tracking |
+| Boar | May charge, especially when wounded |
+| Wolf | Hunts in packs, drawn to blood |
+
+| Part | Uses |
+|---|---|
+| Hide | Clothing, bags, waterskins, after scraping and tanning |
+| Tendons | Bindings, bowstrings, sewing thread |
+| Bones | Needles, awls, fish hooks, glue |
+| Fat | Lamps, waterproofing, tanning |
+| Flesh | Eaten soon, or smoked and dried |
+
+- Butchering on the spot is quick but loses some parts and may attract predators.
+- Carrying the corpse home keeps everything, but it slows you down while the meat spoils.
+- Traps: snares for small animals, covered pits for large ones.
+- Tracking uses footprints, droppings, grazed grass and blood trails.
+
+---
+
+## 6. Health, wounds and the body
+
+### Decided
+
+- **Thirst** is in, and configurable.
+- **Wounds replace plain damage**, for both players and animals. Bigger animals can take more wounds.
+- **All four diseases** below are in the stone age. They are never random: each has a cause you could have avoided. They have their own on/off setting.
+
+**Wound types**
+
+| Wound | Caused by | Effect |
+|---|---|---|
+| Bleeding | Blades, spears, arrows, bites | Weakens over time, leaves a trail |
+| Fracture | Clubs, hammers, falls | Slows movement or weakens attacks |
+| Deep wound | A well-placed spear or arrow, a boar's tusks | Can kill quickly |
+
+**Diseases**
+
+| Illness | Cause | Help |
+|---|---|---|
+| Stomach sickness | Dirty water, rotten or raw meat | Clean water, rest |
+| Infection | Untreated or dirty wound | Clean the wound, honey, fresh bandage |
+| Chill | Being cold and wet too long | Warmth, dry clothes, rest |
+| Scurvy | A winter of only meat | Berries, pine needle tea |
+
+### Suggested
+
+- Bandages treat bleeding, splints and time treat fractures.
+- Healing is slow and depends on food, warmth and rest.
+- There is no separate health for each body part.
+
+**Needs.** Food, warmth and thirst. A varied diet heals you faster and keeps you stronger, without detailed nutrition values.
+
+**Water**
+
+- Running water is fairly safe; still or swampy water is risky unless boiled.
+- Snow has to be melted first.
+- Sea water makes thirst worse, but boiling it dry gives salt for preserving meat.
+
+---
+
+## 7. Climate and seasons
+
+### Decided
+
+- Going **north gets colder, south gets warmer**.
+- This happens on a **massive scale**, and the pattern **loops**.
+- It is about **20,000 blocks** from the hottest to the coldest point, roughly 4 Minecraft days of plain walking.
+- A season lasts **12 days** by default and is configurable. A default year is 48 Minecraft days, or 16 real hours.
+
+### Suggested
+
+- Players start in a temperate climate, in early spring. That gives 36 days, or 12 real hours, before the first winter.
+- Walking south to avoid winter is allowed, but you leave behind your hearth, food stores and heavy gear.
+- Different climates have different plants and animals.
+
+---
+
+## 8. The stone age
+
+### Decided
+
+- **The main goal is to survive your first winter.**
+- **The first playable version is the entire stone age.**
+- There are **several ways to make the first fire**. You use whichever you want, or can find the tools and resources for.
+- **There are no mobs for now.** This is taken to mean monsters; the animals in section 5 stay.
+
+The danger comes from cold, hunger, thirst, wounds and distance.
+
+### Suggested
+
+**The first year**
+
+| Season | What you do | What pushes you |
+|---|---|---|
+| Spring | Loose rocks, first blades, cord, fire, basic shelter | Little food, cold nights |
+| Summer | Clay pots, better tools, trapping, exploring | Food spoils quickly |
+| Autumn | Big hunts, gathering, smoking meat, tanning, firewood | Time is running out |
+| Winter | Living off stores, indoor crafts, risky hunts | Cold, hunger, short days |
+
+**Progression**
+
+1. Gather loose rocks, sticks and plant fibre.
+2. Knap blades and tie together the first tools.
+3. Make fire, a real milestone.
+4. Grind better axes and work wood properly.
+5. Dig clay and fire pots for cooking, storage and carrying water.
+6. Survive the winter.
+7. In the second year, start farming, including flax, and build a kiln.
+8. Hammer native copper. Smelting malachite ends the age.
+
+**Ways to make fire**
+
+| Method | Needs | Trade-off |
+|---|---|---|
+| Hand drill | Dry wood, tinder | Available to everyone, but slow and unreliable |
+| Bow drill | Wood, cord, tinder | Faster, but needs cord first |
+| Striking sparks | Flint, an iron-bearing mineral such as pyrite, tinder | Quick, but you have to find both |
+| Natural fire | Lightning or lava | No tools, but rare, and you must keep it alive |
+
+**Winter is not just waiting**
+
+- Indoor crafts: rope, baskets, clothing, bone tools, grinding axes.
+- Footprints show in snow, so animals are easier to track.
+- Frozen water opens new routes.
+- Food keeps longer in the cold.
+
+**Caves** are dangerous because of darkness, falls, getting lost and cold water. Torches burn out.
+
+---
+
+## 9. Death and respawning
+
+### Decided
+
+- You respawn, but have to get your gear back.
+- Your items **stay in your corpse** instead of scattering. The corpse can be looted.
+- **No time is skipped when you die.** It works the same in singleplayer and with friends, and dying can't be used to fast-forward.
+- There should be a lore reason for respawning. It will be decided later in development.
+
+### Suggested
+
+- You wake up weak, hungry, thirsty and cold, so dying is never a free refill.
+- The world keeps going while you walk back: food in your corpse rots and animals may find it.
+- Animals take food and maybe hides. Friends can take anything, so they can carry your gear home.
+
+**Lore ideas**
+
+- **The machine:** something hidden keeps making new copies of you. Who built it is the long mystery, leading towards the space age.
+- **The crashed ship:** you are the crew of a broken colony ship, and its pods wake a new body when you die.
+- **The tribe:** you really die, and another member of your people takes over.
+- **The world won't let go:** the land regrows you, like it regrows plants.
+- **The loop:** you are pulled from another timeline where you didn't die.
+- **The rule of this world:** nothing living ever fully ends, and everyone knows it.
+- **The hearth:** you re-form in the ashes of your own fire.
+
+The mod's name does not have to be part of the lore. It means starting with nothing.
+
+---
+
+## 10. Changes to vanilla Minecraft
+
+### Decided
+
+- Things that make survival too easy get removed or changed, and many recipes will be different.
+- **Buckets** carry water for drinking and crafting, but cannot pick up or place source blocks.
+- **Ender chests** only return in the space age.
+
+---
+
+## 11. Already in the mod
+
+- **Ground:** limestone, sandstone, granite and basalt in large regions with folded beds, each with its own soil. Flint, hematite, native copper, malachite and pyrite in large bodies of changing concentration. Rust in the soil shows iron or pyrite, green crusts show copper.
+- **Digging:** a block breaks into three pieces of rock or mineral, following the concentration at that spot. Chunks stack to 8.
+- **First tools:** loose rocks that match the ground, knapping shards, plant fibre and cord, a digging stick, and a knife, axe and hammer built from a head, a handle and a binding. The material decides how a tool behaves: obsidian is the sharpest and breaks the soonest.
+- **Thirst:** a row of drops above the food. A full body lasts a bit longer than a day, less when running or hot. Hold use on water with an empty hand to drink, or fill a bowl. Rivers and flowing water are safe, pond water may upset your stomach, sea water makes it worse. Boiling a bowl on a campfire makes it safe, and melts snow. Fruit and stew hold water too.
+- **Food:** goes off, from raw meat in two warm days to potatoes in 32. Cool weather or a cellar doubles that, frost makes it eight times as long, so winter is a freezer. The tooltip tells how long it keeps. Meat, fruit, vegetables and grain are remembered for about a week; from three kinds on you get extra health and work faster. The inventory shows how you are doing.
+- **Wounds:** what a blow leaves depends on how much of the full health it took, for players and animals alike, so a big animal shrugs off what cripples a small one. Hearts still show how close you are to dying.
+  - Sharp blows (blades, arrows, bites) make you bleed: a scratch stops by itself, a cut costs about nine half hearts, a deep wound kills in under two minutes and lowers your maximum health for days.
+  - Hard blows and falls from nine blocks break a bone: a third slower for two days, or half of that for one day with a splint.
+  - Bandages come from plant fibre, poultices add herbs and make you mend faster, splints are sticks and cord. They work on friends and animals too. Milk no longer cures anything.
+  - Healing takes minutes instead of seconds: one half heart a minute, faster with varied food and rest, and most of all in a night's sleep. Not at all when you are starving, thirsty, freezing or bleeding.
+- **Illness:** four of them, each with a message that tells the cause.
+  - *Upset stomach* from pond water, raw meat or rotten food: costs food and water for half a day. Clean water and rest shorten it.
+  - *Infection* from cuts that were never bandaged and deep wounds left open: stops healing, then fever, and it kills after about two days. Each poultice or bottle of honey takes one step off.
+  - *Chill* from shivering for three minutes, or half that when wet: slow work and no healing for a day, less by a fire.
+  - *Scurvy* after a whole season without fruit or vegetables: less health. One helping prevents it for five days. Needle tea (conifer needles in boiled water) works too, and warms you.
+- **Animals:** two to three times as tough as in vanilla.
+  - Rabbits, chickens, sheep, pigs, cattle and horses notice you from 7 to 18 blocks and run, together with the herd. Sneaking, standing still and coming from behind bring you close enough for one good blow. They outrun you, but tire after fifteen seconds, so following them pays off.
+  - Pigs (as boars) and cattle may charge when hurt. A boar's tusks cut, and a bull can break a bone.
+  - Wolves smell blood: they come for you when you bleed. Wolves and foxes eat the food in your body.
+  - Feed an animal by hand and it trusts people from then on, and so do its young. Hit it and that is over.
+- **Butchering:** a dead animal stays where it fell. Hold use with a knife or shard to cut it up: first the hide, then meat, fat, tendons and bones, one part every one and a half seconds. A cow gives seven parts. Sneak and use to drag it home; a pig makes you a third slower, a cow half. The meat ages from the moment of death, wolves and foxes eat from it, and after six days only bones are left.
+- **Tracking:** animals leave prints on snow, sand, mud and bare soil, and on grass only when they run. Hoofs and paws look different and point the way the animal went. A bleeding animal, or one that is dragged home, leaves blood on any ground. Marks get lighter halfway and then disappear: 3 minutes on grass, 6 on soft ground, 15 in snow, 8 for blood, and much faster in rain or falling snow.
+- **Traps:** a snare (three sticks and a cord) holds rabbits, chickens, foxes and cats. The animal lives for three more minutes, so you can kill it, feed it to win its trust, or let it go. Foxes and cats sometimes tear loose, and one snare in four breaks after a catch. Pit covers lie level with the ground over a hole up to three wide. Rabbits and chickens cross them, anything bigger falls in, and so do you unless you sneak. Stakes at the bottom wound badly, more so in a deeper pit. Food laid on a snare or cover draws animals that like it from 20 blocks, but only when nobody is within 9 blocks.
+- **Hides:** stretch a raw hide in a frame of sticks and hold use with something sharp to scrape off the flesh. Then choose: rub it with fat to keep the hair, or scrape on until it is bare. It dries in about a third of a day, two and a half times as fast near a campfire, slower in the cold and not at all in rain. With hair it is a pelt, without it leather. Seven pelts make a full set of fur clothes, the warmest there is; leather clothes cost the same, keep you half as warm and protect better. Four rabbit hides sewn together count as one hide.
+- **Waterskin:** two pieces of leather, thread and fat. It holds four bowls. Fill it at the water, or click bowls onto it in the inventory to carry boiled water. The worst water in it counts for all of it.
+- **Pottery:** lay clay on the ground and keep adding. Three pieces make a bowl, five a jug, six a cooking pot, eight a jar. Smooth it with an empty hand and let it dry for a third of a day; rain makes it soft again. Then put it in a hole, lay two logs on it and light it. After a quarter of a day it is hard. Pots next to each other in a trench catch fire from one another. All bowls are made of clay. A jug holds three bowls and can be boiled on a campfire, a jar stores nine stacks.
+- **Cooking:** a cooking pot over a campfire holds four bowls. Boiling makes water safe, and sea water leaves salt, one per bowl. For a stew, pour in water, then up to two pieces of food per bowl, and wait a minute. It feeds a fifth better than the same food roasted and counts for every kind of food in it. Vanilla's stews without fire are gone.
+- **Preserving:** a drying rack of sticks and cord holds four pieces of meat, fish, fruit or kelp. In mild, dry weather they are ready in half a day; cold slows it down, rain stops it and a fire nearby helps. Hang the rack over a burning campfire and meat and fish are smoked instead: rain does not matter, and it takes a fifth of a day, about one log. Dried and smoked food lasts 32 warm days, and longer in the cold. Salt works at once and anywhere, but salted food lasts 16 days and makes you thirsty. Old food stays as old as it was.
+- **Baskets:** willow grows by the water. Cut with a knife it gives three shoots and grows back in about a day and a half, except in winter; a shoot put in wet ground becomes a new willow. Shoots and reeds (sugar cane) are woven into three things. A basket stores 18 stacks. A gathering basket is a bundle for plants, and what you pick up goes straight into it while you hold it. A fish trap stands under water and catches about two fish a day without bait, up to three before you empty it. It needs open water, catches less in winter, and shares the fish with other traps nearby.
+- **Flax:** wild flax with blue flowers grows on plains and meadows and gives the first seeds. A digging stick opens the ground for them, like a hoe. Ripe flax is laid under water, up to four sheaves in a block, and soaks for two days, longer when it is cold. Then it dries on the rack, is combed with a bone comb and spun on a spindle. The thread is vanilla's string, which had no source without spiders, so fishing rods, leads and bundles are possible from the second year. Six strings make a piece of linen, good for four bandages. String no longer turns into wool.
+- **Rope:** tie it to the top of a wall and use more rope on it to let it down as far as you like. Sneak and use it with an empty hand to pull it up again. It can be made of rough cord or of string.
+- **More tools:** a shard on the whetstone can now also become a spear head; the stone asks which. A spear takes two sticks, reaches further than anything else and hits harder the faster you run. Tools can be bound with cord, string or tendon: string lasts longer than cord, tendon longest. Bows are strung with tendon or string, and arrows tipped with a shard or flint. A knife makes a needle or an awl from bone. Fur is sewn with the needle, leather and waterskins need the awl. Logs are split into planks with an axe in the crafting grid. The tool wears and stays in the grid.
+- **Death:** your body stays where you fell, wearing your clothes, and never disappears by itself. Use it to search it, sneak and use to take everything back into its old slots. Friends can do the same. You cannot put things in. It floats, survives lava, and crumbles to ash when empty. You respawn with 6 hearts and half your food and water, and less if you die again within a day. A message tells roughly where your body is.
+- **Whetstone:** a flat boulder next to water. Grinding takes real strokes, more for harder stone.
+- **Hands:** blocks that need a tool cannot be broken without it, except for some soft ones.
+- **Climate:** colder to the north, warmer to the south, looping. Seasons of 12 days. Both can be changed in `config/from-ashes.json`. Rain turns to snow below 2 °C, water freezes, and both melt again; ground nobody visited catches up when someone returns.
+- **Native copper:** three nuggets beaten flat on a crushing stone give a sheet, which a whetstone turns into a knife blade or a spear head. An axe takes too much metal for that and needs molten copper. Copper is less sharp than flint but does not chip, and a worn copper tool is ground sharp again on a whetstone. Every stroke takes off a little metal for good. Stone stays the better hammer.
+- **Charcoal:** three logs make a woodpile. Put piles together (up to 64), cover them with earth until one side is open, light it there and close the hole within half a minute. After a third of a day the smoke stops, and every pile has become two or three pieces of charcoal. A pile that air gets to burns up.
+- **Kiln:** clay walls around a fire, with room for four pots or four ingots. The colour of its glow tells how hot it is. Wood is enough for clay, which takes half as long as in a pit and needs no hole. Copper melts at 1085 °C: that takes charcoal, and somebody who blows through a blowpipe. Nine malachite or nine nuggets make an ingot. It also bakes eight balls of clay into eight bricks, and four blocks of clay into four terracotta. Vanilla's furnace recipe is gone, so there is no glass yet.
+- **What an ingot is for:** axe heads, and vanilla's copper shovel, hoe, pickaxe and armour. The vanilla copper axe, sword and spear are gone, because ours take their place.
+- **Ruins:** old buildings still stand, but nothing in them is ahead of the player. In new terrain:
+  - Rails are wooden, chest minecarts are our carts, furnaces are kilns, anvils are crushing stones, torches are burnt out. Iron, gold and redstone are gone.
+  - Chests, pots and archaeology give worn stone tools, leather, rope, linen, copper and the like in place of later things, and nothing enchanted.
+  - Villages, outposts, mansions and trial chambers are not built, and wandering traders do not come. All of this is configurable. It only affects chunks that are generated from now on.
+- **Nether:** closed for now. Obsidian breaks into chunks, so a portal frame cannot be moved or completed. Flowing lava that water cools becomes basalt instead of stone or cobblestone.
+- **Growing:** plants need a day average above 5 °C and grow at full speed from 13 °C. At the start of the world that is from day 3 of spring to day 9 of autumn. Crops take three times as long as in vanilla, but fields keep growing while you are away. Potatoes, melons and pumpkins die in the frost; wheat, flax and the rest wait. A fire within three blocks keeps a plant going in winter. Berry bushes bear in summer and autumn. Wild plants spread in spring and mushrooms in autumn, but only where some are left. Leaves turn, fall and leave litter; bare trees are only looks, the leaf blocks stay.
+- **Mine carts:** wooden, so they belong to the stone age. A cart holds 36 stacks counted by weight like a bundle, so any mix of kinds fits: as much as a player can carry. You see what is in it. Sneak and use to load everything of a kind, or throw things in. Walking against a cart pushes it; a full cart is three times as heavy, and two full ones do not go uphill by hand. Rope ties up to eight carts into a train that follows curves and slopes exactly.
+- **Rails:** three planks each, so 64 rails cost 48 logs. Using a rail on a rail adds one at the far end, up to 16 blocks away. Breaking one while sneaking lifts up to 32 connected rails straight into the inventory. Both also work with the iron rails of later ages.
+- **Refining:** three steps, and each makes the load smaller. A chunk takes an eighth of a slot, crushed it takes a sixteenth, and clean at most a thirty-second. So you choose between hauling and working at the mine.
+  - *Crushing:* lay chunks on a crushing stone and strike them with a hammer. Malachite falls apart at one blow, copper takes three. Plain rock can be crushed too and gives grit, and four grit make gravel. Nothing is ever waste.
+  - *Sorting:* by hand on the stone, with a washing pan at any water, or in a sluice, which works by itself while water runs in at its high end (so not when it freezes). The tooltip shows how much each way saves.
+
+  | Clean pieces from 100 crushed | By hand | Pan | Sluice | Why |
+  |---|---|---|---|---|
+  | Native copper | 90 | 65 | 80 | Flattens instead of breaking, easy to pick out |
+  | Malachite | 80 | 45 | 40 | Bright green, but soft: the dust washes away |
+  | Hematite | 25 | 60 | 90 | Looks like any red sand, but is twice as heavy |
+  | Pyrite | 55 | 65 | 80 | Glitters, and is heavy |
+
+  - Native copper becomes nuggets. Hematite becomes red ochre: a dye now, iron in a later age. Pyrite crystals strike sparks as well as a chunk does.
+- **Warmth:** you cool down and warm up with the weather, wind, wet clothes and what you wear. Walls and a roof help, a fire helps most. A small thermometer appears when something is wrong; frost creeps over the screen before the cold really hurts.
+- **Fire:** a campfire is built unlit and burns what you put on it: a log lasts five minutes, a stick 25 seconds. Rain drowns it. Embers glow for three minutes, and tinder wakes them. Light it with a hand drill, a bow drill, flint and pyrite, or a torch lit at lava, a wildfire or another campfire. Each failed try makes the next one likelier.
+- **Torches:** stick and fibre, lit at a flame. One lasts 14 minutes, in the ground or in your hand, and goes out in water.
+- **Vanilla:** no monsters, buckets do not move water, no wooden or stone vanilla tools, no ender chests, no ores.
+
+How the code is organised is in [ARCHITECTURE.md](ARCHITECTURE.md), and the research behind it in [RESEARCH.md](RESEARCH.md).
+
+---
+
+## 12. Shape of the project
+
+- It may grow into a heavily modified modpack, with other mods such as Create, and perhaps Ecliptic Seasons for the seasons.
+- Parts that can stand on their own, such as butchering, could become separate mods. A core mod keeps what everything shares.
+
+---
+
+## 13. Saved for later
+
+- The lore behind respawning.
+- Monsters. An earlier idea was to make them rare and scary.
+- Every age after the stone age, up to spaceships.
+
+---
+
+## 14. Open questions
+
+1. Which materials come next, and where is each one found?
+2. In what order do we build the stone age?
+3. Which items and recipes does the stone age need?

@@ -1,0 +1,26 @@
+{
+  "values": [
+    "minecraft:beef",
+    "minecraft:porkchop",
+    "minecraft:mutton",
+    "minecraft:chicken",
+    "minecraft:rabbit",
+    "minecraft:cod",
+    "minecraft:salmon",
+    "minecraft:tropical_fish",
+    "minecraft:cooked_beef",
+    "minecraft:cooked_porkchop",
+    "minecraft:cooked_mutton",
+    "minecraft:cooked_chicken",
+    "minecraft:cooked_rabbit",
+    "minecraft:cooked_cod",
+    "minecraft:cooked_salmon",
+    "minecraft:rabbit_stew",
+    "from-ashes:dried_meat",
+    "from-ashes:smoked_meat",
+    "from-ashes:dried_fish",
+    "from-ashes:smoked_fish",
+    "from-ashes:salted_meat",
+    "from-ashes:salted_fish"
+  ]
+}

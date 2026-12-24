@@ -1,0 +1,154 @@
+package dev.trashpanda.fromashes.geology;
+
+import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.core.AshesModule;
+import dev.trashpanda.fromashes.material.Materials;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Function;
+
+/** Rocks, minerals and soils, and everything that puts them in the world. */
+public final class GeologyBlocks implements AshesModule {
+	/** Chunks are heavy: a few of them fill a slot. */
+	public static final int CHUNKS_PER_SLOT = 8;
+	/** Natural ground that loose rocks can lie on. */
+	public static final TagKey<Block> ROCKS_LIE_ON = Ashes.blockTag("rocks_lie_on");
+
+	private static final Map<Rock, GroundRockBlock> ROCKS = new EnumMap<>(Rock.class);
+	private static final Map<Mineral, MineralRockBlock> MINERAL_ROCKS = new EnumMap<>(Mineral.class);
+	/** What the topsoil lies on. Each rock weathers into its own. */
+	private static final Map<Rock, Block> SOILS = new EnumMap<>(Rock.class);
+	/** By material name. The item form of a loose rock is its chunk. */
+	private static final Map<String, LooseRockBlock> LOOSE = new LinkedHashMap<>();
+	private static final Map<String, Item> CHUNKS = new LinkedHashMap<>();
+
+	public static final LooseRockBlock LOOSE_OBSIDIAN = loose("obsidian");
+	public static final Block IRON_STAINED_SOIL = soil("iron_stained_soil");
+	public static final Block COPPER_STAINED_SOIL = soil("copper_stained_soil");
+
+	static {
+		for (Rock rock : Rock.values()) {
+			ROCKS.put(rock, ground(name(rock), rock, properties -> new GroundRockBlock(properties, rock)));
+			SOILS.put(rock, soil(name(rock) + "_soil"));
+			loose(name(rock));
+		}
+
+		for (Mineral mineral : Mineral.values()) {
+			MINERAL_ROCKS.put(mineral, ground(name(mineral) + "_" + name(mineral.host()), mineral.host(),
+				properties -> new MineralRockBlock(properties, mineral)));
+			loose(name(mineral));
+		}
+	}
+
+	@Override
+	public void initialize() {
+		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, Ashes.id("geology"), GeologyMaterialRule.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, Ashes.id("loose_rocks"), LooseRocksFeature.CODEC);
+
+		scatter(BiomeTags.IS_RIVER, "loose_rocks/riverbank");
+		scatter(BiomeTags.IS_OVERWORLD, "loose_rocks/ground");
+		scatter(BiomeTags.IS_OVERWORLD, "loose_rocks/slope");
+	}
+
+	public static GroundRockBlock rock(final Rock rock) {
+		return ROCKS.get(rock);
+	}
+
+	public static MineralRockBlock rock(final Mineral visible) {
+		return MINERAL_ROCKS.get(visible);
+	}
+
+	/** The block the ground is made of at a height. */
+	public static BlockState ground(final Geology.Column column, final int y) {
+		Rock rock = column.rock(y);
+		Mineral mineral = column.visibleMineral(rock, y);
+		return mineral == null ? rock(rock).defaultBlockState() : rock(mineral).withConcentration(column.concentration(mineral, y));
+	}
+
+	public static Block soil(final Rock rock) {
+		return SOILS.get(rock);
+	}
+
+	public static Item chunk(final Rock rock) {
+		return CHUNKS.get(name(rock));
+	}
+
+	public static Item chunk(final Mineral mineral) {
+		return CHUNKS.get(name(mineral));
+	}
+
+	public static LooseRockBlock loose(final Rock rock) {
+		return LOOSE.get(name(rock));
+	}
+
+	public static LooseRockBlock loose(final Mineral mineral) {
+		return LOOSE.get(name(mineral));
+	}
+
+	public static Map<String, LooseRockBlock> looseRocks() {
+		return Collections.unmodifiableMap(LOOSE);
+	}
+
+	private static String name(final Enum<?> value) {
+		return value.name().toLowerCase(Locale.ROOT);
+	}
+
+	private static <B extends GroundRockBlock> B ground(final String name, final Rock rock, final Function<BlockBehaviour.Properties, B> factory) {
+		float hardness = switch (rock) {
+			case SANDSTONE -> 3.0F;
+			case LIMESTONE -> 3.5F;
+			case BASALT -> 6.0F;
+			case GRANITE -> 7.0F;
+		};
+		B block = Ashes.block(name, factory,
+			BlockBehaviour.Properties.of().sound(BlockSoundSets.STONE).strength(hardness, 6.0F).requiresCorrectToolForDrops().noLootTable());
+		blockItem(name, block);
+		return block;
+	}
+
+	private static LooseRockBlock loose(final String material) {
+		return LOOSE.computeIfAbsent(material, name -> {
+			LooseRockBlock block = Ashes.block("loose_" + name, LooseRockBlock::new,
+				BlockBehaviour.Properties.of().sound(BlockSoundSets.STONE).strength(0.8F).noOcclusion());
+			CHUNKS.put(name, Ashes.item(name + "_chunk", properties -> new BlockItem(block, properties),
+				new Item.Properties().stacksTo(CHUNKS_PER_SLOT).delayedHolderComponent(Materials.MATERIAL, Materials.key(name))));
+			return block;
+		});
+	}
+
+	private static Block soil(final String name) {
+		Block block = Ashes.block(name, Block::new, BlockBehaviour.Properties.of().sound(BlockSoundSets.GRAVEL).strength(0.6F));
+		blockItem(name, block);
+		return block;
+	}
+
+	private static void blockItem(final String name, final Block block) {
+		Ashes.item(name, properties -> new BlockItem(block, properties), new Item.Properties().useBlockDescriptionPrefix());
+	}
+
+	private static void scatter(final TagKey<Biome> biomes, final String feature) {
+		ResourceKey<PlacedFeature> key = Ashes.key(Registries.PLACED_FEATURE, feature);
+		BiomeModifications.addFeature(BiomeSelectors.tag(biomes), GenerationStep.Decoration.VEGETAL_DECORATION, key);
+	}
+}

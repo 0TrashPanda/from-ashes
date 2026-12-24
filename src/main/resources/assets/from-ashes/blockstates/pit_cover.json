@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "from-ashes:block/pit_cover"
+      },
+      {
+        "model": "from-ashes:block/pit_cover",
+        "y": 90
+      },
+      {
+        "model": "from-ashes:block/pit_cover",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/pit_cover",
+        "y": 270
+      }
+    ]
+  }
+}

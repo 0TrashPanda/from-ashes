@@ -1,0 +1,16 @@
+{
+  "values": [
+    "#minecraft:crops",
+    "#minecraft:saplings",
+    "minecraft:sweet_berry_bush",
+    "minecraft:sugar_cane",
+    "minecraft:bamboo",
+    "minecraft:bamboo_sapling",
+    "minecraft:cactus",
+    "minecraft:cocoa",
+    "minecraft:vine",
+    "minecraft:cave_vines",
+    "minecraft:kelp",
+    "from-ashes:willow"
+  ]
+}

@@ -1,6 +1,12 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "from-ashes:item/knife_blade"
+    "model": "from-ashes:item/knife_blade",
+    "tints": [
+      {
+        "type": "from-ashes:material",
+        "part": "whole"
+      }
+    ]
   }
 }

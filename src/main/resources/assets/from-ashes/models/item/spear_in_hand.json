@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/spear_in_hand",
+  "textures": {
+    "layer0": "from-ashes:item/spear_handle_in_hand",
+    "layer1": "from-ashes:item/spear_point_in_hand",
+    "layer2": "from-ashes:item/spear_binding_in_hand"
+  }
+}

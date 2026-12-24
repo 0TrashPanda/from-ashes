@@ -1,0 +1,13 @@
+{
+  "type": "from-ashes:whetstone_shaping",
+  "ingredient": "#from-ashes:tough_stones",
+  "result": "from-ashes:hammer_head",
+  "strokes": 20,
+  "display_name": {
+    "translate": "item.from-ashes.hammer_head"
+  },
+  "description": {
+    "translate": "dialog.from-ashes.whetstone.hammer_head"
+  },
+  "show_notification": false
+}

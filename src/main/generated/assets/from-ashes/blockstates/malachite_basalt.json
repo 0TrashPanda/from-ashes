@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "amount=1": [
+      {
+        "model": "from-ashes:block/malachite_basalt_1"
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_1_mirrored"
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_1",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_1_mirrored",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_1b"
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_1b_mirrored"
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_1b",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_1b_mirrored",
+        "y": 180
+      }
+    ],
+    "amount=2": [
+      {
+        "model": "from-ashes:block/malachite_basalt_2"
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_2_mirrored"
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_2",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_2_mirrored",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_2b"
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_2b_mirrored"
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_2b",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_2b_mirrored",
+        "y": 180
+      }
+    ],
+    "amount=3": [
+      {
+        "model": "from-ashes:block/malachite_basalt_3"
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_3_mirrored"
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_3",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_3_mirrored",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_3b"
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_3b_mirrored"
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_3b",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_3b_mirrored",
+        "y": 180
+      }
+    ],
+    "amount=4": [
+      {
+        "model": "from-ashes:block/malachite_basalt_4"
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_4_mirrored"
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_4",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_4_mirrored",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_4b"
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_4b_mirrored"
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_4b",
+        "y": 180
+      },
+      {
+        "model": "from-ashes:block/malachite_basalt_4b_mirrored",
+        "y": 180
+      }
+    ]
+  }
+}

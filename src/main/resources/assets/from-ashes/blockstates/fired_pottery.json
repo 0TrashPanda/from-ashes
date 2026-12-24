@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "shape=bowl": {
+      "model": "from-ashes:block/pottery/bowl_fired"
+    },
+    "shape=jug": {
+      "model": "from-ashes:block/pottery/jug_fired"
+    },
+    "shape=pot": {
+      "model": "from-ashes:block/pottery/pot_fired"
+    },
+    "shape=jar": {
+      "model": "from-ashes:block/pottery/jar_fired"
+    }
+  }
+}

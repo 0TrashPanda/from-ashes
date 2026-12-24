@@ -1,0 +1,71 @@
+package dev.trashpanda.fromashes.butchering;
+
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * What a body can be taken apart into, in that order: the hide first, then what is under it.
+ *
+ * @param drag how much slower you are when you pull it along, 0 to 1
+ */
+record Cuts(double drag, List<Cut> parts) {
+	/** One round of work. */
+	record Cut(Item item, int count) {
+	}
+
+	private static final Map<EntityType<?>, Cuts> OF = new HashMap<>();
+
+	static {
+		Cuts cattle = new Cuts(0.5, parts(3, Items.BEEF, 6, 3, 3, 5));
+		Cuts horse = new Cuts(0.5, parts(2, Items.BEEF, 5, 1, 4, 5));
+		Cuts goat = new Cuts(0.3, parts(1, Items.MUTTON, 3, 1, 2, 3));
+		OF.put(EntityTypes.COW, cattle);
+		OF.put(EntityTypes.MOOSHROOM, cattle);
+		OF.put(EntityTypes.HORSE, horse);
+		OF.put(EntityTypes.DONKEY, horse);
+		OF.put(EntityTypes.MULE, horse);
+		OF.put(EntityTypes.LLAMA, horse);
+		OF.put(EntityTypes.PIG, new Cuts(0.35, parts(1, Items.PORKCHOP, 4, 4, 1, 3)));
+		OF.put(EntityTypes.SHEEP, goat);
+		OF.put(EntityTypes.GOAT, goat);
+		OF.put(EntityTypes.POLAR_BEAR, new Cuts(0.6, parts(4, Items.BEEF, 4, 6, 3, 6)));
+		OF.put(EntityTypes.WOLF, new Cuts(0.15, parts(1, null, 0, 0, 1, 2)));
+		OF.put(EntityTypes.FOX, new Cuts(0.05, parts(1, null, 0, 0, 0, 1)));
+		OF.put(EntityTypes.RABBIT, new Cuts(0.0, List.of(new Cut(Items.RABBIT_HIDE, 1), new Cut(Items.RABBIT, 1), new Cut(Items.BONE, 1))));
+		OF.put(EntityTypes.CHICKEN, new Cuts(0.0, List.of(new Cut(Items.FEATHER, 4), new Cut(Items.CHICKEN, 1), new Cut(Items.BONE, 1))));
+	}
+
+	private static List<Cut> parts(final int hide, final Item meat, final int meats, final int fat, final int tendons, final int bones) {
+		List<Cut> parts = new ArrayList<>();
+		parts.add(new Cut(Butchering.RAW_HIDE, hide));
+		for (int left = meats; left > 0; left -= 2) {
+			parts.add(new Cut(meat, Math.min(2, left)));
+		}
+
+		add(parts, Butchering.FAT, fat);
+		add(parts, Butchering.TENDON, tendons);
+		add(parts, Items.BONE, bones);
+		return List.copyOf(parts);
+	}
+
+	private static void add(final List<Cut> parts, final Item item, final int count) {
+		if (count > 0) {
+			parts.add(new Cut(item, count));
+		}
+	}
+
+	static boolean has(final EntityType<?> type) {
+		return OF.containsKey(type);
+	}
+
+	static Cuts of(final EntityType<?> type) {
+		return OF.get(type);
+	}
+}

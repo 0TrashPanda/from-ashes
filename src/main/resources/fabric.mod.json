@@ -3,14 +3,10 @@
 	"id": "from-ashes",
 	"version": "${version}",
 	"name": "From Ashes",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"description": "A hard, slow survival overhaul: start with nothing in the stone age and work your way up. Realistic, but for Minecraft.",
 	"authors": [
-		"Me!"
+		"0TrashPanda"
 	],
-	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
-	},
 	"license": "CC0-1.0",
 	"icon": "assets/from-ashes/icon.png",
 	"environment": "*",
@@ -33,8 +29,8 @@
 		}
 	],
 	"depends": {
-		"fabricloader": ">=0.19.2",
-		"minecraft": "~26.1.2",
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4.1",
 		"java": ">=25",
 		"fabric-api": "*"
 	}

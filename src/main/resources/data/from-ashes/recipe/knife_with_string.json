@@ -1,0 +1,13 @@
+{
+  "type": "from-ashes:tool_assembly",
+  "tool": "from-ashes:knife",
+  "head": "from-ashes:knife_blade",
+  "handle": {
+    "ingredient": "minecraft:stick",
+    "material": "from-ashes:wood"
+  },
+  "binding": {
+    "ingredient": "minecraft:string",
+    "material": "from-ashes:flax"
+  }
+}

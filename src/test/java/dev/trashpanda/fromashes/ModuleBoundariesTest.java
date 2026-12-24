@@ -1,0 +1,83 @@
+package dev.trashpanda.fromashes;
+
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/** Keeps modules separable: a package may only use the ones listed for it. */
+class ModuleBoundariesTest {
+	private static final Path ROOT = Path.of("src/main/java/dev/trashpanda/fromashes");
+	private static final Pattern USE = Pattern.compile("dev\\.trashpanda\\.fromashes\\.([a-z]+)\\.");
+	private static final Map<String, Set<String>> ALLOWED = Map.ofEntries(
+		Map.entry("core", Set.of()),
+		Map.entry("material", Set.of("core")),
+		Map.entry("geology", Set.of("core", "material")),
+		Map.entry("tools", Set.of("core", "material")),
+		Map.entry("knapping", Set.of("core", "material", "geology", "tools")),
+		Map.entry("whetstone", Set.of("core", "material", "tools")),
+		Map.entry("harvest", Set.of("core")),
+		Map.entry("climate", Set.of("core")),
+		Map.entry("warmth", Set.of("core", "climate")),
+		Map.entry("fire", Set.of("core")),
+		Map.entry("thirst", Set.of("core", "warmth")),
+		Map.entry("food", Set.of("core", "climate")),
+		Map.entry("corpse", Set.of("core", "warmth", "thirst")),
+		Map.entry("wounds", Set.of("core", "warmth", "thirst", "food")),
+		Map.entry("disease", Set.of("core", "warmth", "thirst", "food", "wounds")),
+		Map.entry("butchering", Set.of("core", "food")),
+		Map.entry("animals", Set.of("core", "wounds", "corpse", "butchering")),
+		Map.entry("tracking", Set.of("core", "wounds", "butchering")),
+		Map.entry("traps", Set.of("core")),
+		Map.entry("hides", Set.of("core", "climate", "butchering")),
+		Map.entry("pottery", Set.of("core", "climate", "thirst")),
+		Map.entry("cooking", Set.of("core", "thirst", "food", "pottery")),
+		Map.entry("preserving", Set.of("core", "climate", "thirst", "food")),
+		Map.entry("baskets", Set.of("core", "climate", "food")),
+		Map.entry("flax", Set.of("core", "climate", "harvest", "preserving")),
+		Map.entry("growing", Set.of("core", "climate")),
+		Map.entry("carts", Set.of("core", "geology")),
+		Map.entry("refining", Set.of("core", "material", "geology", "tools")),
+		Map.entry("charcoal", Set.of("core")),
+		Map.entry("kiln", Set.of("core", "pottery", "refining")),
+		Map.entry("ruins", Set.of("core", "material", "tools", "fire", "carts", "refining", "kiln")),
+		Map.entry("vanilla", Set.of("core")),
+		Map.entry("debug", Set.of("core", "geology", "climate", "warmth", "thirst")),
+		// Hooks into Minecraft for any module. They only pass calls on.
+		Map.entry("mixin", Set.of("core", "animals", "baskets", "butchering", "climate", "corpse", "fire", "geology", "growing", "ruins", "whetstone", "wounds"))
+	);
+
+	@Test
+	void modulesOnlyUseWhatTheyMay() throws IOException {
+		List<String> problems = new ArrayList<>();
+		try (Stream<Path> files = Files.walk(ROOT)) {
+			for (Path file : files.filter(path -> path.toString().endsWith(".java") && !path.getParent().equals(ROOT)).toList()) {
+				String module = ROOT.relativize(file).getName(0).toString();
+				Set<String> allowed = ALLOWED.get(module);
+				if (allowed == null) {
+					problems.add(module + " is not listed");
+					continue;
+				}
+
+				Matcher uses = USE.matcher(Files.readString(file));
+				while (uses.find()) {
+					if (!uses.group(1).equals(module) && !allowed.contains(uses.group(1))) {
+						problems.add(file.getFileName() + " uses " + uses.group(1));
+					}
+				}
+			}
+		}
+
+		assertEquals(List.of(), problems);
+	}
+}

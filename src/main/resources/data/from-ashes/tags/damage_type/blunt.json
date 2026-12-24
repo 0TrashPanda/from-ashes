@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:falling_block",
+    "minecraft:falling_anvil",
+    "minecraft:mace_smash",
+    "minecraft:fly_into_wall",
+    "minecraft:explosion",
+    "minecraft:player_explosion"
+  ]
+}

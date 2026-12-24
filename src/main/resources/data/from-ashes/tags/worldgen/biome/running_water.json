@@ -1,0 +1,8 @@
+{
+  "values": [
+    "#minecraft:is_river",
+    "#minecraft:is_mountain",
+    "minecraft:grove",
+    "minecraft:meadow"
+  ]
+}

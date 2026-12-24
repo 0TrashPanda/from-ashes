@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "R": "minecraft:sugar_cane",
+    "C": "minecraft:clay_ball"
+  },
+  "pattern": [
+    "R",
+    "R",
+    "C"
+  ],
+  "result": {
+    "id": "from-ashes:blowpipe"
+  }
+}

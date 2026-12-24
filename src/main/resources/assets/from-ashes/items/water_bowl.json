@@ -1,0 +1,48 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "from-ashes:water",
+    "cases": [
+      {
+        "when": "clean",
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/water_bowl_clean"
+        }
+      },
+      {
+        "when": "fresh",
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/water_bowl_fresh"
+        }
+      },
+      {
+        "when": "still",
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/water_bowl_still"
+        }
+      },
+      {
+        "when": "salt",
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/water_bowl_salt"
+        }
+      },
+      {
+        "when": "snow",
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/water_bowl_snow"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "from-ashes:item/water_bowl_fresh"
+    }
+  }
+}

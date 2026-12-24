@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "from-ashes:plant_fibre"
+  },
+  "result": {
+    "id": "from-ashes:bandage"
+  }
+}

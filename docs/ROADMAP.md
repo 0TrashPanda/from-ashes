@@ -1,0 +1,52 @@
+# What still needs to be built
+
+In building order. Each step has to work and be tested before the next one starts.
+
+**Done earlier:** ground, soils and minerals; loose rocks and knapping; whetstone; knife, axe and hammer; plant fibre and cord; hand restrictions; climate from north to south; the calendar.
+
+## A. Staying alive
+
+- [x] 1. **Warmth:** body temperature from season, latitude, height, time of day, wetness, shelter and nearby fire
+- [x] 2. **Fire:** hand drill, bow drill, sparks; tinder; campfires that need fuel and burn out; torches that burn out
+- [x] 3. **Thirst:** drinking by hand, clean and dirty water, sea water, boiling
+- [x] 4. **Food:** spoiling, slower in the cold; a varied diet
+- [x] 5. **Corpse:** your items stay in your body; waking up weak
+- [x] 6. **Wounds:** bleeding, fractures, deep wounds; bandages and splints; slow healing
+- [x] 7. **Diseases:** stomach sickness, infection, chill, scurvy, and their cures
+
+## B. Animals
+
+- [x] 8. **Behaviour:** scavengers that take food from bodies; fleeing, fighting back, tougher big animals
+- [x] 9. **Butchering:** carcasses, hide, flesh, fat, bone and tendon; carrying a carcass home
+- [x] 10. **Tracking:** blood trails, footprints, clearer in snow
+- [x] 11. **Traps:** snares and covered pits
+- [x] 12. **Hides:** scraping, tanning, warm clothing, waterskins
+
+## C. Crafts
+
+- [x] 13. **Pottery:** shaping clay, drying, pit firing; pots, jugs and bowls
+- [x] 14. **Cooking:** stews, boiling water, salt from sea water
+- [x] 15. **Preserving:** drying rack and smoking
+- [x] 16. **Baskets:** willow and reed baskets, storage that fits the age
+- [x] 17. **Flax:** growing, retting, drying, combing, spinning; rope and linen
+- [x] 18. **More tools:** spear, bow and arrows, bone needles and awls, tendon bindings, splitting logs with an axe
+- [x] 19. **Growing:** crops, wild plants and trees that follow the seasons; snow in winter
+
+## D. Mining and the first metal
+
+- [x] 20. **Minecarts:** chest carts with bundle mechanics, linked into trains
+- [x] 21. **Rails:** expensive, quick to pick up and reuse
+- [x] 22. **Refining:** crushing and sorting, with a different yield for each mineral and method
+- [x] 23. **Copper:** hammering native copper, a kiln, charcoal, smelting malachite
+- [x] 24. **Closing shortcuts:** loot chests, villagers and vanilla recipes that skip the stone age
+
+## E. Later, needs designing first
+
+- [ ] 25. Copper and bronze age
+- [ ] 26. Iron age
+- [ ] 27. Machines, where Create would fit
+- [ ] 28. Oil and electricity
+- [ ] 29. Space age, with ender chests
+- [ ] 30. The lore behind respawning
+- [ ] 31. Monsters, rare and scary
+- [ ] 32. Splitting into a library, separate mods and a modpack

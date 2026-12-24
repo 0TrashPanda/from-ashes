@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:stick",
+    "minecraft:stick",
+    "minecraft:stick",
+    "from-ashes:cord"
+  ],
+  "result": {
+    "id": "from-ashes:snare"
+  }
+}

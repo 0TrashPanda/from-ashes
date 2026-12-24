@@ -1,0 +1,13 @@
+{
+  "type": "from-ashes:tool_assembly",
+  "tool": "from-ashes:hammer",
+  "head": "from-ashes:hammer_head",
+  "handle": {
+    "ingredient": "minecraft:stick",
+    "material": "from-ashes:wood"
+  },
+  "binding": {
+    "ingredient": "from-ashes:cord",
+    "material": "from-ashes:plant_fibre"
+  }
+}

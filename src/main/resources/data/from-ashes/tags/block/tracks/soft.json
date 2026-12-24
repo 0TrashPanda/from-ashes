@@ -1,0 +1,12 @@
+{
+  "values": [
+    "minecraft:snow_block",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:mud",
+    "minecraft:clay",
+    "minecraft:farmland",
+    "minecraft:soul_sand",
+    "#from-ashes:soil"
+  ]
+}

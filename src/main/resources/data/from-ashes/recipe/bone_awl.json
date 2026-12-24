@@ -1,0 +1,12 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "misc",
+  "tool": "from-ashes:knife",
+  "ingredients": [
+    "minecraft:bone",
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "from-ashes:bone_awl"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "from-ashes:fur"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "from-ashes:fur"
+      }
+    ]
+  }
+}

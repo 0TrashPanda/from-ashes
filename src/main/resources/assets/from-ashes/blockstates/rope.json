@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,tied=false": {
+      "model": "from-ashes:block/rope"
+    },
+    "facing=east,tied=false": {
+      "model": "from-ashes:block/rope",
+      "y": 90
+    },
+    "facing=south,tied=false": {
+      "model": "from-ashes:block/rope",
+      "y": 180
+    },
+    "facing=west,tied=false": {
+      "model": "from-ashes:block/rope",
+      "y": 270
+    },
+    "facing=north,tied=true": {
+      "model": "from-ashes:block/rope_tied"
+    },
+    "facing=east,tied=true": {
+      "model": "from-ashes:block/rope_tied",
+      "y": 90
+    },
+    "facing=south,tied=true": {
+      "model": "from-ashes:block/rope_tied",
+      "y": 180
+    },
+    "facing=west,tied=true": {
+      "model": "from-ashes:block/rope_tied",
+      "y": 270
+    }
+  }
+}

@@ -38,3 +38,11 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# local Gradle home and datagen cache
+.gradle-home/
+src/main/generated/.cache/
+__pycache__/
+
+# run logs
+/logs/

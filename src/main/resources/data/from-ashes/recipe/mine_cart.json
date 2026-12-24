@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "C": "from-ashes:cord",
+    "S": "minecraft:stick",
+    "L": "#minecraft:logs"
+  },
+  "pattern": [
+    "PCP",
+    "PPP",
+    "LSL"
+  ],
+  "result": {
+    "id": "from-ashes:mine_cart"
+  }
+}

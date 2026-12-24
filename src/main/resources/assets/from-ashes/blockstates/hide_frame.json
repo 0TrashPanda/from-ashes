@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,stage=empty": {
+      "model": "from-ashes:block/hide_frame_empty"
+    },
+    "facing=east,stage=empty": {
+      "model": "from-ashes:block/hide_frame_empty",
+      "y": 90
+    },
+    "facing=south,stage=empty": {
+      "model": "from-ashes:block/hide_frame_empty",
+      "y": 180
+    },
+    "facing=west,stage=empty": {
+      "model": "from-ashes:block/hide_frame_empty",
+      "y": 270
+    },
+    "facing=north,stage=raw": {
+      "model": "from-ashes:block/hide_frame_raw"
+    },
+    "facing=east,stage=raw": {
+      "model": "from-ashes:block/hide_frame_raw",
+      "y": 90
+    },
+    "facing=south,stage=raw": {
+      "model": "from-ashes:block/hide_frame_raw",
+      "y": 180
+    },
+    "facing=west,stage=raw": {
+      "model": "from-ashes:block/hide_frame_raw",
+      "y": 270
+    },
+    "facing=north,stage=fleshed": {
+      "model": "from-ashes:block/hide_frame_fleshed"
+    },
+    "facing=east,stage=fleshed": {
+      "model": "from-ashes:block/hide_frame_fleshed",
+      "y": 90
+    },
+    "facing=south,stage=fleshed": {
+      "model": "from-ashes:block/hide_frame_fleshed",
+      "y": 180
+    },
+    "facing=west,stage=fleshed": {
+      "model": "from-ashes:block/hide_frame_fleshed",
+      "y": 270
+    },
+    "facing=north,stage=bare": {
+      "model": "from-ashes:block/hide_frame_bare"
+    },
+    "facing=east,stage=bare": {
+      "model": "from-ashes:block/hide_frame_bare",
+      "y": 90
+    },
+    "facing=south,stage=bare": {
+      "model": "from-ashes:block/hide_frame_bare",
+      "y": 180
+    },
+    "facing=west,stage=bare": {
+      "model": "from-ashes:block/hide_frame_bare",
+      "y": 270
+    },
+    "facing=north,stage=drying_fur": {
+      "model": "from-ashes:block/hide_frame_drying_fur"
+    },
+    "facing=east,stage=drying_fur": {
+      "model": "from-ashes:block/hide_frame_drying_fur",
+      "y": 90
+    },
+    "facing=south,stage=drying_fur": {
+      "model": "from-ashes:block/hide_frame_drying_fur",
+      "y": 180
+    },
+    "facing=west,stage=drying_fur": {
+      "model": "from-ashes:block/hide_frame_drying_fur",
+      "y": 270
+    },
+    "facing=north,stage=drying_bare": {
+      "model": "from-ashes:block/hide_frame_drying_bare"
+    },
+    "facing=east,stage=drying_bare": {
+      "model": "from-ashes:block/hide_frame_drying_bare",
+      "y": 90
+    },
+    "facing=south,stage=drying_bare": {
+      "model": "from-ashes:block/hide_frame_drying_bare",
+      "y": 180
+    },
+    "facing=west,stage=drying_bare": {
+      "model": "from-ashes:block/hide_frame_drying_bare",
+      "y": 270
+    },
+    "facing=north,stage=pelt": {
+      "model": "from-ashes:block/hide_frame_pelt"
+    },
+    "facing=east,stage=pelt": {
+      "model": "from-ashes:block/hide_frame_pelt",
+      "y": 90
+    },
+    "facing=south,stage=pelt": {
+      "model": "from-ashes:block/hide_frame_pelt",
+      "y": 180
+    },
+    "facing=west,stage=pelt": {
+      "model": "from-ashes:block/hide_frame_pelt",
+      "y": 270
+    },
+    "facing=north,stage=leather": {
+      "model": "from-ashes:block/hide_frame_leather"
+    },
+    "facing=east,stage=leather": {
+      "model": "from-ashes:block/hide_frame_leather",
+      "y": 90
+    },
+    "facing=south,stage=leather": {
+      "model": "from-ashes:block/hide_frame_leather",
+      "y": 180
+    },
+    "facing=west,stage=leather": {
+      "model": "from-ashes:block/hide_frame_leather",
+      "y": 270
+    }
+  }
+}

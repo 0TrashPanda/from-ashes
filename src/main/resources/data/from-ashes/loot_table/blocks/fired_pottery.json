@@ -1,0 +1,70 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bowl"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:fired_pottery",
+        "state": {
+          "shape": "bowl"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:jug"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:fired_pottery",
+        "state": {
+          "shape": "jug"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:cooking_pot"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:fired_pottery",
+        "state": {
+          "shape": "pot"
+        }
+      }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:jar"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:fired_pottery",
+        "state": {
+          "shape": "jar"
+        }
+      }
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/fired_pottery"
+}

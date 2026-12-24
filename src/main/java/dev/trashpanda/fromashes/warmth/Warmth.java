@@ -1,0 +1,164 @@
+package dev.trashpanda.fromashes.warmth;
+
+import dev.trashpanda.fromashes.climate.Climate;
+import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.core.AshesConfig;
+import dev.trashpanda.fromashes.core.AshesModule;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+/** Keeps players warm, or not: weather, walls, fires, water and clothes together decide how their body does. */
+public final class Warmth implements AshesModule {
+	/** Clothes that keep you warm, per piece. */
+	public static final TagKey<Item> WARM_CLOTHES = Ashes.itemTag("warm_clothes");
+	public static final TagKey<Item> LIGHT_CLOTHES = Ashes.itemTag("light_clothes");
+
+	private static final AttachmentType<Body> BODY = AttachmentRegistry.createPersistent(Ashes.id("body"), Body.CODEC);
+	private static final AttachmentType<Feeling> FEELING = AttachmentRegistry.create(Ashes.id("feeling"),
+		builder -> builder.syncWith(Feeling.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
+
+	private static final List<EquipmentSlot> CLOTHES = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+	private static final float WARM_PIECE = 5.0F;
+	private static final float LIGHT_PIECE = 2.5F;
+	private static final int INTERVAL = 20;
+	/** A night in bed counts, but nobody freezes to death between two blinks. */
+	private static final float LONGEST_STEP = 600.0F;
+	private static final float FROST_SHOWS = -0.45F;
+	private static final float COLD_HURTS = -0.85F;
+	private static final float HEAT_TIRES = 0.4F;
+	private static final float HEAT_HURTS = 0.85F;
+	private static final float BREATH_VISIBLE = 4.0F;
+
+	@Override
+	public void initialize() {
+		ServerTickEvents.END_LEVEL_TICK.register(level -> {
+			if (AshesConfig.get().bodyWarmth) {
+				level.players().forEach(player -> tick(level, player));
+			}
+		});
+	}
+
+	/** -1 freezing, 0 comfortable, 1 overheated. */
+	public static float of(final Player player) {
+		Body body = player.getAttached(BODY);
+		return body == null ? 0.0F : body.warmth();
+	}
+
+	/** 0 dry, 1 soaked. */
+	public static float wetness(final Player player) {
+		Body body = player.getAttached(BODY);
+		return body == null ? 0.0F : body.wetness();
+	}
+
+	public static Feeling feeling(final Player player) {
+		return player.getAttachedOrElse(FEELING, Feeling.FINE);
+	}
+
+	public static void set(final ServerPlayer player, final float warmth, final float wetness) {
+		player.setAttached(BODY, new Body(Math.clamp(warmth, -1.0F, 1.0F), Math.clamp(wetness, 0.0F, 1.0F), player.level().getOverworldClockTime()));
+	}
+
+	/** What the player's spot feels like right now, in degrees Celsius. */
+	public static float feelsLike(final ServerPlayer player) {
+		ServerLevel level = player.level();
+		BlockPos head = BlockPos.containing(player.getEyePosition());
+		return WarmthMath.feelsLike(Climate.temperature(level, head), Surroundings.shelter(level, head), Surroundings.heat(level, player),
+			wetness(player), insulation(player), player.isSprinting());
+	}
+
+	private static void tick(final ServerLevel level, final ServerPlayer player) {
+		if (player.isCreative() || player.isSpectator() || !player.isAlive()) {
+			if (player.hasAttached(FEELING)) {
+				player.removeAttached(BODY);
+				player.removeAttached(FEELING);
+			}
+
+			return;
+		}
+
+		// Spread players over the ticks. Everyone gets their frost every tick, because vanilla thaws it every tick.
+		if ((level.getGameTime() + player.getId()) % INTERVAL == 0) {
+			update(level, player);
+		}
+
+		showFrost(player);
+	}
+
+	private static void update(final ServerLevel level, final ServerPlayer player) {
+		long clock = level.getOverworldClockTime();
+		Body before = player.getAttachedOrElse(BODY, new Body(0.0F, 0.0F, clock - INTERVAL));
+		// Longer than a second after a slept night. A clock that was set back counts as one second.
+		float seconds = Math.clamp((clock - before.clock()) / 20.0F, 1.0F, LONGEST_STEP);
+
+		BlockPos head = BlockPos.containing(player.getEyePosition());
+		float air = Climate.temperature(level, head);
+		float heat = Surroundings.heat(level, player);
+		float wetness = WarmthMath.wetnessAfter(before.wetness(), player.isInWater(), player.isInWaterOrRain(), air, heat, seconds);
+		float felt = WarmthMath.feelsLike(air, Surroundings.shelter(level, head), heat, wetness, insulation(player), player.isSprinting());
+		float settlesAt = WarmthMath.settlesAt(felt);
+		Body body = new Body(WarmthMath.warmthAfter(before.warmth(), settlesAt, seconds), wetness, clock);
+		player.setAttached(BODY, body);
+
+		Feeling feeling = Feeling.of(body, settlesAt);
+		Feeling old = feeling(player);
+		if (!feeling.equals(old)) {
+			player.setAttached(FEELING, feeling);
+			if (feeling.level() != old.level()) {
+				player.sendOverlayMessage(Component.translatable("message.from-ashes.feeling." + feeling.level().id()));
+			}
+		}
+
+		suffer(level, player, body.warmth());
+		if (air < BREATH_VISIBLE && !player.isUnderWater() && level.getRandom().nextInt(3) == 0) {
+			Vec3 mouth = player.getEyePosition().add(player.getLookAngle().scale(0.9)).add(0.0, -0.25, 0.0);
+			level.sendParticles(ParticleTypes.WHITE_SMOKE, mouth.x, mouth.y, mouth.z, 1, 0.03, 0.02, 0.03, 0.004);
+		}
+	}
+
+	private static void suffer(final ServerLevel level, final ServerPlayer player, final float warmth) {
+		boolean painful = player.tickCount / INTERVAL % 5 == 0;
+		if (warmth < COLD_HURTS && painful) {
+			player.hurtServer(level, player.damageSources().freeze(), 1.0F);
+		} else if (warmth > HEAT_HURTS && painful) {
+			player.hurtServer(level, player.damageSources().dryOut(), 1.0F);
+		}
+
+		// Shivering and sweating both cost energy.
+		if (warmth < FROST_SHOWS || warmth > HEAT_TIRES) {
+			player.causeFoodExhaustion(0.03F * Math.abs(warmth));
+		}
+	}
+
+	/** Vanilla's own frost: ice around the screen and slower steps. One short of complete, which would bring vanilla's damage. */
+	private static void showFrost(final ServerPlayer player) {
+		float frost = Math.clamp((FROST_SHOWS - of(player)) / (1.0F + FROST_SHOWS), 0.0F, 1.0F);
+		int ticks = (int) (frost * (player.getTicksRequiredToFreeze() - 1));
+		if (ticks > player.getTicksFrozen()) {
+			player.setTicksFrozen(ticks);
+		}
+	}
+
+	private static float insulation(final ServerPlayer player) {
+		float insulation = 0.0F;
+		for (EquipmentSlot slot : CLOTHES) {
+			var piece = player.getItemBySlot(slot);
+			insulation += piece.is(WARM_CLOTHES) ? WARM_PIECE : piece.is(LIGHT_CLOTHES) ? LIGHT_PIECE : 0.0F;
+		}
+
+		return insulation;
+	}
+}

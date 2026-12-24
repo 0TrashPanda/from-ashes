@@ -1,0 +1,7 @@
+{
+  "type": "from-ashes:loose_rocks",
+  "min_count": 2,
+  "max_count": 5,
+  "spread": 5,
+  "min_slope": 2
+}

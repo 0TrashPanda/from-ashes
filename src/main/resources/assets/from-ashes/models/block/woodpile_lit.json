@@ -1,0 +1,48 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "side": "from-ashes:block/woodpile_side_lit",
+    "end": "from-ashes:block/woodpile_end_lit",
+    "particle": "from-ashes:block/woodpile_side_lit"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#side",
+          "cullface": "south"
+        },
+        "up": {
+          "texture": "#side",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#side",
+          "cullface": "down"
+        },
+        "east": {
+          "texture": "#end",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#end",
+          "cullface": "west"
+        }
+      }
+    }
+  ]
+}

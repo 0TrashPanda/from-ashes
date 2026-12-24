@@ -1,6 +1,12 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "from-ashes:item/hammer_head"
+    "model": "from-ashes:item/hammer_head",
+    "tints": [
+      {
+        "type": "from-ashes:material",
+        "part": "whole"
+      }
+    ]
   }
 }

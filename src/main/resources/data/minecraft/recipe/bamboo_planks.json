@@ -1,0 +1,13 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "#from-ashes:splits_wood",
+  "ingredients": [
+    "#minecraft:bamboo_blocks"
+  ],
+  "result": {
+    "id": "minecraft:bamboo_planks",
+    "count": 2
+  },
+  "group": "planks"
+}

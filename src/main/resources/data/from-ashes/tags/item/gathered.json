@@ -1,0 +1,32 @@
+{
+  "values": [
+    "#minecraft:saplings",
+    "#minecraft:small_flowers",
+    "#minecraft:eggs",
+    "#from-ashes:diet/fruit",
+    "#from-ashes:diet/vegetables",
+    "#from-ashes:wicker",
+    "from-ashes:plant_fibre",
+    "from-ashes:conifer_needles",
+    "minecraft:wheat",
+    "minecraft:wheat_seeds",
+    "minecraft:beetroot_seeds",
+    "minecraft:melon_seeds",
+    "minecraft:pumpkin_seeds",
+    "minecraft:brown_mushroom",
+    "minecraft:red_mushroom",
+    "minecraft:stick",
+    "minecraft:kelp",
+    "minecraft:cocoa_beans",
+    "minecraft:bamboo",
+    "minecraft:feather",
+    "minecraft:sunflower",
+    "minecraft:lilac",
+    "minecraft:rose_bush",
+    "minecraft:peony",
+    "minecraft:honeycomb",
+    "from-ashes:flax",
+    "from-ashes:flax_seeds",
+    "from-ashes:wild_flax"
+  ]
+}
