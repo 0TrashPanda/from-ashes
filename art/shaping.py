@@ -122,6 +122,29 @@ def clumps(x, y, z, long=3.0, tall=1.0):
     return chances(row, math.floor((z + 2.7 * chances(row, "shift")) / long), math.floor(x / 2.0))
 
 
+def soft(x, y, z, *seed):
+    """A number from 0 to 1 that changes slowly from place to place, about once per unit."""
+    ix, iy, iz = math.floor(x), math.floor(y), math.floor(z)
+    fx, fy, fz = (f * f * (3 - 2 * f) for f in (x - ix, y - iy, z - iz))
+    total = 0.0
+    for dx, wx in ((0, 1 - fx), (1, fx)):
+        for dy, wy in ((0, 1 - fy), (1, fy)):
+            for dz, wz in ((0, 1 - fz), (1, fz)):
+                total += wx * wy * wz * chances(ix + dx, iy + dy, iz + dz, *seed)
+    return total
+
+
+def blotch(s, spots, seed, ragged=0.26):
+    """How deep a place is inside the nearest marking: above 0 it is inside, and just below 0 it is at the border. Markings are lumps in
+    space, so they run over the edges of the boxes. Never paint a marking per face or per box: that gives rectangles.
+
+    spots: places on the resting animal with a radius, (x, y, z, r). The seed gives them another outline."""
+    bend = [4.4 * (soft(s.x / 2.6, s.y / 2.6, s.z / 2.6, seed, axis) - 0.5) for axis in "xyz"]
+    here = (s.x + bend[0], s.y + bend[1], s.z + bend[2])
+    rough = ragged * 2 * (chances(round(s.x * 2), round(s.y * 2), round(s.z * 2), seed) - 0.5)
+    return max(1 - math.dist(here, spot[:3]) / spot[3] for spot in spots) + rough
+
+
 def plain(name):
     return name.replace("left_", "").replace("right_", "")
 

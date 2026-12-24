@@ -29,9 +29,11 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 	private final Identifier coat;
 	private final Identifier maleCoat;
 	private final Identifier youngCoat;
-	/** By how many generations it has lived with people, the first after one: grown, and young. */
-	private final Identifier[] tameCoats;
-	private final Identifier[] tameYoungCoats;
+	/** Spots of tame animals are in one of so many places. */
+	private static final int LOOKS = 3;
+	/** By how many generations it has lived with people, the first after one, and by look: grown, and young. */
+	private final Identifier[][] tameCoats;
+	private final Identifier[][] tameYoungCoats;
 
 	private WildAnimalRenderer(final EntityRendererProvider.Context context, final String name, final boolean malesLookDifferent, final int tameCoats, final float shadow) {
 		super(context, model(context, name), shadow);
@@ -40,15 +42,18 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 		this.coat = texture(name);
 		this.maleCoat = malesLookDifferent ? texture(name + "_male") : this.coat;
 		this.youngCoat = texture(name + "_young");
-		this.tameCoats = new Identifier[tameCoats];
-		this.tameYoungCoats = new Identifier[tameCoats];
+		this.tameCoats = new Identifier[tameCoats][LOOKS];
+		this.tameYoungCoats = new Identifier[tameCoats][LOOKS];
 		for (int generation = 0; generation < tameCoats; generation++) {
-			this.tameCoats[generation] = texture(name + "_tame" + (generation + 1));
-			this.tameYoungCoats[generation] = texture(name + "_young_tame" + (generation + 1));
+			for (int look = 0; look < LOOKS; look++) {
+				String ending = "_tame" + (generation + 1) + "_" + (look + 1);
+				this.tameCoats[generation][look] = texture(name + ending);
+				this.tameYoungCoats[generation][look] = texture(name + "_young" + ending);
+			}
 		}
 	}
 
-	/** Needs animal_models/name.json and name_young.json, and textures with the same names. Tame coats are called name_tame1, name_young_tame1 and so on. */
+	/** Needs animal_models/name.json and name_young.json, and textures with the same names. Tame coats are called name_tame1_1, name_young_tame1_1 and so on: the generation, then the look. */
 	static void register(final String name, final boolean malesLookDifferent, final int tameCoats, final float shadow) {
 		for (String each : new String[] {name, name + "_young"}) {
 			ModelLayerRegistry.registerModelLayer(layer(each), () -> AnimalShape.read(each).build());
@@ -80,6 +85,7 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 		super.extractRenderState(animal, state, partialTicks);
 		state.male = animal.isMale();
 		state.tameness = animal.tameness();
+		state.look = Math.floorMod(animal.getUUID().hashCode(), LOOKS);
 		state.antlers = animal.antlers();
 		state.fallen = state.deathTime <= 0.0F ? 0.0F : Math.min(1.0F, Mth.sqrt((state.deathTime - 1.0F) / 20.0F * 1.6F));
 		for (Posture posture : Posture.values()) {
@@ -107,7 +113,7 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 	public Identifier getTextureLocation(final State state) {
 		if (state.tameness > 0 && this.tameCoats.length > 0) {
 			int generation = Math.min(state.tameness, this.tameCoats.length) - 1;
-			return state.isBaby ? this.tameYoungCoats[generation] : this.tameCoats[generation];
+			return state.isBaby ? this.tameYoungCoats[generation][state.look] : this.tameCoats[generation][state.look];
 		}
 
 		return state.isBaby ? this.youngCoat : state.male ? this.maleCoat : this.coat;
@@ -120,6 +126,7 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 		float fallen;
 		boolean male;
 		int tameness;
+		int look;
 		Antlers antlers = Antlers.NONE;
 
 		float pose(final String name) {

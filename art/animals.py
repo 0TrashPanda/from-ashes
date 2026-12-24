@@ -8,7 +8,7 @@ towards -z and its left is +x. A part turns around its pivot: first x, then y, t
 for the colour at a spot on the body, so patterns run on from box to box.
 
 The rules for coats, taken from vanilla: few colours, short clumps instead of loose noise, light belly, dark along the back, and
-one or two signs by which you know the animal from far away. Everything is original.
+one or two signs by which you know the animal from far away. Markings are never rectangles: use blotch(...). Everything is original.
 """
 import sys
 
@@ -259,37 +259,55 @@ BOAR_POSES = {
 
 PIG_PINK = palette("b0695f c98079 dd958d eda79f f5bab2")
 PALE_HAIR = palette("cfae8c dec3a2")
+PIG_SPOT = palette("6a4433 7f5542 a9735f")
 SPOTTED = palette("5a3a2a 74492f 8d5c3b a5724c bd8b62 d2a67c")
 
 
-def patch(s, size, part):
-    """Large blotches that run on over the whole body."""
-    return chances(math.floor((s.y + 1.7 * chances("w", math.floor(s.z / size))) / size), math.floor((s.z + 40) / size), s.x > 0) < part
+# Where a farm animal has its spots: x, y, z and how large. Every litter has one of three looks, for life.
+PATCHES = [
+    [(-5, 10, -1.5, 4.2), (5, 11, 3.5, 3.8), (5, 9, -6, 2.4), (-4, 14, 4, 2.2), (-3, 10, -13, 2.8), (3, 19, 7, 2)],
+    [(3, 8, 1, 5.2), (-5, 13, 6, 3.4), (-5, 10, -7, 2.6), (4.5, 15, -6, 2.2), (2.5, 9, -14, 2.6), (-3, 18, -4, 2.2)],
+    [(-3, 8, 7, 4.8), (-5, 12, -2, 2.6), (5, 11, -1, 4), (4, 14, 6, 2), (0, 8, -11, 3), (-1, 9, 0, 1.8)],
+]
+PIGLET_PATCHES = [
+    [(-2.5, 15.5, -1, 2.4), (2.5, 17, 2.6, 2.2), (-1.5, 15, -6, 1.7), (2.6, 16, -2.5, 1.3)],
+    [(1.5, 15, 1, 2.6), (-2.5, 17.2, 1.8, 1.8), (-2.6, 16, -2.5, 1.4), (1.8, 16, -6, 1.6)],
+    [(-1.5, 15, 3, 2.5), (2.5, 16.6, -0.6, 2.1), (-2.6, 17, -1.5, 1.3), (0, 14.6, -5, 1.6)],
+]
 
 
-def half_tame_boar_coat(s):
+def half_tame_boar_coat(look):
     """Children of boars that were raised by hand: reddish, with the first pale spots."""
-    wild = boar_coat(s)
-    if wild not in BRISTLE:
-        return wild
-    tone = SPOTTED[BRISTLE.index(wild)]
-    return PALE_HAIR[s.hair > 0.5] if s.box in ("chest", "loin", "thigh") and patch(s, 4, 0.22) else tone
+    spots = [(x, y, z, r * 0.8) for x, y, z, r in PATCHES[look][:4]]
+
+    def coat(s):
+        wild = boar_coat(s)
+        if wild not in BRISTLE:
+            return wild
+        deep = blotch(s, spots, look)
+        if s.box in ("ridge", "ear") or s.name == "tail" or deep < 0:
+            return SPOTTED[BRISTLE.index(wild)]
+        return SPOTTED[5] if deep < 0.24 else PALE_HAIR[s.hair > 0.5]
+    return coat
 
 
-def tame_boar_coat(s):
+def tame_boar_coat(look):
     """Grandchildren: pink with dark blotches, no bristles on the back and hardly any tusks."""
-    if s.box == "ridge" or s.box == "tusk" and s.row < 2:
-        return (0, 0, 0, 0)
-    wild = boar_coat(s)
-    if s.box in ("disc", "snout"):
-        return SNOUT[0] if wild == SNOUT[0] else PIG_PINK[1 if s.box == "disc" else 2 + (s.hair > 0.5)]
-    if wild in (EYE_SHINE, *IVORY):
-        return wild
-    if wild == DARK[0]:
-        return wild if s.box == "skull" else PIG_PINK[0]
-    if patch(s, 4, 0.3) and s.name != "tail":
-        return SPOTTED[1 + (s.hair > 0.5)]
-    return PIG_PINK[(1 if s.y > 18 or s.face == "bottom" else 2) + (s.hair > 0.35) + (s.hair > 0.85 and s.y < 18)]
+    def coat(s):
+        if s.box == "ridge" or s.box == "tusk" and s.row < 2:
+            return CLEAR
+        wild = boar_coat(s)
+        if s.box in ("disc", "snout"):
+            return SNOUT[0] if wild == SNOUT[0] else PIG_PINK[1 if s.box == "disc" else 2 + (s.hair > 0.5)]
+        if wild in (EYE_SHINE, *IVORY):
+            return wild
+        if wild == DARK[0]:
+            return wild if s.box == "skull" else PIG_PINK[0]
+        deep = blotch(s, PATCHES[look], look) if s.name != "tail" else -1
+        if deep > 0:
+            return PIG_SPOT[2 if deep < 0.24 else s.hair > 0.5]
+        return PIG_PINK[(1 if s.y > 18 or s.face == "bottom" else 2) + (s.hair > 0.35) + (s.hair > 0.85 and s.y < 18)]
+    return coat
 
 
 # ---------------------------------------------------------------- piglet
@@ -338,15 +356,18 @@ def half_tame_piglet_coat(s):
     return SPOTTED[(1, 2, 3, 4, 4)[STRIPE.index(wild)]]
 
 
-def tame_piglet_coat(s):
-    wild = piglet_coat(s)
-    if wild == DARK[0]:
-        return wild
-    if s.box == "snout" and s.face == "front":
-        return PIG_PINK[0]
-    if s.box in ("trunk", "skull") and patch(s, 3, 0.25):
-        return SPOTTED[2 + (s.hair > 0.5)]
-    return PIG_PINK[2 + (s.hair > 0.35) + (s.face == "top")] if s.y < 23 else PIG_PINK[0]
+def tame_piglet_coat(look):
+    def coat(s):
+        wild = piglet_coat(s)
+        if wild == DARK[0]:
+            return wild
+        if s.box == "snout" and s.face == "front":
+            return PIG_PINK[0]
+        deep = blotch(s, PIGLET_PATCHES[look], look, 0.3) if s.box in ("trunk", "skull") else -1
+        if deep > 0:
+            return PIG_SPOT[2 if deep < 0.26 else s.hair > 0.5]
+        return PIG_PINK[2 + (s.hair > 0.35) + (s.face == "top")] if s.y < 23 else PIG_PINK[0]
+    return coat
 
 
 PIGLET_POSES = {
@@ -358,12 +379,18 @@ PIGLET_POSES = {
 # ---------------------------------------------------------------- all of them
 
 
+def looks(texture, coat):
+    """The same coat with its spots in other places, one texture for each."""
+    return {f"{texture}_{look + 1}": coat(look) for look in range(len(PATCHES))}
+
+
 # name: parts, poses, width of the texture, and coats by the name of their texture
 ANIMALS = {
     "red_deer": (deer_parts, DEER_POSES, 64, {"red_deer": deer_coat(False), "red_deer_male": deer_coat(True)}),
     "red_deer_young": (fawn_parts, FAWN_POSES, 64, {"red_deer_young": fawn_coat}),
-    "wild_boar": (boar_parts, BOAR_POSES, 64, {"wild_boar": boar_coat, "wild_boar_tame1": half_tame_boar_coat, "wild_boar_tame2": tame_boar_coat}),
-    "wild_boar_young": (piglet_parts, PIGLET_POSES, 32, {"wild_boar_young": piglet_coat, "wild_boar_young_tame1": half_tame_piglet_coat, "wild_boar_young_tame2": tame_piglet_coat}),
+    "wild_boar": (boar_parts, BOAR_POSES, 64, {"wild_boar": boar_coat, **looks("wild_boar_tame1", half_tame_boar_coat), **looks("wild_boar_tame2", tame_boar_coat)}),
+    "wild_boar_young": (piglet_parts, PIGLET_POSES, 32, {"wild_boar_young": piglet_coat, **looks("wild_boar_young_tame1", lambda look: half_tame_piglet_coat),
+        **looks("wild_boar_young_tame2", tame_piglet_coat)}),
     **small_game.ANIMALS,
 }
 
