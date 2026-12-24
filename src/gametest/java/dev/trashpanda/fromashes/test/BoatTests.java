@@ -125,20 +125,23 @@ public class BoatTests {
 		ServerPlayer player = carpenter(helper);
 		log(helper, STERN, Blocks.OAK_LOG);
 		click(helper, player, STERN);
-		helper.assertBlockPresent(Blocks.OAK_LOG, STERN);
+		helper.assertBlockNotPresent(Boats.UNFINISHED, STERN);
+		// The axe strips a log that is not going to be a boat.
+		log(helper, STERN, Blocks.OAK_LOG);
 		log(helper, BOW, Blocks.BIRCH_LOG);
 		click(helper, player, STERN);
-		helper.assertBlockPresent(Blocks.OAK_LOG, STERN);
+		helper.assertBlockNotPresent(Boats.UNFINISHED, STERN);
 		// The top of a log wall.
+		log(helper, STERN, Blocks.OAK_LOG);
 		log(helper, BOW, Blocks.OAK_LOG);
 		helper.setBlock(BOW.below(), Blocks.OAK_LOG);
 		click(helper, player, STERN);
-		helper.assertBlockPresent(Blocks.OAK_LOG, STERN);
+		helper.assertBlockNotPresent(Boats.UNFINISHED, STERN);
 		// Side by side instead of end to end.
 		log(helper, BOW, Blocks.STRIPPED_OAK_LOG);
 		helper.setBlock(STERN, Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
 		click(helper, player, STERN);
-		helper.assertBlockPresent(Blocks.OAK_LOG, STERN);
+		helper.assertBlockNotPresent(Boats.UNFINISHED, STERN);
 		log(helper, STERN, Blocks.OAK_LOG);
 		click(helper, player, STERN);
 		helper.assertBlockPresent(Boats.UNFINISHED, STERN);
