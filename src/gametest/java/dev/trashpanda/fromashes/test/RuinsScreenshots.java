@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.carts.MineCart;
+import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.ruins.Ruins;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -15,11 +16,13 @@ import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
+import java.util.List;
 import java.util.Objects;
 
-/** Visits ruins in a real world and searches all of them. */
+/** Makes sure a real world has no ruins, then brings some back, visits them and searches all of them. */
 public class RuinsScreenshots implements FabricClientGameTest {
 	private static final int SIZE = 60;
+	private static final List<String> VISITED = List.of("minecraft:ruined_portals", "minecraft:shipwrecks", "minecraft:mineshafts");
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -27,10 +30,34 @@ public class RuinsScreenshots implements FabricClientGameTest {
 			return;
 		}
 
-		try (var world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(settings -> {
+		try (var world = newWorld(context)) {
+			world.getServer().runOnServer(minecraft -> {
+				var sets = minecraft.overworld().getChunkSource().getGeneratorState().possibleStructureSets();
+				if (!sets.isEmpty()) {
+					throw new AssertionError("still built: " + sets);
+				}
+			});
+		}
+
+		AshesConfig config = AshesConfig.get();
+		List<String> leftOut = config.structuresLeftOut;
+		config.structuresLeftOut = leftOut.stream().filter(name -> !VISITED.contains(name)).toList();
+		try {
+			visit(context);
+		} finally {
+			config.structuresLeftOut = leftOut;
+		}
+	}
+
+	private static TestSingleplayerContext newWorld(final ClientGameTestContext context) {
+		return context.worldBuilder().setUseConsistentSettings(false).adjustSettings(settings -> {
 			settings.setSeed("42");
 			settings.setAllowCommands(true);
-		}).create()) {
+		}).create();
+	}
+
+	private static void visit(final ClientGameTestContext context) {
+		try (var world = newWorld(context)) {
 			var server = world.getServer();
 			server.runCommand("time set noon");
 			server.runCommand("gamerule send_command_feedback false");

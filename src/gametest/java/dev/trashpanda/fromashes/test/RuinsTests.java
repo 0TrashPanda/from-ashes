@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes.test;
 import dev.trashpanda.fromashes.carts.Carts;
 import dev.trashpanda.fromashes.carts.MineCart;
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Rock;
 import dev.trashpanda.fromashes.kiln.Kilns;
@@ -11,7 +12,7 @@ import dev.trashpanda.fromashes.ruins.Ruins;
 import dev.trashpanda.fromashes.tools.AssembledToolItem;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -102,11 +103,45 @@ public class RuinsTests {
 
 	@GameTest
 	public void nobodyLivesHere(final GameTestHelper helper) {
-		var sets = helper.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
-		List<String> standing = sets.listElements().filter(Ruins::stands).map(Holder.Reference::key).map(key -> key.identifier().getPath()).collect(Collectors.toList());
-		helper.assertTrue(!standing.contains("villages") && !standing.contains("trial_chambers") && standing.contains("mineshafts") && standing.contains("desert_pyramids"), "standing: " + standing);
+		helper.assertTrue(standing(helper).isEmpty(), "standing: " + standing(helper));
 		helper.assertTrue(!helper.getLevel().getGameRules().get(GameRules.SPAWN_WANDERING_TRADERS), "traders come by");
 		helper.succeed();
+	}
+
+	/** Dungeons and desert wells are features of a biome. The lichen shows that other features are still there. */
+	@GameTest
+	public void noBiomeHasDungeonsOrWells(final GameTestHelper helper) {
+		Set<String> features = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).listElements()
+			.flatMap(biome -> biome.value().getGenerationSettings().features().stream())
+			.flatMap(HolderSet::stream)
+			.flatMap(feature -> feature.unwrapKey().stream())
+			.map(key -> key.identifier().getPath())
+			.collect(Collectors.toSet());
+		helper.assertTrue(features.contains("glow_lichen"), "too much is gone");
+		for (String gone : List.of("monster_room", "monster_room_deep", "desert_well")) {
+			helper.assertTrue(!features.contains(gone), gone + " is still built");
+		}
+
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aStructureCanBeBroughtBack(final GameTestHelper helper) {
+		AshesConfig config = AshesConfig.get();
+		List<String> before = config.structuresLeftOut;
+		try {
+			config.structuresLeftOut = before.stream().filter(name -> !name.equals("minecraft:mineshafts")).toList();
+			helper.assertTrue(standing(helper).equals(List.of("minecraft:mineshafts")), "standing: " + standing(helper));
+		} finally {
+			config.structuresLeftOut = before;
+		}
+
+		helper.succeed();
+	}
+
+	private static List<String> standing(final GameTestHelper helper) {
+		return helper.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).listElements()
+			.filter(Ruins::stands).map(set -> set.key().identifier().toString()).toList();
 	}
 
 	/** No cobblestone from lava, and no way into the Nether from obsidian blocks. */

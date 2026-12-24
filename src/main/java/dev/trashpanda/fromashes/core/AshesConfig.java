@@ -30,11 +30,18 @@ public final class AshesConfig {
 	/** 2 makes crops ripen twice as fast. 3 is as fast as vanilla. */
 	public double cropSpeed = 1.0;
 	public boolean monsters = false;
-	/** Kinds of structures that new terrain does without. Take one off the list to have it back. */
-	public List<String> structuresLeftOut = List.of("minecraft:villages", "minecraft:pillager_outposts", "minecraft:woodland_mansions", "minecraft:trial_chambers");
+	/**
+	 * Buildings that new terrain does without: every structure set of vanilla, and the placed features that build something, which are
+	 * dungeons (monster_room, and monster_room_deep far down) and desert wells. Take one off the list to have it back.
+	 */
+	public List<String> structuresLeftOut = List.of("minecraft:abandoned_camp", "minecraft:ancient_cities", "minecraft:buried_treasures", "minecraft:desert_pyramids",
+		"minecraft:end_cities", "minecraft:igloos", "minecraft:jungle_temples", "minecraft:mineshafts", "minecraft:nether_complexes", "minecraft:nether_fossils",
+		"minecraft:ocean_monuments", "minecraft:ocean_ruins", "minecraft:pillager_outposts", "minecraft:ruined_portals", "minecraft:shipwrecks", "minecraft:strongholds",
+		"minecraft:swamp_huts", "minecraft:trail_ruins", "minecraft:trial_chambers", "minecraft:villages", "minecraft:woodland_mansions",
+		"minecraft:monster_room", "minecraft:monster_room_deep", "minecraft:desert_well");
 	/** Biomes that new terrain does without, because nothing like them exists. Take one off the list to have it back. */
 	public List<String> biomesLeftOut = List.of("minecraft:sulfur_caves", "minecraft:lush_caves", "minecraft:deep_dark", "minecraft:pale_garden", "minecraft:ice_spikes", "minecraft:mushroom_fields");
-	/** Other structures and their chests hold nothing from later ages. */
+	/** Structures that are built after all, and their chests, hold nothing from later ages. */
 	public boolean emptyRuins = true;
 	public boolean wanderingTraders = false;
 	/** Animals are tougher, run from you, and some fight back. */

@@ -60,6 +60,14 @@ test {
 	useJUnitPlatform()
 }
 
+// The tests expect the default settings, and a config from an earlier run keeps the old ones.
+tasks.named("runGameTest") {
+	def config = layout.buildDirectory.file("run/gameTest/config/from-ashes.json").get().asFile
+	doFirst {
+		config.delete()
+	}
+}
+
 processResources {
 	def version = project.version
 	inputs.property "version", version
