@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.geology.Composition;
+import dev.trashpanda.fromashes.geology.Extraction;
 import dev.trashpanda.fromashes.geology.Geology;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
@@ -39,9 +40,9 @@ public class CompositionTests {
 				helper.assertTrue(composition != null && composition.equals(Composition.of(mineral, amount)), "no composition for " + state);
 				for (BlockPos pos : new BlockPos[]{rich, empty}) {
 					Map<Item, Integer> drops = drops(helper, state, pos);
-					helper.assertTrue(composition.chunks().keySet().containsAll(drops.keySet()), state + " gives " + drops);
-					composition.chunks().forEach((chunk, percent) -> {
-						double share = 100.0 * drops.getOrDefault(chunk, 0) / (BREAKS * Composition.PIECES);
+					helper.assertTrue(Extraction.DIGGING.chunks(composition).keySet().containsAll(drops.keySet()), state + " gives " + drops);
+					Extraction.DIGGING.chunks(composition).forEach((chunk, percent) -> {
+						double share = 100.0 * drops.getOrDefault(chunk, 0) / (BREAKS * Extraction.DIGGING.pieces());
 						helper.assertTrue(Math.abs(share - percent) < 4.0, state + " at " + pos + " gives " + share + "% " + chunk + " instead of " + percent);
 					});
 				}
@@ -55,7 +56,7 @@ public class CompositionTests {
 	public void plainRockHoldsNothingElse(final GameTestHelper helper) {
 		for (Mineral mineral : Mineral.values()) {
 			Map<Item, Integer> drops = drops(helper, GeologyBlocks.rock(mineral.host()).defaultBlockState(), place(helper, mineral, true));
-			helper.assertTrue(drops.equals(Map.of(GeologyBlocks.chunk(mineral.host()), BREAKS * Composition.PIECES)), mineral.host() + " gives " + drops);
+			helper.assertTrue(drops.equals(Map.of(GeologyBlocks.chunk(mineral.host()), BREAKS * Extraction.DIGGING.pieces())), mineral.host() + " gives " + drops);
 		}
 
 		helper.succeed();
@@ -107,6 +108,7 @@ public class CompositionTests {
 		throw helper.assertionException("nowhere to look for " + mineral);
 	}
 
+	/** What digging gives. */
 	private static Map<Item, Integer> drops(final GameTestHelper helper, final BlockState state, final BlockPos pos) {
 		Map<Item, Integer> drops = new HashMap<>();
 		for (int i = 0; i < BREAKS; i++) {

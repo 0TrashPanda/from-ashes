@@ -46,7 +46,7 @@ Check every idea against how the game actually behaves:
 
 - World generation is fully redesigned.
 - **There is no generic stone.** The ground is made of soils, rocks and minerals, like in real life.
-- **A block is its composition, and the world is built from such blocks.** Every kind of natural rock has fixed shares of rock and minerals. What it gives depends on the block alone, never on where it lies. World generation only decides which block goes where. Not every block is rich in something, and rock that looks plain is plain.
+- **A block is its composition, and the world is built from such blocks.** Every kind of natural rock has fixed shares of rock and minerals. What comes out depends on two things only: the block and **how it was mined**. It never depends on where the block lies. For now there is one way: digging with a tool. World generation only decides which block goes where. Not every block is rich in something, and rock that looks plain is plain.
 - There are **many different minerals, each with its own yield**. The yield changes with the refining method.
 - **Ore blocks do not exist.** A mineral fills a massive patch of rock, large enough to open a quarry or a mine in. It is all just different concentrations: traces at the edge, rich towards the middle.
 - There are no poor, normal and rich versions of ores.

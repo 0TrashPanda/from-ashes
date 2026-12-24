@@ -60,7 +60,7 @@ Splitting is worth it once a second mod really exists. Until then one project is
 ## Rules that keep it simple
 
 - **The ground is calculated, not stored.** `Geology` works out the rock and the concentrations at any position from the world seed. Generation and loose rocks ask it, so they always agree. It does not touch Minecraft, so it can be tested in seconds.
-- **A block is its composition.** `Geology` only chooses which block goes where. What a block gives stands in one table, `Composition`, and datagen writes the loot tables from it. Nothing about a block may depend on its position.
+- **A block is its composition.** `Geology` only chooses which block goes where. What a block consists of stands in one table, `Composition`. `Extraction` takes that and the way of mining, and says what comes out. Datagen writes the loot tables from it. Nothing about a block may depend on its position.
 - **Rock shapes the land, never the other way round.** `Landforms` only reads the region and the beds from `Geology`. `LandformFunction` adds its result to vanilla's `offset` (the height of the land), and `depth` and `preliminary_surface_level` use that sum, so ground, soil and water move together. Amplified worlds are left alone.
 - **Properties, not special cases.** A tool looks at its material's numbers. Nothing in the code says "if obsidian".
 - **Data before code.** Materials, recipes and tags are JSON, so a modpack can change them.
