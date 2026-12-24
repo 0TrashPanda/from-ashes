@@ -3,9 +3,11 @@
   "category": "misc",
   "ingredients": [
     "from-ashes:wooden_rail",
+    "from-ashes:wooden_rail",
     "#from-ashes:tops_rails"
   ],
   "result": {
-    "id": "from-ashes:copper_topped_rail"
+    "id": "from-ashes:copper_topped_rail",
+    "count": 2
   }
 }

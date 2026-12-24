@@ -215,35 +215,63 @@ public class CartTests {
 		});
 	}
 
+	private static void nailCopper(final GameTestHelper helper, final ServerPlayer player, final BlockPos pos) {
+		BlockPos at = helper.absolutePos(pos);
+		UseBlockCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+	}
+
 	@GameTest
-	public void copperIsNailedOntoARailThatLiesThere(final GameTestHelper helper) {
+	public void aSheetOfCopperCoversTwoRailsThatLieThere(final GameTestHelper helper) {
 		BlockPos corner = new BlockPos(1, 1, 1);
 		BlockPos slope = new BlockPos(2, 1, 1);
-		rail(helper, corner.south(), RailShape.NORTH_SOUTH);
+		BlockPos start = corner.south();
+		BlockPos top = slope.east().above();
+		rail(helper, start, RailShape.NORTH_SOUTH);
 		rail(helper, corner, RailShape.SOUTH_EAST);
 		rail(helper, slope, RailShape.EAST_WEST);
-		rail(helper, slope.east().above(), RailShape.EAST_WEST);
+		rail(helper, top, RailShape.EAST_WEST);
+		rail(helper, top.east(), RailShape.EAST_WEST);
 		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(1, 1, 4));
-		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Refining.HAMMERED_COPPER, 3));
-		for (BlockPos pos : List.of(corner, slope, slope)) {
-			BlockPos at = helper.absolutePos(pos);
-			UseBlockCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
-			helper.assertBlockPresent(Carts.COPPER_TOPPED_RAIL, pos);
-		}
+		player.setYRot(helper.getTestRotation().rotate(Direction.EAST).toYRot());
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Refining.HAMMERED_COPPER, 4));
 
+		// The way you look, over a slope.
+		nailCopper(helper, player, corner);
+		helper.assertBlockPresent(Carts.WOODEN_RAIL, start);
 		helper.assertBlockProperty(corner, RailBlock.SHAPE, RailShape.SOUTH_EAST);
 		helper.assertBlockProperty(slope, RailBlock.SHAPE, RailShape.ASCENDING_EAST);
+		helper.assertBlockPresent(Carts.COPPER_TOPPED_RAIL, slope);
+		// At the end of the track, the one behind.
+		nailCopper(helper, player, top.east());
+		helper.assertBlockPresent(Carts.COPPER_TOPPED_RAIL, top);
+		helper.assertTrue(player.getMainHandItem().getCount() == 2, "left " + player.getMainHandItem().getCount());
+		// One that is left over takes a whole sheet, and one with copper takes none.
+		nailCopper(helper, player, start);
+		nailCopper(helper, player, start);
 		helper.assertTrue(player.getMainHandItem().getCount() == 1, "left " + player.getMainHandItem().getCount());
 
-		// Lifting gives back what lies there.
+		// Lifting gives back what lies there, and no copper.
 		TestPlayers.sneak(player);
 		BlockPos at = helper.absolutePos(corner);
 		PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(helper.getLevel(), player, at, helper.getLevel().getBlockState(at), null);
-		helper.assertTrue(player.getInventory().countItem(Carts.COPPER_TOPPED_RAIL_ITEM) == 2, "has " + player.getInventory().countItem(Carts.COPPER_TOPPED_RAIL_ITEM));
+		helper.assertTrue(player.getInventory().countItem(Carts.COPPER_TOPPED_RAIL_ITEM) == 5, "has " + player.getInventory().countItem(Carts.COPPER_TOPPED_RAIL_ITEM));
+		helper.assertTrue(player.getInventory().countItem(Refining.HAMMERED_COPPER) == 1, "copper came off");
+		helper.succeed();
+	}
 
-		CraftingInput input = CraftingInput.of(2, 1, List.of(new ItemStack(Refining.HAMMERED_COPPER), new ItemStack(Carts.WOODEN_RAIL_ITEM)));
-		ItemStack made = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
-		helper.assertTrue(made.is(Carts.COPPER_TOPPED_RAIL_ITEM) && made.getCount() == 1, "crafted " + made);
+	private static ItemStack craft(final GameTestHelper helper, final ItemStack... items) {
+		CraftingInput input = CraftingInput.of(items.length, 1, List.of(items));
+		return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
+	}
+
+	@GameTest
+	public void aSheetOfCopperMakesTwoRailsAndNeverComesBack(final GameTestHelper helper) {
+		ItemStack wood = new ItemStack(Carts.WOODEN_RAIL_ITEM);
+		ItemStack copper = new ItemStack(Carts.COPPER_TOPPED_RAIL_ITEM);
+		ItemStack made = craft(helper, new ItemStack(Refining.HAMMERED_COPPER), wood, wood);
+		helper.assertTrue(made.is(Carts.COPPER_TOPPED_RAIL_ITEM) && made.getCount() == 2, "crafted " + made);
+		helper.assertTrue(craft(helper, new ItemStack(Refining.HAMMERED_COPPER), wood).isEmpty(), "a single rail");
+		helper.assertTrue(craft(helper, copper).isEmpty() && craft(helper, copper, copper).isEmpty(), "rails turn back into something");
 		helper.succeed();
 	}
 

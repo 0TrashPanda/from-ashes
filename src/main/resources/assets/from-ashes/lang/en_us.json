@@ -311,6 +311,7 @@
   "tooltip.from-ashes.mine_cart.1": "Sneak to load what you hold, walk against it to push",
   "tooltip.from-ashes.mine_cart.2": "Ties to the next cart with a rope",
   "message.from-ashes.rail.blocked": "There is no room for the next rail.",
+  "message.from-ashes.rail.whole_sheet": "There is no wooden rail next to it, so it took the whole sheet.",
   "message.from-ashes.rail.too_far": "The end of the track is too far away.",
   "item.from-ashes.mine_cart": "Mine Cart",
   "entity.from-ashes.mine_cart": "Mine Cart",
