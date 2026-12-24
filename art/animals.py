@@ -175,10 +175,10 @@ def paint(parts, coat, width, height):
 # ---------------------------------------------------------------- pictures to judge by
 
 
-SHADE = {"top": 1.0, "bottom": 0.55, "front": 0.82, "back": 0.82, "side": 0.68}
+SHADE = {"top": 1.0, "bottom": 0.6, "front": 0.88, "back": 0.88, "side": 0.8}
 
 
-def picture(model, texture, pose=(), hidden=(), scales=None, yaw=35, pitch=12, zoom=9, size=(420, 330), roll=0, lift=0):
+def picture(model, texture, pose=(), hidden=(), scales=None, yaw=35, pitch=12, zoom=9, size=(440, 380), roll=0, lift=0, aside=0):
     """pose: pairs of a pose and its weight. A pose is a name, or a turn and shift per part."""
     offsets = {}
     for name, weight in pose:
@@ -196,7 +196,7 @@ def picture(model, texture, pose=(), hidden=(), scales=None, yaw=35, pitch=12, z
         if roll:
             a = math.radians(roll)
             x, y = x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
-        y -= lift
+        x, y = x + aside, y - lift
         a, b = math.radians(yaw), math.radians(pitch)
         x, z = x * math.cos(a) - z * math.sin(a), x * math.sin(a) + z * math.cos(a)
         y, z = y * math.cos(b) - z * math.sin(b), y * math.sin(b) + z * math.cos(b)
@@ -215,6 +215,8 @@ def picture(model, texture, pose=(), hidden=(), scales=None, yaw=35, pitch=12, z
                     for col in range(w):
                         for row in range(h):
                             color = pixels[u + col, v + row]
+                            if color[3] == 0:
+                                continue
                             points = [seen(between(ends, (col + i) / w, (row + j) / h)) for i, j in ((0, 0), (1, 0), (1, 1), (0, 1))]
                             quads.append((-sum(p[2] for p in points) / 4, [(p[0], p[1]) for p in points], tuple(int(c * SHADE[face]) for c in color[:3])))
             visit(piece["parts"], here)
@@ -239,8 +241,8 @@ def sheet(pictures, columns, path):
 # ---------------------------------------------------------------- red deer
 
 
-RED = palette("4b2f1f 633f28 7a5031 8f6140 a3744d b8895f")
-STAG_MANE = palette("3b281d 4d3524 60432d 735338")
+RED = palette("553220 704528 8b5631 a0683c b47c4a c4945f")
+STAG_MANE = palette("43291b 563722 6a472c 7e5839")
 PALE = palette("a88f6b bfa780 d3be98 e2d2b0")
 DARK = palette("16110f 261d19 352a23 45372d")
 ANTLER = palette("5a4633 77604a 957d62 b39e82 d6c8ae ece3d0")
@@ -273,7 +275,8 @@ def deer_parts():
     head = part((0, -9.5, -0.5), box((-2.5, -4, -3.5), (5, 5, 5), 0, "skull"), box((-1.5, -2, -7.5), (3, 3, 4), 0, "muzzle"), turn=(-24, 0, 0),
         **pairs(left_ear=part((2.2, -3, 0), box((0, -1.5, -0.5), (4, 2, 1), 0, "ear"), turn=(0, 18, -24)),
             left_antler=antler(False), left_velvet=antler(True)))
-    neck = part((0, -1.5, -7), box((-2, -10, -3), (4, 12, 5), 0, "neck"), box((-2.5, -5, -3.5), (5, 8, 6), 0.15, "mane"), turn=(34, 0, 0), head=head)
+    neck = part((0, -1.5, -7), box((-2, -10, -2.5), (4, 12, 4), 0, "neck"), box((-2, -3, -3), (4, 6, 5), 0.3, "root"), turn=(34, 0, 0), head=head,
+        mane=part((0, 0, 0), box((-2.5, -8, -3.5), (5, 11, 6), 0.1, "mane")))
     return {
         "body": part((0, 9, 0), box((-4, -5, -9), (8, 10, 8), 0, "chest"), box((-3.5, -4.5, -1), (7, 9, 10), 0, "loin"), neck=neck,
             tail=part((0, -4, 9), box((-1, 0, -0.5), (2, 4, 1), 0, "tail"), turn=(14, 0, 0))),
@@ -289,7 +292,7 @@ def deer_coat(stag):
         if s.box == "muzzle":
             nose = s.lz < -6.5
             if s.face == "front":
-                return DARK[0] if s.row < 2 else PALE[2]
+                return DARK[0] if s.row == 0 or s.row == 1 and s.col == 1 else PALE[2]
             if s.face == "bottom" or s.face == "side" and s.row == 2:
                 return PALE[2]
             return DARK[0 if s.face == "top" else 2] if nose else RED[2 if s.face == "top" else 3 + (s.hair > 0.6)]
@@ -332,8 +335,14 @@ def deer_coat(stag):
             return head(s)
         if s.name == "tail":
             return PALE[1] if s.face != "back" else RED[1]
+        if s.name == "mane":
+            # Long hair with a ragged lower edge, lighter to the head.
+            hang = clumps(s.x + 40, 0, s.z, 1.0)
+            if s.row >= s.h - 1 - int(2.4 * hang) and s.face not in ("top", "bottom"):
+                return (0, 0, 0, 0)
+            return STAG_MANE[min(3, int(2.6 * clumps(s.x + 40, s.y, s.z, 1.0, 3.0)) + (s.row < 3))]
         if s.name == "neck":
-            if stag and (s.box == "mane" or s.face == "front"):
+            if stag and (s.box == "root" or s.face == "front"):
                 return STAG_MANE[int(3.9 * s.hair)]
             if s.face == "front":
                 return PALE[0] if s.side < 1.2 else RED[3]
@@ -347,7 +356,6 @@ DEER_POSES = {
     "graze": {"neck": [94, 0, 0, 0, 3.0, -0.5], "head": [-26, 0, 0], "body": [5, 0, 0, 0, 0.6, 0], "left_ear": [0, 14, 10], "right_ear": [0, -14, -10],
               "left_front_leg": [-14, 0, 0], "right_front_leg": [10, 0, 0], "left_front_shin": [6, 0, 0], "right_front_shin": [-4, 0, 0]},
     "alert": {"neck": [-24, 0, 0, 0, -0.5, 0], "head": [22, 0, 0], "left_ear": [0, -34, -18], "right_ear": [0, 34, 18], "tail": [34, 0, 0]},
-    "charge": {"neck": [46, 0, 0], "head": [26, 0, 0], "left_ear": [0, -30, 14], "right_ear": [0, 30, -14]},
     "call": {"neck": [6, 0, 0], "head": [-44, 0, 0], "left_ear": [0, -26, 14], "right_ear": [0, 26, -14]},
     "dead": {"neck": [30, -16, 0], "head": [12, -34, 0], "left_front_leg": [-24, 0, 0], "right_front_leg": [8, 0, 0], "left_front_shin": [38, 0, 0],
              "right_front_shin": [16, 0, 0], "left_hind_leg": [-6, 0, 0], "right_hind_leg": [20, 0, 0], "left_hind_shin": [14, 0, 0], "right_hind_shin": [4, 0, 0],
@@ -414,7 +422,7 @@ FAWN_POSES = {
 # ---------------------------------------------------------------- wild boar
 
 
-BRISTLE = palette("1f1a18 2e2622 3d322b 4d4035 5f5041 76644f")
+BRISTLE = palette("261e1a 382c25 4a3b30 5c4a3b 6f5b48 877259")
 GRIZZLE = palette("8b7a63 a4937a")
 SNOUT = palette("33262a 4a383b 66504f 7f6763")
 IVORY = palette("b5a888 dccfae f3ead2")
@@ -430,7 +438,7 @@ def boar_parts():
             left_tusk=part((2, 1.8, -8), box((-0.5, -2.5, -0.5), (1, 3, 1), -0.05, "tusk"), turn=(-14, 0, 22))))
     return {
         "body": part((0, 13, 0), box((-4.5, -5, -8), (9, 10, 9), 0, "chest"), box((-4, -4, 1), (8, 8, 8), 0, "loin"),
-            box((-1, -7, -8), (2, 2, 9), 0, "ridge"), box((-1, -5, 1), (2, 1, 6), 0, "ridge"), head=head,
+            box((-1, -6.5, -8), (2, 2, 9), 0, "ridge"), box((-1, -5.5, 1), (2, 2, 6), 0, "ridge"), head=head,
             tail=part((0, -3, 9), box((-0.5, 0, -0.5), (1, 5, 1), 0, "tail"), turn=(14, 0, 0))),
         **pairs(left_front_leg=front, left_hind_leg=hind),
     }
@@ -464,12 +472,12 @@ def boar_coat(s):
     if s.box in ("leg", "thigh"):
         return DARK[0] if s.y > 22.9 or s.face == "bottom" else BRISTLE[(0 if s.y > 18 else 2) + (s.hair > 0.55)]
     # The trunk: long bristles, dark on the shoulders and lighter behind them.
-    hair = clumps(s.side if s.face != "top" else s.x + 40, s.y, s.z, 2.0, 2.6 if s.face != "top" else 1.0)
+    hair = clumps(s.side if s.face != "top" else s.x + 40, s.y, s.z, 2.0, 2.0 if s.face != "top" else 1.0)
     return BRISTLE[max(0, 2 + (hair > 0.4) + (hair > 0.72) + (s.box == "loin" and hair > 0.5) - (s.y > 16) - (s.side < 1.2 and s.face == "top"))]
 
 
 BOAR_POSES = {
-    "graze": {"head": [30, 0, 0, 0, 3.5, 0.5], "body": [9, 0, 0, 0, 1.2, 0], "left_front_leg": [-14, 0, 0], "right_front_leg": [6, 0, 0]},
+    "graze": {"head": [24, 0, 0, 0, 2.6, 0.5], "body": [8, 0, 0, 0, 1.2, 0], "left_front_leg": [-14, 0, 0], "right_front_leg": [6, 0, 0]},
     "alert": {"head": [-20, 0, 0, 0, -0.5, 0], "left_ear": [16, -14, -8], "right_ear": [16, 14, 8], "tail": [50, 0, 0]},
     "charge": {"head": [18, 0, 0, 0, 1.5, -0.5], "body": [4, 0, 0], "left_ear": [-40, 0, 0], "right_ear": [-40, 0, 0], "tail": [90, 0, 0]},
     "dead": {"head": [-6, -14, 0], "left_front_leg": [-22, 0, 0], "right_front_leg": [12, 0, 0], "left_hind_leg": [10, 0, 0], "right_hind_leg": [-10, 0, 0], "tail": [-10, 0, 0]},
@@ -554,8 +562,9 @@ def stride(moment):
 def views(name, texture, parts, poses, image):
     antlers, velvet = ["left_antler", "right_antler"], ["left_velvet", "right_velvet"]
     stag = texture.endswith("stag")
+    half = {"red_deer": (11, 4), "wild_boar": (11, 4.5)}.get(name, (7, 2.5))
 
-    def look(pose=(), hidden=velvet if stag else antlers + velvet, **how):
+    def look(pose=(), hidden=velvet if stag else antlers + velvet + ["mane"], **how):
         return picture({"parts": parts, "poses": poses}, image, pose, hidden, zoom=13 if "young" in name else 8, **how)
 
     yield look(yaw=90, pitch=5)
@@ -565,7 +574,7 @@ def views(name, texture, parts, poses, image):
     yield look([("graze", 1)], yaw=70)
     yield look([("alert", 1)], yaw=30)
     yield look([(stride(1.2), 1)], yaw=80)
-    yield look([("dead", 1)], yaw=60, pitch=30, roll=-90, lift=4)
+    yield look([("dead", 1)], yaw=60, pitch=30, roll=-90, lift=half[1], aside=half[0])
     if "charge" in poses:
         yield look([("charge", 1), (stride(1), 1)], yaw=50)
     if stag:
