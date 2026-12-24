@@ -6,6 +6,8 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 public class FromAshesDataGenerator implements DataGeneratorEntrypoint {
 	@Override
 	public void onInitializeDataGenerator(final FabricDataGenerator generator) {
-		generator.createPack().addProvider(AshesJsonProvider::new);
+		FabricDataGenerator.Pack pack = generator.createPack();
+		pack.addProvider(AshesJsonProvider::new);
+		pack.addProvider(ThoughtProvider::new);
 	}
 }

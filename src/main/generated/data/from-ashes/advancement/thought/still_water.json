@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {
+        "water": "still"
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}
