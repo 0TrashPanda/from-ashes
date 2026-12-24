@@ -192,7 +192,7 @@ Alternatives that already list 26.4: Serene Seasons (beta) and Immersive Seasons
 
 **Advice:** adapt its planner and carver with credit, and write the blocks, ice, drinking water and river banks ourselves. As a dependency its block table would have to be patched from outside, in a mod that is still at 0.1. Writing our own would repeat about 7000 lines that already work.
 
-Before any river work, two faults of our own need fixing. They exist without the river mod too:
+The trial also found two faults of our own. They exist without the river mod too, and both are fixed:
 
-- Our rocks are missing from `minecraft:blocks_motion_no_leaves`, so the game does not see bare rock as ground and no snow lies on it.
-- The summer thaw melts the ice blocks that belong to frozen peaks, and water runs down the whole mountain.
+- Our rocks were missing from `minecraft:blocks_motion_no_leaves`, so the game did not see bare rock as ground and no snow lay on it.
+- The summer thaw melted the ice blocks that belong to frozen peaks, and water ran down the whole mountain.

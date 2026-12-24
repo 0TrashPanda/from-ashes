@@ -6,7 +6,11 @@ import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -30,6 +34,10 @@ public final class SnowAndIce {
 	private static final float SNOWS_BELOW = 2.0F;
 	private static final float FREEZES_BELOW = -1.0F;
 	private static final float MELTS_ABOVE = 2.0F;
+	/** The surface of frozen peaks is partly made of the same ice that winter makes on water. */
+	private static final TagKey<Biome> BUILT_OF_ICE = TagKey.create(Registries.BIOME, Ashes.id("built_of_ice"));
+	/** How far down a mended column is looked at. The ice of a peak is only a few blocks thick. */
+	private static final int MENDS_DOWN = 16;
 	/** Everything melts at the first chance from here on. */
 	private static final float MELTS_FAST = 12.0F;
 
@@ -120,6 +128,7 @@ public final class SnowAndIce {
 		}
 
 		if (seasonal(level) != null) {
+			mendPeak(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column).below());
 			sift(level, column, level.isRaining());
 		}
 
@@ -151,6 +160,49 @@ public final class SnowAndIce {
 		return random.nextFloat() < (celsius - MELTS_ABOVE) / (MELTS_FAST - MELTS_ABOVE);
 	}
 
+	/** Whether ice is ground that belongs to a mountain, and not water that froze. It outlasts every summer. */
+	public static boolean isGround(final ServerLevel level, final BlockPos ice) {
+		return level.getBiome(ice).is(BUILT_OF_ICE) && !isPond(level, ice);
+	}
+
+	/** Whether water would lie still here as part of something deeper, instead of running down the slope. */
+	private static boolean isPond(final ServerLevel level, final BlockPos pos) {
+		boolean deep = level.getFluidState(pos.below()).isSource() || level.getFluidState(pos.above()).isSource();
+		for (Direction side : Direction.Plane.HORIZONTAL) {
+			BlockPos next = pos.relative(side);
+			if (!level.getFluidState(next).isSource() && !level.getBlockState(next).is(BlockTags.BLOCKS_MOTION)) {
+				return false;
+			}
+
+			deep |= level.getFluidState(next.below()).isSource();
+		}
+
+		return deep;
+	}
+
+	/** Peaks used to melt in summer. The water that is left of them turns back into ice, and what ran out of it dries up. */
+	private static void mendPeak(final ServerLevel level, final BlockPos top) {
+		if (!level.getBiome(top).is(BUILT_OF_ICE)) {
+			return;
+		}
+
+		BlockPos.MutableBlockPos pos = top.mutable();
+		boolean underIce = false;
+		for (int i = 0; i < MENDS_DOWN; i++) {
+			BlockState state = level.getBlockState(pos);
+			// Water under ice is a pond in winter. Freezing that would leave a pond of solid ice.
+			if (state.is(Blocks.WATER) && state.getFluidState().isSource() && !underIce && !isPond(level, pos)) {
+				level.setBlockAndUpdate(pos, Blocks.ICE.defaultBlockState());
+			} else if (state.is(BlockTags.BLOCKS_MOTION) && !state.is(BlockTags.ICE) && !state.is(BlockTags.SNOW)) {
+				// The rock of the mountain, where springs may come from.
+				return;
+			}
+
+			underIce = state.is(Blocks.ICE);
+			pos.move(Direction.DOWN);
+		}
+	}
+
 	/** Brings a chunk to how it should look at this time of the year, all at once. */
 	public static void settle(final ServerLevel level, final LevelChunk chunk) {
 		if (seasonal(level) == null) {
@@ -170,6 +222,7 @@ public final class SnowAndIce {
 			for (int z = 0; z < 16; z++) {
 				BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, chunk.getPos().getBlockAt(x, 0, z));
 				BlockPos below = top.below();
+				mendPeak(level, below);
 				float celsius = Climate.outsideAllDay(level, top, level.getOverworldClockTime());
 				if (celsius > MELTS_ABOVE) {
 					BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, top);
@@ -179,7 +232,7 @@ public final class SnowAndIce {
 						}
 					}
 
-					if (level.getBlockState(below).is(Blocks.ICE)) {
+					if (level.getBlockState(below).is(Blocks.ICE) && !isGround(level, below)) {
 						level.setBlockAndUpdate(below, Blocks.WATER.defaultBlockState());
 					}
 				} else if (celsius < FREEZES_BELOW) {

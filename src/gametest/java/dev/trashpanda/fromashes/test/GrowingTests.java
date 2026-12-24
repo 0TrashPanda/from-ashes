@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.CropBlock;
@@ -308,6 +309,60 @@ public class GrowingTests {
 		helper.assertBlockPresent(Blocks.WATER, PLACE.east(2).below());
 		helper.assertTrue(precipitation(helper) == Biome.Precipitation.RAIN, "snow in summer");
 		helper.succeed();
+	}
+
+	/** Ice on a slope is part of the mountain. Ice on a pond is winter's work, on the mountain too. */
+	@GameTest(environment = SUMMER, skyAccess = true)
+	public void peaksOutlastTheSummer(final GameTestHelper helper) {
+		helper.setBiome(Biomes.FROZEN_PEAKS);
+		BlockPos slope = PLACE;
+		helper.setBlock(slope.below(), Blocks.PACKED_ICE);
+		helper.setBlock(slope, Blocks.ICE);
+		BlockPos pond = pond(helper, Blocks.ICE);
+		letGrow(helper, slope, 20);
+		letGrow(helper, pond, 20);
+		helper.assertBlockPresent(Blocks.ICE, slope);
+		helper.assertBlockPresent(Blocks.WATER, pond);
+		helper.setBlock(pond, Blocks.ICE);
+		comeBack(helper, slope, pond);
+		helper.assertBlockPresent(Blocks.ICE, slope);
+		helper.assertBlockPresent(Blocks.WATER, pond);
+		helper.succeed();
+	}
+
+	/** Worlds from before {@link #peaksOutlastTheSummer} have water where the ice was. */
+	@GameTest(environment = SUMMER, skyAccess = true)
+	public void meltedPeaksFreezeAgain(final GameTestHelper helper) {
+		helper.setBiome(Biomes.FROZEN_PEAKS);
+		BlockPos slope = PLACE;
+		helper.setBlock(slope.below(), Blocks.PACKED_ICE);
+		helper.setBlock(slope, Blocks.WATER);
+		BlockPos pond = pond(helper, Blocks.WATER);
+		comeBack(helper, slope, pond);
+		helper.assertBlockPresent(Blocks.ICE, slope);
+		helper.assertBlockPresent(Blocks.WATER, pond);
+		helper.succeed();
+	}
+
+	/** Two blocks deep between walls. Returns its surface. */
+	private static BlockPos pond(final GameTestHelper helper, final Block surface) {
+		BlockPos top = PLACE.offset(3, 0, 3);
+		for (int down = 0; down <= 2; down++) {
+			for (BlockPos pos : BlockPos.betweenClosed(top.offset(-1, -down, -1), top.offset(1, -down, 1))) {
+				helper.setBlock(pos, Blocks.PACKED_ICE);
+			}
+		}
+
+		helper.setBlock(top.below(), Blocks.WATER);
+		helper.setBlock(top, surface);
+		return top;
+	}
+
+	private static void comeBack(final GameTestHelper helper, final BlockPos... places) {
+		ServerLevel level = helper.getLevel();
+		for (BlockPos pos : places) {
+			SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(pos)), level.getOverworldClockTime() - 48_000L);
+		}
 	}
 
 	@GameTest(environment = WINTER, skyAccess = true)
