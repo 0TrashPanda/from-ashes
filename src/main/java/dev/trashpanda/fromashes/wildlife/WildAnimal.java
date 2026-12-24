@@ -6,13 +6,17 @@ import dev.trashpanda.fromashes.climate.Seasons;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityDimensions;
@@ -24,8 +28,10 @@ import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -47,6 +53,9 @@ public class WildAnimal extends Animal {
 	private static final EntityDataAccessor<Integer> ANTLERS = SynchedEntityData.defineId(WildAnimal.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> MALE = SynchedEntityData.defineId(WildAnimal.class, EntityDataSerializers.BOOLEAN);
 
+	/** Generations it has lived with people. */
+	private static final EntityDataAccessor<Integer> TAMENESS = SynchedEntityData.defineId(WildAnimal.class, EntityDataSerializers.INT);
+
 	/** Ticks between two looks at the calendar. */
 	private static final int CALENDAR = 100;
 	private static final double HERD = 24.0;
@@ -57,12 +66,22 @@ public class WildAnimal extends Animal {
 	private static final float YOUNG_IN_SUMMER = 0.2F;
 	/** Part of a pose that is taken on in a tick. */
 	private static final float MOVES = 0.18F;
+	/** Ticks that a meal keeps it calm: half a day. */
+	private static final int CALMED_BY_FOOD = 12_000;
+	private static final int SNIFFS = 200;
 
 	/** World time when it last looked at the calendar. */
 	private long seen = -1L;
 	/** Year in which it last had young. */
 	private int littered;
 	private boolean antlersKnown;
+	/** Days on which somebody fed it, and the last of them. */
+	private int meals;
+	private long lastMeal = -1L;
+	/** Trusts people for good. */
+	private boolean familiar;
+	/** Game time until which it does not mind people, because one of them fed it. */
+	private long atEase;
 	/** Only for drawing: how far it is into each posture. */
 	private final float[] poses = new float[Posture.values().length];
 	private final float[] posesBefore = new float[Posture.values().length];
@@ -81,6 +100,12 @@ public class WildAnimal extends Animal {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(1, new PanicGoal(this, 1.8));
 		this.goalSelector.addGoal(3, new BreedGoal(this, 1.0));
+		this.goalSelector.addGoal(4, new TemptGoal(this, 1.1, this::isFood, false) {
+			@Override
+			public boolean canUse() {
+				return WildAnimal.this.likesPeople() && super.canUse();
+			}
+		});
 		this.goalSelector.addGoal(5, new KeepTogetherGoal(this));
 		this.goalSelector.addGoal(5, new CallGoal(this));
 		this.goalSelector.addGoal(6, new GrazeGoal(this));
@@ -94,6 +119,7 @@ public class WildAnimal extends Animal {
 		data.define(POSTURE, 0);
 		data.define(ANTLERS, 0);
 		data.define(MALE, false);
+		data.define(TAMENESS, 0);
 	}
 
 	public Posture posture() {
@@ -126,6 +152,101 @@ public class WildAnimal extends Animal {
 	public void setAntlers(final Antlers antlers) {
 		this.entityData.set(ANTLERS, antlers.ordinal());
 		this.antlersKnown = true;
+	}
+
+	public int tameness() {
+		return this.entityData.get(TAMENESS);
+	}
+
+	public void setTameness(final int generations) {
+		this.entityData.set(TAMENESS, generations);
+	}
+
+	/** 1 for a wild one, less for every generation that was raised by people. */
+	public float wildness() {
+		return this.tameness() == 0 ? 1.0F : 1.0F - (float) this.tameness() / this.kind().generations();
+	}
+
+	/** For now, or for good. */
+	public boolean likesPeople() {
+		return this.familiar || this.level().getGameTime() < this.atEase;
+	}
+
+	/** For good. */
+	public boolean isFamiliar() {
+		return this.familiar;
+	}
+
+	/** Trusts people for good from now on. */
+	public void befriend() {
+		this.familiar = true;
+	}
+
+	/** Somebody hurt it. All the feeding was for nothing. */
+	public void loseTrust() {
+		this.familiar = false;
+		this.atEase = 0L;
+		this.meals = 0;
+	}
+
+	private long today() {
+		return Math.floorDiv(this.level().getOverworldClockTime(), (long) SeasonTime.TICKS_PER_DAY);
+	}
+
+	private int mealsNeeded() {
+		int needed = this.isBaby() ? this.kind().shy() / 2 : this.kind().shy();
+		return Math.max(1, Math.round(needed * this.wildness()));
+	}
+
+	/** One that does not know people yet takes one meal a day, and gets used to them day by day. Afterwards feeding works as in vanilla. */
+	@Override
+	public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+		ItemStack held = player.getItemInHand(hand);
+		if (!this.isFood(held) || this.familiar && !this.isBaby()) {
+			return super.mobInteract(player, hand);
+		}
+
+		if (!(this.level() instanceof ServerLevel level)) {
+			return InteractionResult.CONSUME;
+		}
+
+		if (this.lastMeal == this.today()) {
+			// Not hungry. It sniffs and turns away.
+			this.atEase = Math.max(this.atEase, level.getGameTime() + SNIFFS);
+			return InteractionResult.CONSUME;
+		}
+
+		this.usePlayerItem(player, hand, held);
+		this.playEatingSound();
+		this.eatFromHand(level);
+		return InteractionResult.SUCCESS_SERVER;
+	}
+
+	/** Public for the tests. */
+	public void eatFromHand(final ServerLevel level) {
+		this.lastMeal = this.today();
+		this.atEase = level.getGameTime() + CALMED_BY_FOOD;
+		this.meals++;
+		if (!this.familiar && this.meals >= this.mealsNeeded()) {
+			this.befriend();
+		}
+
+		if (this.isBaby()) {
+			this.ageUp(getSpeedUpSecondsWhenFeeding(-this.getAge()), true);
+		}
+
+		// One heart that it liked it, many when it is yours.
+		level.sendParticles(ParticleTypes.HEART, this.getX(), this.getEyeY() + 0.3, this.getZ(), this.familiar ? 6 : 1, 0.3, 0.2, 0.3, 0.02);
+	}
+
+	@Override
+	protected void playEatingSound() {
+		this.playSound(SoundEvents.GENERIC_EAT.value(), 0.6F, 0.8F + 0.3F * this.random.nextFloat());
+	}
+
+	@Override
+	public boolean canFallInLove() {
+		return this.familiar && super.canFallInLove();
 	}
 
 	/** 0 to 1, for drawing. */
@@ -187,7 +308,7 @@ public class WildAnimal extends Animal {
 	}
 
 	private void growAntlers(final ServerLevel level, final SeasonTime date) {
-		Antlers now = this.kind().antlers() && this.isMale() && !this.isBaby()
+		Antlers now = this.kind().has(Habit.ANTLERS) && this.isMale() && !this.isBaby()
 			? Antlers.at((date.season().ordinal() + date.progress()) / 4.0F, this.late()) : Antlers.NONE;
 		if (this.antlersKnown) {
 			for (int left = Antlers.fallen(this.antlers(), now); left > 0; left--) {
@@ -219,11 +340,12 @@ public class WildAnimal extends Animal {
 		}
 
 		List<WildAnimal> herd = this.herd(HERD);
-		if (herd.size() + 1 >= this.kind().family() || herd.stream().noneMatch(other -> other.isMale() && !other.isBaby())) {
+		WildAnimal father = herd.stream().filter(other -> other.isMale() && !other.isBaby()).findFirst().orElse(null);
+		if (herd.size() + 1 >= this.kind().family() || father == null) {
 			return;
 		}
 
-		WildAnimal young = this.getBreedOffspring(level, this);
+		Animal young = (Animal) this.getBreedOffspring(level, father);
 		if (young != null) {
 			young.setBaby(true);
 			young.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
@@ -252,12 +374,27 @@ public class WildAnimal extends Animal {
 	}
 
 	@Override
-	public @Nullable WildAnimal getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+	public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+		int tameness = partner instanceof WildAnimal other ? Math.min(this.tameness(), other.tameness()) : this.tameness();
+		// Only those that grow up among people change.
+		if (this.familiar && this.kind().tamed() != null) {
+			tameness++;
+			if (tameness >= this.kind().generations()) {
+				Animal farmed = this.kind().tamed().create(level, EntitySpawnReason.BREEDING);
+				if (farmed != null) {
+					farmed.finalizeSpawn(level, level.getCurrentDifficultyAt(this.blockPosition()), EntitySpawnReason.BREEDING, null);
+				}
+
+				return farmed;
+			}
+		}
+
 		if (!(this.getType().create(level, EntitySpawnReason.BREEDING) instanceof WildAnimal young)) {
 			return null;
 		}
 
 		young.setMale(this.random.nextFloat() < BORN_MALE);
+		young.setTameness(tameness);
 		return young;
 	}
 
@@ -346,6 +483,11 @@ public class WildAnimal extends Animal {
 		output.putBoolean("Male", this.isMale());
 		output.putLong("Seen", this.seen);
 		output.putInt("Littered", this.littered);
+		output.putInt("Tameness", this.tameness());
+		output.putInt("Meals", this.meals);
+		output.putLong("LastMeal", this.lastMeal);
+		output.putBoolean("Familiar", this.familiar);
+		output.putLong("AtEase", this.atEase);
 		if (this.antlersKnown) {
 			output.putInt("Antlers", this.antlers().ordinal());
 		}
@@ -357,6 +499,11 @@ public class WildAnimal extends Animal {
 		this.setMale(input.getBooleanOr("Male", false));
 		this.seen = input.getLongOr("Seen", -1L);
 		this.littered = input.getIntOr("Littered", 0);
+		this.setTameness(Math.clamp(input.getIntOr("Tameness", 0), 0, Math.max(0, this.kind().generations() - 1)));
+		this.meals = input.getIntOr("Meals", 0);
+		this.lastMeal = input.getLongOr("LastMeal", -1L);
+		this.familiar = input.getBooleanOr("Familiar", false);
+		this.atEase = input.getLongOr("AtEase", 0L);
 		input.getInt("Antlers").ifPresent(number -> this.setAntlers(Antlers.byNumber(number)));
 	}
 }

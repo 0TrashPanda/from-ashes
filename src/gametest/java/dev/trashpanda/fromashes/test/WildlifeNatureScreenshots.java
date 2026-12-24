@@ -69,6 +69,14 @@ public class WildlifeNatureScreenshots implements FabricClientGameTest {
 			this.put(world, glade, "wild_boar", "Age:-20000", 4, -3, 130, Posture.CALM);
 			this.shot(context, world, "nature_boar_family");
 
+			this.put(world, glade, "wild_boar", "Male:1b", 5, -4, 115, Posture.ALERT);
+			this.put(world, glade, "wild_boar", "Male:0b,Tameness:1", 5, -1, 115, Posture.CALM);
+			this.put(world, glade, "wild_boar", "Male:0b,Tameness:2", 5, 2, 115, Posture.CALM);
+			this.put(world, glade, "wild_boar", "Age:-20000,Tameness:1", 3, -1, 100, Posture.CALM);
+			this.put(world, glade, "wild_boar", "Age:-20000,Tameness:2", 3, 1, 80, Posture.CALM);
+			this.putAny(world, glade, "minecraft:pig", "Age:0", 6, 4, 120, Posture.CALM);
+			this.shot(context, world, "nature_boar_to_pig");
+
 			server.runCommand("time set " + AUTUMN);
 			context.waitTicks(100);
 			this.put(world, glade, "red_deer", "Male:1b,Antlers:3", 4, 0, 118, Posture.CALL);
@@ -217,9 +225,13 @@ public class WildlifeNatureScreenshots implements FabricClientGameTest {
 	}
 
 	private void put(final TestSingleplayerContext world, final Glade glade, final String name, final String data, final int far, final int side, final int turn, final Posture posture) {
+		this.putAny(world, glade, "from-ashes:" + name, data, far, side, turn, posture);
+	}
+
+	private void putAny(final TestSingleplayerContext world, final Glade glade, final String name, final String data, final int far, final int side, final int turn, final Posture posture) {
 		var server = world.getServer();
 		BlockPos pos = server.computeOnServer(minecraft -> at(minecraft.overworld(), glade, far, side));
-		server.runCommand("summon from-ashes:%s %d.5 %d %d.5 {NoAI:1b,Tags:[\"p%d\"],Rotation:[%df,0f],%s}".formatted(name, pos.getX(), pos.getY(), pos.getZ(), posture.ordinal(),
+		server.runCommand("summon %s %d.5 %d %d.5 {NoAI:1b,Tags:[\"p%d\"],Rotation:[%df,0f],%s}".formatted(name, pos.getX(), pos.getY(), pos.getZ(), posture.ordinal(),
 			(int) glade.way.toYRot() + turn, data));
 	}
 

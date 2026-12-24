@@ -483,6 +483,41 @@ BOAR_POSES = {
     "dead": {"head": [-6, -14, 0], "left_front_leg": [-22, 0, 0], "right_front_leg": [12, 0, -22], "left_hind_leg": [10, 0, 0], "right_hind_leg": [-10, 0, -22], "tail": [-10, 0, 0]},
 }
 
+PIG_PINK = palette("b0695f c98079 dd958d eda79f f5bab2")
+PALE_HAIR = palette("cfae8c dec3a2")
+SPOTTED = palette("5a3a2a 74492f 8d5c3b a5724c bd8b62 d2a67c")
+
+
+def patch(s, size, part):
+    """Large blotches that run on over the whole body."""
+    return chances(math.floor((s.y + 1.7 * chances("w", math.floor(s.z / size))) / size), math.floor((s.z + 40) / size), s.x > 0) < part
+
+
+def half_tame_boar_coat(s):
+    """Children of boars that were raised by hand: reddish, with the first pale spots."""
+    wild = boar_coat(s)
+    if wild not in BRISTLE:
+        return wild
+    tone = SPOTTED[BRISTLE.index(wild)]
+    return PALE_HAIR[s.hair > 0.5] if s.box in ("chest", "loin", "thigh") and patch(s, 4, 0.22) else tone
+
+
+def tame_boar_coat(s):
+    """Grandchildren: pink with dark blotches, no bristles on the back and hardly any tusks."""
+    if s.box == "ridge" or s.box == "tusk" and s.row < 2:
+        return (0, 0, 0, 0)
+    wild = boar_coat(s)
+    if s.box in ("disc", "snout"):
+        return SNOUT[0] if wild == SNOUT[0] else PIG_PINK[1 if s.box == "disc" else 2 + (s.hair > 0.5)]
+    if wild in (EYE_SHINE, *IVORY):
+        return wild
+    if wild == DARK[0]:
+        return wild if s.box == "skull" else PIG_PINK[0]
+    if patch(s, 4, 0.3) and s.name != "tail":
+        return SPOTTED[1 + (s.hair > 0.5)]
+    return PIG_PINK[(1 if s.y > 18 or s.face == "bottom" else 2) + (s.hair > 0.35) + (s.hair > 0.85 and s.y < 18)]
+
+
 # ---------------------------------------------------------------- piglet
 
 
@@ -521,6 +556,25 @@ def piglet_coat(s):
     return STRIPE[2 + (s.face == "bottom")]
 
 
+def half_tame_piglet_coat(s):
+    wild = piglet_coat(s)
+    if wild not in STRIPE:
+        return wild
+    # The stripes fade.
+    return SPOTTED[(1, 2, 3, 4, 4)[STRIPE.index(wild)]]
+
+
+def tame_piglet_coat(s):
+    wild = piglet_coat(s)
+    if wild == DARK[0]:
+        return wild
+    if s.box == "snout" and s.face == "front":
+        return PIG_PINK[0]
+    if s.box in ("trunk", "skull") and patch(s, 3, 0.25):
+        return SPOTTED[2 + (s.hair > 0.5)]
+    return PIG_PINK[2 + (s.hair > 0.35) + (s.face == "top")] if s.y < 23 else PIG_PINK[0]
+
+
 PIGLET_POSES = {
     "graze": {"head": [28, 0, 0, 0, 1.5, 0], "body": [8, 0, 0, 0, 0.6, 0]},
     "alert": {"head": [-18, 0, 0], "tail": [60, 0, 0]},
@@ -534,8 +588,8 @@ PIGLET_POSES = {
 ANIMALS = {
     "red_deer": (deer_parts, DEER_POSES, 64, {"red_deer": deer_coat(False), "red_deer_male": deer_coat(True)}),
     "red_deer_young": (fawn_parts, FAWN_POSES, 64, {"red_deer_young": fawn_coat}),
-    "wild_boar": (boar_parts, BOAR_POSES, 64, {"wild_boar": boar_coat}),
-    "wild_boar_young": (piglet_parts, PIGLET_POSES, 32, {"wild_boar_young": piglet_coat}),
+    "wild_boar": (boar_parts, BOAR_POSES, 64, {"wild_boar": boar_coat, "wild_boar_tame1": half_tame_boar_coat, "wild_boar_tame2": tame_boar_coat}),
+    "wild_boar_young": (piglet_parts, PIGLET_POSES, 32, {"wild_boar_young": piglet_coat, "wild_boar_young_tame1": half_tame_piglet_coat, "wild_boar_young_tame2": tame_piglet_coat}),
 }
 
 

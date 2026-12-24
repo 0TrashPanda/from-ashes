@@ -2,9 +2,12 @@ package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.animals.Animals;
 import dev.trashpanda.fromashes.butchering.Butchering;
+import dev.trashpanda.fromashes.flax.Flax;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.knapping.Knapping;
 import dev.trashpanda.fromashes.tools.ToolItems;
+import dev.trashpanda.fromashes.traps.SnareBlock;
+import dev.trashpanda.fromashes.traps.Traps;
 import dev.trashpanda.fromashes.wildlife.Antlers;
 import dev.trashpanda.fromashes.wildlife.Posture;
 import dev.trashpanda.fromashes.wildlife.WildAnimal;
@@ -81,8 +84,69 @@ public class WildlifeTests {
 		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		WildAnimal young = helper.spawnWithNoFreeWill(Wildlife.WILD_BOAR, new BlockPos(5, 1, 3));
 		young.setBaby(true);
-		Animals.feed(young);
+		Animals.befriend(young);
 		helper.startSequence().thenIdle(80).thenExecute(() -> helper.assertTrue(player.getHealth() == 20.0F && sow.posture() != Posture.CHARGE, "it attacks")).thenSucceed();
+	}
+
+	@GameTest
+	public void oneCarrotDoesNotTameABoar(final GameTestHelper helper) {
+		ServerPlayer player = field(helper, new BlockPos(3, 1, 3));
+		WildAnimal boar = helper.spawnWithNoFreeWill(Wildlife.WILD_BOAR, new BlockPos(5, 1, 5));
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CARROT, 9));
+		boar.mobInteract(player, InteractionHand.MAIN_HAND);
+		boar.mobInteract(player, InteractionHand.MAIN_HAND);
+		helper.assertTrue(player.getMainHandItem().getCount() == 8, "it eats twice a day");
+		helper.assertTrue(boar.likesPeople() && !boar.isFamiliar() && !boar.isInLove(), "tame after one meal");
+		for (int day = 0; day < 7; day++) {
+			boar.eatFromHand(helper.getLevel());
+		}
+
+		helper.assertTrue(boar.isFamiliar(), "it never gets used to people");
+		boar.loseTrust();
+		helper.assertTrue(!Animals.trusts(boar), "it forgives everything");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void boarsBecomePigsInThreeGenerations(final GameTestHelper helper) {
+		field(helper, new BlockPos(1, 1, 1));
+		WildAnimal mother = helper.spawnWithNoFreeWill(Wildlife.WILD_BOAR, new BlockPos(3, 1, 3));
+		WildAnimal father = helper.spawnWithNoFreeWill(Wildlife.WILD_BOAR, new BlockPos(5, 1, 5));
+		helper.assertTrue(mother.getBreedOffspring(helper.getLevel(), father) instanceof WildAnimal wild && wild.tameness() == 0, "wild ones have tame children");
+		mother.befriend();
+		for (int generation = 1; generation < 3; generation++) {
+			helper.assertTrue(mother.getBreedOffspring(helper.getLevel(), father) instanceof WildAnimal young && young.tameness() == generation, "nothing changes in generation " + generation);
+			mother.setTameness(generation);
+			helper.assertTrue(((WildAnimal) mother.getBreedOffspring(helper.getLevel(), father)).tameness() == generation, "a wild father changes nothing");
+			father.setTameness(generation);
+		}
+
+		helper.assertTrue(mother.getBreedOffspring(helper.getLevel(), father).getType() == EntityTypes.PIG, "still no pig");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aPigletIsLedHomeOnARope(final GameTestHelper helper) {
+		ServerPlayer player = field(helper, new BlockPos(3, 1, 3));
+		WildAnimal piglet = helper.spawnWithNoFreeWill(Wildlife.WILD_BOAR, new BlockPos(5, 1, 5));
+		piglet.setBaby(true);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Flax.ROPE, 2));
+		UseEntityCallback.EVENT.invoker().interact(player, player.level(), InteractionHand.MAIN_HAND, piglet, null);
+		helper.assertTrue(piglet.getLeashHolder() == player && player.getMainHandItem().getCount() == 1, "the rope does nothing");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void aSnareHoldsAPigletButNotItsMother(final GameTestHelper helper) {
+		field(helper, new BlockPos(1, 1, 1));
+		helper.setBlock(new BlockPos(3, 1, 3), Traps.SNARE);
+		helper.setBlock(new BlockPos(6, 1, 6), Traps.SNARE);
+		helper.spawnWithNoFreeWill(Wildlife.WILD_BOAR, new BlockPos(3, 1, 3)).setBaby(true);
+		helper.spawnWithNoFreeWill(Wildlife.WILD_BOAR, new BlockPos(6, 1, 6)).setBaby(false);
+		helper.succeedWhen(() -> {
+			helper.assertBlockProperty(new BlockPos(3, 1, 3), SnareBlock.STAGE, SnareBlock.Stage.HOLDING);
+			helper.assertBlockProperty(new BlockPos(6, 1, 6), SnareBlock.STAGE, SnareBlock.Stage.SET);
+		});
 	}
 
 	@GameTest
@@ -111,7 +175,7 @@ public class WildlifeTests {
 		saved.putLong("Seen", 0L);
 		load(helper, hind, saved);
 		helper.getLevel().addFreshEntity(hind);
-		Animals.feed(hind);
+		Animals.befriend(hind);
 		hind.liveByCalendar(helper.getLevel());
 		List<WildAnimal> young = helper.getLevel().getEntitiesOfClass(WildAnimal.class, helper.getBounds(), WildAnimal::isBaby);
 		helper.assertTrue(young.size() == 1 && young.getFirst().getType() == Wildlife.RED_DEER, young.size() + " young");

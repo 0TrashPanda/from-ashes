@@ -23,9 +23,8 @@ import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
-
-import java.util.Comparator;
 
 /** Wild animals notice you, run, and sometimes turn around. Feeding one by hand wins its trust. */
 public final class Animals implements AshesModule {
@@ -34,6 +33,8 @@ public final class Animals implements AshesModule {
 	private static final AttachmentType<Alarm> ANGER = AttachmentRegistry.create(Ashes.id("anger"));
 
 	private static final int FRIGHT_TICKS = 100;
+	/** Ticks after which it warns the others again. */
+	private static final int REMINDS = 20;
 	private static final int HURT_TICKS = 600;
 	private static final int ANGER_TICKS = 300;
 	/** Too weak to fight. */
@@ -47,6 +48,7 @@ public final class Animals implements AshesModule {
 	@Override
 	public void initialize() {
 		Shearing.initialize();
+		Roping.initialize();
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (AshesConfig.get().wildAnimals && entity instanceof PathfinderMob mob) {
 				makeWild(mob);
@@ -59,20 +61,25 @@ public final class Animals implements AshesModule {
 		});
 		Wildlife.BORN.register((mother, young) -> {
 			if (trusts(mother)) {
-				feed(young);
+				befriend(young);
 			}
 		});
 	}
 
-	/** Called when a player fed an animal. */
-	public static void feed(final Animal animal) {
-		animal.setAttached(TRUSTS, true);
+	/** From now on it trusts people. For vanilla's animals one meal is enough, ours decide for themselves. */
+	public static void befriend(final Animal animal) {
+		if (animal instanceof WildAnimal wild) {
+			wild.befriend();
+		} else {
+			animal.setAttached(TRUSTS, true);
+		}
+
 		animal.removeAttached(FRIGHT);
 		animal.removeAttached(ANGER);
 	}
 
 	public static boolean trusts(final LivingEntity animal) {
-		return animal.hasAttached(TRUSTS) || animal instanceof AbstractHorse horse && horse.isTamed();
+		return animal.hasAttached(TRUSTS) || animal instanceof WildAnimal wild && wild.likesPeople() || animal instanceof AbstractHorse horse && horse.isTamed();
 	}
 
 	private static void makeWild(final PathfinderMob mob) {
@@ -117,19 +124,28 @@ public final class Animals implements AshesModule {
 
 	private static void hurtBy(final PathfinderMob mob, final Player player) {
 		mob.removeAttached(TRUSTS);
+		if (mob instanceof WildAnimal wild) {
+			wild.loseTrust();
+		}
+
 		if (!AshesConfig.get().wildAnimals) {
 			return;
 		}
 
 		boolean strong = mob.getHealth() > GIVES_UP * mob.getMaxHealth() && !mob.isBaby();
-		if (strong && (isAngry(mob) || mob.getRandom().nextFloat() < Species.of(mob.getType()).anger())) {
+		if (strong && (isAngry(mob) || mob.getRandom().nextFloat() < Species.of(mob.getType()).anger() * wildness(mob))) {
 			provoke(mob, player);
 		} else {
 			mob.removeAttached(ANGER);
-			mob.setAttached(FRIGHT, Alarm.about(player, HURT_TICKS));
+			mob.setAttached(FRIGHT, Alarm.about(mob, player, HURT_TICKS));
 		}
 
 		warnHerd(mob, player);
+	}
+
+	/** 1 for all animals but those of which the parents already lived with people. */
+	static float wildness(final PathfinderMob mob) {
+		return mob instanceof WildAnimal animal ? animal.wildness() : 1.0F;
 	}
 
 	/** Whether this is a moment in which it rather fights than runs from somebody who comes close. */
@@ -140,32 +156,57 @@ public final class Animals implements AshesModule {
 
 	static void provoke(final PathfinderMob mob, final Player player) {
 		mob.removeAttached(FRIGHT);
-		mob.setAttached(ANGER, Alarm.about(player, ANGER_TICKS));
+		mob.setAttached(ANGER, Alarm.about(mob, player, ANGER_TICKS));
 	}
 
-	/** One that saw you is enough. */
+	/** One that saw you is enough. As long as one of them sees you, all keep running, and they run the same way. */
 	static void frighten(final PathfinderMob mob, final Player player) {
-		boolean news = !mob.hasAttached(FRIGHT);
 		Alarm old = mob.getAttached(FRIGHT);
-		Alarm alarm = Alarm.about(player, FRIGHT_TICKS);
-		if (old == null || old.until() < alarm.until()) {
-			mob.setAttached(FRIGHT, alarm);
-		}
-
-		if (news) {
+		long now = mob.level().getGameTime();
+		if (old == null || old.until() < now + FRIGHT_TICKS - REMINDS) {
+			mob.setAttached(FRIGHT, new Alarm(player.getId(), now + FRIGHT_TICKS, old == null ? away(mob, player) : old.way()));
 			warnHerd(mob, player);
 		}
+	}
+
+	private static Vec3 away(final PathfinderMob mob, final Player player) {
+		return mob.position().subtract(player.position()).multiply(1.0, 0.0, 1.0).normalize();
+	}
+
+	/** Those that run aim for a place ahead of this, so that they end up together. */
+	static Vec3 middleOfHerd(final PathfinderMob mob) {
+		double herd = Species.of(mob.getType()).herd();
+		Vec3 sum = mob.position();
+		int count = 1;
+		for (PathfinderMob other : mob.level().getEntitiesOfClass(PathfinderMob.class, mob.getBoundingBox().inflate(herd, 0.4 * herd, herd),
+			each -> each != mob && each.getType() == mob.getType() && each.hasAttached(FRIGHT))) {
+			sum = sum.add(other.position());
+			count++;
+		}
+
+		return sum.scale(1.0 / count);
+	}
+
+	/** Where to run: the way the herd goes, unless that leads back to the danger by now. */
+	static Vec3 wayOut(final PathfinderMob mob, final Player player) {
+		Alarm alarm = mob.getAttached(FRIGHT);
+		Vec3 away = away(mob, player);
+		return alarm == null || alarm.way().dot(away) < 0.0 ? away : alarm.way();
 	}
 
 	private static void warnHerd(final PathfinderMob mob, final Player player) {
 		Species species = Species.of(mob.getType());
 		double herd = species.herd();
+		Alarm alarm = new Alarm(player.getId(), mob.level().getGameTime() + FRIGHT_TICKS, wayOut(mob, player));
 		for (PathfinderMob other : mob.level().getEntitiesOfClass(PathfinderMob.class, mob.getBoundingBox().inflate(herd, 0.4 * herd, herd),
-			each -> each != mob && each.getType() == mob.getType() && !trusts(each) && !each.hasAttached(FRIGHT) && !each.hasAttached(ANGER))) {
+			each -> each != mob && each.getType() == mob.getType() && !trusts(each) && !each.hasAttached(ANGER))) {
 			if (mob.isBaby() && mob.getLastHurtByMob() == player && species.defends() > 0.0F && !other.isBaby()) {
 				provoke(other, player);
 			} else {
-				other.setAttached(FRIGHT, Alarm.about(player, FRIGHT_TICKS));
+				Alarm known = other.getAttached(FRIGHT);
+				if (known == null || known.until() < alarm.until()) {
+					other.setAttached(FRIGHT, alarm);
+				}
 			}
 		}
 	}
@@ -180,14 +221,6 @@ public final class Animals implements AshesModule {
 
 	static void calmDown(final PathfinderMob mob) {
 		mob.removeAttached(ANGER);
-	}
-
-	/** One of its kind that already runs from the same danger, to run after. */
-	static @Nullable PathfinderMob runningAhead(final PathfinderMob mob, final Player from) {
-		double herd = Species.of(mob.getType()).herd();
-		return mob.level().getEntitiesOfClass(PathfinderMob.class, mob.getBoundingBox().inflate(herd, 0.4 * herd, herd),
-			each -> each != mob && each.getType() == mob.getType() && each.hasAttached(FRIGHT) && each.getNavigation().getTargetPos() != null && !each.getNavigation().isDone()
-				&& each.distanceToSqr(from) > mob.distanceToSqr(from)).stream().min(Comparator.comparingDouble(mob::distanceToSqr)).orElse(null);
 	}
 
 	private static boolean isAngry(final PathfinderMob mob) {
@@ -209,10 +242,10 @@ public final class Animals implements AshesModule {
 		return null;
 	}
 
-	/** Whom it is about, and until which game time it lasts. */
-	private record Alarm(int player, long until) {
-		static Alarm about(final Player player, final int ticks) {
-			return new Alarm(player.getId(), player.level().getGameTime() + ticks);
+	/** Whom it is about, until which game time it lasts, and which way the herd runs. */
+	private record Alarm(int player, long until, Vec3 way) {
+		static Alarm about(final PathfinderMob mob, final Player player, final int ticks) {
+			return new Alarm(player.getId(), player.level().getGameTime() + ticks, away(mob, player));
 		}
 	}
 }

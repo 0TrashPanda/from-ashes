@@ -27,7 +27,7 @@ In building order. Each step has to work and be tested before the next one start
 Made by ourselves, one group at a time. ARCHITECTURE.md says what one animal needs.
 
 - [x] **Red deer and wild boar:** herds, antlers, rut, fawns and piglets, their prints, meat and antler tools. To be judged on look and feel before the next group starts
-- [ ] Boars tamed into farm pigs
+- [x] **Boars tamed into farm pigs:** piglets caught and fed, three generations
 - [ ] Small game and birds
 - [ ] Bear, lynx, wolverine
 - [ ] Aurochs, wild sheep, ibex, wild horse

@@ -47,16 +47,14 @@ public final class Wildlife implements AshesModule {
 	private static final List<Spawn> SPAWNS = new ArrayList<>();
 
 	public static final EntityType<WildAnimal> RED_DEER = animal("red_deer", 11, 4, 6, new Kind(
-		size(0.9F, 1.5F, 1.45F), size(0.5F, 0.9F, 0.8F), size(1.3F, 0.55F, 0.3F), 0.23, Ashes.itemTag("food/red_deer"),
+		"red_deer", size(0.9F, 1.5F, 1.45F), size(0.5F, 0.9F, 0.8F), size(1.3F, 0.55F, 0.3F)).speed(0.23).family(9).shy(6).calls(Season.AUTUMN).habits(Habit.ANTLERS).voices(
 		new Kind.Voice(null, "entity.goat.hurt", "entity.goat.death", null, "entity.cow.ambient", "entity.goat.step", 0.62F),
-		new Kind.Voice("entity.goat.ambient", "entity.goat.hurt", "entity.goat.death", null, null, "entity.goat.step", 1.5F),
-		true, false, Season.AUTUMN, 9));
+		new Kind.Voice("entity.goat.ambient", "entity.goat.hurt", "entity.goat.death", null, null, "entity.goat.step", 1.5F)));
 	/** What pigs came from. */
 	public static final EntityType<WildAnimal> WILD_BOAR = animal("wild_boar", 10, 2, 4, new Kind(
-		size(0.95F, 1.05F, 0.8F), size(0.45F, 0.45F, 0.35F), size(1.2F, 0.6F, 0.3F), 0.23, Ashes.itemTag("food/wild_boar"),
+		"wild_boar", size(0.95F, 1.05F, 0.8F), size(0.45F, 0.45F, 0.35F), size(1.2F, 0.6F, 0.3F)).speed(0.23).family(7).shy(8).tames(3, () -> EntityTypes.PIG).habits(Habit.ROOTS).voices(
 		new Kind.Voice("entity.pig.ambient", "entity.pig.hurt", "entity.pig.death", "entity.hoglin.angry", null, "entity.pig.step", 0.75F),
-		new Kind.Voice("entity.baby_pig.ambient", "entity.baby_pig.hurt", "entity.baby_pig.death", null, null, "entity.baby_pig.step", 1.0F),
-		false, true, null, 7));
+		new Kind.Voice("entity.baby_pig.ambient", "entity.baby_pig.hurt", "entity.baby_pig.death", null, null, "entity.baby_pig.step", 1.0F)));
 
 	/** Lies where a stag dropped it, and can be put down again. */
 	public static final AntlerBlock ANTLER_BLOCK = Ashes.block("antler", AntlerBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.SAND)
@@ -75,7 +73,7 @@ public final class Wildlife implements AshesModule {
 
 	@FunctionalInterface
 	public interface Born {
-		void onBorn(WildAnimal mother, WildAnimal young);
+		void onBorn(WildAnimal mother, Animal young);
 	}
 
 	/** Lives in the biomes of the tag with its name, in herds of this size. The weight is compared with vanilla's, sheep have 12. */

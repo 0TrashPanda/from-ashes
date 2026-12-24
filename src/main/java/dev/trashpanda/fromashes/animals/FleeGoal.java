@@ -14,6 +14,8 @@ import java.util.EnumSet;
 final class FleeGoal extends Goal {
 	private static final int LOOK = 10;
 	private static final int FAR = 16;
+	/** How far to the side of the herd's way it may run, in radians. */
+	private static final double NARROW = 0.35;
 	/** Ticks of sprinting before it is worn out, and how slow it is then. */
 	private static final float WIND = 300.0F;
 	private static final double TIRED = 0.6;
@@ -92,10 +94,10 @@ final class FleeGoal extends Goal {
 			return;
 		}
 
-		// A herd runs one way, not in all directions.
-		PathfinderMob ahead = Animals.runningAhead(this.mob, threat);
-		Vec3 to = ahead == null ? null : DefaultRandomPos.getPosTowards(this.mob, FAR, 7, Vec3.atBottomCenterOf(ahead.getNavigation().getTargetPos()), 0.5);
-		if (to == null || to.distanceToSqr(threat.position()) < this.mob.distanceToSqr(threat)) {
+		Vec3 ahead = Animals.middleOfHerd(this.mob).add(Animals.wayOut(this.mob, threat).scale(FAR));
+		Vec3 to = DefaultRandomPos.getPosTowards(this.mob, FAR, 7, ahead, NARROW);
+		if (to == null) {
+			// Water or a cliff.
 			to = DefaultRandomPos.getPosAway(this.mob, FAR, 7, threat.position());
 		}
 
@@ -112,7 +114,7 @@ final class FleeGoal extends Goal {
 		double farthest = 1.5 * this.species.open();
 		Player player = this.mob.level().getNearestPlayer(this.mob, farthest);
 		if (player != null && !player.isCreative() && !player.isSpectator() && this.notices(player, alert)) {
-			if (this.mob.distanceTo(player) < this.species.defends() && Animals.standsItsGround(this.mob)) {
+			if (this.mob.distanceTo(player) < this.species.defends() * Animals.wildness(this.mob) && Animals.standsItsGround(this.mob)) {
 				Animals.provoke(this.mob, player);
 			} else {
 				Animals.frighten(this.mob, player);
@@ -132,6 +134,7 @@ final class FleeGoal extends Goal {
 		boolean still = player.getKnownMovement().horizontalDistanceSqr() < 1.0E-4;
 		boolean luring = mob instanceof Animal animal && animal.isFood(player.getMainHandItem());
 		float sight = mob.level().canSeeSky(BlockPos.containing(mob.getEyePosition())) ? species.open() : species.sight();
+		sight *= Animals.wildness(mob);
 		return Senses.range(sight, player.isCrouching(), still, player.isSprinting(), facing, luring, alert);
 	}
 }

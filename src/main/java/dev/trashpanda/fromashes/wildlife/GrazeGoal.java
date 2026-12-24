@@ -54,7 +54,7 @@ final class GrazeGoal extends Goal {
 
 	@Override
 	public void tick() {
-		if (!this.animal.kind().roots() || this.animal.getRandom().nextInt(this.adjustedTickDelay(SCRAPE)) != 0 || !(this.animal.level() instanceof ServerLevel level)) {
+		if (!this.animal.kind().has(Habit.ROOTS) || this.animal.getRandom().nextInt(this.adjustedTickDelay(SCRAPE)) != 0 || !(this.animal.level() instanceof ServerLevel level)) {
 			return;
 		}
 

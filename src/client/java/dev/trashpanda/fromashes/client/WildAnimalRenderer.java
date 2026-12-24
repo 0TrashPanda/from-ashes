@@ -29,23 +29,32 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 	private final Identifier coat;
 	private final Identifier maleCoat;
 	private final Identifier youngCoat;
+	/** By how many generations it has lived with people, the first after one: grown, and young. */
+	private final Identifier[] tameCoats;
+	private final Identifier[] tameYoungCoats;
 
-	private WildAnimalRenderer(final EntityRendererProvider.Context context, final String name, final boolean malesLookDifferent, final float shadow) {
+	private WildAnimalRenderer(final EntityRendererProvider.Context context, final String name, final boolean malesLookDifferent, final int tameCoats, final float shadow) {
 		super(context, model(context, name), shadow);
 		this.adult = this.model;
 		this.young = model(context, name + "_young");
 		this.coat = texture(name);
 		this.maleCoat = malesLookDifferent ? texture(name + "_male") : this.coat;
 		this.youngCoat = texture(name + "_young");
+		this.tameCoats = new Identifier[tameCoats];
+		this.tameYoungCoats = new Identifier[tameCoats];
+		for (int generation = 0; generation < tameCoats; generation++) {
+			this.tameCoats[generation] = texture(name + "_tame" + (generation + 1));
+			this.tameYoungCoats[generation] = texture(name + "_young_tame" + (generation + 1));
+		}
 	}
 
-	/** Needs animal_models/name.json and name_young.json, and textures with the same names. */
-	static void register(final String name, final boolean malesLookDifferent, final float shadow) {
+	/** Needs animal_models/name.json and name_young.json, and textures with the same names. Tame coats are called name_tame1, name_young_tame1 and so on. */
+	static void register(final String name, final boolean malesLookDifferent, final int tameCoats, final float shadow) {
 		for (String each : new String[] {name, name + "_young"}) {
 			ModelLayerRegistry.registerModelLayer(layer(each), () -> AnimalShape.read(each).build());
 		}
 
-		EntityRendererProvider<WildAnimal> provider = context -> new WildAnimalRenderer(context, name, malesLookDifferent, shadow);
+		EntityRendererProvider<WildAnimal> provider = context -> new WildAnimalRenderer(context, name, malesLookDifferent, tameCoats, shadow);
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, Ashes.id(name), provider);
 	}
 
@@ -70,6 +79,7 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 	public void extractRenderState(final WildAnimal animal, final State state, final float partialTicks) {
 		super.extractRenderState(animal, state, partialTicks);
 		state.male = animal.isMale();
+		state.tameness = animal.tameness();
 		state.antlers = animal.antlers();
 		state.fallen = state.deathTime <= 0.0F ? 0.0F : Math.min(1.0F, Mth.sqrt((state.deathTime - 1.0F) / 20.0F * 1.6F));
 		for (Posture posture : Posture.values()) {
@@ -95,6 +105,11 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 
 	@Override
 	public Identifier getTextureLocation(final State state) {
+		if (state.tameness > 0 && this.tameCoats.length > 0) {
+			int generation = Math.min(state.tameness, this.tameCoats.length) - 1;
+			return state.isBaby ? this.tameYoungCoats[generation] : this.tameCoats[generation];
+		}
+
 		return state.isBaby ? this.youngCoat : state.male ? this.maleCoat : this.coat;
 	}
 
@@ -104,6 +119,7 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 		/** 0 on its feet, 1 on its side. */
 		float fallen;
 		boolean male;
+		int tameness;
 		Antlers antlers = Antlers.NONE;
 
 		float pose(final String name) {

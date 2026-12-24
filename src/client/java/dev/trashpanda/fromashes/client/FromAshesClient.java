@@ -50,8 +50,8 @@ public class FromAshesClient implements ClientModInitializer {
 		ModelLayerRegistry.registerModelLayer(MineCartRenderer.LAYER, MineCartRenderer::createLayer);
 		MenuScreens.ScreenConstructor<CartMenu, CartScreen> cartScreen = CartScreen::new;
 		Registry.register(BuiltInClientRegistries.MENU_SCREEN, Ashes.id("mine_cart"), cartScreen);
-		WildAnimalRenderer.register("red_deer", true, 0.7F);
-		WildAnimalRenderer.register("wild_boar", false, 0.65F);
+		WildAnimalRenderer.register("red_deer", true, 0, 0.7F);
+		WildAnimalRenderer.register("wild_boar", false, 2, 0.65F);
 		BodyHud.register();
 		ThirstClient.register();
 		FoodClient.register();
