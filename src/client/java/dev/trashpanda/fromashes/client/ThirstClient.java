@@ -65,7 +65,7 @@ final class ThirstClient {
 			wait--;
 		}
 
-		if (client.player == null || wait > 0 || client.gui.screen() != null || !client.options.keyUse.isDown() || !Drinking.canSip(client.player)) {
+		if (client.player == null || wait > 0 || client.gui.screen() != null || client.player.isHandsBusy() || !client.options.keyUse.isDown() || !Drinking.canSip(client.player)) {
 			return;
 		}
 

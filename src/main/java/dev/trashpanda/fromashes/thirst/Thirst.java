@@ -6,6 +6,7 @@ import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.core.AshesModule;
 import dev.trashpanda.fromashes.core.ConsumeEvents;
+import dev.trashpanda.fromashes.core.Effort;
 import dev.trashpanda.fromashes.warmth.Warmth;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -136,7 +137,7 @@ public final class Thirst implements AshesModule {
 		long clock = level.getOverworldClockTime();
 		float seconds = store == null ? 1.0F : Math.clamp((clock - store.clock()) / 20.0F, 1.0F, LONGEST_STEP);
 		boolean slept = seconds > NIGHT || player.isSleeping();
-		set(player, of(player) - ThirstMath.loss(seconds, Warmth.of(player), player.isSprinting(), slept) * (float) AshesConfig.get().thirstSpeed);
+		set(player, of(player) - ThirstMath.loss(seconds, Warmth.of(player), Effort.of(player), slept) * (float) AshesConfig.get().thirstSpeed);
 		if (of(player) == 0.0F && player.tickCount / INTERVAL % SECONDS_PER_DAMAGE == 0) {
 			player.hurtServer(level, player.damageSources().dryOut(), 1.0F);
 		}

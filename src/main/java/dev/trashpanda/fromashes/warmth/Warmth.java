@@ -4,6 +4,7 @@ import dev.trashpanda.fromashes.climate.Climate;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.core.AshesModule;
+import dev.trashpanda.fromashes.core.Effort;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -77,7 +78,7 @@ public final class Warmth implements AshesModule {
 		ServerLevel level = player.level();
 		BlockPos head = BlockPos.containing(player.getEyePosition());
 		return WarmthMath.feelsLike(Climate.temperature(level, head), Surroundings.shelter(level, head), Surroundings.heat(level, player),
-			wetness(player), insulation(player), player.isSprinting());
+			wetness(player), insulation(player), Effort.of(player));
 	}
 
 	private static void tick(final ServerLevel level, final ServerPlayer player) {
@@ -108,7 +109,7 @@ public final class Warmth implements AshesModule {
 		float air = Climate.temperature(level, head);
 		float heat = Surroundings.heat(level, player);
 		float wetness = WarmthMath.wetnessAfter(before.wetness(), player.isInWater(), player.isInWaterOrRain(), air, heat, seconds);
-		float felt = WarmthMath.feelsLike(air, Surroundings.shelter(level, head), heat, wetness, insulation(player), player.isSprinting());
+		float felt = WarmthMath.feelsLike(air, Surroundings.shelter(level, head), heat, wetness, insulation(player), Effort.of(player));
 		float settlesAt = WarmthMath.settlesAt(felt);
 		Body body = new Body(WarmthMath.warmthAfter(before.warmth(), settlesAt, seconds), wetness, clock);
 		player.setAttached(BODY, body);

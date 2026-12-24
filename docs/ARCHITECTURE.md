@@ -8,7 +8,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 
 | Module | What it does | May use |
 |---|---|---|
-| `core` | Registering things, config, creative tab | nothing |
+| `core` | Registering things, config, creative tab, and how hard a player works (`Effort`), which food, thirst and warmth read | nothing |
 | `material` | What things are made of: hardness, toughness, sharpness, colour | core |
 | `geology` | Rocks, soils, minerals and world generation | core, material |
 | `biomes` | Which vanilla biomes exist, and what takes the place of the others | core |
@@ -38,7 +38,8 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `baskets` | Willow, baskets, the gathering basket and fish traps | core, climate, food |
 | `flax` | Growing flax, soaking, combing and spinning it; rope and linen | core, climate, harvest, preserving |
 | `plants` | Wild plants to gather and to start a field with | core |
-| `carts` | Mine carts, trains and rails | core, geology |
+| `hauling` | Taking hold of heavy things and walking them along: who holds what, and where they walk. The load itself decides how it moves, by implementing `Hauled` | core |
+| `carts` | Mine carts, trains and rails | core, geology, hauling |
 | `refining` | Crushing chunks, sorting the mineral out, and hammering copper | core, material, geology, tools |
 | `boats` | Hollowing two logs into a boat, with an axe and with fire | core |
 | `charcoal` | Woodpiles that turn into charcoal under earth | core |

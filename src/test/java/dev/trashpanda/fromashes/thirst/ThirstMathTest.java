@@ -9,19 +9,19 @@ class ThirstMathTest {
 
 	@Test
 	void aRestingBodyLastsLongerThanADay() {
-		float loss = ThirstMath.loss(DAY, 0.0F, false, false);
+		float loss = ThirstMath.loss(DAY, 0.0F, 0.0F, false);
 		assertTrue(loss > 14 && loss < ThirstMath.FULL, "a day costs " + loss);
 	}
 
 	@Test
 	void heatAndRunningDryYouOutAndColdDoesNot() {
-		assertTrue(ThirstMath.loss(DAY, 0.8F, false, false) > 2 * ThirstMath.loss(DAY, 0.0F, false, false));
-		assertTrue(ThirstMath.loss(DAY, 0.0F, true, false) > ThirstMath.loss(DAY, 0.0F, false, false));
-		assertTrue(ThirstMath.loss(DAY, -1.0F, false, false) == ThirstMath.loss(DAY, 0.0F, false, false));
+		assertTrue(ThirstMath.loss(DAY, 0.8F, 0.0F, false) > 2 * ThirstMath.loss(DAY, 0.0F, 0.0F, false));
+		assertTrue(ThirstMath.loss(DAY, 0.0F, 1.0F, false) > ThirstMath.loss(DAY, 0.0F, 0.0F, false));
+		assertTrue(ThirstMath.loss(DAY, -1.0F, 0.0F, false) == ThirstMath.loss(DAY, 0.0F, 0.0F, false));
 	}
 
 	@Test
 	void nobodyDiesOfThirstInBed() {
-		assertTrue(ThirstMath.loss(DAY / 2, 0.0F, false, true) < ThirstMath.WEAK);
+		assertTrue(ThirstMath.loss(DAY / 2, 0.0F, 0.0F, true) < ThirstMath.WEAK);
 	}
 }

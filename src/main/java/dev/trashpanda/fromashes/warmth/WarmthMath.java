@@ -11,7 +11,7 @@ public final class WarmthMath {
 
 	private static final float SHELTER = 5.0F;
 	private static final float SOAKED = 11.0F;
-	private static final float RUNNING = 4.0F;
+	private static final float WORKING = 4.0F;
 	/** Seconds in which a body covers about two thirds of the way. Losing warmth is slow, a fire helps fast. */
 	private static final float WORSENING = 240.0F;
 	private static final float RECOVERING = 50.0F;
@@ -26,9 +26,10 @@ public final class WarmthMath {
 	 * @param heat       degrees from fires nearby
 	 * @param wetness    0 dry, 1 soaked
 	 * @param insulation degrees kept in by clothing
+	 * @param effort     0 at rest, 1 for running and hard work
 	 */
-	public static float feelsLike(final float air, final float shelter, final float heat, final float wetness, final float insulation, final boolean running) {
-		float felt = air - SOAKED * wetness + (running ? RUNNING : 0.0F);
+	public static float feelsLike(final float air, final float shelter, final float heat, final float wetness, final float insulation, final float effort) {
+		float felt = air - SOAKED * wetness + WORKING * effort;
 		if (felt < COMFORTABLE_FROM) {
 			// Walls and clothes hold warmth in, but never make you hot by themselves. Wet clothes hardly help.
 			float kept = SHELTER * shelter + insulation * (1.0F - 0.7F * wetness);

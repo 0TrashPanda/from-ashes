@@ -4,8 +4,14 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"AbstractContainerScreenAccessor",
+		"AvatarRendererMixin",
 		"ClientLevelMixin",
+		"FirstPersonHandsMixin",
 		"LivingEntityRendererMixin",
+		"LocalPlayerMixin",
+		"MinecraftMixin",
+		"PlayerModelMixin",
+		"PlayerTravelMixin",
 		"SkyRendererMixin"
 	],
 	"injectors": {
