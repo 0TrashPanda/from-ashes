@@ -100,6 +100,22 @@ public class TrapTests {
 		});
 	}
 
+	/** They stand still, with one side of their body on the rim. */
+	@GameTest(maxTicks = 60)
+	public void aPitCatchesWhoeverBreaksTheEdge(final GameTestHelper helper) {
+		pit(helper);
+		Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new Vec3(4.1, 4.0, 4.1));
+		pig.setNoAi(false);
+		helper.runAfterDelay(20, () -> {
+			helper.assertTrue(helper.relativeVec(pig.position()).y < 3.0, "a pig stands on the rim at " + helper.relativeVec(pig.position()));
+			pig.discard();
+			pit(helper);
+			Mob horse = helper.spawnWithNoFreeWill(EntityTypes.HORSE, new Vec3(4.1, 4.0, 5.5));
+			horse.setNoAi(false);
+			helper.succeedWhen(() -> helper.assertTrue(helper.relativeVec(horse.position()).y < 3.0, "a horse stands on the rim at " + helper.relativeVec(horse.position())));
+		});
+	}
+
 	@GameTest
 	public void aCoverNeedsAnEdge(final GameTestHelper helper) {
 		pit(helper);

@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -31,6 +32,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class PitCoverBlock extends BaseEntityBlock {
 	private static final VoxelShape SHAPE = Block.box(0.0, 14.0, 0.0, 16.0, 16.0, 16.0);
 	private static final float HEAVY = 0.55F;
+	/** The speed that carries a body one block along the ground before friction stops it. */
+	private static final double SLIPS = 0.83;
 
 	public PitCoverBlock(final Properties properties) {
 		super(properties);
@@ -39,17 +42,21 @@ public final class PitCoverBlock extends BaseEntityBlock {
 	@Override
 	public void stepOn(final Level level, final BlockPos pos, final BlockState state, final Entity entity) {
 		if (level instanceof ServerLevel server && entity instanceof LivingEntity && entity.getBbWidth() > HEAVY && !entity.isSteppingCarefully() && isOverHole(level, pos)) {
-			collapse(server, pos);
+			slip(entity, collapse(server, pos));
 		}
 
 		super.stepOn(level, pos, state, entity);
 	}
 
-	/** Takes the covers around it along, so that wide animals fall too. */
-	private static void collapse(final ServerLevel level, final BlockPos pos) {
+	/** Takes the covers around it along, so that wide animals fall too. Returns the middle of the hole this opens. */
+	private static Vec3 collapse(final ServerLevel level, final BlockPos pos) {
+		Vec3 sum = Vec3.ZERO;
+		int broken = 0;
 		for (BlockPos each : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 0, 1))) {
 			if (level.getBlockState(each).is(Traps.PIT_COVER) && isOverHole(level, each)) {
 				level.destroyBlock(each, false);
+				sum = sum.add(Vec3.atBottomCenterOf(each));
+				broken++;
 				if (level.getRandom().nextBoolean()) {
 					popResource(level, each, new ItemStack(Items.STICK));
 				}
@@ -57,6 +64,13 @@ public final class PitCoverBlock extends BaseEntityBlock {
 		}
 
 		level.playSound(null, pos, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 0.3F, 1.6F);
+		return sum.scale(1.0 / broken);
+	}
+
+	/** Whoever breaks a cover has their weight over the hole. Without this, one side of a wide body stays on the rim and holds it up. */
+	private static void slip(final Entity entity, final Vec3 middle) {
+		entity.setDeltaMovement((middle.x - entity.getX()) * SLIPS, entity.getDeltaMovement().y, (middle.z - entity.getZ()) * SLIPS);
+		entity.syncVelocity = true;
 	}
 
 	private static boolean isOverHole(final Level level, final BlockPos pos) {
