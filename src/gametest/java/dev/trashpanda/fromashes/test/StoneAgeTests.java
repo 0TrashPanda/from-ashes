@@ -10,6 +10,7 @@ import dev.trashpanda.fromashes.knapping.Knapping;
 import dev.trashpanda.fromashes.material.Material;
 import dev.trashpanda.fromashes.material.Materials;
 import dev.trashpanda.fromashes.tools.ToolItems;
+import dev.trashpanda.fromashes.vanilla.VanillaChanges;
 import dev.trashpanda.fromashes.whetstone.WhetstoneBlockEntity;
 import dev.trashpanda.fromashes.whetstone.Whetstones;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -77,6 +78,20 @@ public class StoneAgeTests {
 		ItemStack stick = new ItemStack(Items.STICK);
 		CraftingInput pickaxe = CraftingInput.of(3, 3, List.of(planks, planks, planks, ItemStack.EMPTY, stick, ItemStack.EMPTY, ItemStack.EMPTY, stick, ItemStack.EMPTY));
 		helper.assertTrue(craft(helper, pickaxe).isEmpty(), "wooden pickaxes can still be crafted");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void copperGivesNoLightThatNeverBurnsOut(final GameTestHelper helper) {
+		ItemStack nugget = new ItemStack(Items.COPPER_NUGGET);
+		CraftingInput torch = CraftingInput.of(1, 3, List.of(nugget, new ItemStack(Items.CHARCOAL), new ItemStack(Items.STICK)));
+		CraftingInput lantern = CraftingInput.of(3, 3, List.of(nugget, nugget, nugget, nugget, new ItemStack(Items.COPPER_TORCH), nugget, nugget, nugget, nugget));
+		helper.assertTrue(craft(helper, torch).isEmpty() && craft(helper, lantern).isEmpty(), "copper lights can be crafted");
+		helper.assertTrue(new ItemStack(Items.COPPER_TORCH).is(VanillaChanges.REMOVED), "the copper torch is not hidden");
+		Items.COPPER_LANTERN.asList().forEach(item -> {
+			helper.assertTrue(new ItemStack(item).is(VanillaChanges.REMOVED), item + " is not hidden");
+			helper.assertTrue(craft(helper, CraftingInput.of(2, 1, List.of(new ItemStack(item), new ItemStack(Items.HONEYCOMB)))).isEmpty(), item + " can be waxed");
+		});
 		helper.succeed();
 	}
 

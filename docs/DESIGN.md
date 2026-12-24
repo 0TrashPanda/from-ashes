@@ -372,7 +372,7 @@ The mod's name does not have to be part of the lore. It means starting with noth
   - Native copper becomes nuggets. Hematite becomes red ochre: a dye now, iron in a later age. Pyrite crystals strike sparks as well as a chunk does.
 - **Warmth:** you cool down and warm up with the weather, wind, wet clothes and what you wear. Walls and a roof help, a fire helps most. A small thermometer appears when something is wrong; frost creeps over the screen before the cold really hurts.
 - **Fire:** a campfire is built unlit and burns what you put on it: a log lasts five minutes, a stick 25 seconds. Rain drowns it. Embers glow for three minutes, and tinder wakes them. Light it with a hand drill, a bow drill, flint and pyrite, or a torch lit at lava, a wildfire or another campfire. Each failed try makes the next one likelier.
-- **Torches:** stick and fibre, lit at a flame. One lasts 14 minutes, in the ground or in your hand, and goes out in water.
+- **Torches:** stick and fibre, lit at a flame. One lasts 14 minutes, in the ground or in your hand, and goes out in water. Vanilla's copper torch and copper lanterns never burn out, so they wait for a later age.
 - **Vanilla:** no monsters, buckets do not move water, no wooden or stone vanilla tools, no ender chests, no ores.
 
 How the code is organised is in [ARCHITECTURE.md](ARCHITECTURE.md), and the research behind it in [RESEARCH.md](RESEARCH.md).
