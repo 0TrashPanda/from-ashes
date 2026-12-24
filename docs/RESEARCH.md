@@ -174,3 +174,25 @@ Alternatives that already list 26.4: Serene Seasons (beta) and Immersive Seasons
 
 - Official Create is NeoForge/Forge, up to 1.21.1. Create Fabric stops at 1.20.1.
 - **Create Fly** (Fabric) goes up to 26.3, not 26.4 yet. Not needed for the stone age.
+
+### Rivers & Streams
+
+[LegendarySpy/rivers-and-streams](https://github.com/LegendarySpy/rivers-and-streams), MIT, version 0.1.1 (commit ff55460), Fabric 26.4. Built from source and tried with this mod, mostly on seed 42.
+
+| Question | Found |
+|---|---|
+| Runs together? | Yes. 181 of 181 game tests pass with it, but they say little about rivers |
+| Sees our cliffs? | Yes. Its height matched the real ground within one block for 99% of samples where landforms moved the land. Gorges through cliffs get regular grassy steps |
+| Rivers from the mountains? | Partly. Most streams are short. In 4096 × 4096 blocks only 48 streams longer than 80 blocks begin at a spring, most of them low |
+| Blocks | A fixed table of vanilla blocks. Our rocks come back as stone, our soils as dirt. 11% of the river bed was vanilla rock |
+| Winter | Fast water stays open, lakes freeze. Slow water gets thin ice at the banks, but our catch-up lays full ice there, and thin ice never melts in our summer |
+| Thirst | 56% of the fast stream surface counts as pond water, because the blocks are sources outside river biomes |
+| Pan, sluice, fish trap, flax | All work, and the water around them stays stable |
+| Speed | 1083 new chunks: 14.0 s without, 25.2 s with (1.8 times), and up to 3 s of waiting where a new region is planned |
+
+**Advice:** adapt its planner and carver with credit, and write the blocks, ice, drinking water and river banks ourselves. As a dependency its block table would have to be patched from outside, in a mod that is still at 0.1. Writing our own would repeat about 7000 lines that already work.
+
+Before any river work, two faults of our own need fixing. They exist without the river mod too:
+
+- Our rocks are missing from `minecraft:blocks_motion_no_leaves`, so the game does not see bare rock as ground and no snow lies on it.
+- The summer thaw melts the ice blocks that belong to frozen peaks, and water runs down the whole mountain.
