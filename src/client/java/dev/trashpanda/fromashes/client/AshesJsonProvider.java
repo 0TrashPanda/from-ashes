@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.geology.Composition;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.MineralRockBlock;
@@ -63,6 +64,7 @@ public class AshesJsonProvider implements DataProvider {
 			String block = name(GeologyBlocks.rock(rock));
 			this.item(block, block);
 			this.asset("blockstates/" + block, "{'variants':{'':%s}}", this.ground(block));
+			this.json("data/from-ashes/loot_table/blocks/" + block, "{'type':'minecraft:block','pools':[%s]}", pieces(Composition.of(rock), ""));
 		}
 
 		for (Mineral mineral : Mineral.values()) {
@@ -70,6 +72,10 @@ public class AshesJsonProvider implements DataProvider {
 			this.item(block, block + "_3");
 			this.asset("blockstates/" + block, "{'variants':{%s}}", MineralRockBlock.AMOUNT.getPossibleValues().stream()
 				.map(amount -> "'amount=" + amount + "':" + this.ground(block + "_" + amount))
+				.collect(Collectors.joining(",")));
+			this.json("data/from-ashes/loot_table/blocks/" + block, "{'type':'minecraft:block','pools':[%s]}", MineralRockBlock.AMOUNT.getPossibleValues().stream()
+				.map(amount -> pieces(Composition.of(mineral, amount), ",'condition':{'type':'minecraft:match_block','blocks':'from-ashes:" + block
+					+ "','state':{'amount':'" + amount + "'}}"))
 				.collect(Collectors.joining(",")));
 		}
 
@@ -136,6 +142,13 @@ public class AshesJsonProvider implements DataProvider {
 		this.asset("models/item/" + material + "_chunk", "{'parent':'minecraft:item/generated','textures':{'layer0':'from-ashes:item/%s_chunk'}}", material);
 		this.asset("items/" + material + "_chunk", "{'model':{'type':'minecraft:model','model':'from-ashes:item/%s_chunk'}}", material);
 		this.dropsItself(name, material + "_chunk");
+	}
+
+	/** Each piece of a block is one of its parts, by their shares. */
+	private static String pieces(final Composition composition, final String condition) {
+		return "{'rolls':" + Composition.PIECES + condition + ",'entries':[" + composition.chunks().entrySet().stream()
+			.map(part -> "{'type':'minecraft:item','name':'" + BuiltInRegistries.ITEM.getKey(part.getKey()) + "','weight':" + part.getValue() + "}")
+			.collect(Collectors.joining(",")) + "]}";
 	}
 
 	private void dropsItself(final String block, final String item) {

@@ -222,7 +222,7 @@ public class StoneAgeTests {
 	public void richRockGivesMoreMineral(final GameTestHelper helper) {
 		int poor = drops(helper, GeologyBlocks.rock(Mineral.HEMATITE).withConcentration(0.1F));
 		int rich = drops(helper, GeologyBlocks.rock(Mineral.HEMATITE).withConcentration(0.9F));
-		// 300 pieces, of which at least 62% should be mineral in the richest looking rock.
+		// 300 pieces, of which about 77% should be mineral in the richest looking rock.
 		helper.assertTrue(poor < 60 && rich > 150, "rich " + rich + ", poor " + poor);
 		helper.succeed();
 	}

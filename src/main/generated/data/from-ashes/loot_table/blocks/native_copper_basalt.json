@@ -1,0 +1,113 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:native_copper_basalt",
+        "state": {
+          "amount": "1"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:native_copper_chunk",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:malachite_chunk",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:basalt_chunk",
+          "weight": 86
+        }
+      ],
+      "rolls": 3
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:native_copper_basalt",
+        "state": {
+          "amount": "2"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:native_copper_chunk",
+          "weight": 30
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:malachite_chunk",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:basalt_chunk",
+          "weight": 67
+        }
+      ],
+      "rolls": 3
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:native_copper_basalt",
+        "state": {
+          "amount": "3"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:native_copper_chunk",
+          "weight": 50
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:malachite_chunk",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:basalt_chunk",
+          "weight": 45
+        }
+      ],
+      "rolls": 3
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:native_copper_basalt",
+        "state": {
+          "amount": "4"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:native_copper_chunk",
+          "weight": 76
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:malachite_chunk",
+          "weight": 7
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:basalt_chunk",
+          "weight": 17
+        }
+      ],
+      "rolls": 3
+    }
+  ]
+}

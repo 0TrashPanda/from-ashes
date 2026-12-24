@@ -1,0 +1,93 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:flint_limestone",
+        "state": {
+          "amount": "1"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:flint_chunk",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:limestone_chunk",
+          "weight": 88
+        }
+      ],
+      "rolls": 3
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:flint_limestone",
+        "state": {
+          "amount": "2"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:flint_chunk",
+          "weight": 30
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:limestone_chunk",
+          "weight": 70
+        }
+      ],
+      "rolls": 3
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:flint_limestone",
+        "state": {
+          "amount": "3"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:flint_chunk",
+          "weight": 49
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:limestone_chunk",
+          "weight": 51
+        }
+      ],
+      "rolls": 3
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:flint_limestone",
+        "state": {
+          "amount": "4"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:flint_chunk",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:limestone_chunk",
+          "weight": 36
+        }
+      ],
+      "rolls": 3
+    }
+  ]
+}

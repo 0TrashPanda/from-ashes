@@ -35,7 +35,7 @@ public final class GeologyBlocks implements AshesModule {
 	/** Natural ground that loose rocks can lie on. */
 	public static final TagKey<Block> ROCKS_LIE_ON = Ashes.blockTag("rocks_lie_on");
 
-	private static final Map<Rock, GroundRockBlock> ROCKS = new EnumMap<>(Rock.class);
+	private static final Map<Rock, Block> ROCKS = new EnumMap<>(Rock.class);
 	private static final Map<Mineral, MineralRockBlock> MINERAL_ROCKS = new EnumMap<>(Mineral.class);
 	/** What the topsoil lies on. Each rock weathers into its own. */
 	private static final Map<Rock, Block> SOILS = new EnumMap<>(Rock.class);
@@ -49,14 +49,13 @@ public final class GeologyBlocks implements AshesModule {
 
 	static {
 		for (Rock rock : Rock.values()) {
-			ROCKS.put(rock, ground(name(rock), rock, properties -> new GroundRockBlock(properties, rock)));
+			ROCKS.put(rock, ground(name(rock), rock, Block::new));
 			SOILS.put(rock, soil(name(rock) + "_soil", Block::new));
 			loose(name(rock));
 		}
 
 		for (Mineral mineral : Mineral.values()) {
-			MINERAL_ROCKS.put(mineral, ground(name(mineral) + "_" + name(mineral.host()), mineral.host(),
-				properties -> new MineralRockBlock(properties, mineral)));
+			MINERAL_ROCKS.put(mineral, ground(name(mineral) + "_" + name(mineral.host()), mineral.host(), MineralRockBlock::new));
 			loose(name(mineral));
 		}
 	}
@@ -72,7 +71,7 @@ public final class GeologyBlocks implements AshesModule {
 		scatter(BiomeTags.IS_OVERWORLD, "loose_rocks/slope");
 	}
 
-	public static GroundRockBlock rock(final Rock rock) {
+	public static Block rock(final Rock rock) {
 		return ROCKS.get(rock);
 	}
 
@@ -80,7 +79,7 @@ public final class GeologyBlocks implements AshesModule {
 		return MINERAL_ROCKS.get(visible);
 	}
 
-	/** The block the ground is made of at a height. */
+	/** The block the ground is made of at a height. Only for generating the world: what a block gives is its {@link Composition}. */
 	public static BlockState ground(final Geology.Column column, final int y) {
 		Rock rock = column.rock(y);
 		Mineral mineral = column.visibleMineral(rock, y);
@@ -115,7 +114,7 @@ public final class GeologyBlocks implements AshesModule {
 		return value.name().toLowerCase(Locale.ROOT);
 	}
 
-	private static <B extends GroundRockBlock> B ground(final String name, final Rock rock, final Function<BlockBehaviour.Properties, B> factory) {
+	private static <B extends Block> B ground(final String name, final Rock rock, final Function<BlockBehaviour.Properties, B> factory) {
 		float hardness = switch (rock) {
 			case SANDSTONE -> 3.0F;
 			case LIMESTONE -> 3.5F;
@@ -123,7 +122,7 @@ public final class GeologyBlocks implements AshesModule {
 			case GRANITE -> 7.0F;
 		};
 		B block = Ashes.block(name, factory,
-			BlockBehaviour.Properties.of().sound(BlockSoundSets.STONE).strength(hardness, 6.0F).requiresCorrectToolForDrops().noLootTable());
+			BlockBehaviour.Properties.of().sound(BlockSoundSets.STONE).strength(hardness, 6.0F).requiresCorrectToolForDrops());
 		blockItem(name, block);
 		return block;
 	}

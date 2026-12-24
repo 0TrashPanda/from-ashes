@@ -3,8 +3,8 @@ package dev.trashpanda.fromashes.geology;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What the ground consists of at any position. Everything follows from the world seed, so terrain generation, block drops and
- * loose rocks on the surface always agree without storing anything per block.
+ * What the ground consists of at any position. Everything follows from the world seed, so terrain generation and
+ * loose rocks on the surface always agree. It only decides which block goes where. What a block gives is its {@link Composition}.
  *
  * <p>There are no ore blocks. A mineral fills a large body of rock, often more than a hundred blocks across, and gets gradually
  * richer towards the middle. You find the edge, follow it inwards and open a quarry. Bodies follow the rock and the processes that
