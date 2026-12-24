@@ -88,44 +88,6 @@
       "rolls": 1
     },
     {
-      "condition": {
-        "type": "minecraft:inverted",
-        "term": {
-          "type": "minecraft:any_of",
-          "terms": [
-            "minecraft:tool/can_shear",
-            "minecraft:tool/can_silk_touch"
-          ]
-        }
-      },
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "condition": {
-            "type": "minecraft:all_of",
-            "terms": [
-              {
-                "type": "minecraft:survives_explosion"
-              },
-              {
-                "type": "minecraft:table_bonus",
-                "chances": [
-                  0.005,
-                  0.0055555557,
-                  0.00625,
-                  0.008333334,
-                  0.025
-                ],
-                "enchantment": "minecraft:fortune"
-              }
-            ]
-          },
-          "name": "minecraft:apple"
-        }
-      ],
-      "rolls": 1
-    },
-    {
       "rolls": 1,
       "condition": {
         "type": "minecraft:all_of",

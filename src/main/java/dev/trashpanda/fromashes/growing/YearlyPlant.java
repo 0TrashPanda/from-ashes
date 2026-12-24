@@ -49,10 +49,15 @@ public interface YearlyPlant {
 		return stage.isPickable() ? "needs_knife" : average < this.rhythm().coldest() ? "too_cold" : average > this.rhythm().hottest() ? "too_hot" : stage.getSerializedName();
 	}
 
+	/** Whether it can go from what it is to what the date says. */
+	default boolean mayTurn(final Stage now, final Stage date) {
+		return true;
+	}
+
 	/** For a random tick. */
 	default void turn(final BlockState state, final ServerLevel level, final BlockPos pos) {
 		BlockState now = this.turned(state, level, Growing.clock(level), pos);
-		if (now != state) {
+		if (now != state && this.mayTurn(state.getValue(STAGE), now.getValue(STAGE))) {
 			level.setBlock(pos, now, Block.UPDATE_CLIENTS);
 		}
 	}

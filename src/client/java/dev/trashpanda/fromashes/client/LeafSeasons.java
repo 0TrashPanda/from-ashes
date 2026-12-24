@@ -5,6 +5,9 @@ import dev.trashpanda.fromashes.climate.Seasons;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.growing.Foliage;
+import dev.trashpanda.fromashes.growing.Stage;
+import dev.trashpanda.fromashes.growing.YearlyPlant;
+import dev.trashpanda.fromashes.plants.FruitTree;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
@@ -156,6 +159,17 @@ public final class LeafSeasons {
 				return time == null ? color : ARGB.srgbLerp(0.8F * Foliage.at(time, pos).turned(), color, DARK_OAK_AUTUMN);
 			}
 		}), Blocks.DARK_OAK_LEAVES);
+		BlockColorRegistry.register(List.of(new BlockTintSource() {
+			@Override
+			public int color(final BlockState state) {
+				return 0xFF48B518;
+			}
+
+			@Override
+			public int colorInWorld(final BlockState state, final BlockAndTintGetter level, final BlockPos pos) {
+				return BiomeColors.getAverageFoliageColor(level, pos);
+			}
+		}), FruitTree.all().stream().map(FruitTree::leaves).toArray(Block[]::new));
 		// Vanilla's poplars wear their autumn colours all year. Here they are green until it is autumn.
 		BlockColorRegistry.register(List.of(new BlockTintSource() {
 			@Override
@@ -190,11 +204,17 @@ public final class LeafSeasons {
 		return time != null && AshesConfig.get().seasonalLeaves && Foliage.at(time, pos).turned() < 0.5F;
 	}
 
+	/** Fruit has to be seen, so it keeps the leaves around it until it falls. */
+	private static boolean isLaden(final BlockState state) {
+		return state.getValueOrElse(YearlyPlant.STAGE, Stage.RESTING) == Stage.RIPE;
+	}
+
 	private static void registerModels() {
-		Map<Block, String> wood = Map.of(
+		Map<Block, String> wood = new HashMap<>(Map.of(
 			Blocks.OAK_LEAVES, "oak", Blocks.DARK_OAK_LEAVES, "dark_oak", Blocks.CHERRY_LEAVES, "dark_oak", Blocks.BIRCH_LEAVES, "birch",
 			Blocks.PALE_OAK_LEAVES, "pale", POPLARS.get(0), "pale", POPLARS.get(1), "pale", POPLARS.get(2), "pale"
-		);
+		));
+		FruitTree.all().forEach(tree -> wood.put(tree.leaves(), "oak"));
 		Map<String, ExtraModelKey<BlockStateModel>> models = new HashMap<>();
 		wood.forEach((leaves, name) -> BARE.put(leaves, models.computeIfAbsent(name, key -> ExtraModelKey.create(() -> "bare " + key))));
 		ModelLoadingPlugin.register(context -> {
@@ -214,7 +234,7 @@ public final class LeafSeasons {
 			SeasonTime time = shown;
 			var models = Minecraft.getInstance().getModelManager();
 			BlockStateModel other = null;
-			if (time != null && Foliage.at(time, pos).bare()) {
+			if (time != null && Foliage.at(time, pos).bare() && !isLaden(state)) {
 				other = models.getModel(BARE.get(state.getBlock()));
 			} else if (POPLARS.contains(state.getBlock()) && isGreen(pos)) {
 				other = models.getModel(GREEN_POPLAR);

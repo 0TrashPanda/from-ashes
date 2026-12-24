@@ -88,6 +88,8 @@ Splitting is worth it once a second mod really exists. Until then one project is
 
 **A plant with its own season:** the same, but with a `Rhythm` in `Plants`: which `Stage` it has from which moment of the year. Only the date decides, so it needs no catching up. The blockstate gives each stage a model and the loot table each pickable stage its harvest. List it in `grows_in_warmth` too. Its feature places it with the state provider `from-ashes:of_the_year`, so that it looks right in new land at once. Loot can ask for a season with the condition `from-ashes:season`. For one that can be sown, use `dyePlant`, whose item is its seeds. `Rhythm.between` sets the climate it can bear in. A fruit or nut that grows into a tree is one line `Planting.grows`.
 
+**A fruit tree:** one line `FruitTree.create` in `Plants`, with its year, and one `Planting.grows` for what it grows from. The data is a tree feature `<name>_tree`, a placed feature and biome tag `<name>_trees`, loot for the leaves and the sapling, and three thin textures that lie over the leaves: `<name>_blossom`, `<name>_unripe` and `<name>_fruit`. List the leaves in `leaves`, `grows_in_warmth` and, if it goes bare, `sheds_leaves`.
+
 ## Textures
 
 `art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), `art/plant_textures.py` puts wild plants together from stalks, leaves and flowers, and `art/vanilla_textures.py` redraws vanilla ones that clash. They explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.

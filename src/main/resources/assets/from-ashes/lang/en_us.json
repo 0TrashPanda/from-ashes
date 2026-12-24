@@ -451,5 +451,10 @@
   "item.from-ashes.weld_seeds": "Weld Seeds",
   "item.from-ashes.madder_seeds": "Madder Seeds",
   "message.from-ashes.yearly.too_cold": "It lives, but it is too cold here for it to bear anything.",
-  "message.from-ashes.yearly.too_hot": "It lives, but it is too hot here for it to bear anything."
+  "message.from-ashes.yearly.too_hot": "It lives, but it is too hot here for it to bear anything.",
+  "block.from-ashes.apple_leaves": "Apple Leaves",
+  "block.from-ashes.apple_sapling": "Apple Sapling",
+  "block.from-ashes.hazel_leaves": "Hazel Leaves",
+  "block.from-ashes.hazel_sapling": "Hazel Sapling",
+  "item.from-ashes.hazelnuts": "Hazelnuts"
 }

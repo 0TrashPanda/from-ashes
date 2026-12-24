@@ -53,6 +53,29 @@ TALL_SPIKE = """
     yx
     xy"""
 
+# What hangs in a tree.
+ROUND = """
+    .yy.
+    yzyy
+    yyyx
+    .xx."""
+SMALL = """
+    zy
+    yx"""
+BLOSSOM = """
+    .y.
+    yzy
+    .y."""
+CATKIN = """
+    z
+    y
+    z
+    x"""
+NUTS = """
+    .wzw
+    zyzy
+    yxyx"""
+
 
 def blank():
     return Image.new("RGBA", (16, 16))
@@ -69,7 +92,7 @@ def stamp(image, x, y, colors, text):
     for row, line in enumerate(rows):
         for column, char in enumerate(line):
             if char != ".":
-                dot(image, x - len(line) // 2 + column, y - len(rows) + 1 + row, colors["xyz".index(char)])
+                dot(image, x - len(line) // 2 + column, y - len(rows) + 1 + row, colors["xyzw".index(char)])
 
 
 def herb(seed, colors, stalks, leaves=2, every=2, up=False, top=None, stalk=None, bare=0):
@@ -321,6 +344,69 @@ MADDER_ROOTS = """
     ..............b."""
 
 
+def hanging(seed, colors, text, count, apart):
+    """What a tree bears, as a layer over its leaves. Several colours means that they alternate."""
+    rng = random.Random(seed)
+    image = blank()
+    rows = text.split()
+    wide, tall = len(rows[0]), len(rows)
+    spots = []
+    for _ in range(3000):
+        if len(spots) == count:
+            break
+        x, y = rng.randrange(0, 17 - wide), rng.randrange(0, 17 - tall)
+        if all(max(abs(x - a), abs(y - b)) >= apart for a, b in spots):
+            spots.append((x, y))
+    for number, (x, y) in enumerate(spots):
+        stamp(image, x + wide // 2, y + tall - 1, colors[number % len(colors)], text)
+    return image
+
+
+def young_tree(seed, leaf, wood=WOODY, wide=5.5):
+    """A thin stem with a small crown."""
+    rng = random.Random(seed)
+    image = blank()
+    for y in range(5, 16):
+        dot(image, 7, y, wood[2])
+        dot(image, 8, y, wood[1])
+    for x, y in ((6, 9), (5, 8), (9, 10), (10, 9), (11, 8)):
+        dot(image, x, y, wood[2])
+    for cell_y in range(0, 11, 2):
+        for cell_x in range(0, 16, 2):
+            if ((cell_x - 7) / wide) ** 2 + ((cell_y - 5) / 5.5) ** 2 <= 1 and rng.random() < 0.8:
+                shade = rng.choice((1, 2, 2, 3))
+                for dx, dy, change in ((0, 0, 1), (1, 0, 0), (0, 1, 0), (1, 1, -1)):
+                    if rng.random() < 0.9:
+                        dot(image, cell_x + dx, cell_y + dy, leaf[max(0, min(4, shade + change))])
+    return image
+
+
+def fruit_tree(name, leaf, blossom, unripe, fruit):
+    """Each of the three is (colours, stamp, how many, how far apart)."""
+    save(young_tree(name, leaf), f"block/{name}_sapling")
+    for stage, layer in (("blossom", blossom), ("unripe", unripe), ("fruit", fruit)):
+        save(hanging(name + stage, *layer), f"block/{name}_{stage}")
+
+
+HAZELNUTS = """
+    ................
+    ................
+    ......33........
+    .....3423..33...
+    ....342333342...
+    ...23432343233..
+    ...2323323232...
+    ..bcddc22bcddc..
+    ..cdeedcbcdeedc.
+    ..cdeddcbcdeddc.
+    ..bcddcbbcdddcb.
+    ..bcddcb.bcdcb..
+    ...bccb...bcb...
+    ....bb.....b....
+    ................
+    ................"""
+
+
 def seeds(seed, colors, count=11, long=2):
     """A handful of seeds, lying every way."""
     rng = random.Random(seed)
@@ -394,6 +480,15 @@ def main():
     save(seeds("woad", palette("3a2a3e 5b4560 836a86"), long=3, count=8), "item/woad_seeds")
     save(seeds("weld", palette("1d1a14 38332a 676050"), long=1, count=16), "item/weld_seeds")
     save(seeds("madder", palette("1c1215 3d262a 6d4a4a"), count=9), "item/madder_seeds")
+
+
+    pink = palette("d9a3ad f2d3d6 fdf6f0")
+    fruit_tree("apple", GREEN, ((white, pink), BLOSSOM, 20, 3), ((palette("55702c 7d9a3c a7c05a"),), SMALL, 5, 5),
+        ((palette("7a1614 b8261e e8705a"), palette("8f2a18 c9452a f0a060")), ROUND, 5, 5))
+    catkins = palette("9a7f2e cdb04a ecd982")
+    hazel = palette("6b4422 9c6a35 cf9d5c 7d9a45")
+    fruit_tree("hazel", LEAF, ((catkins,), CATKIN, 18, 2), ((palette("6f8a3c 93ab52 b9cc78"),), SMALL, 6, 4), ((hazel,), NUTS, 6, 4))
+    save(from_letters(dict(zip("01234", GREEN)) | dict(zip("bcde", palette("5f3a1c 8f5c2c b98246 deb47a"))), HAZELNUTS), "item/hazelnuts")
 
 
 if __name__ == "__main__":

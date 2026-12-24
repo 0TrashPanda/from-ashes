@@ -13,6 +13,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
@@ -62,6 +63,11 @@ public final class Plants implements AshesModule {
 	public static final Item WELD_STALKS = gathered("weld_stalks");
 	public static final Item MADDER_ROOTS = gathered("madder_roots");
 
+	public static final FruitTree APPLE = FruitTree.create("apple", FruitTree.year(0.3, 0.8, 2.0, 3.0).between(3.0F, 18.0F));
+	public static final FruitTree HAZEL = FruitTree.create("hazel", FruitTree.year(0.1, 0.5, 2.0, 3.0).between(1.0F, 17.0F));
+
+	public static final Item HAZELNUTS = food("hazelnuts", 2);
+
 	/** They sting until they are cooked. */
 	public static final Item NETTLE_TOPS = gathered("nettle_tops");
 	public static final Item GARLIC_LEAVES = food("garlic_leaves", 1);
@@ -80,6 +86,13 @@ public final class Plants implements AshesModule {
 
 		Planting.initialize();
 		Planting.grows(ACORN, Blocks.OAK_SAPLING);
+		Planting.grows(Items.APPLE, APPLE.sapling());
+		Planting.grows(HAZELNUTS, HAZEL.sapling());
+	}
+
+	/** @param name of its biome tag and its placed feature */
+	static void growsWild(final String name) {
+		WILD.add(name);
 	}
 
 	private static WildPlantBlock wild(final String name) {
@@ -98,14 +111,14 @@ public final class Plants implements AshesModule {
 	private static YearlyPlantBlock dyePlant(final String name, final double height, final Rhythm rhythm) {
 		YearlyPlantBlock block = Ashes.block(name, properties -> new YearlyPlantBlock(properties, rhythm, BlockTags.SUPPORTS_VEGETATION, height), plant().randomTicks());
 		Ashes.item(name + "_seeds", item -> new SeedItem(block, item), new Item.Properties().compostable(ContextIntProviders.COMPOSTABLE_LOW));
-		WILD.add(name);
+		growsWild(name);
 		return block;
 	}
 
 	private static <B extends Block> B grown(final String name, final Function<BlockBehaviour.Properties, B> factory, final BlockBehaviour.Properties properties) {
 		B block = Ashes.block(name, factory, properties);
 		Ashes.item(name, item -> new BlockItem(block, item), new Item.Properties().useBlockDescriptionPrefix());
-		WILD.add(name);
+		growsWild(name);
 		return block;
 	}
 

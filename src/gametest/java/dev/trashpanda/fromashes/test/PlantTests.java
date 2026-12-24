@@ -7,6 +7,7 @@ import dev.trashpanda.fromashes.cooking.DyeBath;
 import dev.trashpanda.fromashes.growing.Stage;
 import dev.trashpanda.fromashes.growing.YearlyPlant;
 import dev.trashpanda.fromashes.harvest.Harvesting;
+import dev.trashpanda.fromashes.plants.FruitTree;
 import dev.trashpanda.fromashes.plants.Plants;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -18,6 +19,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -27,6 +29,8 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -179,6 +183,103 @@ public class PlantTests {
 		BlockPos soil = helper.absolutePos(PLACE.below());
 		helper.useBlock(PLACE.below(), player, new BlockHitResult(Vec3.atCenterOf(soil).add(0.0, 0.5, 0.0), Direction.UP, soil, false));
 		return player;
+	}
+
+	/** Leaves next to a log, at a spot that bears. */
+	private static BlockPos crown(final GameTestHelper helper, final FruitTree tree, final Stage stage) {
+		for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(1, 2, 1), new BlockPos(6, 5, 6))) {
+			BlockState leaves = tree.leaves().defaultBlockState().setValue(LeavesBlock.DISTANCE, 1).setValue(YearlyPlant.STAGE, stage);
+			if (tree.leaves().bears(leaves, helper.absolutePos(pos))) {
+				helper.setBlock(pos.below(), Blocks.OAK_LOG);
+				helper.setBlock(pos, leaves);
+				return pos.immutable();
+			}
+		}
+
+		throw helper.assertionException("nothing bears here");
+	}
+
+	private static void letTimePass(final GameTestHelper helper, final BlockPos pos) {
+		ServerLevel level = helper.getLevel();
+		BlockPos at = helper.absolutePos(pos);
+		level.getBlockState(at).randomTick(level, at, level.getRandom());
+	}
+
+	@GameTest(environment = AUTUMN)
+	public void applesArePickedFromTheTree(final GameTestHelper helper) {
+		BlockPos leaves = crown(helper, Plants.APPLE, Stage.GREEN);
+		letTimePass(helper, leaves);
+		helper.assertBlockProperty(leaves, YearlyPlant.STAGE, Stage.RIPE);
+		helper.useBlock(leaves, TestPlayers.survival(helper, new BlockPos(1, 1, 1)));
+		helper.assertItemEntityPresent(Items.APPLE, leaves, 2.0);
+		letTimePass(helper, leaves);
+		helper.assertBlockProperty(leaves, YearlyPlant.STAGE, Stage.PICKED);
+		helper.succeed();
+	}
+
+	@GameTest(environment = AUTUMN)
+	public void aTreeWithoutBlossomBearsNothing(final GameTestHelper helper) {
+		BlockPos leaves = crown(helper, Plants.HAZEL, Stage.RESTING);
+		letTimePass(helper, leaves);
+		helper.assertBlockProperty(leaves, YearlyPlant.STAGE, Stage.RESTING);
+		helper.succeed();
+	}
+
+	/** Nobody was there for a year: it blossomed and bore, and there is fruit again. */
+	@GameTest(environment = AUTUMN)
+	public void anAppleTreeKeepsItsYearWhileNobodyLooks(final GameTestHelper helper) {
+		BlockPos leaves = crown(helper, Plants.APPLE, Stage.PICKED);
+		ServerLevel level = helper.getLevel();
+		long year = 4L * AshesConfig.get().daysPerSeason * SeasonTime.TICKS_PER_DAY;
+		SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(leaves)), level.getOverworldClockTime() - year);
+		helper.assertBlockProperty(leaves, YearlyPlant.STAGE, Stage.RIPE);
+		helper.succeed();
+	}
+
+	@GameTest(environment = AUTUMN)
+	public void fruitAndNutsGrowIntoTheirTrees(final GameTestHelper helper) {
+		plants(helper, Items.APPLE, Plants.APPLE.sapling());
+		plants(helper, Plants.HAZELNUTS, Plants.HAZEL.sapling());
+		helper.succeed();
+	}
+
+	@GameTest(environment = AUTUMN)
+	public void everyFruitTreeGrowsUp(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos at = helper.absolutePos(PLACE);
+		for (FruitTree tree : FruitTree.all()) {
+			BlockPos.betweenClosed(new BlockPos(0, 1, 0), new BlockPos(7, 14, 7)).forEach(pos -> level.setBlock(helper.absolutePos(pos), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+			helper.setBlock(PLACE.below(), Blocks.GRASS_BLOCK);
+			helper.setBlock(PLACE, tree.sapling());
+			for (int step = 0; step < 40 && level.getBlockState(at).is(tree.sapling()); step++) {
+				tree.sapling().advanceTree(level, at, level.getBlockState(at), level.getRandom());
+			}
+
+			helper.assertTrue(level.getBlockState(at).is(BlockTags.LOGS), tree.name() + " did not grow");
+			int leaves = 0;
+			for (BlockPos pos : BlockPos.betweenClosed(at.offset(-5, 0, -5), at.offset(5, 14, 5))) {
+				BlockState state = level.getBlockState(pos);
+				if (state.is(tree.leaves())) {
+					leaves++;
+					helper.assertTrue(state.getValue(YearlyPlant.STAGE) == Stage.RESTING, tree.name() + " bears in its first autumn");
+					helper.assertTrue(state.getValue(LeavesBlock.DISTANCE) < LeavesBlock.DECAY_DISTANCE, tree.name() + " loses its leaves");
+				}
+			}
+
+			helper.assertTrue(leaves > 10, tree.name() + " has " + leaves + " leaves");
+		}
+
+		helper.succeed();
+	}
+
+	@GameTest(environment = AUTUMN)
+	public void applesNoLongerGrowOnOaks(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		for (int i = 0; i < 1000; i++) {
+			helper.assertTrue(Block.getDrops(Blocks.OAK_LEAVES.defaultBlockState(), level, helper.absolutePos(PLACE), null, null, ItemStack.EMPTY).stream().noneMatch(drop -> drop.is(Items.APPLE)), "an apple from an oak");
+		}
+
+		helper.succeed();
 	}
 
 	private static int acorns(final GameTestHelper helper) {

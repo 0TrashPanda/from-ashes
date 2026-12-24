@@ -21,8 +21,9 @@ record OfTheYearProvider(BlockState state) implements BlockStateProvider {
 
 	@Override
 	public BlockState getState(final LevelAccessor accessor, final RandomSource random, final BlockPos pos) {
-		Level level = accessor instanceof Level itself ? itself : accessor instanceof WorldGenLevel generating ? generating.getLevel() : null;
-		if (level == null || !(this.state.getBlock() instanceof YearlyPlant plant)) {
+		Level level = accessor instanceof WorldGenLevel generating ? generating.getLevel() : null;
+		// A tree that a player planted grows up in a level that is there already. That one has to wait for its first blossom.
+		if (level == null || accessor instanceof Level || !(this.state.getBlock() instanceof YearlyPlant plant)) {
 			return this.state;
 		}
 
