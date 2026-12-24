@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes.test;
 import dev.trashpanda.fromashes.core.Conditions;
 import dev.trashpanda.fromashes.tracking.MarkBlock;
 import dev.trashpanda.fromashes.tracking.Tracking;
+import dev.trashpanda.fromashes.wildlife.Wildlife;
 import dev.trashpanda.fromashes.wounds.Wounds;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -17,6 +18,16 @@ public class TrackingTests {
 	@GameTest(maxTicks = 60)
 	public void animalsLeavePrintsOnSand(final GameTestHelper helper) {
 		walk(helper, EntityTypes.COW, Blocks.SAND, false, MarkBlock.Kind.HOOF, false);
+	}
+
+	@GameTest(maxTicks = 60)
+	public void deerHaveTheirOwnPrints(final GameTestHelper helper) {
+		walk(helper, Wildlife.RED_DEER, Blocks.SAND, false, MarkBlock.Kind.DEER, false);
+	}
+
+	@GameTest(maxTicks = 60)
+	public void boarHaveTheirOwnPrints(final GameTestHelper helper) {
+		walk(helper, Wildlife.WILD_BOAR, Blocks.SAND, false, MarkBlock.Kind.BOAR, false);
 	}
 
 	@GameTest(maxTicks = 60)

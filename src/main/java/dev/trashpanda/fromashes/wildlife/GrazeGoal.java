@@ -63,6 +63,7 @@ final class GrazeGoal extends Goal {
 		double x = this.animal.getX() - Math.sin(Math.toRadians(this.animal.yBodyRot)) * reach;
 		double z = this.animal.getZ() + Math.cos(Math.toRadians(this.animal.yBodyRot)) * reach;
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, soil), x, this.animal.getY() + 0.1, z, 6, 0.12, 0.05, 0.12, 0.05);
-		level.playSound(null, BlockPos.containing(x, this.animal.getY(), z), soil.getSoundType().getHitSound(), SoundSource.NEUTRAL, 0.35F, 0.7F);
+		BlockPos nose = BlockPos.containing(x, this.animal.getY(), z);
+		soil.getSounds(level).hitSound().ifPresent(sound -> level.playSound(null, nose, sound.value(), SoundSource.NEUTRAL, 0.35F, 0.7F));
 	}
 }

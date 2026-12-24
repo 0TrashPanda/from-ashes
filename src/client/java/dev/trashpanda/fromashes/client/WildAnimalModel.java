@@ -79,7 +79,7 @@ final class WildAnimalModel extends EntityModel<WildAnimalRenderer.State> {
 	private void move(final WildAnimalRenderer.State state) {
 		float at = state.walkAnimationPos * STRIDE;
 		float speed = Math.min(1.0F, state.walkAnimationSpeed);
-		float gallop = Mth.clamp((speed - GALLOPS) / (0.95F - GALLOPS), 0.0F, 1.0F);
+		float gallop = Math.clamp((speed - GALLOPS) / (0.95F - GALLOPS), 0.0F, 1.0F);
 		gallop = gallop * gallop * (3.0F - 2.0F * gallop);
 		// Walking, the legs across from each other go together. Galloping, both front legs do, and then both hind legs.
 		this.leg("left_front", at, at, gallop, speed);
