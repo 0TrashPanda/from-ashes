@@ -2,6 +2,8 @@
   "values": [
     "minecraft:potion",
     "minecraft:milk_bucket",
-    "from-ashes:needle_tea"
+    "from-ashes:needle_tea",
+    "from-ashes:rose_hip_tea",
+    "from-ashes:willow_tea"
   ]
 }

@@ -1,12 +1,21 @@
 package dev.trashpanda.fromashes.test;
 
+import dev.trashpanda.fromashes.climate.SeasonEvents;
+import dev.trashpanda.fromashes.climate.SeasonTime;
+import dev.trashpanda.fromashes.core.AshesConfig;
+import dev.trashpanda.fromashes.growing.Stage;
+import dev.trashpanda.fromashes.growing.YearlyPlant;
+import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.plants.Plants;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
@@ -20,7 +29,16 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class PlantTests {
+	private static final String SPRING = "from-ashes-test:mid_spring";
+	private static final String SUMMER = "from-ashes-test:midsummer";
+	private static final String AUTUMN = "from-ashes-test:late_autumn";
+	private static final String WINTER = "from-ashes-test:midwinter";
 	private static final BlockPos PLACE = new BlockPos(3, 1, 3);
+
+	/** Tests run anywhere in the world. This puts them all in the middle, between hot and cold. */
+	public PlantTests() {
+		AshesConfig.get().blocksFromHotToCold = Integer.MAX_VALUE;
+	}
 
 	/** From a plant in the wild to a field: dug up by hand, and planted again. */
 	private static void startsAField(final GameTestHelper helper, final Block wild, final Item planted, final Block crop) {
@@ -60,6 +78,109 @@ public class PlantTests {
 		helper.assertTrue(grows(helper, "wild_potatoes", Biomes.MEADOW) && !grows(helper, "wild_potatoes", Biomes.JUNGLE), "potatoes");
 		helper.assertTrue(grows(helper, "wild_beetroot", Biomes.SAVANNA) && !grows(helper, "wild_beetroot", Biomes.SNOWY_PLAINS), "beetroot");
 		helper.succeed();
+	}
+
+	private static ServerPlayer visitor(final GameTestHelper helper, final Block plant) {
+		helper.setBlock(PLACE.below(), Blocks.GRASS_BLOCK);
+		helper.setBlock(PLACE, plant);
+		return TestPlayers.survival(helper, new BlockPos(1, 1, 1));
+	}
+
+	private static void letTimePass(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos at = helper.absolutePos(PLACE);
+		level.getBlockState(at).randomTick(level, at, level.getRandom());
+	}
+
+	@GameTest(environment = SPRING)
+	public void nettlesArePickedYoungAndStayGone(final GameTestHelper helper) {
+		ServerPlayer player = visitor(helper, Plants.NETTLES);
+		helper.assertBlockProperty(PLACE, YearlyPlant.STAGE, Stage.RESTING);
+		letTimePass(helper);
+		helper.assertBlockProperty(PLACE, YearlyPlant.STAGE, Stage.YOUNG);
+		helper.useBlock(PLACE, player);
+		helper.assertItemEntityPresent(Plants.NETTLE_TOPS, PLACE, 2.0);
+		letTimePass(helper);
+		helper.assertBlockProperty(PLACE, YearlyPlant.STAGE, Stage.PICKED);
+		helper.succeed();
+	}
+
+	@GameTest(environment = AUTUMN)
+	public void nettleStalksGiveFibreInAutumn(final GameTestHelper helper) {
+		ServerPlayer player = visitor(helper, Plants.NETTLES);
+		letTimePass(helper);
+		helper.useBlock(PLACE, player);
+		helper.assertItemEntityPresent(Harvesting.PLANT_FIBRE, PLACE, 2.0);
+		helper.assertItemEntityNotPresent(Plants.NETTLE_TOPS, PLACE, 2.0);
+		helper.succeed();
+	}
+
+	@GameTest(environment = WINTER)
+	public void roseHipsLastIntoWinter(final GameTestHelper helper) {
+		ServerPlayer player = visitor(helper, Plants.WILD_ROSE);
+		letTimePass(helper);
+		helper.useBlock(PLACE, player);
+		helper.assertItemEntityPresent(Plants.ROSE_HIPS, PLACE, 2.0);
+		helper.succeed();
+	}
+
+	/** Picked last summer. Since then its season ended and another one began. */
+	@GameTest(environment = SUMMER)
+	public void aPickedPlantComesBackWhileNobodyLooks(final GameTestHelper helper) {
+		visitor(helper, Plants.YARROW);
+		helper.setBlock(PLACE, Plants.YARROW.defaultBlockState().setValue(YearlyPlant.STAGE, Stage.PICKED));
+		ServerLevel level = helper.getLevel();
+		long year = 4L * AshesConfig.get().daysPerSeason * SeasonTime.TICKS_PER_DAY;
+		SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(PLACE)), level.getOverworldClockTime() - year);
+		helper.assertBlockProperty(PLACE, YearlyPlant.STAGE, Stage.RIPE);
+		helper.succeed();
+	}
+
+	private static int acorns(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		int acorns = 0;
+		for (int i = 0; i < 200; i++) {
+			acorns += (int) Block.getDrops(Blocks.OAK_LEAVES.defaultBlockState(), level, helper.absolutePos(PLACE), null, null, ItemStack.EMPTY).stream().filter(drop -> drop.is(Plants.ACORN)).count();
+		}
+
+		return acorns;
+	}
+
+	@GameTest(environment = AUTUMN)
+	public void oaksHaveAcornsInAutumn(final GameTestHelper helper) {
+		int acorns = acorns(helper);
+		helper.assertTrue(acorns > 10 && acorns < 60, acorns + " acorns from 200 leaves");
+		helper.succeed();
+	}
+
+	@GameTest(environment = SPRING)
+	public void oaksHaveNoAcornsInSpring(final GameTestHelper helper) {
+		helper.assertTrue(acorns(helper) == 0, "acorns in spring");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void anAcornGrowsIntoAnOak(final GameTestHelper helper) {
+		plants(helper, Plants.ACORN, Blocks.OAK_SAPLING);
+		helper.succeed();
+	}
+
+	private static void plants(final GameTestHelper helper, final Item fruit, final Block sapling) {
+		helper.setBlock(PLACE, Blocks.AIR);
+		helper.setBlock(PLACE.below(), Blocks.GRASS_BLOCK);
+		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(1, 1, 1));
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(fruit));
+		BlockPos soil = helper.absolutePos(PLACE.below());
+		BlockHitResult top = new BlockHitResult(Vec3.atCenterOf(soil).add(0.0, 0.5, 0.0), Direction.UP, soil, false);
+		if (new ItemStack(fruit).has(DataComponents.FOOD)) {
+			UseBlockCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, top);
+			helper.assertBlockPresent(Blocks.AIR, PLACE);
+			TestPlayers.sneak(player);
+		}
+
+		UseBlockCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, top);
+		helper.assertBlockPresent(sapling, PLACE);
+		helper.assertTrue(player.getMainHandItem().isEmpty(), "planting costs nothing");
 	}
 
 	private static boolean grows(final GameTestHelper helper, final String feature, final ResourceKey<Biome> biome) {

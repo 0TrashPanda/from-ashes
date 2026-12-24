@@ -52,13 +52,19 @@ public final class Diseases implements AshesModule {
 	/** From a season without anything fresh. */
 	public static final Holder<MobEffect> SCURVY = illness("scurvy", 0xA8903F, new Weakens(Attributes.MAX_HEALTH, -0.15), new Weakens(Attributes.BLOCK_BREAK_SPEED, -0.1));
 
-	public static final Item NEEDLE_TEA = Ashes.item("needle_tea", Item::new, new Item.Properties().stacksTo(1).usingConvertsTo(Items.BOWL)
-		.component(DataComponents.CONSUMABLE, Consumable.builder().animation(ItemUseAnimation.DRINK).sound(SoundEvents.GENERIC_DRINK).hasConsumeParticles(false).build()));
+	/** From willow bark. A fever does no harm for a while, but the infection stays. */
+	public static final Holder<MobEffect> FEVER_DOWN = Conditions.register("fever_down", new Conditions.Condition(MobEffectCategory.BENEFICIAL, 0xB9A06A));
+
+	public static final Item NEEDLE_TEA = tea("needle_tea");
+	public static final Item ROSE_HIP_TEA = tea("rose_hip_tea");
+	public static final Item WILLOW_TEA = tea("willow_tea");
 
 	private static final TagKey<Item> SICKENS_OFTEN = Ashes.itemTag("sickens/often");
 	private static final TagKey<Item> SICKENS_SOMETIMES = Ashes.itemTag("sickens/sometimes");
 	private static final TagKey<Item> PREVENTS_SCURVY = Ashes.itemTag("prevents_scurvy");
 	private static final TagKey<Item> CLEANS_WOUNDS = Ashes.itemTag("cleans_wounds");
+	private static final TagKey<Item> HOT_DRINKS = Ashes.itemTag("hot_drinks");
+	private static final TagKey<Item> EASES_FEVER = Ashes.itemTag("eases_fever");
 
 	private static final AttachmentType<Course> COURSE = AttachmentRegistry.createPersistent(Ashes.id("course_of_illness"), Course.CODEC);
 
@@ -66,6 +72,7 @@ public final class Diseases implements AshesModule {
 	private static final int CARE_SECONDS = 10;
 	private static final int STOMACH_TICKS = 12_000;
 	private static final int CHILL_TICKS = 24_000;
+	private static final int FEVER_DOWN_TICKS = 12_000;
 	/** How long each step of an infection takes to get worse. The last one stays. */
 	private static final int[] INFECTION_TICKS = {24_000, 16_000, MobEffectInstance.INFINITE_DURATION};
 	/** Per handful of pond water: a whole day on it rarely ends well. */
@@ -124,7 +131,11 @@ public final class Diseases implements AshesModule {
 			Conditions.ease(player, INFECTION);
 		}
 
-		if (stack.is(NEEDLE_TEA) && AshesConfig.get().bodyWarmth && Warmth.of(player) < 0.0F) {
+		if (stack.is(EASES_FEVER) && player.hasEffect(INFECTION)) {
+			Conditions.replace(player, FEVER_DOWN, FEVER_DOWN_TICKS, 0);
+		}
+
+		if (stack.is(HOT_DRINKS) && AshesConfig.get().bodyWarmth && Warmth.of(player) < 0.0F) {
 			Warmth.set(player, Math.min(0.0F, Warmth.of(player) + TEA_WARMS), Warmth.wetness(player));
 		}
 
@@ -189,7 +200,7 @@ public final class Diseases implements AshesModule {
 		}
 
 		int second = player.tickCount / INTERVAL;
-		if (step == 1 && second % 60 == 0 && player.getHealth() > 6.0F || step == 2 && second % 20 == 0) {
+		if (!player.hasEffect(FEVER_DOWN) && (step == 1 && second % 60 == 0 && player.getHealth() > 6.0F || step == 2 && second % 20 == 0)) {
 			player.hurtServer(level, player.damageSources().source(ILLNESS), 1.0F);
 		}
 	}
@@ -253,6 +264,11 @@ public final class Diseases implements AshesModule {
 
 	private static void tell(final ServerPlayer player, final String what) {
 		player.sendOverlayMessage(Component.translatable("message.from-ashes.disease." + what));
+	}
+
+	private static Item tea(final String name) {
+		return Ashes.item(name, Item::new, new Item.Properties().stacksTo(1).usingConvertsTo(Items.BOWL)
+			.component(DataComponents.CONSUMABLE, Consumable.builder().animation(ItemUseAnimation.DRINK).sound(SoundEvents.GENERIC_DRINK).hasConsumeParticles(false).build()));
 	}
 
 	private static Holder<MobEffect> illness(final String name, final int color, final Weakens... weakens) {

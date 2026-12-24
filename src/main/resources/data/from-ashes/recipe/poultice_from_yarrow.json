@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "from-ashes:bandage",
+    "from-ashes:yarrow_flowers"
+  ],
+  "result": {
+    "id": "from-ashes:poultice"
+  }
+}

@@ -44,7 +44,7 @@ public record Foliage(float turned, boolean bare) {
 		}
 
 		float late = when * SPREAD;
-		float moment = yearTime(time);
+		float moment = time.inYear();
 		// Trees that sprout last do so in the new year.
 		float sinceSprouting = moment + (moment < 1.0F ? 4.0F : 0.0F) - SPROUTS - late;
 		if (moment >= FALLS + late && sinceSprouting < 0.0F) {
@@ -64,7 +64,7 @@ public record Foliage(float turned, boolean bare) {
 
 	static boolean isFalling(final Level level, final BlockPos pos) {
 		SeasonTime time = Seasons.now(level);
-		float moment = yearTime(time);
+		float moment = time.inYear();
 		return AshesConfig.get().seasonalLeaves && yearAverage(pos.getZ()) < MILD && moment > TURNS + TURNING && moment < FALLS + SPREAD;
 	}
 
@@ -79,7 +79,7 @@ public record Foliage(float turned, boolean bare) {
 			return 0.0F;
 		}
 
-		float moment = yearTime(time);
+		float moment = time.inYear();
 		float fades = Math.clamp((moment - 2.3F) / 0.8F, 0.0F, 1.0F);
 		float recovers = moment < 1.0F ? 1.0F - Math.clamp(moment / 0.35F, 0.0F, 1.0F) : 1.0F;
 		float here = Math.clamp((WARM - yearAverage(z)) / (WARM - 10.0F), 0.0F, 1.0F);
@@ -107,9 +107,5 @@ public record Foliage(float turned, boolean bare) {
 
 	private static float yearAverage(final int z) {
 		return ClimateMath.yearAverage(ClimateMath.latitude(z, AshesConfig.get().blocksFromHotToCold), SEA_LEVEL);
-	}
-
-	private static float yearTime(final SeasonTime time) {
-		return time.season().ordinal() + time.progress();
 	}
 }

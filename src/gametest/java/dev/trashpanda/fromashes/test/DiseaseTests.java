@@ -70,6 +70,15 @@ public class DiseaseTests {
 			.thenSucceed();
 	}
 
+	@GameTest(maxTicks = 100)
+	public void willowBarkTakesTheHarmOutOfAFever(final GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		player.addEffect(Conditions.quiet(Diseases.INFECTION, MobEffectInstance.INFINITE_DURATION, 2));
+		new ItemStack(Diseases.WILLOW_TEA).finishUsingItem(helper.getLevel(), player);
+		helper.assertTrue(player.hasEffect(Diseases.FEVER_DOWN) && step(player, Diseases.INFECTION) == 2, "the tea does nothing, or cures it");
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 60)
 	public void aWoundLeftOpenCanGetInfected(final GameTestHelper helper) {
 		List<ServerPlayer> players = IntStream.range(0, 20).mapToObj(i -> player(helper)).toList();

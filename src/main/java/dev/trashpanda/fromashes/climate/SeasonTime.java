@@ -23,9 +23,14 @@ public record SeasonTime(Season season, float progress, int day, int year) {
 		);
 	}
 
+	/** Seasons since the start of spring, 0 to 4. */
+	public float inYear() {
+		return this.season.ordinal() + this.progress;
+	}
+
 	/** -1 in the middle of winter, 1 in the middle of summer. */
 	public float warmth() {
-		float yearProgress = (this.season.ordinal() + this.progress) / 4.0F;
+		float yearProgress = this.inYear() / 4.0F;
 		return (float) Math.sin((yearProgress - 0.125F) * Math.PI * 2.0);
 	}
 }

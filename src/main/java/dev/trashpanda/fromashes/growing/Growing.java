@@ -12,7 +12,9 @@ import dev.trashpanda.fromashes.core.AshesModule;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.core.dispenser.DispenseBehaviorIds;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -61,6 +63,7 @@ public final class Growing implements AshesModule {
 
 	@Override
 	public void initialize() {
+		Registry.register(BuiltInRegistries.BLOCK_STATE_PROVIDER_TYPE, Ashes.id("of_the_year"), OfTheYearProvider.CODEC);
 		SnowAndIce.fallsThrough(Foliage::isBare);
 		SeasonEvents.RETURN.register(CatchUp::grow);
 		SeasonEvents.COLUMN.register(WildPlants::tick);
@@ -70,7 +73,8 @@ public final class Growing implements AshesModule {
 
 	/** Decides about a random tick of a plant. False: nothing happens this time. */
 	public static boolean mayGrow(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
-		if (!AshesConfig.get().seasonalGrowth) {
+		// Those know their own year, and have to notice winter too.
+		if (!AshesConfig.get().seasonalGrowth || state.getBlock() instanceof YearlyPlant) {
 			return true;
 		}
 
@@ -114,7 +118,7 @@ public final class Growing implements AshesModule {
 		return Climate.allDay(level, pos, clock(level)) + (Drying.isByTheFire(level, pos) ? FIRE : 0.0F);
 	}
 
-	private static long clock(final ServerLevel level) {
+	static long clock(final ServerLevel level) {
 		return pretended != null ? pretended : level.getOverworldClockTime();
 	}
 

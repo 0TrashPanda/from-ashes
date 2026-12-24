@@ -1,6 +1,9 @@
 package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.growing.Stage;
+import dev.trashpanda.fromashes.growing.YearlyPlant;
+import dev.trashpanda.fromashes.growing.YearlyPlantBlock;
 import dev.trashpanda.fromashes.plants.Plants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -17,6 +20,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -24,11 +28,28 @@ import java.util.Set;
 
 /** Looks for each wild plant in a normal world, counts how rare it is, and stands in front of it. */
 public class PlantScreenshots implements FabricClientGameTest {
+	private static final String SPRING = "78000";
+	private static final String SUMMER = "438000";
+	private static final String LATE_SUMMER = "534000";
+	private static final String AUTUMN = "726000";
+	private static final String WINTER = "1014000";
+	private static final List<Find> FINDS = List.of(
+		new Find(Plants.WILD_CARROTS, "wild_carrots", SUMMER), new Find(Plants.WILD_POTATOES, "wild_potatoes", SUMMER), new Find(Plants.WILD_BEETROOT, "wild_beetroot", SUMMER),
+		new Find(Plants.NETTLES, "nettles", SPRING), new Find(Plants.WILD_GARLIC, "wild_garlic", SPRING), new Find(Plants.YARROW, "yarrow", SUMMER),
+		new Find(Plants.WILD_ROSE, "wild_rose", AUTUMN)
+	);
+	/** Only these, by name, separated by commas. Everything when it is empty. */
+	private static final List<String> WANTED = Arrays.stream(Objects.requireNonNullElse(System.getenv("ASHES_PLANTS"), "").split(",")).filter(name -> !name.isBlank()).toList();
+	private static final int ROWS = 4;
+
 	private static final int CHUNKS = 12;
 	/** Some climates are far from the start, so it looks from several places. */
 	private static final int PLACES = 4;
 	private static final int APART = 1500;
 	private static final int AWAY = 5;
+
+	private record Find(Block plant, String name, String time) {
+	}
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -45,11 +66,40 @@ public class PlantScreenshots implements FabricClientGameTest {
 			server.runCommand("gamerule advance_time false");
 			server.runCommand("gamerule advance_weather false");
 			server.runCommand("gamemode spectator @a");
-			// Noon in midsummer.
-			server.runCommand("time set 438000");
-			this.show(context, world, Plants.WILD_CARROTS, "wild_carrots");
-			this.show(context, world, Plants.WILD_POTATOES, "wild_potatoes");
-			this.show(context, world, Plants.WILD_BEETROOT, "wild_beetroot");
+			server.runCommand("time set " + SUMMER);
+			Screenshots.showHud(context, false);
+			this.stages(context, world);
+			for (Find find : FINDS) {
+				if (WANTED.isEmpty() || WANTED.contains(find.name())) {
+					server.runCommand("time set " + find.time());
+					this.show(context, world, find.plant(), find.name());
+				}
+			}
+		}
+	}
+
+	/** Every stage of every plant that follows the year, a row for each. */
+	private void stages(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		var server = world.getServer();
+		List<Block> plants = FINDS.stream().map(Find::plant).filter(plant -> plant instanceof YearlyPlantBlock).toList();
+		server.runCommand("tp @a 0 220 -4 0 32");
+		context.waitTicks(20);
+		for (int first = 0; first < plants.size(); first += ROWS) {
+			server.runCommand("fill -8 218 -4 8 218 10 grass_block");
+			server.runCommand("fill -8 219 -4 8 220 10 air");
+			List<Block> rows = plants.subList(first, Math.min(plants.size(), first + ROWS));
+			server.runOnServer(minecraft -> {
+				for (int row = 0; row < rows.size(); row++) {
+					for (Stage stage : Stage.values()) {
+						BlockPos pos = new BlockPos(5 - 2 * stage.ordinal(), 219, row * 2);
+						minecraft.overworld().setBlock(pos, rows.get(row).defaultBlockState().setValue(YearlyPlant.STAGE, stage), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+					}
+				}
+			});
+			server.runCommand("tp @a 0.5 221.5 -4 0 32");
+			context.waitTicks(20);
+			world.getConnection().waitForChunksRender();
+			context.takeScreenshot(TestScreenshotOptions.of("plant_stages_" + first / ROWS).disableCounterPrefix().withSize(1280, 720));
 		}
 	}
 

@@ -37,7 +37,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `preserving` | The drying rack, smoking and salting | core, climate, thirst, food |
 | `baskets` | Willow, baskets, the gathering basket and fish traps | core, climate, food |
 | `flax` | Growing flax, soaking, combing and spinning it; rope and linen | core, climate, harvest, preserving |
-| `plants` | Wild plants to gather and to start a field with | core |
+| `plants` | Wild plants to gather and to start a field with, and planting trees from their fruit | core, growing |
 | `carts` | Mine carts, trains and rails | core, geology |
 | `refining` | Crushing chunks, sorting the mineral out, and hammering copper | core, material, geology, tools |
 | `boats` | Hollowing two logs into a boat, with an axe and with fire | core |
@@ -84,11 +84,13 @@ Splitting is worth it once a second mod really exists. Until then one project is
 
 **An age:** a new module, or a few. Add them to `FromAshes` and to the table above.
 
-**A wild plant:** one line in `Plants`, and four files with its name: a biome tag for where it grows, a feature and a placed feature for how rare it is, and a loot table. List it in `spreads_in_spring` so that it comes back.
+**A wild plant:** one line in `Plants`, and four files with its name: a biome tag for where it grows, a feature and a placed feature for how rare it is, and a loot table. List it in `spreads_in_spring` so that it comes back. How rare it is, is the `chance` in the placed feature: one patch in that many chunks.
+
+**A plant with its own season:** the same, but with a `Rhythm` in `Plants`: which `Stage` it has from which moment of the year. Only the date decides, so it needs no catching up. The blockstate gives each stage a model and the loot table each pickable stage its harvest. List it in `grows_in_warmth` too. Its feature places it with the state provider `from-ashes:of_the_year`, so that it looks right in new land at once. Loot can ask for a season with the condition `from-ashes:season`. A fruit or nut that grows into a tree is one line `Planting.grows`.
 
 ## Textures
 
-`art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), and `art/vanilla_textures.py` redraws vanilla ones that clash. Both explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
+`art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), `art/plant_textures.py` puts wild plants together from stalks, leaves and flowers, and `art/vanilla_textures.py` redraws vanilla ones that clash. They explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
 
 ## Checks
 

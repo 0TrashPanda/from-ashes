@@ -27,6 +27,10 @@
     "minecraft:honeycomb",
     "from-ashes:flax",
     "from-ashes:flax_seeds",
-    "from-ashes:wild_flax"
+    "from-ashes:wild_flax",
+    "from-ashes:nettle_tops",
+    "from-ashes:yarrow_flowers",
+    "from-ashes:acorn",
+    "from-ashes:willow_bark"
   ]
 }

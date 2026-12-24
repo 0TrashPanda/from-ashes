@@ -11,6 +11,10 @@
     "minecraft:vine",
     "minecraft:cave_vines",
     "minecraft:kelp",
-    "from-ashes:willow"
+    "from-ashes:willow",
+    "from-ashes:nettles",
+    "from-ashes:wild_garlic",
+    "from-ashes:yarrow",
+    "from-ashes:wild_rose"
   ]
 }

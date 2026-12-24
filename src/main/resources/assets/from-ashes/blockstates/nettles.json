@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=resting": {
+      "model": "from-ashes:block/resting_herb"
+    },
+    "stage=young": {
+      "model": "from-ashes:block/nettles_young"
+    },
+    "stage=bloom": {
+      "model": "from-ashes:block/nettles"
+    },
+    "stage=green": {
+      "model": "from-ashes:block/nettles"
+    },
+    "stage=ripe": {
+      "model": "from-ashes:block/nettles_ripe"
+    },
+    "stage=picked": {
+      "model": "from-ashes:block/nettles_young"
+    }
+  }
+}
