@@ -49,7 +49,7 @@ class GeologyTest {
 				assertTrue(rocks.getOrDefault(rock, 0) > total * 0.05, rock + " is too rare in world " + seed);
 			}
 
-			for (Mineral mineral : Mineral.values()) {
+			for (Mineral mineral : Mineral.WITH_BODIES) {
 				double share = minerals.getOrDefault(mineral, 0) / (double) total;
 				assertTrue(share > 0.005 && share < 0.15, mineral + " makes up " + share + " of world " + seed);
 			}
@@ -63,7 +63,7 @@ class GeologyTest {
 			Geology.Column column = geology.column(x, x / 3);
 			for (int y = -60; y < 120; y += 5) {
 				Rock rock = column.rock(y);
-				for (Mineral mineral : Mineral.values()) {
+				for (Mineral mineral : Mineral.WITH_BODIES) {
 					float concentration = column.concentration(mineral, y);
 					assertTrue(concentration >= 0 && concentration <= 1);
 					assertTrue(rock == mineral.host() || concentration == 0);
@@ -75,10 +75,56 @@ class GeologyTest {
 		}
 	}
 
+	/** The blocks of a world hold about as much as the concentrations say, and every kind of rock has a place in it. */
+	@Test
+	void bodiesHoldWhatTheirConcentrationsSay() {
+		// What the geology of a world with seed 42 starts from.
+		Geology geology = new Geology(8_919_086_391_000_981_166L);
+		Map<Mineral, Double> meant = new EnumMap<>(Mineral.class);
+		Map<Mineral, Double> bodies = new EnumMap<>(Mineral.class);
+		Map<Mineral, Double> traces = new EnumMap<>(Mineral.class);
+		Map<RockVariety, Integer> varieties = new EnumMap<>(RockVariety.class);
+		int total = 0;
+		for (int x = -RANGE; x < RANGE; x += 61) {
+			for (int z = -RANGE; z < RANGE; z += 61) {
+				Geology.Column column = geology.column(x, z);
+				for (int y = -60; y <= 80; y += 5) {
+					RockVariety variety = column.variety(y);
+					assertEquals(column.rock(y), variety.rock());
+					total++;
+					varieties.merge(variety, 1, Integer::sum);
+					Map<Mineral, Double> held = variety == RockVariety.plain(variety.rock()) ? traces : bodies;
+					for (Mineral mineral : Mineral.values()) {
+						meant.merge(mineral, (double) column.concentration(mineral, y), Double::sum);
+						held.merge(mineral, variety.percent(mineral) / 100.0, Double::sum);
+					}
+				}
+			}
+		}
+
+		for (RockVariety variety : RockVariety.values()) {
+			double share = 100.0 * varieties.getOrDefault(variety, 0) / total;
+			System.out.printf("%s: %.2f%% of the ground%n", variety, share);
+			assertTrue(share > 0.2, variety + " is too rare");
+		}
+
+		for (Mineral mineral : Mineral.values()) {
+			System.out.printf("%s: before %.3f%%, now %.3f%% in bodies and %.3f%% as traces%n", mineral,
+				100.0 * meant.get(mineral) / total, 100.0 * bodies.get(mineral) / total, 100.0 * traces.get(mineral) / total);
+		}
+
+		for (Mineral mineral : new Mineral[]{Mineral.FLINT, Mineral.HEMATITE, Mineral.PYRITE}) {
+			assertEquals(1.0, bodies.get(mineral) / meant.get(mineral), 0.1, mineral + " changed");
+		}
+
+		// Weathering only changes which kind of copper it is.
+		assertEquals(1.0, (bodies.get(Mineral.NATIVE_COPPER) + bodies.get(Mineral.MALACHITE)) / (meant.get(Mineral.NATIVE_COPPER) + meant.get(Mineral.MALACHITE)), 0.1);
+	}
+
 	/** Minerals should make a quarry, not a vein: walk straight on and measure how long you stay in the same body. */
 	@Test
 	void mineralsFormLargeBodiesThatGetRicherInwards() {
-		for (Mineral mineral : Mineral.values()) {
+		for (Mineral mineral : Mineral.WITH_BODIES) {
 			int bodies = 0;
 			int longest = 0;
 			long blocks = 0;

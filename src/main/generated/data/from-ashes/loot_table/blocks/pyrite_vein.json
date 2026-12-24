@@ -1,0 +1,43 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:granite_chunk",
+          "weight": 412
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_native_copper",
+          "weight": 20
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:pyrite_chunk",
+          "weight": 396
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:quartz_chunk",
+          "weight": 159
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:mica",
+          "weight": 18
+        }
+      ],
+      "rolls": 3
+    }
+  ]
+}

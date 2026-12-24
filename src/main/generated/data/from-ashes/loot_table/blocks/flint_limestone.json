@@ -12,13 +12,17 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "from-ashes:flint_chunk",
-          "weight": 12
+          "name": "from-ashes:limestone_chunk",
+          "weight": 936
         },
         {
           "type": "minecraft:item",
-          "name": "from-ashes:limestone_chunk",
-          "weight": 88
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "minecraft:flint",
+          "weight": 72
         }
       ],
       "rolls": 3
@@ -34,13 +38,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "from-ashes:flint_chunk",
-          "weight": 30
+          "name": "from-ashes:limestone_chunk",
+          "weight": 660
         },
         {
           "type": "minecraft:item",
-          "name": "from-ashes:limestone_chunk",
-          "weight": 70
+          "name": "from-ashes:flint_chunk",
+          "weight": 330
         }
       ],
       "rolls": 3
@@ -56,13 +60,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "from-ashes:flint_chunk",
-          "weight": 49
+          "name": "from-ashes:limestone_chunk",
+          "weight": 660
         },
         {
           "type": "minecraft:item",
-          "name": "from-ashes:limestone_chunk",
-          "weight": 51
+          "name": "from-ashes:flint_chunk",
+          "weight": 330
         }
       ],
       "rolls": 3
@@ -78,13 +82,31 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "from-ashes:flint_chunk",
-          "weight": 64
+          "name": "from-ashes:limestone_chunk",
+          "weight": 255
         },
         {
           "type": "minecraft:item",
-          "name": "from-ashes:limestone_chunk",
-          "weight": 36
+          "name": "from-ashes:flint_chunk",
+          "weight": 722
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_hematite",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:quartz",
+          "weight": 20
         }
       ],
       "rolls": 3

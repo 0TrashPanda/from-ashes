@@ -9,10 +9,10 @@ import java.util.List;
 /** Each rock as it lies in the ground, the wall you build of it, and what a hammer cuts out of it. */
 public class StoneScreenshots implements FabricClientGameTest {
 	private static final List<List<String>> ROCKS = List.of(
-		List.of("limestone", "flint_limestone[amount=2]", "stone_bricks", "chiseled_stone_bricks", "stone_brick_stairs[facing=south]", "stone_slab"),
-		List.of("sandstone", "hematite_sandstone[amount=2]", "cut_red_sandstone", "chiseled_red_sandstone", "red_sandstone_stairs[facing=south]", "red_sandstone_slab"),
-		List.of("granite", "pyrite_granite[amount=2]", "polished_granite", "polished_granite", "granite_stairs[facing=south]", "granite_slab"),
-		List.of("basalt", "native_copper_basalt[amount=2]", "polished_basalt[axis=y]", "polished_basalt[axis=y]", "polished_basalt[axis=z]", "polished_basalt[axis=x]"));
+		List.of("limestone", "flinty_limestone", "stone_bricks", "chiseled_stone_bricks", "stone_brick_stairs[facing=south]", "stone_slab"),
+		List.of("sandstone", "rusty_sandstone", "cut_red_sandstone", "chiseled_red_sandstone", "red_sandstone_stairs[facing=south]", "red_sandstone_slab"),
+		List.of("granite", "pyrite_vein", "polished_granite", "polished_granite", "granite_stairs[facing=south]", "granite_slab"),
+		List.of("basalt", "bubbly_basalt", "polished_basalt[axis=y]", "polished_basalt[axis=y]", "polished_basalt[axis=z]", "polished_basalt[axis=x]"));
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {

@@ -4,7 +4,6 @@ import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesModule;
 import dev.trashpanda.fromashes.pottery.Pottery;
 import dev.trashpanda.fromashes.pottery.Shape;
-import dev.trashpanda.fromashes.refining.Refinable;
 import dev.trashpanda.fromashes.refining.Refining;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.Registry;
@@ -50,7 +49,7 @@ public final class Kilns implements AshesModule {
 
 		fires(new Firing(Items.CLAY_BALL, 8, KilnFire.CLAY_HARDENS, 3_000, Items.BRICK, 8));
 		fires(new Firing(Items.CLAY, 4, KilnFire.CLAY_HARDENS, 3_000, Items.TERRACOTTA, 4));
-		fires(new Firing(Refining.clean(Refinable.NATIVE_COPPER), 9, KilnFire.COPPER_MELTS, 800, Items.COPPER_INGOT, 1));
+		fires(new Firing(Items.COPPER_NUGGET, 9, KilnFire.COPPER_MELTS, 800, Items.COPPER_INGOT, 1));
 		fires(new Firing(Refining.MALACHITE, 9, KilnFire.COPPER_MELTS, 800, Items.COPPER_INGOT, 1));
 	}
 

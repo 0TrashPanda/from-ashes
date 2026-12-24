@@ -7,6 +7,7 @@ import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.Rock;
+import dev.trashpanda.fromashes.geology.RockVariety;
 import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.kiln.Kilns;
 import dev.trashpanda.fromashes.knapping.Knapping;
@@ -53,7 +54,8 @@ public class StoneAgeTests {
 		}
 
 		for (Mineral mineral : Mineral.values()) {
-			helper.assertTrue(new ItemStack(GeologyBlocks.chunk(mineral)).has(Materials.MATERIAL), mineral + " chunk has no material");
+			Item chunk = GeologyBlocks.chunk(mineral);
+			helper.assertTrue(chunk == null || new ItemStack(chunk).has(Materials.MATERIAL), mineral + " chunk has no material");
 		}
 
 		helper.succeed();
@@ -220,10 +222,10 @@ public class StoneAgeTests {
 
 	@GameTest
 	public void richRockGivesMoreMineral(final GameTestHelper helper) {
-		int poor = drops(helper, GeologyBlocks.rock(Mineral.HEMATITE).withConcentration(0.1F));
-		int rich = drops(helper, GeologyBlocks.rock(Mineral.HEMATITE).withConcentration(0.9F));
-		// 300 pieces, of which about 77% should be mineral in the richest looking rock.
-		helper.assertTrue(poor < 60 && rich > 150, "rich " + rich + ", poor " + poor);
+		int poor = drops(helper, GeologyBlocks.rock(RockVariety.RUSTY_SANDSTONE).defaultBlockState());
+		int rich = drops(helper, GeologyBlocks.rock(RockVariety.BANDED_IRONSTONE).defaultBlockState());
+		// 300 pieces, of which about 44% should be mineral in the richest rock.
+		helper.assertTrue(poor < 75 && rich > 90, "rich " + rich + ", poor " + poor);
 		helper.succeed();
 	}
 

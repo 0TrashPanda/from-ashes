@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes.refining;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesModule;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
+import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.Rock;
 import dev.trashpanda.fromashes.material.Materials;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
@@ -59,6 +60,10 @@ public final class Refining implements AshesModule {
 	public static final Item MALACHITE = Ashes.item("malachite", Item::new, new Item.Properties());
 	public static final Item RED_OCHRE = Ashes.item("red_ochre", Item::new, new Item.Properties());
 	public static final Item PYRITE_CRYSTALS = Ashes.item("pyrite_crystals", Item::new, new Item.Properties());
+	public static final Item QUARTZ = Ashes.item("quartz", Item::new, new Item.Properties());
+	public static final Item CALCITE = Ashes.item("calcite", Item::new, new Item.Properties());
+	public static final Item MICA = Ashes.item("mica", Item::new, new Item.Properties());
+	public static final Item MAGNETITE = Ashes.item("magnetite", Item::new, new Item.Properties());
 	/** Rock without anything in it. */
 	public static final Item GRIT = Ashes.item("grit", Item::new, new Item.Properties());
 
@@ -85,13 +90,29 @@ public final class Refining implements AshesModule {
 	}
 
 	/** What is left once the rock is gone. */
-	public static Item clean(final Refinable mineral) {
+	public static Item clean(final Mineral mineral) {
 		return switch (mineral) {
+			case FLINT -> Items.FLINT;
 			case NATIVE_COPPER -> Items.COPPER_NUGGET;
 			case MALACHITE -> MALACHITE;
 			case HEMATITE -> RED_OCHRE;
 			case PYRITE -> PYRITE_CRYSTALS;
+			case QUARTZ -> QUARTZ;
+			case CALCITE -> CALCITE;
+			case MICA -> MICA;
+			case MAGNETITE -> MAGNETITE;
 		};
+	}
+
+	/** A mineral in small bits. Some still have to be sorted from the rock, the others are easy to tell. */
+	public static Item bits(final Mineral mineral) {
+		for (Refinable refinable : Refinable.values()) {
+			if (refinable.mineral() == mineral) {
+				return crushed(refinable);
+			}
+		}
+
+		return clean(mineral);
 	}
 
 	/** Null for what is not worth striking: flint and obsidian are for knapping. */
@@ -107,12 +128,16 @@ public final class Refining implements AshesModule {
 			}
 		}
 
+		if (stack.is(GeologyBlocks.chunk(Mineral.QUARTZ))) {
+			return new Strike(1, Refinable.ROCK_BLOWS, QUARTZ, PIECES);
+		}
+
 		return OTHERS.get(stack.getItem());
 	}
 
 	/** One crushed piece: either the clean mineral or grit. */
 	public static ItemStack sort(final Refinable mineral, final Method method, final RandomSource random) {
-		return new ItemStack(random.nextInt(100) < mineral.yield(method) ? clean(mineral) : GRIT);
+		return new ItemStack(random.nextInt(100) < mineral.yield(method) ? clean(mineral.mineral()) : GRIT);
 	}
 
 	private static @Nullable Refinable mineralIn(final ItemStack chunk) {

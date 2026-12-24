@@ -1,8 +1,8 @@
 package dev.trashpanda.fromashes.client;
 
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
-import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.Rock;
+import dev.trashpanda.fromashes.geology.RockVariety;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
@@ -38,14 +38,15 @@ final class GroundTextures {
 
 	static void register() {
 		Set<Block> ground = new HashSet<>(Set.of(GeologyBlocks.IRON_STAINED_SOIL, GeologyBlocks.COPPER_STAINED_SOIL));
+		for (RockVariety variety : RockVariety.values()) {
+			ground.add(GeologyBlocks.rock(variety));
+		}
+
 		for (Rock rock : Rock.values()) {
-			ground.add(GeologyBlocks.rock(rock));
 			ground.add(GeologyBlocks.soil(rock));
 		}
 
-		for (Mineral mineral : Mineral.values()) {
-			ground.add(GeologyBlocks.rock(mineral));
-		}
+		ground.addAll(GeologyBlocks.oldRocks());
 
 		BlockColorRegistry.register(List.of(BlockTintSources.grassBlock()), GeologyBlocks.IRON_STAINED_SOIL, GeologyBlocks.COPPER_STAINED_SOIL);
 		ModelLoadingPlugin.register(context -> context.modifyBlockModelAfterBake()

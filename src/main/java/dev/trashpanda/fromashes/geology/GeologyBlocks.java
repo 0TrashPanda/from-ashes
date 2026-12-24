@@ -20,7 +20,9 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import org.jspecify.annotations.Nullable;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -35,7 +37,8 @@ public final class GeologyBlocks implements AshesModule {
 	/** Natural ground that loose rocks can lie on. */
 	public static final TagKey<Block> ROCKS_LIE_ON = Ashes.blockTag("rocks_lie_on");
 
-	private static final Map<Rock, Block> ROCKS = new EnumMap<>(Rock.class);
+	private static final Map<RockVariety, Block> ROCKS = new EnumMap<>(RockVariety.class);
+	/** From older worlds. */
 	private static final Map<Mineral, MineralRockBlock> MINERAL_ROCKS = new EnumMap<>(Mineral.class);
 	/** What the topsoil lies on. Each rock weathers into its own. */
 	private static final Map<Rock, Block> SOILS = new EnumMap<>(Rock.class);
@@ -48,16 +51,24 @@ public final class GeologyBlocks implements AshesModule {
 	public static final Block COPPER_STAINED_SOIL = soil("copper_stained_soil", StainedSoilBlock::new);
 
 	static {
+		for (RockVariety variety : RockVariety.values()) {
+			Block block = Ashes.block(name(variety), Block::new, ground(variety));
+			ROCKS.put(variety, block);
+			blockItem(name(variety), block);
+		}
+
 		for (Rock rock : Rock.values()) {
-			ROCKS.put(rock, ground(name(rock), rock, Block::new));
 			SOILS.put(rock, soil(name(rock) + "_soil", Block::new));
 			loose(name(rock));
 		}
 
-		for (Mineral mineral : Mineral.values()) {
-			MINERAL_ROCKS.put(mineral, ground(name(mineral) + "_" + name(mineral.host()), mineral.host(), MineralRockBlock::new));
+		for (Mineral mineral : Mineral.WITH_BODIES) {
+			MINERAL_ROCKS.put(mineral, Ashes.block(name(mineral) + "_" + name(mineral.host()), properties -> new MineralRockBlock(properties, mineral),
+				ground(RockVariety.plain(mineral.host()))));
 			loose(name(mineral));
 		}
+
+		loose(name(Mineral.QUARTZ));
 	}
 
 	@Override
@@ -71,19 +82,32 @@ public final class GeologyBlocks implements AshesModule {
 		scatter(BiomeTags.IS_OVERWORLD, "loose_rocks/slope");
 	}
 
+	/** The ordinary form of a rock, which you can also build with. */
 	public static Block rock(final Rock rock) {
-		return ROCKS.get(rock);
+		return rock(RockVariety.plain(rock));
 	}
 
-	public static MineralRockBlock rock(final Mineral visible) {
-		return MINERAL_ROCKS.get(visible);
+	public static Block rock(final RockVariety variety) {
+		return ROCKS.get(variety);
 	}
 
-	/** The block the ground is made of at a height. Only for generating the world: what a block gives is its {@link Composition}. */
+	/** What older worlds have instead of a variety. */
+	public static Collection<MineralRockBlock> oldRocks() {
+		return Collections.unmodifiableCollection(MINERAL_ROCKS.values());
+	}
+
+	/** Null for anything that is not natural rock. */
+	public static @Nullable RockVariety variety(final BlockState state) {
+		if (state.getBlock() instanceof MineralRockBlock old) {
+			return old.variety(state.getValue(MineralRockBlock.AMOUNT));
+		}
+
+		return ROCKS.entrySet().stream().filter(rock -> state.is(rock.getValue())).map(Map.Entry::getKey).findFirst().orElse(null);
+	}
+
+	/** The block the ground is made of at a height. Only for generating the world. */
 	public static BlockState ground(final Geology.Column column, final int y) {
-		Rock rock = column.rock(y);
-		Mineral mineral = column.visibleMineral(rock, y);
-		return mineral == null ? rock(rock).defaultBlockState() : rock(mineral).withConcentration(column.concentration(mineral, y));
+		return rock(column.variety(y)).defaultBlockState();
 	}
 
 	public static Block soil(final Rock rock) {
@@ -94,7 +118,8 @@ public final class GeologyBlocks implements AshesModule {
 		return CHUNKS.get(name(rock));
 	}
 
-	public static Item chunk(final Mineral mineral) {
+	/** Null for a mineral that only comes in small bits. */
+	public static @Nullable Item chunk(final Mineral mineral) {
 		return CHUNKS.get(name(mineral));
 	}
 
@@ -114,17 +139,16 @@ public final class GeologyBlocks implements AshesModule {
 		return value.name().toLowerCase(Locale.ROOT);
 	}
 
-	private static <B extends Block> B ground(final String name, final Rock rock, final Function<BlockBehaviour.Properties, B> factory) {
-		float hardness = switch (rock) {
-			case SANDSTONE -> 3.0F;
-			case LIMESTONE -> 3.5F;
-			case BASALT -> 6.0F;
-			case GRANITE -> 7.0F;
+	private static BlockBehaviour.Properties ground(final RockVariety variety) {
+		float hardness = switch (variety) {
+			case CHALK -> 2.5F;
+			case SANDSTONE, RUSTY_SANDSTONE -> 3.0F;
+			case LIMESTONE, FLINTY_LIMESTONE -> 3.5F;
+			case WEATHERED_BASALT, BANDED_IRONSTONE -> 5.0F;
+			case BASALT, BUBBLY_BASALT, COPPER_LODE, CHERT -> 6.0F;
+			case GRANITE, PYRITE_VEIN -> 7.0F;
 		};
-		B block = Ashes.block(name, factory,
-			BlockBehaviour.Properties.of().sound(BlockSoundSets.STONE).strength(hardness, 6.0F).requiresCorrectToolForDrops());
-		blockItem(name, block);
-		return block;
+		return BlockBehaviour.Properties.of().sound(BlockSoundSets.STONE).strength(hardness, 6.0F).requiresCorrectToolForDrops();
 	}
 
 	private static LooseRockBlock loose(final String material) {

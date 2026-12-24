@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:sandstone_chunk",
+          "weight": 506
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:hematite_chunk",
+          "weight": 440
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:magnetite",
+          "weight": 55
+        }
+      ],
+      "rolls": 3
+    }
+  ]
+}

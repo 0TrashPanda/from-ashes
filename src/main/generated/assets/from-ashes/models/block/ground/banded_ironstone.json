@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "from-ashes:block/ground/banded_ironstone",
+    "particle": "from-ashes:block/banded_ironstone"
+  }
+}

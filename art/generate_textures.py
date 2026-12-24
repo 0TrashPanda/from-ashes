@@ -36,6 +36,8 @@ MINERALS = {
     "native_copper": palette("44443f 63503f 7d5f4c 936e58 ab866d"),
     "malachite": palette("3d4a45 47584f 53695e 62796c 768b7e"),
     "pyrite": palette("62543f 7a694a 927e56 ab9666 c8b586"),
+    "quartz": palette("a19d99 b1ada8 c0bcb6 cdcac4 dbd8d3"),
+    "calcite": palette("9e998e b0aba0 c0bcb0 cfccc1 dedbd2"),
 }
 SOILS = {
     # What each rock weathers into, always darker and browner than the rock: red clay, warm sandy loam, grey-brown grit, and dark crumbly earth.
@@ -55,6 +57,7 @@ CHUNKS = {
     "native_copper": palette("33241f 543a30 755242 926a54 b0866c cfab90"),
     "malachite": palette("1c2923 2e4138 405a4d 547263 6d8b7b 93aa9b"),
     "pyrite": palette("2f2519 51432b 776540 9b8556 bca66e e0ce9d"),
+    "quartz": palette("58545a 827e83 a7a3a5 c4c1c0 dad8d5 f2f0ed"),
 }
 GREY = palette("3c3a40 625f66 89868b adabae d0cecf f4f3f1")
 PLANT = palette("38391f 55572f 716f3f 8b8852 a5a06a bdb688")
@@ -212,47 +215,8 @@ FLECKS = {
 }
 
 
-# Pixels of mineral in rock that holds a trace, some, a lot, and mostly mineral.
-AMOUNTS = (12, 38, 92, 158)
 # How far a fleck spreads sideways compared to up and down.
 SPREAD = {"flint": (1.7, 1.0), "hematite": (4.0, 0.9), "native_copper": (1.0, 1.0), "malachite": (1.2, 1.2), "pyrite": (1.3, 1.1)}
-
-
-def with_mineral(name, host, amount):
-    """The rock with its flecks thinned out, or grown together, until they cover the wanted number of pixels. For items and bits:
-    the block itself is drawn by ground_textures.py."""
-    image = rock(host)
-    colors = ROCKS[host]
-    flecks = {(x, y): char for y, row in enumerate(FLECKS[name].split()) for x, char in enumerate(row) if char != "."}
-    rng = random.Random(zlib.crc32(name.encode()))
-    clumps, fine = noise(rng, 4, 2), noise(rng, 2, 1)
-    wide, tall = SPREAD[name]
-
-    def distance(pos, other):
-        dx, dy = ((a - b + 8) % 16 - 8 for a, b in zip(pos, other))
-        return ((dx / wide) ** 2 + (dy / tall) ** 2) ** 0.5
-
-    cells = [(x, y) for y in range(16) for x in range(16)]
-    if amount <= len(flecks):
-        # Whole flecks, starting from a few spread over the block.
-        starts = ((4, 3), (11, 12), (3, 11), (12, 5))
-        order = sorted(flecks, key=lambda pos: min(distance(pos, start) + i * 1.5 for i, start in enumerate(starts)))
-    else:
-        order = sorted(cells, key=lambda pos: min(distance(pos, fleck) for fleck in flecks) - 1.6 * clumps(*pos) - 0.6 * fine(*pos)
-                       - (9 if pos in flecks else 0))
-    chosen = set(order[:amount])
-    grown = quantize({pos: clumps(*pos) + 0.8 * fine(*pos) for pos in cells}, MINERALS[name][:4], (14, 34, 34, 18))
-    for pos in chosen:
-        x, y = pos
-        if amount <= len(flecks) + 4 and pos in flecks:
-            image.putpixel(pos, MINERALS[name][int(flecks[pos]) - 1])
-        elif name == "flint" and any(((x + dx) % 16, (y + dy) % 16) not in chosen for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0))):
-            image.putpixel(pos, MINERALS[name][4])
-        elif (x, (y - 1) % 16) not in chosen and fine(x, y) > 0.55:
-            image.putpixel(pos, MINERALS[name][4])
-        else:
-            image.putpixel(pos, grown.getpixel(pos))
-    return image
 
 
 def earth(name, size=16):
@@ -353,6 +317,8 @@ def loose(name):
         return quantize(values, palette("1b1822 221e2b 282432 302b3b 3a3447 4d465c"), (8, 20, 30, 27, 11, 4))
     if name == "flint":
         return quantize(values, palette("38373a 424144 4c4b4e 565558 636265 7c7a7b"), (8, 20, 30, 27, 11, 4))
+    if name == "quartz":
+        return quantize(values, palette("8a8685 9b9795 aba7a4 bab6b2 c8c5c0 d8d5d0"), (8, 20, 30, 27, 11, 4))
     if name == "hematite":
         return quantize(values, palette("4c3631 5a4039 664a41 71544a 7e6156 917468"), (8, 20, 30, 27, 11, 4))
     return quantize(values, ROCKS[name], (8, 20, 28, 26, 13, 5))
@@ -424,7 +390,7 @@ def chunk(name):
             (1, [(9, 10), (14, 9), (12, 13), (8, 14)]),
         ], 0.27 if name == "granite" else 0.14, name)
         return image
-    if name in ("flint", "obsidian"):
+    if name in ("flint", "obsidian", "quartz"):
         # Glassy: large clean flakes and a bright edge.
         return carve(colors, [
             (2, [(2, 9), (4, 4), (8, 1), (12, 3), (14, 8), (13, 13), (8, 15), (4, 14)]),
@@ -2347,6 +2313,53 @@ PYRITE_CRYSTALS = """
 .........00000.."""
 
 
+def bits_of(colors, shapes):
+    """A few loose pieces, each with a lit top left and a dark lower right side."""
+    image = Image.new("RGBA", (16, 16))
+    for i, facets in enumerate(shapes):
+        image.alpha_composite(carve(colors, facets, 0.06, f"bits{i}"))
+    return image
+
+
+def quartz():
+    """Pointed crystals."""
+    colors = CHUNKS["quartz"]
+
+    def crystal(x, y, w, h):
+        half = w // 2
+        return [(4, [(x, y + 3), (x + half, y), (x + half, y + h), (x, y + h - 1)]), (2, [(x + half, y), (x + w, y + 3), (x + w, y + h - 1), (x + half, y + h)])]
+
+    return bits_of(colors, [crystal(9, 5, 5, 9), crystal(2, 7, 4, 7), crystal(5, 1, 6, 13)])
+
+
+def calcite():
+    """Breaks into slanted blocks."""
+    colors = palette("6d675b 989284 b9b4a6 d2cec2 e4e1d8 f7f5ef")
+
+    def block(x, y, w, h):
+        return [(3, [(x, y + 2), (x + w, y + 2), (x + w, y + h), (x, y + h)]), (5, [(x, y + 2), (x + 2, y), (x + w + 2, y), (x + w, y + 2)]),
+                (2, [(x + w, y + 2), (x + w + 2, y), (x + w + 2, y + h - 2), (x + w, y + h)])]
+
+    return bits_of(colors, [block(6, 2, 6, 6), block(1, 7, 5, 6), block(8, 8, 5, 6)])
+
+
+def mica():
+    """Thin shiny sheets that lie on each other like pages."""
+    colors = palette("3a3329 5e5443 85785f ab9c7d cdbf9f ece2c8")
+    sheets = [[(shade, [(x, y + 3), (x + 5, y), (x + 10, y + 2), (x + 9, y + 5), (x + 4, y + 7)])] for x, y, shade in ((4, 8, 2), (2, 5, 3), (3, 2, 4))]
+    return bits_of(colors, sheets)
+
+
+def magnetite():
+    """Black, with the eight sides of a double pyramid."""
+    colors = palette("121216 1e1f24 2c2d34 3d3f47 565963 7d818c")
+
+    def crystal(x, y, r):
+        return [(4, [(x, y - r), (x, y), (x - r, y)]), (2, [(x, y - r), (x + r, y), (x, y)]), (3, [(x - r, y), (x, y), (x, y + r)]), (1, [(x, y), (x + r, y), (x, y + r)])]
+
+    return bits_of(colors, [crystal(11, 5, 4), crystal(12, 11, 4), crystal(5, 8, 5)])
+
+
 WASHING_PAN = """
 ................
 ................
@@ -2537,13 +2550,12 @@ def save(image, path):
 def main():
     for name in ROCKS:
         save(rock(name), f"block/{name}")
-    for name, host in {"flint": "limestone", "hematite": "sandstone", "native_copper": "basalt", "malachite": "basalt", "pyrite": "granite"}.items():
-        for i, amount in enumerate(AMOUNTS):
-            save(with_mineral(name, host, amount), f"block/{name}_{host}_{i + 1}")
     for name, host in {"hematite": "sandstone", "native_copper": "basalt", "malachite": "basalt", "pyrite": "granite"}.items():
         save(crushed(name, host), f"item/crushed_{name}")
     save(grit(), "item/grit")
     save(malachite(), "item/malachite")
+    for small in (quartz, calcite, mica, magnetite):
+        save(small(), f"item/{small.__name__}")
     save(drawn(CHUNKS["pyrite"], PYRITE_CRYSTALS), "item/pyrite_crystals")
     save(from_letters(dict(zip("abcde", palette("4f2720 6b352b 854538 9c5848 b27160"))), SALT), "item/red_ochre")
     save(drawn(WOOD, WASHING_PAN), "item/washing_pan")

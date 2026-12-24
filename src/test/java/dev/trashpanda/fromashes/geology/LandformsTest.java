@@ -26,7 +26,7 @@ class LandformsTest {
 				Geology.Column column = geology.column(x, z);
 				for (int y = -60; y < 120; y += 12) {
 					hash = 31 * hash + column.rock(y).ordinal();
-					for (Mineral mineral : Mineral.values()) {
+					for (Mineral mineral : Mineral.WITH_BODIES) {
 						hash = 31 * hash + Math.round(1000 * column.concentration(mineral, y));
 					}
 				}

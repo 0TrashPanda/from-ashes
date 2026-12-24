@@ -4,16 +4,17 @@ A cliff shows hundreds of blocks at once. One texture repeats, and mixed or turn
 seamless picture of 8 by 8 blocks, and the game shows the part that belongs at a block's place (GroundTextures.java). Beds, cracks and flecks run on
 from block to block.
 
-The four amounts of a mineral share one picture of the rock and one order in which pixels turn into mineral, so they also fit each other.
+The varieties of a rock share one drawing of it, sometimes in other colours, and the same mineral sits in the same places, so they also fit each other.
 The colours and the shapes of the flecks come from generate_textures.py.
 """
+import functools
 import math
 import random
 import zlib
 
 from PIL import Image
 
-from generate_textures import AMOUNTS, FLECKS, MINERALS, ROCKS, SOILS, SPREAD, TEXTURES, earth, palette, shade_of
+from generate_textures import FLECKS, MINERALS, ROCKS, SOILS, SPREAD, TEXTURES, earth, palette, shade_of
 
 BLOCKS = 8
 SIZE = 16 * BLOCKS
@@ -76,9 +77,9 @@ def painted(values, colors, shares):
     return image
 
 
-def rock(name):
+def rock(name, colors=None):
     shares, layers = ROCK_LOOKS[name]
-    return painted(field(name, layers, bend=6 if name == "basalt" else 0), ROCKS[name], shares)
+    return painted(field(name, layers, bend=6 if name == "basalt" else 0), colors or ROCKS[name], shares)
 
 
 def soil(name):
@@ -170,15 +171,14 @@ def scattered(name):
     return flecks
 
 
-def minerals(name, host):
-    """The rock with a trace, some, a lot, and mostly mineral. What is there at one amount is there at the next."""
-    base = rock(host)
-    colors = MINERALS[name]
+@functools.cache
+def spread(name):
+    """The flecks of a mineral, how far it grows from them, and its colours where it does."""
     flecks = scattered(name)
     rng = seeded(name + " grown")
     patches, clumps, fine = noise(rng, 16, 8), noise(rng, 4, 2), noise(rng, 2, 1)
     wide, tall = SPREAD[name]
-    all_pixels = {pos: char for fleck in flecks for pos, char in fleck.items()}
+    all_pixels = {pos for fleck in flecks for pos in fleck}
 
     # How far every pixel is from the nearest fleck.
     reach = 14
@@ -190,27 +190,150 @@ def minerals(name, host):
             if distance < far[pos]:
                 far[pos] = distance
     order = sorted(CELLS, key=lambda pos: -9 if pos in all_pixels else far[pos] - 1.2 * patches(*pos) - 1.6 * clumps(*pos) - 0.6 * fine(*pos))
-    grown = painted({pos: clumps(*pos) + 0.8 * fine(*pos) for pos in CELLS}, colors[:4], (14, 34, 34, 18))
+    grown = painted({pos: clumps(*pos) + 0.8 * fine(*pos) for pos in CELLS}, MINERALS[name][:4], (14, 34, 34, 18))
+    return flecks, order, grown, fine
 
-    for amount in AMOUNTS:
-        wanted = amount * BLOCKS * BLOCKS
-        image = base.copy()
-        if wanted <= len(all_pixels):
-            # Only whole flecks.
-            done = 0
-            for fleck in flecks:
-                if done >= wanted:
-                    break
-                for pos, char in fleck.items():
-                    image.putpixel(pos, colors[int(char) - 1])
-                done += len(fleck)
-        else:
-            chosen = set(order[:wanted])
-            for x, y in chosen:
-                rind = name == "flint" and any(((x + dx) % SIZE, (y + dy) % SIZE) not in chosen for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)))
-                lit = (x, (y - 1) % SIZE) not in chosen and fine(x, y) > 0.55
-                image.putpixel((x, y), colors[4] if rind or lit else grown.getpixel((x, y)))
-        yield image
+
+def with_mineral(image, name, amount):
+    """Puts a mineral in a rock, in pixels per block. What is there in a poor rock is there in a richer one too. Returns where it is."""
+    flecks, order, grown, fine = spread(name)
+    colors = MINERALS[name]
+    wanted = amount * BLOCKS * BLOCKS
+    if wanted <= sum(map(len, flecks)):
+        # Only whole flecks.
+        chosen = set()
+        for fleck in flecks:
+            if len(chosen) >= wanted:
+                break
+            for pos, char in fleck.items():
+                image.putpixel(pos, colors[int(char) - 1])
+            chosen.update(fleck)
+        return chosen
+    chosen = set(order[:wanted])
+    for x, y in chosen:
+        rind = name == "flint" and any(((x + dx) % SIZE, (y + dy) % SIZE) not in chosen for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)))
+        lit = (x, (y - 1) % SIZE) not in chosen and fine(x, y) > 0.55
+        image.putpixel((x, y), colors[4] if rind or lit else grown.getpixel((x, y)))
+    return chosen
+
+
+def dots(image, name, amount, colors, among=None):
+    """Loose grains of one or two pixels, spread evenly."""
+    rng = seeded(name + " dots")
+    places = sorted(among or CELLS)
+    rng.shuffle(places)
+    for x, y in places[:amount * BLOCKS * BLOCKS // 2]:
+        image.putpixel((x, y), colors[rng.randrange(2, len(colors))])
+        image.putpixel(((x + rng.choice((-1, 1))) % SIZE, y), colors[rng.randrange(0, 3)])
+
+
+def rim(chosen):
+    """The rock right around a mineral."""
+    return {((x + dx) % SIZE, (y + dy) % SIZE) for x, y in chosen for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0))} - chosen
+
+
+def chalk():
+    """Softer and whiter than limestone, with a nodule of flint here and there."""
+    image = rock("limestone", palette("a8a59b b3b0a5 bdbaaf c6c3b8 cecbc0 d6d4ca"))
+    with_mineral(image, "flint", 20)
+    return image
+
+
+def flinty_limestone():
+    image = rock("limestone")
+    with_mineral(image, "flint", 84)
+    return image
+
+
+def chert():
+    """Beds of grey and brownish flint. Only thin seams of limestone are left between them."""
+    beds = field("chert", ((64, 8, 0.7), (32, 4, 0.7), (16, 4, 0.4), (8, 2, 0.3), (4, 1, 0.15), (2, 1, 0.12)))
+    image = painted(beds, palette("5b5a5e 656367 6e6b6c 787472 837e79 8e8881"), (10, 20, 24, 22, 15, 9))
+    seams = field("chert seams", ((32, 4, 1.0), (8, 2, 0.35), (2, 1, 0.15)))
+    middle = sorted(seams.values())[len(seams) // 2]
+    limestone = rock("limestone")
+    for pos in sorted(seams, key=lambda pos: abs(seams[pos] - middle))[:len(seams) * 24 // 100]:
+        image.putpixel(pos, limestone.getpixel(pos))
+    return image
+
+
+def rusty_sandstone():
+    image = rock("sandstone", palette("744030 834c39 915840 9e6548 aa7253 b68163"))
+    with_mineral(image, "hematite", 38)
+    return image
+
+
+def banded_ironstone():
+    """Layer upon layer: sand, red iron, and the darkest seams are magnetite."""
+    rng = seeded("ironstone")
+    wide, thin = noise(rng, 128, 8), noise(rng, 128, 2)
+    bend, patches, fine, grain = noise(rng, 32, 32), noise(rng, 16, 4), noise(rng, 4, 1), noise(rng, 2, 1)
+
+    def layer(x, y):
+        level = (y + round(5 * bend(x, y))) % SIZE
+        return 0.8 * wide(x, level) + 0.8 * thin(x, level) + 0.3 * patches(x, y) + 0.16 * fine(x, y) + 0.1 * grain(x, y)
+
+    return painted({pos: layer(*pos) for pos in CELLS}, palette("3a3839 513a37 5f433d 6d4b42 7d5548 936a50 a07358 ac7e61"), (7, 11, 14, 13, 10, 13, 18, 14))
+
+
+def quartz_veins(image, amount):
+    """White seams that run through the rock at a slant and part around it."""
+    rng = seeded("quartz veins")
+    big, small, fine = noise(rng, 32, 32), noise(rng, 8, 8), noise(rng, 2, 2)
+
+    def off(x, y):
+        # The picture has to close, so the slant is one whole turn.
+        place = (x + y) / 64 + 0.55 * big(x, y) + 0.12 * small(x, y)
+        return abs(place - round(place)) + 0.05 * fine(x, y)
+
+    chosen = sorted(CELLS, key=lambda pos: off(*pos))[:amount * BLOCKS * BLOCKS]
+    shades = painted({pos: small(*pos) + fine(*pos) + 0.3 * rng.random() for pos in CELLS}, MINERALS["quartz"], (10, 22, 32, 24, 12))
+    for pos in chosen:
+        image.putpixel(pos, shades.getpixel(pos))
+    return set(chosen)
+
+
+def pyrite_vein():
+    image = rock("granite")
+    quartz_veins(image, 54)
+    with_mineral(image, "pyrite", 96)
+    return image
+
+
+def bubbly_basalt():
+    """Full of old gas bubbles. Some are empty, some are filled with copper or white calcite."""
+    image = rock("basalt")
+    rng = seeded("bubbles")
+    with_mineral(image, "native_copper", 34)
+    for kind, count, colors in (("empty", 5, palette("26272c 2d2e33 6b6b6c")), ("calcite", 1, [MINERALS["calcite"][i] for i in (0, 1, 2)])):
+        for _ in range(count * BLOCKS * BLOCKS):
+            x, y = rng.randrange(SIZE), rng.randrange(SIZE)
+            for dx, dy, shade in ((0, 0, 0), (1, 0, 0), (0, 1, 1), (1, 1, 2)):
+                image.putpixel(((x + dx) % SIZE, (y + dy) % SIZE), colors[shade])
+    return image
+
+
+def copper_lode():
+    """Copper wherever it could get in, green where water reached it."""
+    image = rock("basalt")
+    copper = with_mineral(image, "native_copper", 106)
+    crust = rim(copper)
+    green = noise(seeded("lode crust"), 16, 16)
+    for pos in sorted(crust, key=lambda pos: green(*pos))[-20 * BLOCKS * BLOCKS:]:
+        image.putpixel(pos, MINERALS["malachite"][1 + (pos[0] * 7 + pos[1] * 3) % 4])
+    dots(image, "lode calcite", 9, palette("77756f 858279 98948a a7a398"), set(CELLS) - copper)
+    return image
+
+
+def weathered_basalt():
+    """Gone brown, and green along its cracks."""
+    image = rock("basalt", palette("423d3b 4c4743 56504b 605a53 6a635b 747066"))
+    with_mineral(image, "malachite", 54)
+    dots(image, "weathered rust", 5, palette("6b4a38 7a5540 865f47"))
+    return image
+
+
+VARIETIES = (chalk, flinty_limestone, chert, rusty_sandstone, banded_ironstone, pyrite_vein, bubbly_basalt, copper_lode, weathered_basalt)
 
 
 def save(image, name):
@@ -229,9 +352,11 @@ def main():
     save(grass("basalt", 75), "copper_stained_grass")
     save(hanging("grass", palette("6d6d6d 828282 949494 a5a5a5 b4b4b4"), 2, 4), "stained_grass_side")
     save(hanging("snow", palette("b9c6cc dbe5e8 e9f0f1 f3f7f7 fcfdfd"), 4, 6), "stained_snow_side")
-    for name, host in {"flint": "limestone", "hematite": "sandstone", "native_copper": "basalt", "malachite": "basalt", "pyrite": "granite"}.items():
-        for i, image in enumerate(minerals(name, host)):
-            save(image, f"{name}_{host}_{i + 1}")
+    for variety in VARIETIES:
+        image = variety()
+        save(image, variety.__name__)
+        # As an item, and in the bits that fly off, one block of it is enough.
+        image.crop((16, 16, 32, 32)).save(TEXTURES / f"block/{variety.__name__}.png")
 
 
 if __name__ == "__main__":

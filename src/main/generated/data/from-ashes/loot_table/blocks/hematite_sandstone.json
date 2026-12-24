@@ -12,13 +12,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "from-ashes:hematite_chunk",
-          "weight": 12
+          "name": "from-ashes:sandstone_chunk",
+          "weight": 876
         },
         {
           "type": "minecraft:item",
-          "name": "from-ashes:sandstone_chunk",
-          "weight": 88
+          "name": "from-ashes:hematite_chunk",
+          "weight": 132
         }
       ],
       "rolls": 3
@@ -34,13 +34,22 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "from-ashes:hematite_chunk",
-          "weight": 30
+          "name": "from-ashes:sandstone_chunk",
+          "weight": 506
         },
         {
           "type": "minecraft:item",
-          "name": "from-ashes:sandstone_chunk",
-          "weight": 70
+          "name": "from-ashes:hematite_chunk",
+          "weight": 440
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:magnetite",
+          "weight": 55
         }
       ],
       "rolls": 3
@@ -56,13 +65,22 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "from-ashes:hematite_chunk",
-          "weight": 50
+          "name": "from-ashes:sandstone_chunk",
+          "weight": 506
         },
         {
           "type": "minecraft:item",
-          "name": "from-ashes:sandstone_chunk",
-          "weight": 50
+          "name": "from-ashes:hematite_chunk",
+          "weight": 440
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:magnetite",
+          "weight": 55
         }
       ],
       "rolls": 3
@@ -78,13 +96,22 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "from-ashes:hematite_chunk",
-          "weight": 77
+          "name": "from-ashes:sandstone_chunk",
+          "weight": 506
         },
         {
           "type": "minecraft:item",
-          "name": "from-ashes:sandstone_chunk",
-          "weight": 23
+          "name": "from-ashes:hematite_chunk",
+          "weight": 440
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:magnetite",
+          "weight": 55
         }
       ],
       "rolls": 3

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "from-ashes:block/ground/bubbly_basalt",
+    "particle": "from-ashes:block/bubbly_basalt"
+  }
+}

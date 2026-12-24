@@ -1,9 +1,18 @@
 {
   "values": [
     "from-ashes:limestone",
+    "from-ashes:chalk",
+    "from-ashes:flinty_limestone",
+    "from-ashes:chert",
     "from-ashes:sandstone",
+    "from-ashes:rusty_sandstone",
+    "from-ashes:banded_ironstone",
     "from-ashes:granite",
+    "from-ashes:pyrite_vein",
     "from-ashes:basalt",
+    "from-ashes:bubbly_basalt",
+    "from-ashes:copper_lode",
+    "from-ashes:weathered_basalt",
     "from-ashes:flint_limestone",
     "from-ashes:hematite_sandstone",
     "from-ashes:native_copper_basalt",

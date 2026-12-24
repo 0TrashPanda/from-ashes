@@ -144,7 +144,7 @@ public class RecipeTests {
 			ItemStack block = craft(helper, List.of(chunk, chunk, chunk, hammer));
 			helper.assertTrue(block.is(GeologyBlocks.rock(rock).asItem()) && block.getCount() == 1, "no " + rock + " but " + block);
 			helper.assertTrue(!craft(helper, List.of(chunk, chunk, hammer)).is(block.getItem()), "two chunks are enough");
-			for (Mineral mineral : Mineral.values()) {
+			for (Mineral mineral : Mineral.WITH_BODIES) {
 				helper.assertTrue(craft(helper, List.of(chunk, chunk, new ItemStack(GeologyBlocks.chunk(mineral)), hammer)).isEmpty(), mineral + " is lost in the rock");
 			}
 

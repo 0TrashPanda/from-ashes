@@ -9,8 +9,8 @@ import java.util.List;
 /** Sandstone cliffs from the ground, and sandstone next to everything it should not be mistaken for. */
 public class SandstoneScreenshots implements FabricClientGameTest {
 	/** Walls of three by three blocks. */
-	private static final List<String> WALLS = List.of("limestone", "sandstone", "hematite_sandstone[amount=1]", "hematite_sandstone[amount=2]",
-		"hematite_sandstone[amount=3]", "hematite_sandstone[amount=4]", "sandstone_soil", "iron_stained_soil", "limestone_soil");
+	private static final List<String> WALLS = List.of("limestone", "sandstone", "rusty_sandstone", "banded_ironstone",
+		"chalk", "chert", "sandstone_soil", "iron_stained_soil", "limestone_soil");
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {

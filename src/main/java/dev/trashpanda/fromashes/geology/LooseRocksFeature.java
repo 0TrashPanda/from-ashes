@@ -39,6 +39,7 @@ public record LooseRocksFeature(int minCount, int maxCount, int spread, int minS
 	private static final float FLINT_CHANCE = 0.12F;
 	private static final float OBSIDIAN_CHANCE = 0.03F;
 	private static final float ORE_CHANCE = 0.35F;
+	private static final float QUARTZ_CHANCE = 0.05F;
 
 	@Override
 	public MapCodec<LooseRocksFeature> codec() {
@@ -89,6 +90,10 @@ public record LooseRocksFeature(int minCount, int maxCount, int spread, int minS
 		} else if (rock == Rock.GRANITE) {
 			if (random.nextFloat() < ORE_CHANCE * column.field(Mineral.PYRITE)) {
 				return GeologyBlocks.loose(Mineral.PYRITE);
+			}
+
+			if (random.nextFloat() < QUARTZ_CHANCE) {
+				return GeologyBlocks.loose(Mineral.QUARTZ);
 			}
 		} else if (random.nextFloat() < ORE_CHANCE * column.field(Mineral.HEMATITE)) {
 			return GeologyBlocks.loose(Mineral.HEMATITE);

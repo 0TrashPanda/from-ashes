@@ -4,7 +4,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * What the ground consists of at any position. Everything follows from the world seed, so terrain generation and
- * loose rocks on the surface always agree. It only decides which block goes where. What a block gives is its {@link Composition}.
+ * loose rocks on the surface always agree. It only decides which block goes where. What a block consists of stands in {@link RockVariety}.
  *
  * <p>There are no ore blocks. A mineral fills a large body of rock, often more than a hundred blocks across, and gets gradually
  * richer towards the middle. You find the edge, follow it inwards and open a quarry. Bodies follow the rock and the processes that
@@ -60,6 +60,18 @@ public final class Geology {
 
 	public Column column(final int x, final int z) {
 		return new Column(x, z);
+	}
+
+	/** Which rock a body of a mineral has where it is this rich. The limits are chosen so that a body as a whole holds about as much as its concentration says. */
+	static RockVariety variety(final Mineral mineral, final float concentration) {
+		return switch (mineral) {
+			case FLINT -> concentration < 0.2F ? RockVariety.CHALK : concentration < 0.52F ? RockVariety.FLINTY_LIMESTONE : RockVariety.CHERT;
+			case HEMATITE -> concentration < 0.2F ? RockVariety.RUSTY_SANDSTONE : RockVariety.BANDED_IRONSTONE;
+			case NATIVE_COPPER -> concentration < 0.2F ? RockVariety.BUBBLY_BASALT : RockVariety.COPPER_LODE;
+			case MALACHITE -> concentration < 0.35F ? RockVariety.WEATHERED_BASALT : RockVariety.COPPER_LODE;
+			case PYRITE -> concentration < 0.12F ? RockVariety.GRANITE : RockVariety.PYRITE_VEIN;
+			case QUARTZ, CALCITE, MICA, MAGNETITE -> throw new IllegalArgumentException(mineral + " has no bodies");
+		};
 	}
 
 	long seed() {
@@ -130,13 +142,25 @@ public final class Geology {
 
 		/** The mineral you can see in the rock at this height, if there is enough of one. */
 		public @Nullable Mineral visibleMineral(final Rock rock, final int y) {
-			Mineral mineral = switch (rock) {
+			Mineral mineral = this.mainMineral(rock, y);
+			return this.inHost(mineral, y) >= VISIBLE ? mineral : null;
+		}
+
+		/** The block that belongs at this height. */
+		public RockVariety variety(final int y) {
+			Rock rock = this.rock(y);
+			Mineral mineral = this.mainMineral(rock, y);
+			float concentration = this.inHost(mineral, y);
+			return concentration < VISIBLE ? RockVariety.plain(rock) : Geology.variety(mineral, concentration);
+		}
+
+		private Mineral mainMineral(final Rock rock, final int y) {
+			return switch (rock) {
 				case LIMESTONE -> Mineral.FLINT;
 				case SANDSTONE -> Mineral.HEMATITE;
 				case BASALT -> this.oxidised(y) ? Mineral.MALACHITE : Mineral.NATIVE_COPPER;
 				case GRANITE -> Mineral.PYRITE;
 			};
-			return this.inHost(mineral, y) >= VISIBLE ? mineral : null;
 		}
 
 		/** The mineral that discolours the soil on top of this rock: a sign of a deposit, not proof of a rich one. Pyrite rusts too, so
@@ -160,6 +184,7 @@ public final class Geology {
 				case NATIVE_COPPER, MALACHITE -> this.copper;
 				case FLINT -> this.flint;
 				case PYRITE -> this.pyrite;
+				case QUARTZ, CALCITE, MICA, MAGNETITE -> 0.0F;
 			};
 		}
 
@@ -170,6 +195,7 @@ public final class Geology {
 				case HEMATITE -> this.iron;
 				case MALACHITE -> this.copper(y, this.oxidised(y));
 				case NATIVE_COPPER -> this.copper(y, !this.oxidised(y));
+				case QUARTZ, CALCITE, MICA, MAGNETITE -> 0.0F;
 			};
 			if (body == 0.0F) {
 				return 0.0F;

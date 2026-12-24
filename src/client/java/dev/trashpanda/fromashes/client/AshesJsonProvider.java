@@ -5,12 +5,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.trashpanda.fromashes.core.Ashes;
-import dev.trashpanda.fromashes.geology.Composition;
-import dev.trashpanda.fromashes.geology.Extraction;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
-import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.MineralRockBlock;
 import dev.trashpanda.fromashes.geology.Rock;
+import dev.trashpanda.fromashes.geology.RockVariety;
+import dev.trashpanda.fromashes.refining.Extraction;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -48,34 +47,32 @@ public class AshesJsonProvider implements DataProvider {
 	public CompletableFuture<?> run(final CachedOutput cache) {
 		this.files.clear();
 		List<String> ground = new ArrayList<>();
-		for (Rock rock : Rock.values()) {
-			ground.add(name(GeologyBlocks.rock(rock)));
+		for (RockVariety variety : RockVariety.values()) {
+			ground.add(name(GeologyBlocks.rock(variety)));
 		}
 
-		for (Mineral mineral : Mineral.values()) {
-			ground.add(name(GeologyBlocks.rock(mineral)));
-		}
+		GeologyBlocks.oldRocks().forEach(old -> ground.add(name(old)));
 
 		List<String> soils = new ArrayList<>(List.of(name(GeologyBlocks.IRON_STAINED_SOIL), name(GeologyBlocks.COPPER_STAINED_SOIL)));
 		for (Rock rock : Rock.values()) {
 			soils.add(name(GeologyBlocks.soil(rock)));
 		}
 
-		for (Rock rock : Rock.values()) {
-			String block = name(GeologyBlocks.rock(rock));
+		for (RockVariety variety : RockVariety.values()) {
+			String block = name(GeologyBlocks.rock(variety));
 			this.item(block, block);
 			this.asset("blockstates/" + block, "{'variants':{'':%s}}", this.ground(block));
-			this.json("data/from-ashes/loot_table/blocks/" + block, "{'type':'minecraft:block','pools':[%s]}", pieces(Extraction.DIGGING, Composition.of(rock), ""));
+			this.json("data/from-ashes/loot_table/blocks/" + block, "{'type':'minecraft:block','pools':[%s]}", pieces(Extraction.DIGGING, variety, ""));
 		}
 
-		for (Mineral mineral : Mineral.values()) {
-			String block = name(GeologyBlocks.rock(mineral));
-			this.item(block, block + "_3");
+		// Each amount of an old rock looks and breaks like the rock that lies there in a new world.
+		for (MineralRockBlock old : GeologyBlocks.oldRocks()) {
+			String block = name(old);
 			this.asset("blockstates/" + block, "{'variants':{%s}}", MineralRockBlock.AMOUNT.getPossibleValues().stream()
-				.map(amount -> "'amount=" + amount + "':" + this.ground(block + "_" + amount))
+				.map(amount -> "'amount=" + amount + "':" + this.ground(name(GeologyBlocks.rock(old.variety(amount)))))
 				.collect(Collectors.joining(",")));
 			this.json("data/from-ashes/loot_table/blocks/" + block, "{'type':'minecraft:block','pools':[%s]}", MineralRockBlock.AMOUNT.getPossibleValues().stream()
-				.map(amount -> pieces(Extraction.DIGGING, Composition.of(mineral, amount), ",'condition':{'type':'minecraft:match_block','blocks':'from-ashes:" + block
+				.map(amount -> pieces(Extraction.DIGGING, old.variety(amount), ",'condition':{'type':'minecraft:match_block','blocks':'from-ashes:" + block
 					+ "','state':{'amount':'" + amount + "'}}"))
 				.collect(Collectors.joining(",")));
 		}
@@ -146,9 +143,10 @@ public class AshesJsonProvider implements DataProvider {
 	}
 
 	/** What a block gives when it is mined in a certain way. */
-	private static String pieces(final Extraction extraction, final Composition composition, final String condition) {
-		return "{'rolls':" + extraction.pieces() + condition + ",'entries':[" + extraction.chunks(composition).entrySet().stream()
-			.map(part -> "{'type':'minecraft:item','name':'" + BuiltInRegistries.ITEM.getKey(part.getKey()) + "','weight':" + part.getValue() + "}")
+	private static String pieces(final Extraction extraction, final RockVariety variety, final String condition) {
+		return "{'rolls':" + extraction.pieces() + condition + ",'entries':[" + extraction.of(variety).stream()
+			.map(piece -> "{'type':'minecraft:item','name':'" + BuiltInRegistries.ITEM.getKey(piece.item()) + "','weight':" + Math.round(10.0F * piece.chance())
+				+ (piece.count() == 1 ? "" : ",'modifier':{'type':'minecraft:set_count','count':" + piece.count() + "}") + "}")
 			.collect(Collectors.joining(",")) + "]}";
 	}
 

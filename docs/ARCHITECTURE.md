@@ -60,7 +60,8 @@ Splitting is worth it once a second mod really exists. Until then one project is
 ## Rules that keep it simple
 
 - **The ground is calculated, not stored.** `Geology` works out the rock and the concentrations at any position from the world seed. Generation and loose rocks ask it, so they always agree. It does not touch Minecraft, so it can be tested in seconds.
-- **A block is its composition.** `Geology` only chooses which block goes where. What a block consists of stands in one table, `Composition`. `Extraction` takes that and the way of mining, and says what comes out. Datagen writes the loot tables from it. Nothing about a block may depend on its position.
+- **A block is its composition.** `Geology` only chooses which block goes where. What a block consists of stands in one table, `RockVariety`. `Extraction` takes that and the way of mining, and says what comes out. Datagen writes the loot tables from it. Nothing about a block may depend on its position.
+- **A chunk of rock carries its traces.** It holds what the plain rock holds, so three chunks and the plain block are the same thing, and going from one to the other gains nothing. `Extraction` gives a richer rock as such chunks plus what is left over.
 - **Rock shapes the land, never the other way round.** `Landforms` only reads the region and the beds from `Geology`. `LandformFunction` adds its result to vanilla's `offset` (the height of the land), and `depth` and `preliminary_surface_level` use that sum, so ground, soil and water move together. Amplified worlds are left alone.
 - **Properties, not special cases.** A tool looks at its material's numbers. Nothing in the code says "if obsidian".
 - **Data before code.** Materials, recipes and tags are JSON, so a modpack can change them.
@@ -70,14 +71,16 @@ Splitting is worth it once a second mod really exists. Until then one project is
 
 **A material** (such as copper for tools): add `data/from-ashes/from-ashes/material/<name>.json` and a name in the language file.
 
+**A variety of a rock:** a line in `RockVariety` with its shares, a hardness in `GeologyBlocks`, a name, and the limits in `Geology.variety` between which it belongs. Draw it in `art/ground_textures.py`, on top of the picture of its rock so that the two fit, and run datagen. `GeologyTest` prints how much of everything there is in a world.
+
 **A rock:**
-1. Add it to `Rock`, and to `Geology.Column.rock` so it has a place in the world. Decide in `Landforms` how it shapes the land; without that, the land stays as it was.
+1. Add it to `Rock` and `RockVariety`, and to `Geology.Column.rock` so it has a place in the world. Decide in `Landforms` how it shapes the land; without that, the land stays as it was.
 2. Give it a hardness in `GeologyBlocks`.
 3. Add its material and names.
 4. Add palettes to `art/generate_textures.py` and a look to `art/ground_textures.py`, and run both.
 5. Run `./gradlew runDatagen`, which writes the models, drops and tags.
 
-**A mineral:** the same, with `Mineral` and its host rock. In `Geology`, give it a field that decides where its bodies are. The textures need a pattern of flecks, and the script grows it into four amounts. Its shares per amount, and those of any other mineral in the same rock, go into `Composition`.
+**A mineral:** the same, with `Mineral` and its host rock. In `Geology`, give it a field that decides where its bodies are. The textures need a pattern of flecks, which the script grows to any amount. A mineral that only comes along with others has no host and no field, only shares in `RockVariety`, and a clean item in `Refining`.
 
 **A recipe:** put it in `data/from-ashes/recipe`. Datagen adds it to the recipe book, where it appears once you hold one of its ingredients.
 
