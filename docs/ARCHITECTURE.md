@@ -15,7 +15,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `tools` | Tools made of a head, a handle and a binding | core, material |
 | `knapping` | Striking shards off rocks | core, material, geology, tools |
 | `whetstone` | Grinding things into shape, and metal tools sharp again | core, material, tools |
-| `harvest` | What hands can break, fibre and cord | core |
+| `harvest` | What hands can break, fibre and cord, honey in a bowl | core |
 | `climate` | Seasons and temperature | core |
 | `warmth` | Body temperature: weather, walls, fires, water and clothes | core, climate |
 | `fire` | Campfires with fuel, fire tools and torches that burn down | core |
@@ -43,7 +43,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `growing` | When plants grow, freeze, spread and shed their leaves | core, climate |
 | `vanilla` | Vanilla things that are removed or changed | core |
 | `debug` | `/fromashes here` and `/fromashes survey` | core, geology, climate, warmth, thirst |
-| `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, ruins, whetstone, wounds |
+| `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, ruins, whetstone, wounds |
 
 `ModuleBoundariesTest` fails when a module uses one it should not. Change the table and the test together, and on purpose.
 

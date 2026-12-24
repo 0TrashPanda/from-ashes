@@ -30,6 +30,7 @@ public class LampScreenshots implements FabricClientGameTest {
 			server.runCommand("item replace entity @a hotbar.1 with from-ashes:fat_lamp[from-ashes:lamp_fuel=48000]");
 			server.runCommand("item replace entity @a hotbar.2 with from-ashes:fat 8");
 			server.runCommand("item replace entity @a hotbar.3 with honeycomb 8");
+			server.runCommand("item replace entity @a hotbar.4 with from-ashes:honey_bowl");
 			context.waitTicks(30);
 			world.getConnection().waitForChunksRender();
 			shot(context, "lamps");

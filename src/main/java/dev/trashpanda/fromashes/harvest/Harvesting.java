@@ -11,10 +11,12 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
+import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,6 +35,10 @@ public final class Harvesting implements AshesModule {
 
 	/** Good for tea and as tinder. */
 	public static final Item CONIFER_NEEDLES = Ashes.item("conifer_needles", Item::new, new Item.Properties().compostable(ContextIntProviders.COMPOSTABLE_LOW));
+
+	/** Honey from a full hive, without glass. Otherwise the same as vanilla's bottle. */
+	public static final Item HONEY_BOWL = Ashes.item("honey_bowl", Item::new, new Item.Properties().stacksTo(1)
+		.food(Foods.HONEY_BOTTLE, Consumables.HONEY_BOTTLE).usingConvertsTo(Items.BOWL));
 
 	private static final List<TagKey<Block>> NEEDS_TOOL = List.of(
 		BlockTags.MINEABLE_WITH_AXE, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_SHOVEL, BlockTags.MINEABLE_WITH_HOE

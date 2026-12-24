@@ -318,7 +318,7 @@ The mod's name does not have to be part of the lore. It means starting with noth
   - Healing takes minutes instead of seconds: one half heart a minute, faster with varied food and rest, and most of all in a night's sleep. Not at all when you are starving, thirsty, freezing or bleeding.
 - **Illness:** four of them, each with a message that tells the cause.
   - *Upset stomach* from pond water, raw meat or rotten food: costs food and water for half a day. Clean water and rest shorten it.
-  - *Infection* from cuts that were never bandaged and deep wounds left open: stops healing, then fever, and it kills after about two days. Each poultice or bottle of honey takes one step off.
+  - *Infection* from cuts that were never bandaged and deep wounds left open: stops healing, then fever, and it kills after about two days. Each poultice or bowl of honey takes one step off.
   - *Chill* from shivering for three minutes, or half that when wet: slow work and no healing for a day, less by a fire.
   - *Scurvy* after a whole season without fruit or vegetables: less health. One helping prevents it for five days. Needle tea (conifer needles in boiled water) works too, and warms you.
 - **Animals:** two to three times as tough as in vanilla.
@@ -373,6 +373,7 @@ The mod's name does not have to be part of the lore. It means starting with noth
 - **Torches:** stick and fibre, lit at a flame. One lasts 14 minutes, in the ground or in your hand, and goes out in water.
 - **Fat lamp:** a clay bowl with a plant fibre wick, for the home. It gives less light than a torch (11 against 14), but stays, and only wants fat. A lump of fat or a honeycomb burns for a day and a night, and three fit. It burns by the clock, so also while you sleep or are away: sneak and use it with an empty hand to put it out. It keeps its fat when you move it, and goes out in the rain.
 - **Honeycomb:** cut from a full hive with a knife or a shard. The bees get angry unless a campfire smokes below it. Wax burns in a lamp and makes a waterskin tight, just like fat.
+- **Honey:** taken from a full hive with an empty bowl, by the same smoke rule. It cleans wounds, never goes off, and leaves the bowl. Glass bottles still work, once there is glass.
 - **Vanilla:** no candles, no monsters, buckets do not move water, no wooden or stone vanilla tools, no ender chests, no ores.
 
 How the code is organised is in [ARCHITECTURE.md](ARCHITECTURE.md), and the research behind it in [RESEARCH.md](RESEARCH.md).

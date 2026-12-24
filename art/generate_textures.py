@@ -944,6 +944,7 @@ IN_BOWL = {
     "still": palette("4a5f42 5a7150 708664 93a585"),
     "salt": palette("2f6a72 3f7f86 5b9a9d 9cc9c4"),
     "tea": palette("6f6a24 8b8432 a8a047 c9c271"),
+    "honey": palette("b8650f d98a1c efab35 fbd56e"),
     "snow": palette("a9bccb c8d6e0 e3ecf1 fbfdfe"),
     "stew_meat": palette("6b3f22 8a5630 a97244 cda071"),
     "stew_vegetable": palette("8a7a35 a89745 c3b45e ddd189"),
@@ -2384,6 +2385,7 @@ def main():
         save(mark(kind, False), f"block/tracks_{kind}")
         save(mark(kind, True), f"block/tracks_{kind}_faded")
     save(needle_tea(), "item/needle_tea")
+    save(water_bowl("honey"), "item/honey_bowl")
     save(from_letters(POULTICE_COLORS, POULTICE), "item/poultice")
     save(from_letters(dict(zip("abcde", WOOD)) | dict(zip("klmnop", PLANT)), SPLINT), "item/splint")
     for state in ("", "_lit", "_burnt"):
@@ -2394,7 +2396,7 @@ def main():
     save(lamp_wick(True), "block/lamp_wick_lit")
     save(layered("lamp fat", FAT, (12, 30, 38, 20), ((4, 4, 0.6), (2, 2, 0.4))), "block/lamp_fat")
     save(rotten_food(), "item/rotten_food")
-    for kind in (kind for kind in IN_BOWL if kind != "tea"):
+    for kind in (kind for kind in IN_BOWL if kind not in ("tea", "honey")):
         save(water_bowl(kind), f"item/water_bowl_{kind}")
     for name, text in FIRE_TOOLS.items():
         save(fire_tool(text), f"item/{name}")

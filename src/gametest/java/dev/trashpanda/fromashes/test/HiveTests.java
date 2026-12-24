@@ -1,5 +1,8 @@
 package dev.trashpanda.fromashes.test;
 
+import dev.trashpanda.fromashes.core.Conditions;
+import dev.trashpanda.fromashes.disease.Diseases;
+import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.material.Materials;
 import dev.trashpanda.fromashes.tools.ToolItems;
 import dev.trashpanda.fromashes.tools.ToolParts;
@@ -41,6 +44,42 @@ public class HiveTests {
 		helper.assertItemEntityCountIs(Items.HONEYCOMB, HIVE, 3.0, 3);
 		helper.assertTrue(player.getMainHandItem().getCount() >= 3, "more than one shard is gone");
 		helper.assertTrue(bee(helper) == null, "the bees came out");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void honeyGoesIntoABowl(final GameTestHelper helper) {
+		ServerPlayer player = start(helper, false);
+		use(helper, player, new ItemStack(Items.BOWL, 2));
+		helper.assertTrue(player.getMainHandItem().is(Items.BOWL) && player.getMainHandItem().getCount() == 1, "the bowl was not used");
+		helper.assertTrue(player.getInventory().countItem(Harvesting.HONEY_BOWL) == 1, "no honey");
+		helper.assertBlockProperty(HIVE, BeehiveBlock.HONEY_LEVEL, 0);
+		helper.assertTrue(bee(helper) != null && bee(helper).getTarget() == player, "the bees do not mind");
+		use(helper, player, player.getMainHandItem());
+		helper.assertTrue(player.getInventory().countItem(Harvesting.HONEY_BOWL) == 1, "honey from an empty hive");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void honeyWithSmokeAndInABottle(final GameTestHelper helper) {
+		ServerPlayer player = start(helper, true);
+		// The last one of the stack goes another way than the rest.
+		use(helper, player, new ItemStack(Items.BOWL));
+		helper.assertTrue(player.getMainHandItem().is(Harvesting.HONEY_BOWL), "holds " + player.getMainHandItem());
+		helper.assertTrue(bee(helper) == null, "the bees came out");
+		helper.setBlock(HIVE, helper.getBlockState(HIVE).setValue(BeehiveBlock.HONEY_LEVEL, BeehiveBlock.MAX_HONEY_LEVELS));
+		use(helper, player, new ItemStack(Items.GLASS_BOTTLE));
+		helper.assertTrue(player.getMainHandItem().is(Items.HONEY_BOTTLE), "holds " + player.getMainHandItem());
+		helper.succeed();
+	}
+
+	@GameTest
+	public void honeyCleansAWoundAndLeavesTheBowl(final GameTestHelper helper) {
+		ServerPlayer player = start(helper, true);
+		Conditions.replace(player, Diseases.INFECTION, 10_000, 1);
+		ItemStack left = new ItemStack(Harvesting.HONEY_BOWL).finishUsingItem(helper.getLevel(), player);
+		helper.assertTrue(left.is(Items.BOWL), "left " + left);
+		helper.assertTrue(player.getEffect(Diseases.INFECTION).getAmplifier() == 0, "the infection is no better");
 		helper.succeed();
 	}
 
