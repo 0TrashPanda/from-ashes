@@ -5,6 +5,9 @@
 	"name": "From Ashes tests",
 	"environment": "*",
 	"entrypoints": {
+		"main": [
+			"dev.trashpanda.fromashes.test.TestWorld"
+		],
 		"fabric-gametest": [
 			"dev.trashpanda.fromashes.test.StoneAgeTests",
 			"dev.trashpanda.fromashes.test.RecipeTests",

@@ -101,3 +101,5 @@ Splitting is worth it once a second mod really exists. Until then one project is
 To run one set of screenshots, set the environment variable `ASHES_SCREENSHOTS` to its class name, such as `HudScreenshots`. `LandformScreenshots` also measures what the shape of the land costs in world generation, when `ASHES_TIMING` is set to a number of extra rounds.
 
 None of them touch the worlds in `run/saves`.
+
+All game tests share one world, at a random place and in rounds that come in a random order. `TestWorld` keeps that out of the results: the climate is that of the middle, rain stops at once between rounds, the clock stands still, and nothing ticks by chance. A test that needs growing or melting calls `randomTick` itself, and one that needs time to pass moves the clock with `TestWorld.at`.

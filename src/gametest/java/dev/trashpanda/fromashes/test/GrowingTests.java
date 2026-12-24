@@ -35,11 +35,6 @@ public class GrowingTests {
 	private static final String WINTER = "from-ashes-test:midwinter";
 	private static final BlockPos PLACE = new BlockPos(3, 1, 3);
 
-	/** Tests run anywhere in the world, from the coldest to the hottest place. This puts them all in the middle. */
-	public GrowingTests() {
-		AshesConfig.get().blocksFromHotToCold = Integer.MAX_VALUE;
-	}
-
 	private static void plant(final GameTestHelper helper, final BlockPos pos, final BlockState crop) {
 		helper.setBlock(pos.below(), Blocks.FARMLAND.defaultBlockState().setValue(FarmlandBlock.MOISTURE, 7));
 		helper.setBlock(pos, crop);
@@ -169,7 +164,7 @@ public class GrowingTests {
 			}
 
 			BlockPos.betweenClosedStream(1, 1, 1, 5, 1, 5).map(pos -> level.getChunkAt(helper.absolutePos(pos))).distinct()
-				.forEach(chunk -> SeasonEvents.RETURN.invoker().catchUp(level, chunk, now - 2 * 24_000L));
+				.forEach(chunk -> TestWorld.catchUp(level, chunk, now - 2 * 24_000L));
 			for (int x = 1; x <= 5; x += 2) {
 				ages[0] += age(helper, new BlockPos(x, 1, 1));
 				ages[1] += age(helper, new BlockPos(x, 1, 5));
@@ -258,7 +253,7 @@ public class GrowingTests {
 		plant(helper, PLACE, Blocks.WHEAT.defaultBlockState());
 		ServerLevel level = helper.getLevel();
 		long now = level.getOverworldClockTime();
-		SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(PLACE)), now - 10 * 24_000L);
+		TestWorld.catchUp(level, level.getChunkAt(helper.absolutePos(PLACE)), now - 10 * 24_000L);
 		helper.assertTrue(age(helper, PLACE) >= 3, "age " + age(helper, PLACE));
 		helper.succeed();
 	}
@@ -321,9 +316,9 @@ public class GrowingTests {
 		letGrow(helper, PLACE.south(2), 50);
 		helper.assertBlockPresent(Blocks.SNOW, PLACE.south(2));
 		ServerLevel level = helper.getLevel();
-		SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(PLACE)), level.getOverworldClockTime() - 48_000L);
+		TestWorld.catchUp(level, level.getChunkAt(helper.absolutePos(PLACE)), level.getOverworldClockTime() - 48_000L);
 		helper.assertBlockPresent(Blocks.SNOW, PLACE);
-		SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(PLACE.east(2))), level.getOverworldClockTime() - 48_000L);
+		TestWorld.catchUp(level, level.getChunkAt(helper.absolutePos(PLACE.east(2))), level.getOverworldClockTime() - 48_000L);
 		helper.assertBlockPresent(Blocks.ICE, PLACE.east(2).below());
 		helper.succeed();
 	}
@@ -341,7 +336,7 @@ public class GrowingTests {
 		helper.setBlock(spruce.above(2), Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
 		ServerLevel level = helper.getLevel();
 		for (BlockPos pos : new BlockPos[]{PLACE, spruce}) {
-			SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(pos)), level.getOverworldClockTime() - 48_000L);
+			TestWorld.catchUp(level, level.getChunkAt(helper.absolutePos(pos)), level.getOverworldClockTime() - 48_000L);
 		}
 
 		helper.assertBlockPresent(Blocks.AIR, PLACE.above(3));

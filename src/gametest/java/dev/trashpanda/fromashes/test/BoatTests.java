@@ -181,8 +181,6 @@ public class BoatTests {
 			helper.assertTrue(tag.getIntOr("burnt", 0) >= 1_000, "it has to start over");
 			light(helper, player, STERN);
 			stage(helper, UnfinishedBoatBlock.Stage.HOLLOW, false);
-			// The sky clears slowly, and the next tests want light.
-			helper.getLevel().setRainLevel(0.0F);
 		});
 	}
 

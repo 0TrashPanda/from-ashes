@@ -18,7 +18,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.attribute.EnvironmentAttributes;
-import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BedBlock;
@@ -29,31 +28,14 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.function.Supplier;
-
 public class ShadowTests {
 	private static final String SUMMER_NOON = "from-ashes-test:midsummer";
 	private static final int MIDSUMMER = 18 * SeasonTime.TICKS_PER_DAY;
 	private static final int MIDWINTER = 42 * SeasonTime.TICKS_PER_DAY;
 	private static final BlockPos POST = new BlockPos(4, 1, 6);
 
-	/** The tests of one environment share a clock, so this looks at one moment and puts it back within the tick. */
-	private static <T> T at(final ServerLevel level, final long time, final Supplier<T> look) {
-		var clocks = level.getServer().clockManager();
-		var clock = level.registryAccess().getOrThrow(WorldClocks.OVERWORLD);
-		long before = clocks.getInstance(clock).totalTicks();
-		clocks.setTotalTicks(clock, time);
-		level.environmentAttributes().invalidateTickCache();
-		try {
-			return look.get();
-		} finally {
-			clocks.setTotalTicks(clock, before);
-			level.environmentAttributes().invalidateTickCache();
-		}
-	}
-
 	private static float light(final ServerLevel level, final long time) {
-		return at(level, time, () -> level.environmentAttributes().getDimensionValue(EnvironmentAttributes.SKY_LIGHT_LEVEL));
+		return TestWorld.at(level, time, () -> level.environmentAttributes().getDimensionValue(EnvironmentAttributes.SKY_LIGHT_LEVEL));
 	}
 
 	private static void ground(final GameTestHelper helper) {
@@ -137,18 +119,18 @@ public class ShadowTests {
 		BlockPos post = helper.absolutePos(POST);
 		// Light needs a moment to reach new blocks.
 		helper.runAfterDelay(5, () -> {
-			Vec3 summer = at(level, MIDSUMMER + 6_000, () -> Shadows.shadow(level, post));
-			Vec3 winter = at(level, MIDWINTER + 6_000, () -> Shadows.shadow(level, post));
-			Vec3 morning = at(level, MIDWINTER + 4_000, () -> Shadows.shadow(level, post));
+			Vec3 summer = TestWorld.at(level, MIDSUMMER + 6_000, () -> Shadows.shadow(level, post));
+			Vec3 winter = TestWorld.at(level, MIDWINTER + 6_000, () -> Shadows.shadow(level, post));
+			Vec3 morning = TestWorld.at(level, MIDWINTER + 4_000, () -> Shadows.shadow(level, post));
 			helper.assertTrue(summer != null && winter != null && morning != null, "no shadow by day");
 			helper.assertTrue(Math.abs(summer.x) < 0.05 && Math.abs(summer.z + 0.546) < 0.02, "summer " + summer);
 			helper.assertTrue(Math.abs(winter.x) < 0.05 && Math.abs(winter.z + 2.598) < 0.02, "winter " + winter);
 			helper.assertTrue(morning.x < -0.5 && Math.abs(morning.z - winter.z) < 0.02, "morning " + morning);
-			helper.assertTrue(at(level, MIDWINTER + 18_000, () -> Shadows.shadow(level, post)) == null, "a shadow at night");
+			helper.assertTrue(TestWorld.at(level, MIDWINTER + 18_000, () -> Shadows.shadow(level, post)) == null, "a shadow at night");
 			helper.setBlock(POST.above(4), Blocks.STONE);
 		});
 		helper.runAfterDelay(15, () -> {
-			helper.assertTrue(at(level, MIDSUMMER + 6_000, () -> Shadows.shadow(level, post)) == null, "a shadow under a roof");
+			helper.assertTrue(TestWorld.at(level, MIDSUMMER + 6_000, () -> Shadows.shadow(level, post)) == null, "a shadow under a roof");
 			helper.succeed();
 		});
 	}
@@ -191,13 +173,13 @@ public class ShadowTests {
 	public void aNewWorldStartsInTheLight(final GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		helper.assertTrue(light(level, 0) < 13.0F, "no need to move the start");
-		long start = at(level, 0, () -> {
+		long start = TestWorld.at(level, 0, () -> {
 			Sun.startInTheLight(level.getServer());
 			return level.getOverworldClockTime();
 		});
 		helper.assertTrue(start > 0 && start < 2_000, "starts at " + start);
 		helper.assertTrue(light(level, start) > 13.0F, "still dark");
-		long later = at(level, 500, () -> {
+		long later = TestWorld.at(level, 500, () -> {
 			Sun.startInTheLight(level.getServer());
 			return level.getOverworldClockTime();
 		});
