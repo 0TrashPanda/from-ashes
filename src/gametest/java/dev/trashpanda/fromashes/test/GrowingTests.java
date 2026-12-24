@@ -4,8 +4,10 @@ import dev.trashpanda.fromashes.climate.SeasonEvents;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.flax.Flax;
 import dev.trashpanda.fromashes.growing.Growing;
+import dev.trashpanda.fromashes.growing.Soil;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,7 +17,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
@@ -70,6 +77,134 @@ public class GrowingTests {
 		helper.useBlock(PLACE, player);
 		helper.assertTrue(age(helper, PLACE) == 0 && player.getMainHandItem().getCount() == 3, "bone meal works in winter");
 		helper.succeed();
+	}
+
+	private static void feed(final GameTestHelper helper, final ServerPlayer player, final BlockPos pos, final ItemStack food) {
+		player.setItemInHand(InteractionHand.MAIN_HAND, food);
+		helper.useBlock(pos, player);
+	}
+
+	@GameTest(environment = SUMMER)
+	public void boneMealMakesAFieldRichForASeason(final GameTestHelper helper) {
+		plant(helper, PLACE, Blocks.WHEAT.defaultBlockState());
+		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(1, 1, 1));
+		ItemStack meal = new ItemStack(Items.BONE_MEAL, 3);
+		feed(helper, player, PLACE, meal);
+		ServerLevel level = helper.getLevel();
+		BlockPos soil = helper.absolutePos(PLACE.below());
+		long now = level.getOverworldClockTime();
+		long season = AshesConfig.get().daysPerSeason * 24_000L;
+		helper.assertTrue(age(helper, PLACE) == 0, "it jumped ahead");
+		helper.assertTrue(meal.getCount() == 2 && Soil.isRich(level, soil, now), "the soil was not fed");
+		helper.assertTrue(Soil.isRich(level, soil, now + season - 1) && !Soil.isRich(level, soil, now + season), "not for a season");
+		feed(helper, player, PLACE.below(), meal);
+		helper.assertTrue(meal.getCount() == 2, "it takes a second helping");
+		player.gameMode.destroyBlock(soil);
+		helper.setBlock(PLACE.below(), Blocks.FARMLAND);
+		helper.assertTrue(!Soil.isRich(level, soil, now), "still rich after it was dug up");
+		helper.succeed();
+	}
+
+	@GameTest(environment = SUMMER)
+	public void compostFeedsBareFieldsToo(final GameTestHelper helper) {
+		helper.setBlock(PLACE.below(), Blocks.FARMLAND);
+		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(1, 1, 1));
+		feed(helper, player, PLACE.below(), new ItemStack(Growing.COMPOST));
+		ServerLevel level = helper.getLevel();
+		helper.assertTrue(player.getMainHandItem().isEmpty() && Soil.isRich(level, helper.absolutePos(PLACE.below()), level.getOverworldClockTime()), "the soil was not fed");
+		helper.succeed();
+	}
+
+	@GameTest(environment = SUMMER)
+	public void boneMealDoesNothingInTheWild(final GameTestHelper helper) {
+		helper.setBlock(PLACE.below(), Blocks.GRASS_BLOCK);
+		helper.setBlock(PLACE.east(2).below(), Blocks.GRASS_BLOCK);
+		helper.setBlock(PLACE.east(2), Blocks.OAK_SAPLING);
+		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(1, 1, 1));
+		ItemStack meal = new ItemStack(Items.BONE_MEAL, 30);
+		for (int i = 0; i < 15; i++) {
+			feed(helper, player, PLACE.below(), meal);
+			feed(helper, player, PLACE.east(2), meal);
+		}
+
+		helper.assertTrue(meal.getCount() == 30, "bone meal was used up");
+		helper.assertBlockPresent(Blocks.AIR, PLACE);
+		helper.assertBlockProperty(PLACE.east(2), SaplingBlock.STAGE, 0);
+		helper.succeed();
+	}
+
+	@GameTest(environment = SUMMER)
+	public void cropsOnRichSoilGrowHalfAsFastAgain(final GameTestHelper helper) {
+		BlockPos rich = PLACE.east(2);
+		plant(helper, PLACE, Blocks.WHEAT.defaultBlockState());
+		plant(helper, rich, Blocks.WHEAT.defaultBlockState());
+		ServerLevel level = helper.getLevel();
+		Soil.feed(level, helper.absolutePos(rich), new ItemStack(Items.BONE_MEAL));
+		RandomSource random = RandomSource.create(1);
+		int[] grown = new int[2];
+		for (int i = 0; i < 20_000; i++) {
+			grown[0] += Growing.mayGrow(helper.getBlockState(PLACE), level, helper.absolutePos(PLACE), random) ? 1 : 0;
+			grown[1] += Growing.mayGrow(helper.getBlockState(rich), level, helper.absolutePos(rich), random) ? 1 : 0;
+		}
+
+		float faster = grown[1] / (float) grown[0];
+		helper.assertTrue(faster > 1.4F && faster < 1.6F, faster + " times as fast");
+		helper.succeed();
+	}
+
+	@GameTest(environment = SUMMER)
+	public void aRichFieldIsAheadWhenYouComeBack(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		long now = level.getOverworldClockTime();
+		int[] ages = new int[2];
+		for (int round = 0; round < 40; round++) {
+			for (int x = 1; x <= 5; x += 2) {
+				for (int z = 0; z < 2; z++) {
+					BlockPos pos = new BlockPos(x, 1, 1 + 4 * z);
+					plant(helper, pos, Blocks.WHEAT.defaultBlockState());
+					if (z == 1) {
+						Soil.feed(level, helper.absolutePos(pos), new ItemStack(Items.BONE_MEAL));
+					}
+				}
+			}
+
+			BlockPos.betweenClosedStream(1, 1, 1, 5, 1, 5).map(pos -> level.getChunkAt(helper.absolutePos(pos))).distinct()
+				.forEach(chunk -> SeasonEvents.RETURN.invoker().catchUp(level, chunk, now - 2 * 24_000L));
+			for (int x = 1; x <= 5; x += 2) {
+				ages[0] += age(helper, new BlockPos(x, 1, 1));
+				ages[1] += age(helper, new BlockPos(x, 1, 5));
+			}
+		}
+
+		helper.assertTrue(ages[1] > ages[0] * 1.15F, ages[1] + " against " + ages[0]);
+		helper.succeed();
+	}
+
+	@GameTest(environment = SUMMER, maxTicks = 40)
+	public void aDispenserFeedsAField(final GameTestHelper helper) {
+		plant(helper, PLACE, Blocks.WHEAT.defaultBlockState());
+		helper.setBlock(PLACE.west(), Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.EAST));
+		DispenserBlockEntity dispenser = helper.getBlockEntity(PLACE.west(), DispenserBlockEntity.class);
+		dispenser.setItem(0, new ItemStack(Growing.COMPOST, 2));
+		helper.setBlock(PLACE.west(2), Blocks.REDSTONE_BLOCK);
+		helper.runAfterDelay(15, () -> {
+			ServerLevel level = helper.getLevel();
+			helper.assertTrue(Soil.isRich(level, helper.absolutePos(PLACE.below()), level.getOverworldClockTime()), "the soil was not fed");
+			helper.assertTrue(dispenser.getItem(0).getCount() == 1 && age(helper, PLACE) == 0, "it did something else");
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 60)
+	public void aComposterMakesCompost(final GameTestHelper helper) {
+		BlockState full = Blocks.COMPOSTER.defaultBlockState().setValue(ComposterBlock.LEVEL, ComposterBlock.READY);
+		helper.setBlock(PLACE, full);
+		helper.useBlock(PLACE, TestPlayers.survival(helper, new BlockPos(1, 1, 1)));
+		helper.assertBlockProperty(PLACE, ComposterBlock.LEVEL, 0);
+		helper.assertItemEntityPresent(Growing.COMPOST, PLACE, 2.0);
+		helper.setBlock(PLACE.east(3), Blocks.HOPPER);
+		helper.setBlock(PLACE.east(3).above(), full);
+		helper.succeedWhen(() -> helper.assertContainerContains(PLACE.east(3), Growing.COMPOST));
 	}
 
 	@GameTest(environment = WINTER)

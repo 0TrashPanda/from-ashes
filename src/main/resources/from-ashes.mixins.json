@@ -13,6 +13,8 @@
 		"CampfireBlockEntityMixin",
 		"CampfireBlockMixin",
 		"ChunkGeneratorStructureStateMixin",
+		"ComposterBlockMixin",
+		"ComposterOutputMixin",
 		"ConsumableMixin",
 		"EnvironmentAttributeSystemMixin",
 		"FallingParticlesLeavesBlockMixin",

@@ -937,6 +937,7 @@ def rotten_food():
     return image
 
 
+COMPOST = palette("2b2117 3d3020 514129 66542f 7a6a3a 91854f")
 DOUGH = palette("8a6f49 a98d62 c6ab7d d9c296 e8d7b1 f4e9cc")
 
 
@@ -2500,6 +2501,7 @@ def main():
     save(layered("lamp fat", FAT, (12, 30, 38, 20), ((4, 4, 0.6), (2, 2, 0.4))), "block/lamp_fat")
     save(rotten_food(), "item/rotten_food")
     save(dough(), "item/dough")
+    save(heap(GRIT_BITS, (COMPOST, SOILS["basalt"], COMPOST)), "item/compost")
     save(from_letters(dict(zip("abcde", palette("a8967a c9b999 ddd0b3 ebe1c9 f7f1e2"))), SALT), "item/flour")
     for kind in (kind for kind in IN_BOWL if kind not in ("tea", "honey")):
         save(water_bowl(kind), f"item/water_bowl_{kind}")
