@@ -9,8 +9,9 @@ final class LandClimate {
 	private static final double[] INLAND = {-0.60, -0.22, 0.0, 0.015, 0.12, 0.45, 1.0};
 	private static final double[] CONTINENTS = {-1.05, -0.455, -0.19, -0.11, 0.03, 0.30, 0.95};
 	/** From lowland to the highest ranges, in blocks above the sea. */
-	private static final double[] HEIGHT = {0.0, 25.0, 70.0, 130.0, 210.0};
-	private static final double[] EROSION = {0.30, 0.15, -0.15, -0.45, -0.85};
+	private static final double[] HEIGHT = {0.0, 25.0, 70.0, 110.0, 170.0, 190.0, 260.0};
+	/** From -0.375 down vanilla knows only snow and bare peaks, so that has to wait until it is cold enough. Below it are meadows and forests. */
+	private static final double[] EROSION = {0.30, 0.15, -0.10, -0.30, -0.33, -0.50, -0.85};
 
 	private LandClimate() {
 	}
@@ -43,9 +44,12 @@ final class LandClimate {
 		return side * (low + (high - low) * mountain);
 	}
 
-	/** The air gets colder by 0.08 degrees for each block, and 0.8 on vanilla's scale is worth 18 degrees. */
+	/**
+	 * The air gets colder by 0.08 degrees for each block, and 0.8 on vanilla's scale is worth 18 degrees. That would be 0.0036 for a block,
+	 * but vanilla's cold biomes keep their snow all year, and where the year is just below 0 on average the summer still melts it.
+	 */
 	static double cooling(final Land.Place place) {
-		return Math.max(0.0, place.height - Land.SEA) * 0.08 / 18.0 * 0.8;
+		return Math.max(0.0, place.height - Land.SEA) * 0.0024;
 	}
 
 	/** Good places are low and dry, at the lower end of a river, away from the open coast. */

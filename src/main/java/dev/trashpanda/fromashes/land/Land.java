@@ -8,8 +8,8 @@ public final class Land {
 	/** How deep gullies are for their width. */
 	private static final double CUT = 0.11;
 	/** Above this height over the sea mountains grow more slowly, so none reaches the top of the world. */
-	private static final double BENDS_FROM = 300.0;
-	private static final double BEND = 120.0;
+	private static final double BENDS_FROM = 330.0;
+	private static final double BEND = 80.0;
 
 	private final double size;
 	private final double tall;
@@ -175,9 +175,9 @@ public final class Land {
 			double second = ridge(this.massifs.value(wx / 850.0 + 20.0, wz / 850.0 - 7.0), bend);
 			crest = first * (0.74 + 0.26 * second);
 			double summit = 0.80 + 0.42 * this.summits.value(x / 2100.0, z / 2100.0);
-			double top = (215.0 + 215.0 * young) * summit * this.tall;
+			double top = (230.0 + 260.0 * young) * summit * this.tall;
 			// Gentle at the foot, steep at the top.
-			double profile = 0.45 * crest + 0.55 * Math.pow(crest, 2.0 + 0.8 * young);
+			double profile = 0.45 * crest + 0.55 * Math.pow(crest, 2.0 + 1.6 * young);
 			height += uplift * top * (0.22 + 0.78 * profile * (0.3 + 0.7 * uplift));
 		}
 
