@@ -96,6 +96,33 @@ public class StoneAgeTests {
 	}
 
 	@GameTest
+	public void aSharpEdgeDoesTheWorkOfShears(final GameTestHelper helper) {
+		ItemStack knife = new ItemStack(ToolItems.KNIFE);
+		ServerPlayer player = TestPlayers.survival(helper, POS.west());
+		hold(player, knife);
+		helper.setBlock(POS, Blocks.PUMPKIN);
+		helper.useBlock(POS, player);
+		helper.assertBlockPresent(Blocks.CARVED_PUMPKIN, POS);
+		helper.assertTrue(knife.getDamageValue() == 1 && count(helper, Items.PUMPKIN_SEEDS) == 4, "no seeds, or the knife does not wear");
+
+		helper.setBlock(POS, Blocks.PUMPKIN);
+		hold(player, ToolItems.SHARD.of(material(helper, "flint"), 1));
+		helper.useBlock(POS, player);
+		helper.assertBlockPresent(Blocks.CARVED_PUMPKIN, POS);
+
+		helper.setBlock(POS.below(), Blocks.SAND);
+		hold(player, knife);
+		for (boolean sharp : new boolean[]{true, false}) {
+			helper.setBlock(POS, Blocks.SHORT_DRY_GRASS);
+			player.gameMode.destroyBlock(helper.absolutePos(POS));
+			helper.assertTrue(count(helper, Blocks.SHORT_DRY_GRASS.asItem()) == 1, sharp ? "dry grass is not cut" : "dry grass is pulled out by hand");
+			hold(player, ItemStack.EMPTY);
+		}
+
+		helper.succeed();
+	}
+
+	@GameTest
 	public void handsCannotFellTrees(final GameTestHelper helper) {
 		ItemStack hand = ItemStack.EMPTY;
 		helper.assertTrue(!Harvesting.canBreak(hand, Blocks.OAK_LOG.defaultBlockState()), "a log breaks by hand");

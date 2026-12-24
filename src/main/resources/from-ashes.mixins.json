@@ -25,6 +25,7 @@
 		"MineShaftCorridorMixin",
 		"OverworldBiomeBuilderMixin",
 		"PlayerMixin",
+		"PumpkinBlockMixin",
 		"ServerCommonPacketListenerImplMixin",
 		"ServerLevelMixin",
 		"SnowAndFreezeFeatureMixin",
