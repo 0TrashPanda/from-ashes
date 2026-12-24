@@ -38,6 +38,7 @@ class ModuleBoundariesTest {
 		Map.entry("disease", Set.of("core", "warmth", "thirst", "food", "wounds")),
 		Map.entry("butchering", Set.of("core", "food")),
 		Map.entry("tally", Set.of("core")),
+		Map.entry("shadows", Set.of("core", "climate", "geology")),
 		Map.entry("animals", Set.of("core", "wounds", "corpse", "butchering")),
 		Map.entry("tracking", Set.of("core", "wounds", "butchering")),
 		Map.entry("traps", Set.of("core")),

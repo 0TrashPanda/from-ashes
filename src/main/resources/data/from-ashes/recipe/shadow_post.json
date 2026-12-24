@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "/": "minecraft:stick",
+    "c": "from-ashes:cord"
+  },
+  "pattern": [
+    "/",
+    "c",
+    "/"
+  ],
+  "result": {
+    "id": "from-ashes:shadow_post"
+  }
+}

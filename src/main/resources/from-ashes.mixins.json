@@ -13,6 +13,7 @@
 		"CampfireBlockMixin",
 		"ChunkGeneratorStructureStateMixin",
 		"ConsumableMixin",
+		"EnvironmentAttributeSystemMixin",
 		"FallingParticlesLeavesBlockMixin",
 		"FoodDataMixin",
 		"IceBlockMixin",

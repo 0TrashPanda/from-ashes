@@ -27,6 +27,10 @@ public final class AshesConfig {
 	public boolean seasonalGrowth = true;
 	/** Leaves turn in autumn and fall before winter. */
 	public boolean seasonalLeaves = true;
+	/** The sun stands low in winter and high in summer. Shadow posts need it. */
+	public boolean seasonalSun = true;
+	/** Short days in winter, long ones in summer. A day and a night together stay as long. */
+	public boolean seasonalDayLength = true;
 	/** 2 makes crops ripen twice as fast. 3 is as fast as vanilla. */
 	public double cropSpeed = 1.0;
 	public boolean monsters = false;

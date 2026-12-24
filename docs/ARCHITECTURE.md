@@ -26,6 +26,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `corpse` | The body you leave behind, and waking up weak | core, warmth, thirst |
 | `butchering` | Dead animals, cutting them up and dragging them home | core, food |
 | `tally` | Counting days by cutting notches in a bone. It may not ask for the season or the time | core |
+| `shadows` | The shadow post and the rocks that mark its tip. It draws no conclusion from the shadow: no text, no number | core, climate, geology |
 | `animals` | Fleeing, charging and scavenging animals, and winning their trust | core, wounds, corpse, butchering |
 | `tracking` | Footprints and blood trails | core, wounds, butchering |
 | `traps` | Snares, covered pits, stakes, and bait | core |

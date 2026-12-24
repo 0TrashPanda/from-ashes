@@ -165,6 +165,8 @@ Inspected version 0.15.6.1 for 26.3 by reading its code; it was not run in the g
 | Seasonal breeding, fishing and bees | Off once we have our own animals | Two systems would fight |
 | Seasonal crops and humidity | Keep until we have our own farming | |
 | Seasonal colours, snow, ice, day length, weather | **Keep** | The reason to use it |
+| Our own `seasonalDayLength` | Off when Ecliptic Seasons changes the day length | Otherwise both would bend the day |
+| Our own `seasonalSun` | Test first | Shadow posts need it, but both mods may move the sun |
 
 Alternatives that already list 26.4: Serene Seasons (beta) and Immersive Seasons.
 

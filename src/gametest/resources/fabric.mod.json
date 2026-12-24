@@ -31,7 +31,8 @@
 			"dev.trashpanda.fromashes.test.RefiningTests",
       "dev.trashpanda.fromashes.test.CopperTests",
       "dev.trashpanda.fromashes.test.RuinsTests",
-			"dev.trashpanda.fromashes.test.CartTests"
+			"dev.trashpanda.fromashes.test.CartTests",
+			"dev.trashpanda.fromashes.test.ShadowTests"
 		],
 		"fabric-client-gametest": [
 			"dev.trashpanda.fromashes.test.WorldScreenshots",
@@ -52,7 +53,8 @@
 			"dev.trashpanda.fromashes.test.RefiningScreenshots",
       "dev.trashpanda.fromashes.test.CopperScreenshots",
       "dev.trashpanda.fromashes.test.RuinsScreenshots",
-			"dev.trashpanda.fromashes.test.CartScreenshots"
+			"dev.trashpanda.fromashes.test.CartScreenshots",
+			"dev.trashpanda.fromashes.test.ShadowScreenshots"
 		]
 	},
 	"depends": {

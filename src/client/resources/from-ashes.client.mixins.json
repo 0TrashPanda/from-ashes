@@ -5,7 +5,8 @@
 	"client": [
 		"AbstractContainerScreenAccessor",
 		"ClientLevelMixin",
-		"LivingEntityRendererMixin"
+		"LivingEntityRendererMixin",
+		"SkyRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:shadow_post"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/shadow_post"
+}

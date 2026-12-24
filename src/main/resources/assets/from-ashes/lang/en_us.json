@@ -156,6 +156,8 @@
   "block.from-ashes.snare": "Snare",
   "block.from-ashes.pit_cover": "Pit Cover",
   "block.from-ashes.stakes": "Stakes",
+  "block.from-ashes.shadow_post": "Shadow Post",
+  "block.from-ashes.shadow_mark": "Marking Rock",
   "message.from-ashes.traps.baited": "Baited. Animals only come when nobody is near.",
   "message.from-ashes.traps.set": "The snare is set again.",
   "message.from-ashes.traps.released": "You loosen the snare.",

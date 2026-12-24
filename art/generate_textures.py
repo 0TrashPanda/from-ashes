@@ -2328,6 +2328,8 @@ def main():
         save(from_letters(dict(zip("klmnop", PLANT[1:] + PLANT[-1:])), loop), f"block/snare_{stage}")
     save(from_letters(dict(zip("abcde", WOOD)) | dict(zip("klmnop", PLANT)), SNARE), "item/snare")
     save(stick(False), "block/trap_stick")
+    # Tinted by the game: the shadow of a post.
+    save(Image.new("RGBA", (16, 16), (255, 255, 255, 255)), "block/shade")
     save(stick(False).transpose(Image.Transpose.ROTATE_90), "block/trap_bar")
     save(stick(True), "block/trap_tip")
     save(pit_cover(), "block/pit_cover")

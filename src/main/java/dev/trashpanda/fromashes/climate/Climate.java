@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes.climate;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.core.AshesModule;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,6 +15,7 @@ public final class Climate implements AshesModule {
 	public void initialize() {
 		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, Ashes.id("latitude"), LatitudeFunction.CODEC);
 		SnowAndIce.register();
+		ServerLifecycleEvents.SERVER_STARTED.register(Sun::startInTheLight);
 	}
 
 	private static final float NETHER = 45.0F;
