@@ -22,6 +22,21 @@ In building order. Each step has to work and be tested before the next one start
 - [x] 11. **Traps:** snares and covered pits
 - [x] 12. **Hides:** scraping, tanning, warm clothing, waterskins
 
+### Animals of our own
+
+Made by ourselves, one group at a time. ARCHITECTURE.md says what one animal needs.
+
+- [x] **Red deer and wild boar:** herds, antlers, rut, fawns and piglets, their prints, meat and antler tools. To be judged on look and feel before the next group starts
+- [ ] Boars tamed into farm pigs
+- [ ] Small game and birds
+- [ ] Bear, lynx, wolverine
+- [ ] Aurochs, wild sheep, ibex, wild horse
+- [ ] Reindeer, musk ox, arctic hare, seal
+- [ ] Gazelle, antelope, ostrich, hyena, lion
+- [ ] Beaver, otter, heron, eel, pike, trout
+- [ ] Crow, owl, eagle, frog, hedgehog, butterflies
+- [ ] Much later: rare ice age animals, such as mammoths
+
 ## C. Crafts
 
 - [x] 13. **Pottery:** shaping clay, drying, pit firing; pots, jugs and bowls

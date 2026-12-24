@@ -130,14 +130,15 @@ Inspiration: [Gneiss Name](https://www.youtube.com/@gneissname), a geologist who
 - Some animals fight back.
 - A killed animal is **butchered** on the spot, or its corpse is carried back to base.
 - Skin, bones, flesh, tendons and other parts each have their own uses.
+- New animals are **made by ourselves**: own shapes, coats and poses, in vanilla's style. Red deer and wild boar come first, to judge the look and feel.
 
 ### Suggested
 
 | Animal | Behaviour |
 |---|---|
 | Rabbit | Too quick to chase, use snares |
-| Deer | Flees early, needs stalking and tracking |
-| Boar | May charge, especially when wounded |
+| Deer | Flees early, needs stalking and tracking. In the mod |
+| Boar | May charge, especially when wounded. In the mod, in the place of wild pigs |
 | Wolf | Hunts in packs, drawn to blood |
 
 | Part | Uses |
@@ -145,6 +146,7 @@ Inspiration: [Gneiss Name](https://www.youtube.com/@gneissname), a geologist who
 | Hide | Clothing, bags, waterskins, after scraping and tanning |
 | Tendons | Bindings, bowstrings, sewing thread |
 | Bones | Needles, awls, fish hooks, glue |
+| Antler | Soft hammer for finer knapping, spear heads |
 | Fat | Lamps, waterproofing, tanning |
 | Flesh | Eaten soon, or smoked and dried |
 
@@ -325,12 +327,16 @@ The mod's name does not have to be part of the lore. It means starting with noth
   - *Scurvy* after a whole season without fruit or vegetables: less health. One helping prevents it for five days. Needle tea (conifer needles in boiled water) works too, and warms you.
 - **Animals:** two to three times as tough as in vanilla.
   - Rabbits, chickens, sheep, pigs, cattle and horses notice you from 7 to 18 blocks and run, together with the herd. Sneaking, standing still and coming from behind bring you close enough for one good blow. They outrun you, but tire after fifteen seconds, so following them pays off.
-  - Pigs (as boars) and cattle may charge when hurt. A boar's tusks cut, and a bull can break a bone.
+  - Boars, pigs and cattle may charge when hurt. A boar's tusks cut, and a bull can break a bone.
+  - *Red deer* live in herds in forests, at their edges and on the plains. In the woods they notice you from 20 blocks, in the open from 34. First one lifts its head and stares; that is the moment to stand still. Then the whole herd runs the same way. Stags carry antlers, roar in autumn, drop them at the end of winter and grow new ones by autumn. Spotted fawns are born in spring.
+  - *Wild boar* live in small families in forests and swamps, and turn the ground over with their noses. They see badly. A wounded one, or one with striped piglets near, does not run but comes for you when you are within 6 blocks.
+  - Wild boar take the place of pigs: pigs no longer spawn in new land, those already in a world stay (`boarsReplacePigs` in the config). Taming boars into farm pigs is for later.
   - Wolves smell blood: they come for you when you bleed. Wolves and foxes eat the food in your body.
   - Feed an animal by hand and it trusts people from then on, and so do its young. Hit it and that is over.
   - A sheep that trusts you holds still while you cut off its wool with a knife or shard: one to three pieces, which grow back when it eats grass, as in vanilla.
 - **Butchering:** a dead animal stays where it fell. Hold use with a knife or shard to cut it up: first the wool of a sheep that was not shorn, two pieces in its own colour, then the hide, meat, fat, tendons and bones, one part every one and a half seconds. A cow gives seven parts. Sneak and use to drag it home; a pig makes you a third slower, a cow half. The meat ages from the moment of death, wolves and foxes eat from it, and after six days only bones are left.
 - **Tracking:** animals leave prints on snow, sand, mud and bare soil, and on grass only when they run. Hoofs and paws look different and point the way the animal went. A bleeding animal, or one that is dragged home, leaves blood on any ground. Marks get lighter halfway and then disappear: 3 minutes on grass, 6 on soft ground, 15 in snow, 8 for blood, and much faster in rain or falling snow.
+- **Antler:** cut from a dead stag, or found on the ground after winter. A knife makes a soft hammer of it. On rock that flakes well, such as flint and obsidian, it gives two or three shards at a time instead of one or two, and the stone survives more often; on other rock it is useless. Ground on a whetstone, one antler gives two spear heads: less sharp than flint, but they hardly break.
 - **Traps:** a snare (three sticks and a cord) holds rabbits, chickens, foxes and cats. The animal lives for three more minutes, so you can kill it, feed it to win its trust, or let it go. Foxes and cats sometimes tear loose, and one snare in four breaks after a catch. Pit covers lie level with the ground over a hole up to three wide. Rabbits and chickens cross them, anything bigger falls in, and so do you unless you sneak. Stakes at the bottom wound badly, more so in a deeper pit. Food laid on a snare or cover draws animals that like it from 20 blocks, but only when nobody is within 9 blocks.
 - **Hides:** stretch a raw hide in a frame of sticks and hold use with something sharp to scrape off the flesh. Then choose: rub it with fat to keep the hair, or scrape on until it is bare. It dries in about a third of a day, two and a half times as fast near a campfire, slower in the cold and not at all in rain. With hair it is a pelt, without it leather. Seven pelts make a full set of fur clothes, the warmest there is; leather clothes cost the same, keep you half as warm and protect better. Four rabbit hides sewn together count as one hide.
 - **Bed:** three pelts on six handfuls of dry grass, leaf litter, conifer needles or plant fibre. One cow, or three smaller animals, so it competes with a fur coat in the first weeks. It works like vanilla's beds: you sleep through the night, heal most while you do, and wake up there after dying. Nobody sleeps while bleeding. Vanilla's beds need three wool and planks, and its straw bed, from three bales of hay, lasts one night and does not remember you.

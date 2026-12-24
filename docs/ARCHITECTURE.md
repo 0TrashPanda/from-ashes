@@ -25,10 +25,11 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `wounds` | Bleeding, broken bones and deep wounds, their treatment, and slow healing | core, warmth, thirst, food |
 | `disease` | Upset stomach, infection, chill and scurvy | core, warmth, thirst, food, wounds |
 | `corpse` | The body you leave behind, and waking up weak | core, warmth, thirst |
-| `butchering` | Dead animals, cutting them up and dragging them home | core, food |
+| `wildlife` | Animals of our own: what they are, where they live, antlers, births in spring | core, climate |
+| `butchering` | Dead animals, cutting them up and dragging them home | core, food, wildlife |
 | `tally` | Counting days by cutting notches in a bone. It may not ask for the season or the time | core |
 | `shadows` | The shadow post and the rocks that mark its tip. It draws no conclusion from the shadow: no text, no number | core, climate, geology |
-| `animals` | Fleeing, charging and scavenging animals, winning their trust, and shearing | core, wounds, corpse, butchering |
+| `animals` | Fleeing, charging and scavenging animals, winning their trust, and shearing | core, wounds, corpse, butchering, wildlife |
 | `tracking` | Footprints and blood trails | core, wounds, butchering |
 | `traps` | Snares, covered pits, stakes, and bait | core |
 | `hides` | Scraping and drying hides, pelts, leather, fur clothes and the pelt bed | core, climate, butchering |
@@ -86,9 +87,22 @@ Splitting is worth it once a second mod really exists. Until then one project is
 
 **A wild plant:** one line in `Plants`, and four files with its name: a biome tag for where it grows, a feature and a placed feature for how rare it is, and a loot table. List it in `spreads_in_spring` so that it comes back.
 
+**An animal.** All of ours are one class, `WildAnimal`; what makes them different is data. For the next one:
+
+1. *Look:* a shape, a coat and poses in `art/animals.py`, for the grown animal and the young. Run it with a folder as argument and look at the sheets from the side, the front and in motion before you start the game. The script writes `animal_models/<name>.json` and the textures. The renderer needs a pose for `dead`; `graze`, `alert`, `charge` and `call` are used when they are there. Walking and running follow from the names of the legs.
+2. *Body:* one entry in `Wildlife` with a `Kind`: sizes, speed, voice, food, family, whether it roots or calls, and how often it spawns in what herd. The spawn egg comes with it. In the client, one line `WildAnimalRenderer.register(name, malesLookDifferent, shadow)`.
+3. *Behaviour:* one line in `Species`: health, sight in the woods and in the open, speed, temper, and how far the herd hears an alarm. Fleeing, charging, trust and wounds follow from it.
+4. *Dead:* one line in `Cuts` with its parts and how heavy it drags, and a loot table `entities/<name>` for when butchering is off.
+5. *Tags:* biome tag `<name>` (where it lives), item tag `food/<name>` (what it eats, also as bait: add it to `bait`), entity tag `tracks/<shape>` for its prints. If it is a meat eater, has tusks, or fits in a snare, the tags for that are next to them.
+6. *Names and pictures:* `entity.from-ashes.<name>` and the spawn egg in the language file, with the item's model and texture. New meat goes in the tags for spoiling, drying and diet.
+
+`AnimalFilesTest` says which file, name or pose is missing. `WildlifeScreenshots` shows every pose in a row, `WildlifeNatureScreenshots` puts the animals in a real forest and counts what the land spawned. A new shape of footprint needs a `MarkBlock.Kind` and its textures; something only one animal does (such as antlers) becomes a field of `Kind`, never a check for the animal.
+
+Four things are kept in the save per animal: male or female, antlers, the last day it was seen and the last year it had young. Animals that were away in unloaded land catch up when you come back.
+
 ## Textures
 
-`art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), and `art/vanilla_textures.py` redraws vanilla ones that clash. Both explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
+`art/generate_textures.py` draws the mod's textures, `art/animals.py` draws and shapes our own animals, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), and `art/vanilla_textures.py` redraws vanilla ones that clash. Both explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
 
 ## Checks
 
