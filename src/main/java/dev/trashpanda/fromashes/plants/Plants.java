@@ -38,6 +38,10 @@ public final class Plants implements AshesModule {
 	public static final WildPlantBlock WILD_POTATOES = wild("wild_potatoes");
 	public static final WildPlantBlock WILD_BEETROOT = wild("wild_beetroot");
 
+	/** Where the first grain comes from. A few seeds and hardly any bread, but enough to begin a field. */
+	public static final YearlyPlantBlock WILD_WHEAT = yearly("wild_wheat", 15.0,
+		Rhythm.of(from(0.3, Stage.GREEN), from(1.2, Stage.RIPE), from(2.4, Stage.RESTING)).between(3.0F, 26.0F));
+
 	/** Tender in spring, and full of fibre at the end of summer. */
 	public static final YearlyPlantBlock NETTLES = yearly("nettles", 14.0,
 		Rhythm.of(from(0.1, Stage.YOUNG), from(1.0, Stage.GREEN), from(1.5, Stage.RIPE), from(3.0, Stage.RESTING)));

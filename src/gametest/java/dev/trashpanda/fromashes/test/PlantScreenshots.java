@@ -45,7 +45,7 @@ public class PlantScreenshots implements FabricClientGameTest {
 	private static final int SOUTH = 5000;
 	private static final List<Find> FINDS = List.of(
 		new Find(Plants.WILD_CARROTS, "wild_carrots", SUMMER), new Find(Plants.WILD_POTATOES, "wild_potatoes", SUMMER), new Find(Plants.WILD_BEETROOT, "wild_beetroot", SUMMER),
-		new Find(Plants.NETTLES, "nettles", SPRING), new Find(Plants.WILD_GARLIC, "wild_garlic", SPRING), new Find(Plants.YARROW, "yarrow", SUMMER),
+		new Find(Plants.WILD_WHEAT, "wild_wheat", SUMMER), new Find(Plants.NETTLES, "nettles", SPRING), new Find(Plants.WILD_GARLIC, "wild_garlic", SPRING), new Find(Plants.YARROW, "yarrow", SUMMER),
 		new Find(Plants.WILD_ROSE, "wild_rose", AUTUMN),
 		new Find(Plants.WOAD, "woad", SUMMER), new Find(Plants.WELD, "weld", LATE_SUMMER), new Find(Plants.MADDER, "madder", AUTUMN, SOUTH),
 		new Find(Plants.APPLE.leaves(), "apple_trees", AUTUMN), new Find(Plants.HAZEL.leaves(), "hazel_trees", AUTUMN)

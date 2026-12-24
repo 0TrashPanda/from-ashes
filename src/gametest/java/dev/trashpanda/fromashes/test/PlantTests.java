@@ -29,10 +29,14 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
 
 public class PlantTests {
 	private static final String SPRING = "from-ashes-test:mid_spring";
@@ -279,6 +283,41 @@ public class PlantTests {
 			helper.assertTrue(Block.getDrops(Blocks.OAK_LEAVES.defaultBlockState(), level, helper.absolutePos(PLACE), null, null, ItemStack.EMPTY).stream().noneMatch(drop -> drop.is(Items.APPLE)), "an apple from an oak");
 		}
 
+		helper.succeed();
+	}
+
+	@GameTest
+	public void grassHidesNoSeeds(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		for (Block grass : List.of(Blocks.SHORT_GRASS, Blocks.FERN, Blocks.TALL_GRASS, Blocks.LARGE_FERN)) {
+			helper.setBlock(PLACE.below(), Blocks.GRASS_BLOCK);
+			helper.setBlock(PLACE, grass);
+			if (grass instanceof DoublePlantBlock) {
+				helper.setBlock(PLACE.above(), grass.defaultBlockState().setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER));
+			}
+
+			for (int i = 0; i < 200; i++) {
+				helper.assertTrue(Block.getDrops(helper.getBlockState(PLACE), level, helper.absolutePos(PLACE), null, null, ItemStack.EMPTY).isEmpty(), "something in " + grass);
+			}
+		}
+
+		helper.succeed();
+	}
+
+	@GameTest(environment = SUMMER)
+	public void wildWheatStartsAField(final GameTestHelper helper) {
+		ServerPlayer player = visitor(helper, Plants.WILD_WHEAT);
+		helper.setBlock(PLACE, Plants.WILD_WHEAT.defaultBlockState().setValue(YearlyPlant.STAGE, Stage.GREEN));
+		helper.useBlock(PLACE, player);
+		helper.assertItemEntityNotPresent(Items.WHEAT_SEEDS, PLACE, 2.0);
+		letTimePass(helper);
+		helper.assertBlockProperty(PLACE, YearlyPlant.STAGE, Stage.RIPE);
+		helper.useBlock(PLACE, player);
+		helper.assertItemEntityPresent(Items.WHEAT_SEEDS, PLACE, 2.0);
+		helper.assertBlockPresent(Plants.WILD_WHEAT, PLACE);
+		helper.setBlock(PLACE, Blocks.AIR);
+		sow(helper, Items.WHEAT_SEEDS, Blocks.FARMLAND);
+		helper.assertBlockPresent(Blocks.WHEAT, PLACE);
 		helper.succeed();
 	}
 

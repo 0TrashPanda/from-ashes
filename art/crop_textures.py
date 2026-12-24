@@ -6,6 +6,7 @@ differs from what is not by its colour as well as by its height.
 import re
 
 from generate_textures import WILD_PLANTS, from_letters, palette
+from generate_textures import save as save_ours
 from plant_textures import blank, dot, stamp
 from vanilla_textures import save
 
@@ -30,6 +31,14 @@ RIPE_EAR = """
     .zyxw..
     .zyx...
     ..y...."""
+
+SLIM_EAR = """
+    ..w.w
+    ..zyw
+    .wzy.
+    .zyw.
+    .zy..
+    ..y.."""
 
 
 def fan(image, x, blades, colors):
@@ -73,6 +82,24 @@ def wheat(age):
         else:
             dot(image, x, 15 - stem, colors[4])
             dot(image, x + leaf, 15 - stem + 1, colors[3])
+    return image
+
+
+def wild_wheat(stage):
+    """The thin relative of the wheat on a field: a tuft of grass, and few ears on long stalks."""
+    image = blank()
+    ripe = stage == "ripe"
+    colors = palette("5f5a2a 7f7638 a08f48 bba65a d0bd76") if ripe else BLADE
+    fan(image, 5, ((-4, 5), (-1, 6), (2, 4)), colors)
+    fan(image, 10, ((-2, 4), (1, 7), (4, 5)), colors)
+    if stage == "young":
+        return image
+    ears = palette("8a5a24 b98236 dcb258 e6cd8c") if ripe else palette("4f7c50 709a5e 93b571 a6bf88")
+    for x, bend, tall in ((5, -3, 8), (5, 2, 12), (10, 3, 9)):
+        for step in range(tall):
+            part = step / (tall - 1)
+            dot(image, round(x + bend * part ** 1.5), 15 - step, colors[2 if part < 0.6 else 3])
+        stamp(image, x + bend, 15 - tall + 1, ears, SLIM_EAR if bend > 0 else "\n".join(row[::-1] for row in SLIM_EAR.split()))
     return image
 
 
@@ -163,6 +190,10 @@ def main():
     for name, draw, stages in (("wheat", wheat, 8), ("carrots", carrots, 4), ("potatoes", potatoes, 4), ("beetroots", beetroots, 4)):
         for stage in range(stages):
             save(draw(stage), f"block/{name}_stage{stage}")
+
+    # Not vanilla's, but the same grass.
+    for name, stage in (("wild_wheat_young", "young"), ("wild_wheat", "green"), ("wild_wheat_ripe", "ripe")):
+        save_ours(wild_wheat(stage), f"block/{name}")
 
 
 if __name__ == "__main__":

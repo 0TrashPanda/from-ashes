@@ -456,5 +456,6 @@
   "block.from-ashes.apple_sapling": "Apple Sapling",
   "block.from-ashes.hazel_leaves": "Hazel Leaves",
   "block.from-ashes.hazel_sapling": "Hazel Sapling",
-  "item.from-ashes.hazelnuts": "Hazelnuts"
+  "item.from-ashes.hazelnuts": "Hazelnuts",
+  "block.from-ashes.wild_wheat": "Wild Wheat"
 }
