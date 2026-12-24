@@ -1,0 +1,14 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "from-ashes:hammer",
+  "ingredients": [
+    "from-ashes:basalt_chunk",
+    "from-ashes:basalt_chunk",
+    "from-ashes:basalt_chunk",
+    "from-ashes:basalt_chunk"
+  ],
+  "result": {
+    "id": "minecraft:basalt"
+  }
+}

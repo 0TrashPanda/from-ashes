@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_granite_chunk": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:granite_chunk"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:granite_from_chunks"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_granite_chunk"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:granite_from_chunks"
+    ]
+  }
+}

@@ -1,8 +1,12 @@
 package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.flax.Flax;
+import dev.trashpanda.fromashes.geology.GeologyBlocks;
+import dev.trashpanda.fromashes.geology.Mineral;
+import dev.trashpanda.fromashes.geology.Rock;
 import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.material.Materials;
+import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.tools.ToolItems;
 import dev.trashpanda.fromashes.tools.ToolParts;
 import dev.trashpanda.fromashes.vanilla.RemovedRecipe;
@@ -21,11 +25,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /** Vanilla recipes that wait for a later age, and those that ask for something else here. */
@@ -85,6 +93,39 @@ public class RecipeTests {
 
 		// Stacking stones takes no tool.
 		helper.assertTrue(craft(helper, Collections.nCopies(6, new ItemStack(Items.COBBLESTONE))).is(item("cobblestone_wall")), "no wall");
+		helper.succeed();
+	}
+
+	/** Four chunks for a block, while the ground gives three, and a block that is made this way never turns back into chunks. */
+	@GameTest
+	public void chunksAreHammeredIntoStone(final GameTestHelper helper) {
+		ItemStack hammer = new ItemStack(ToolItems.HAMMER);
+		for (var made : Map.of(Rock.LIMESTONE, Blocks.STONE, Rock.GRANITE, Blocks.GRANITE, Rock.SANDSTONE, Blocks.SANDSTONE, Rock.BASALT, Blocks.BASALT).entrySet()) {
+			ItemStack chunk = new ItemStack(GeologyBlocks.chunk(made.getKey()));
+			ItemStack block = craft(helper, List.of(chunk, chunk, chunk, chunk, hammer));
+			helper.assertTrue(block.is(made.getValue().asItem()) && block.getCount() == 1, "no " + made.getValue() + " but " + block);
+			helper.assertTrue(craft(helper, List.of(chunk, chunk, chunk, hammer)).isEmpty(), "three chunks are enough");
+
+			ItemStack mineral = new ItemStack(GeologyBlocks.chunk(Mineral.HEMATITE));
+			helper.assertTrue(craft(helper, List.of(chunk, chunk, chunk, mineral, hammer)).isEmpty(), "a mineral is lost in the stone");
+			helper.setBlock(POS, made.getValue());
+			List<ItemStack> drops = Block.getDrops(helper.getBlockState(POS), helper.getLevel(), helper.absolutePos(POS), null, null, new ItemStack(Items.IRON_PICKAXE));
+			helper.assertTrue(drops.size() == 1 && drops.getFirst().getCount() == 1, made.getValue() + " drops " + drops);
+			Set<Item> again = DyeTests.craftable(helper, new HashSet<>(List.of(drops.getFirst().getItem(), block.getItem(), ToolItems.HAMMER)));
+			helper.assertTrue(again.stream().noneMatch(item -> BuiltInRegistries.ITEM.getKey(item).getPath().endsWith("_chunk")), "chunks out of " + block);
+			helper.assertTrue(again.stream().allMatch(item -> Refining.strike(new ItemStack(item)) == null), "a crushing stone takes " + block);
+		}
+
+		helper.succeed();
+	}
+
+	@GameTest
+	public void stoneBricksAndAnArmourStandFromScratch(final GameTestHelper helper) {
+		Set<Item> found = Set.of(GeologyBlocks.chunk(Rock.LIMESTONE), GeologyBlocks.chunk(Rock.GRANITE), GeologyBlocks.chunk(Rock.SANDSTONE), GeologyBlocks.chunk(Rock.BASALT),
+			Items.STICK, ToolItems.HAMMER);
+		Set<Item> made = DyeTests.craftable(helper, found);
+		Stream.of("stone", "stone_bricks", "stone_slab", "stone_stairs", "chiseled_stone_bricks", "polished_granite", "cut_sandstone", "polished_basalt", "armor_stand")
+			.forEach(name -> helper.assertTrue(made.contains(item(name)), name + " cannot be made"));
 		helper.succeed();
 	}
 

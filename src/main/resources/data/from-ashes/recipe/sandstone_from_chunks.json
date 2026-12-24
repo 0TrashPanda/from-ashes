@@ -1,0 +1,14 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "from-ashes:hammer",
+  "ingredients": [
+    "from-ashes:sandstone_chunk",
+    "from-ashes:sandstone_chunk",
+    "from-ashes:sandstone_chunk",
+    "from-ashes:sandstone_chunk"
+  ],
+  "result": {
+    "id": "minecraft:sandstone"
+  }
+}

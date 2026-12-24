@@ -57,17 +57,10 @@ public class DyeTests {
 
 	@GameTest
 	public void everyColourIsReachedInTheStoneAge(final GameTestHelper helper) {
-		List<CraftingRecipe> recipes = helper.getLevel().recipeAccess().getRecipes().stream().map(recipe -> recipe.value())
-			.filter(recipe -> recipe instanceof ShapedRecipe || recipe instanceof ShapelessRecipe || recipe instanceof ToolCraftingRecipe)
-			.map(CraftingRecipe.class::cast).toList();
-		Set<Item> have = new HashSet<>(FOUND);
-		FOUND.stream().map(item -> DyeBath.color(new ItemStack(item))).filter(color -> color != null).forEach(color -> have.add(Items.DYE.pick(color)));
-		int before;
-		do {
-			before = have.size();
-			recipes.stream().filter(recipe -> isPossible(recipe, have)).forEach(recipe -> have.add(recipe.assemble(CraftingInput.EMPTY).getItem()));
-		} while (have.size() > before);
-
+		List<CraftingRecipe> recipes = recipes(helper);
+		Set<Item> found = new HashSet<>(FOUND);
+		FOUND.stream().map(item -> DyeBath.color(new ItemStack(item))).filter(color -> color != null).forEach(color -> found.add(Items.DYE.pick(color)));
+		Set<Item> have = craftable(helper, found);
 		for (Item later : List.of(Items.FURNACE, Items.GLASS, Items.IRON_INGOT, Items.LAPIS_LAZULI, Items.BLAZE_POWDER)) {
 			helper.assertTrue(!have.contains(later), later + " should not be needed");
 		}
@@ -80,6 +73,25 @@ public class DyeTests {
 		}
 
 		helper.succeed();
+	}
+
+	private static List<CraftingRecipe> recipes(final GameTestHelper helper) {
+		return helper.getLevel().recipeAccess().getRecipes().stream().map(recipe -> recipe.value())
+			.filter(recipe -> recipe instanceof ShapedRecipe || recipe instanceof ShapelessRecipe || recipe instanceof ToolCraftingRecipe)
+			.map(CraftingRecipe.class::cast).toList();
+	}
+
+	/** Everything the crafting grid can make out of these, step by step, and the things themselves. */
+	static Set<Item> craftable(final GameTestHelper helper, final Set<Item> found) {
+		List<CraftingRecipe> recipes = recipes(helper);
+		Set<Item> have = new HashSet<>(found);
+		int before;
+		do {
+			before = have.size();
+			recipes.stream().filter(recipe -> isPossible(recipe, have)).forEach(recipe -> have.add(recipe.assemble(CraftingInput.EMPTY).getItem()));
+		} while (have.size() > before);
+
+		return have;
 	}
 
 	private static boolean isPossible(final CraftingRecipe recipe, final Set<Item> have) {
