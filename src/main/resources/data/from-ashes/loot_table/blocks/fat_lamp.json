@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:fat_lamp",
+          "modifier": [
+            {
+              "type": "minecraft:copy_components",
+              "include": [
+                "from-ashes:lamp_fuel"
+              ],
+              "source": "block_entity"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/fat_lamp"
+}

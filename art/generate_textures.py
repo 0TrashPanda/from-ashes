@@ -944,6 +944,7 @@ IN_BOWL = {
     "still": palette("4a5f42 5a7150 708664 93a585"),
     "salt": palette("2f6a72 3f7f86 5b9a9d 9cc9c4"),
     "tea": palette("6f6a24 8b8432 a8a047 c9c271"),
+    "honey": palette("b8650f d98a1c efab35 fbd56e"),
     "snow": palette("a9bccb c8d6e0 e3ecf1 fbfdfe"),
     "stew_meat": palette("6b3f22 8a5630 a97244 cda071"),
     "stew_vegetable": palette("8a7a35 a89745 c3b45e ddd189"),
@@ -985,6 +986,32 @@ def water_bowl(kind):
         for x, char in enumerate(row):
             if char != ".":
                 image.putpixel((x, y), IN_BOWL[kind]["ABCD".index(char)] if char in "ABCD" else clay["abcdefg".index(char)])
+    return image
+
+
+FAT = palette("a8956a cdbd92 e2d6b0 f0e8cb")
+
+
+def fat_lamp(full):
+    """The clay bowl, with a wick standing in it."""
+    image = water_bowl("empty")
+    if full:
+        for y in range(16):
+            for x in range(16):
+                if image.getpixel((x, y)) in IN_BOWL["empty"]:
+                    image.putpixel((x, y), FAT[IN_BOWL["empty"].index(image.getpixel((x, y)))])
+    for y, (left, right) in enumerate(((CHAR[2], CHAR[0]), (CHAR[1], CHAR[0]), (PLANT[4], PLANT[2]), (PLANT[3], PLANT[1]), (PLANT[4], PLANT[1]), (PLANT[3], PLANT[1]))):
+        image.putpixel((7, 2 + y), left)
+        image.putpixel((8, 2 + y), right)
+    return image
+
+
+def lamp_wick(lit):
+    """Twisted fibre, charred where it burns. The model only uses the middle column."""
+    image = Image.new("RGBA", (16, 16))
+    top = [FLAME[5], FLAME[3], CHAR[2]] if lit else [CHAR[1], CHAR[2], PLANT[2]]
+    for y, color in enumerate(top + [PLANT[4], PLANT[2], PLANT[3]]):
+        image.putpixel((7, 10 + y), color)
     return image
 
 
@@ -2389,12 +2416,18 @@ def main():
         save(mark(kind, False), f"block/tracks_{kind}")
         save(mark(kind, True), f"block/tracks_{kind}_faded")
     save(needle_tea(), "item/needle_tea")
+    save(water_bowl("honey"), "item/honey_bowl")
     save(from_letters(POULTICE_COLORS, POULTICE), "item/poultice")
     save(from_letters(dict(zip("abcde", WOOD)) | dict(zip("klmnop", PLANT)), SPLINT), "item/splint")
     for state in ("", "_lit", "_burnt"):
         save(torch(state), f"block/torch{state}")
+    save(fat_lamp(True), "item/fat_lamp")
+    save(fat_lamp(False), "item/fat_lamp_empty")
+    save(lamp_wick(False), "block/lamp_wick")
+    save(lamp_wick(True), "block/lamp_wick_lit")
+    save(layered("lamp fat", FAT, (12, 30, 38, 20), ((4, 4, 0.6), (2, 2, 0.4))), "block/lamp_fat")
     save(rotten_food(), "item/rotten_food")
-    for kind in (kind for kind in IN_BOWL if kind != "tea"):
+    for kind in (kind for kind in IN_BOWL if kind not in ("tea", "honey")):
         save(water_bowl(kind), f"item/water_bowl_{kind}")
     for name, text in FIRE_TOOLS.items():
         save(fire_tool(text), f"item/{name}")

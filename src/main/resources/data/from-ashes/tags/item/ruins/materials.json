@@ -43,6 +43,7 @@
     "minecraft:lodestone",
     "minecraft:bell",
     "minecraft:furnace",
-    "minecraft:tripwire_hook"
+    "minecraft:tripwire_hook",
+    "#minecraft:candles"
   ]
 }

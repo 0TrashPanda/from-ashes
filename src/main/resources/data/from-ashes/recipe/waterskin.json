@@ -6,7 +6,7 @@
     "minecraft:leather",
     "minecraft:leather",
     "#from-ashes:thread",
-    "from-ashes:fat"
+    "#from-ashes:fat_or_wax"
   ],
   "result": {
     "id": "from-ashes:waterskin"

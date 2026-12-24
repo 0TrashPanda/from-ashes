@@ -1,4 +1,4 @@
-"""Writes the models of the clay pots. Run: python art/pottery_models.py
+"""Writes the models of the clay pots, and of the lamp made from a bowl. Run: python art/pottery_models.py
 
 Every shape is a set of boxes, used three times: wet, dry and fired. Hollow parts are four walls and a floor.
 """
@@ -98,6 +98,14 @@ def main():
     for content, height in (("water", 7.5), ("raw", 7.5), ("stew", 7.5), ("salt", 2.2)):
         surface = {"from": [4, height, 4], "to": [12, height, 12], "faces": {"up": {"uv": [4, 4, 12, 12], "texture": "#content"}}}
         save(f"block/pottery/pot_{content}", [surface], {"content": f"from-ashes:block/pot_{content}", "particle": f"from-ashes:block/pot_{content}"})
+    for lumps, height in ((1, 2.4), (2, 3.2), (3, 4)):
+        surface = {"from": [5, height, 5], "to": [11, height, 11], "faces": {"up": {"uv": [5, 5, 11, 11], "texture": "#fat"}}}
+        save(f"block/lamp/fat_{lumps}", [surface], {"fat": "from-ashes:block/lamp_fat", "particle": "from-ashes:block/lamp_fat"})
+    for state in ("wick", "wick_lit"):
+        wick = box(7.5, 2, 7.5, 8.5, 7, 8.5, "#wick")
+        for name, face in wick["faces"].items():
+            face["uv"] = [7, 10, 8, 11] if name == "up" else [7, 10, 8, 15]
+        save(f"block/lamp/{state}", [wick], {"wick": f"from-ashes:block/lamp_{state}", "particle": f"from-ashes:block/lamp_{state}"})
     save("block/pottery/fire", planes, {"fire": "minecraft:block/campfire_fire", "particle": "minecraft:block/campfire_fire"})
 
 

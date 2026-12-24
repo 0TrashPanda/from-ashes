@@ -23,6 +23,7 @@ import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.hides.Hides;
 import dev.trashpanda.fromashes.kiln.Kilns;
 import dev.trashpanda.fromashes.knapping.Knapping;
+import dev.trashpanda.fromashes.lamp.Lamps;
 import dev.trashpanda.fromashes.material.Materials;
 import dev.trashpanda.fromashes.pottery.Pottery;
 import dev.trashpanda.fromashes.preserving.Preserving;
@@ -55,6 +56,7 @@ public class FromAshes implements ModInitializer {
 		new Climate(),
 		new Warmth(),
 		new Fires(),
+		new Lamps(),
 		new Thirst(),
 		new Foods(),
 		new Wounds(),
