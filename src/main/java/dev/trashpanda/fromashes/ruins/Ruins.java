@@ -9,11 +9,16 @@ import dev.trashpanda.fromashes.fire.Fires;
 import dev.trashpanda.fromashes.kiln.KilnBlock;
 import dev.trashpanda.fromashes.kiln.Kilns;
 import dev.trashpanda.fromashes.refining.Refining;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -29,8 +34,8 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 
 /**
- * What is left of whoever lived here before. Their buildings stand, but nothing in them is ahead of the player: metal has rusted
- * away or was carried off, and what lies in the chests is of stone, bone and fibre.
+ * Nobody lived here before, so new terrain has no buildings. Where the config brings some back, nothing in them is ahead of the
+ * player: metal has rusted away or was carried off, and what lies in the chests is of stone, bone and fibre.
  */
 public final class Ruins implements AshesModule {
 	/** Blocks that are gone from ruins without anything in their place. */
@@ -40,6 +45,14 @@ public final class Ruins implements AshesModule {
 
 	@Override
 	public void initialize() {
+		// Dungeons and desert wells are not structures to the game, but features like trees and lakes.
+		BiomeModifications.create(Ashes.id("no_buildings")).add(ModificationPhase.REMOVALS, BiomeSelectors.all(), (biome, context) ->
+			biome.getBiome().getGenerationSettings().features().stream()
+				.flatMap(HolderSet::stream)
+				.flatMap(feature -> feature.unwrapKey().stream())
+				.filter(Ruins::isLeftOut)
+				.toList()
+				.forEach(context.getGenerationSettings()::removeFeature));
 		LootTableEvents.MODIFY_DROPS.register(OldThings::replace);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			if (!AshesConfig.get().wanderingTraders) {
@@ -50,10 +63,11 @@ public final class Ruins implements AshesModule {
 
 	/** Whether a kind of structure is built at all in new terrain. */
 	public static boolean stands(final Holder<StructureSet> structures) {
-		return structures.unwrapKey().map(key -> {
-			Identifier name = key.identifier();
-			return AshesConfig.get().structuresLeftOut.stream().noneMatch(left -> name.equals(Identifier.tryParse(left)));
-		}).orElse(true);
+		return structures.unwrapKey().map(key -> !isLeftOut(key)).orElse(true);
+	}
+
+	private static boolean isLeftOut(final ResourceKey<?> building) {
+		return AshesConfig.get().structuresLeftOut.stream().anyMatch(left -> building.identifier().equals(Identifier.tryParse(left)));
 	}
 
 	/** What a block of a new ruin looks like by now. */
