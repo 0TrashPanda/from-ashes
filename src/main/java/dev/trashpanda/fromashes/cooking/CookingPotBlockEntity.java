@@ -4,6 +4,7 @@ import dev.trashpanda.fromashes.core.BlockNoises;
 import dev.trashpanda.fromashes.thirst.Vessels;
 import dev.trashpanda.fromashes.thirst.WaterQuality;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -13,6 +14,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
@@ -28,7 +30,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import java.util.ArrayList;
 import java.util.List;
 
-/** What is in a cooking pot. First water, then food; or only water, to boil it. */
+/** What is in a cooking pot. First water, then food or dye stuffs; or only water, to boil it. */
 public final class CookingPotBlockEntity extends BlockEntity {
 	/** Four bowls. */
 	static final int ROOM = 4 * Vessels.BOWL;
@@ -47,17 +49,21 @@ public final class CookingPotBlockEntity extends BlockEntity {
 	/** One bowl of what is ready. */
 	private ItemStack stew = ItemStack.EMPTY;
 	private int salt;
+	/** What the dye bath gave. */
+	private final List<ItemStack> dyes = new ArrayList<>();
 
 	public CookingPotBlockEntity(final BlockPos pos, final BlockState state) {
 		super(Cooking.POT_ENTITY, pos, state);
 	}
 
 	static boolean takes(final ItemStack held) {
-		return Vessels.amount(held) > 0 || Vessels.room(held) > 0 || Stew.isIngredient(held);
+		return Vessels.amount(held) > 0 || Vessels.room(held) > 0 || Stew.isIngredient(held) || DyeBath.isDyeStuff(held);
 	}
 
 	void use(final ServerLevel level, final Player player, final ItemStack held) {
-		if (!this.stew.isEmpty()) {
+		if (!this.dyes.isEmpty()) {
+			this.takeDyes(player);
+		} else if (!this.stew.isEmpty()) {
 			this.serve(level, player, held);
 		} else if (this.salt > 0 && this.water == 0) {
 			this.takeSalt(player);
@@ -67,7 +73,7 @@ public final class CookingPotBlockEntity extends BlockEntity {
 			} else {
 				this.describe(player);
 			}
-		} else if (Stew.isIngredient(held)) {
+		} else if (Stew.isIngredient(held) || DyeBath.isDyeStuff(held)) {
 			this.add(level, player, held);
 		} else if (Vessels.amount(held) > 0 && this.water < ROOM && !player.isSecondaryUseActive()) {
 			this.pour(level, player, held);
@@ -98,6 +104,17 @@ public final class CookingPotBlockEntity extends BlockEntity {
 		this.noise(level, SoundEvents.BOTTLE_FILL);
 	}
 
+	private void takeDyes(final Player player) {
+		this.dyes.forEach(dye -> player.getInventory().placeItemBackInInventory(dye, Prediction.SERVER_ONLY));
+		this.dyes.clear();
+		this.water = 0;
+	}
+
+	/** Nobody eats from a dye bath. */
+	private boolean isDyeBath() {
+		return !this.ingredients.isEmpty() && DyeBath.isDyeStuff(this.ingredients.getFirst());
+	}
+
 	private void takeSalt(final Player player) {
 		player.getInventory().placeItemBackInInventory(new ItemStack(Cooking.SALT, this.salt), Prediction.SERVER_ONLY);
 		this.salt = 0;
@@ -109,6 +126,8 @@ public final class CookingPotBlockEntity extends BlockEntity {
 			say(player, "needs_water");
 		} else if (this.quality == WaterQuality.SALT) {
 			say(player, "too_salty");
+		} else if (!this.ingredients.isEmpty() && this.isDyeBath() != DyeBath.isDyeStuff(held)) {
+			say(player, "apart");
 		} else if (this.ingredients.size() >= this.roomForFood()) {
 			say(player, this.water < ROOM ? "too_thick" : "full");
 		} else {
@@ -160,14 +179,14 @@ public final class CookingPotBlockEntity extends BlockEntity {
 		if (this.water == 0) {
 			say(player, "empty");
 		} else if (!this.ingredients.isEmpty()) {
-			say(player, this.isHot() ? "cooking" : "cold", 100 * this.progress / COOKS);
+			say(player, !this.isHot() ? "cold" : this.isDyeBath() ? "simmering" : "cooking", 100 * this.progress / COOKS);
 		} else {
 			say(player, "water." + this.quality.getSerializedName(), this.water / Vessels.BOWL);
 		}
 	}
 
 	static void tick(final Level world, final BlockPos pos, final BlockState state, final CookingPotBlockEntity pot) {
-		if (world instanceof ServerLevel level && (level.getGameTime() + pos.asLong()) % INTERVAL == 0 && pot.water > 0 && pot.stew.isEmpty()) {
+		if (world instanceof ServerLevel level && (level.getGameTime() + pos.asLong()) % INTERVAL == 0 && pot.water > 0 && pot.stew.isEmpty() && pot.dyes.isEmpty()) {
 			pot.heat(level);
 			pot.update(level);
 		}
@@ -181,7 +200,12 @@ public final class CookingPotBlockEntity extends BlockEntity {
 		this.progress += INTERVAL;
 		if (!this.ingredients.isEmpty()) {
 			if (this.progress >= COOKS) {
-				this.stew = Stew.cook(level, this.ingredients, this.water / Vessels.BOWL);
+				if (this.isDyeBath()) {
+					this.dyes.addAll(DyeBath.simmer(this.ingredients));
+				} else {
+					this.stew = Stew.cook(level, this.ingredients, this.water / Vessels.BOWL);
+				}
+
 				this.ingredients.clear();
 				this.progress = 0;
 				BlockNoises.place(level, this.worldPosition, Blocks.DECORATED_POT, 0.6F, 0.9F);
@@ -204,11 +228,13 @@ public final class CookingPotBlockEntity extends BlockEntity {
 	}
 
 	private void update(final ServerLevel level) {
-		CookingPotBlock.Content content = !this.stew.isEmpty() ? CookingPotBlock.Content.STEW : !this.ingredients.isEmpty() ? CookingPotBlock.Content.RAW
+		DyeColor color = this.isDyeBath() ? DyeBath.color(this.ingredients.getFirst()) : this.dyes.isEmpty() ? null : this.dyes.getFirst().get(DataComponents.DYE);
+		CookingPotBlock.Content content = color != null ? CookingPotBlock.Content.DYE : !this.stew.isEmpty() ? CookingPotBlock.Content.STEW : !this.ingredients.isEmpty() ? CookingPotBlock.Content.RAW
 			: this.water > 0 ? CookingPotBlock.Content.WATER : this.salt > 0 ? CookingPotBlock.Content.SALT : CookingPotBlock.Content.NOTHING;
 		BlockState state = this.getBlockState();
 		BlockState now = state.setValue(CookingPotBlock.CONTENT, content)
-			.setValue(CookingPotBlock.BOILING, this.water > 0 && this.stew.isEmpty() && this.progress >= BUBBLES && this.isHot());
+			.setValue(CookingPotBlock.COLOR, color == null ? DyeColor.WHITE : color)
+			.setValue(CookingPotBlock.BOILING, this.water > 0 && this.stew.isEmpty() && this.dyes.isEmpty() && this.progress >= BUBBLES && this.isHot());
 		if (now != state) {
 			level.setBlock(this.worldPosition, now, Block.UPDATE_ALL);
 		}
@@ -231,6 +257,8 @@ public final class CookingPotBlockEntity extends BlockEntity {
 		if (this.level != null) {
 			this.ingredients.forEach(ingredient -> Block.popResource(this.level, pos, ingredient));
 			this.ingredients.clear();
+			this.dyes.forEach(dye -> Block.popResource(this.level, pos, dye));
+			this.dyes.clear();
 			if (this.salt > 0) {
 				Block.popResource(this.level, pos, new ItemStack(Cooking.SALT, this.salt));
 				this.salt = 0;
@@ -247,6 +275,7 @@ public final class CookingPotBlockEntity extends BlockEntity {
 		output.putInt("progress", this.progress);
 		output.store("stew", ItemStack.OPTIONAL_CODEC, this.stew);
 		output.putInt("salt", this.salt);
+		output.store("dyes", ItemStack.CODEC.listOf(), this.dyes);
 	}
 
 	@Override
@@ -259,5 +288,7 @@ public final class CookingPotBlockEntity extends BlockEntity {
 		this.progress = input.getIntOr("progress", 0);
 		this.stew = input.read("stew", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
 		this.salt = input.getIntOr("salt", 0);
+		this.dyes.clear();
+		input.read("dyes", ItemStack.CODEC.listOf()).ifPresent(this.dyes::addAll);
 	}
 }

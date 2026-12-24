@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_fur_hat": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:fur_hat"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:fur_hat_dyed"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_fur_hat"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:fur_hat_dyed"
+    ]
+  }
+}

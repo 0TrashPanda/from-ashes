@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:copper_nugget",
+    "from-ashes:salt"
+  ],
+  "result": {
+    "id": "minecraft:cyan_dye",
+    "count": 2
+  },
+  "group": "cyan_dye"
+}

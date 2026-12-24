@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_dye",
+  "category": "equipment",
+  "target": "from-ashes:fur_boots",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "from-ashes:fur_boots"
+  },
+  "group": "fur_boots_dyed"
+}

@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.flax.Flax;
+import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.material.Materials;
 import dev.trashpanda.fromashes.tools.ToolItems;
 import dev.trashpanda.fromashes.tools.ToolParts;
@@ -117,6 +118,7 @@ public class RecipeTests {
 		helper.useBlock(POS, player);
 		helper.assertBlockPresent(Blocks.STRIPPED_OAK_LOG, POS);
 		helper.assertTrue(axe.getDamageValue() == 1, "the axe does not wear");
+		helper.assertItemEntityPresent(Harvesting.BARK, POS, 3.0);
 		helper.succeed();
 	}
 

@@ -366,6 +366,8 @@
       ]
     },
     "item_damage_per_use": 1,
-    "sound": "minecraft:item.axe.strip"
+    "sound": "minecraft:item.axe.strip",
+    "drop_strategy": "clicked_face",
+    "loot": "from-ashes:gameplay/strip_bark"
   }
 ]

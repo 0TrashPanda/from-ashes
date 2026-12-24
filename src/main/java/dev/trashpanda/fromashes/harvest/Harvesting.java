@@ -38,6 +38,9 @@ public final class Harvesting implements AshesModule {
 	/** Good for tea and as tinder. */
 	public static final Item CONIFER_NEEDLES = Ashes.item("conifer_needles", Item::new, new Item.Properties().compostable(ContextIntProviders.COMPOSTABLE_LOW));
 
+	/** Comes off a log that is stripped with an axe. It holds the tannin for brown and black. */
+	public static final Item BARK = Ashes.item("bark", Item::new, new Item.Properties().compostable(ContextIntProviders.COMPOSTABLE_LOW));
+
 	/** Honey from a full hive, without glass. Otherwise the same as vanilla's bottle. */
 	public static final Item HONEY_BOWL = Ashes.item("honey_bowl", Item::new, new Item.Properties().stacksTo(1)
 		.food(Foods.HONEY_BOTTLE, Consumables.HONEY_BOTTLE).usingConvertsTo(Items.BOWL));

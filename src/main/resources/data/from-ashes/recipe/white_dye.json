@@ -1,0 +1,13 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "misc",
+  "tool": "from-ashes:hammer",
+  "ingredients": [
+    "from-ashes:limestone_chunk"
+  ],
+  "result": {
+    "id": "minecraft:white_dye",
+    "count": 2
+  },
+  "group": "white_dye"
+}

@@ -337,6 +337,30 @@ The mod's name does not have to be part of the lore. It means starting with noth
 - **Waterskin:** two pieces of leather, thread, and fat or honeycomb. It holds four bowls. Fill it at the water, or click bowls onto it in the inventory to carry boiled water. The worst water in it counts for all of it.
 - **Pottery:** lay clay on the ground and keep adding. Three pieces make a bowl, five a jug, six a cooking pot, eight a jar. Smooth it with an empty hand and let it dry for a third of a day; rain makes it soft again. Then put it in a hole, lay two logs on it and light it. After a quarter of a day it is hard. Pots next to each other in a trench catch fire from one another. All bowls are made of clay. A jug holds three bowls and can be boiled on a campfire, a jar stores nine stacks.
 - **Cooking:** a cooking pot over a campfire holds four bowls. Boiling makes water safe, and sea water leaves salt, one per bowl. For a stew, pour in water, then up to two pieces of food per bowl, and wait a minute. It feeds a fifth better than the same food roasted and counts for every kind of food in it. Vanilla's stews without fire are gone, suspicious stew too.
+- **Dyes:** all sixteen colours can be made in the stone age, each in at least two ways, without a furnace, glass or iron. Earth, minerals and soot are ground in the crafting grid. Plants give their colour in hot water: put them in a cooking pot instead of food, two pieces per bowl of water, and take out the dyes with an empty hand after a minute. Every piece gives two. Food and dye do not go into one pot. The tooltip tells what a plant is good for.
+
+  | Colour | Source | Method | Other ways |
+  |---|---|---|---|
+  | White | Bone | Bone meal | Limestone chunk, ground to chalk with a hammer; lily of the valley |
+  | Light gray | Clay | Crafting grid | Oxeye daisy, azure bluet, white tulip; black or gray with white |
+  | Gray | Charcoal and clay | Crafting grid | Black with white |
+  | Black | Charcoal | Crafting grid | Bark with red ochre (tannin and iron, the old black ink); ink sac |
+  | Brown | Bark | Cooking pot | Iron-stained soil with charcoal (umber); cocoa beans |
+  | Red | Red ochre | Crafting grid | Poppy, red tulip, rose bush, beetroot |
+  | Orange | Iron-stained soil | Crafting grid | Orange tulip; red with yellow |
+  | Yellow | Leaf litter | Cooking pot | Dandelion, wildflowers, sunflower |
+  | Lime | Plant fibre | Cooking pot | Sea pickle; green with white |
+  | Green | Malachite | Crafting grid | Conifer needles or cactus in the cooking pot |
+  | Cyan | Copper nugget and salt (verdigris) | Crafting grid | Blue with green |
+  | Light blue | Blue orchid | Grid or cooking pot | Blue with white |
+  | Blue | Copper-stained soil (it holds azurite) | Crafting grid | Cornflower |
+  | Purple | Glow lichen (orchil) | Cooking pot | Blue with red |
+  | Magenta | Allium, lilac | Grid, allium also in the pot | Purple with pink |
+  | Pink | Two sweet berries | Crafting grid | Peony, pink petals, pink tulip, cactus flower; red with white |
+
+  - Vanilla's flowers in the grid stay, so nobody needs a pot for a first colour. A small flower gives one dye there and two in the pot. Mixing dyes works as in vanilla.
+  - *Bark* comes off when you strip a log with an axe, one or two pieces, and the log is still good for planks. A knife or shard scrapes glow lichen off the rock.
+  - Dyes colour wool, beds, carpets, leather and also fur clothes. Six pieces of linen and a stick make a white banner, to paint on a loom.
 - **Preserving:** a drying rack of sticks and cord holds four pieces of meat, fish, fruit or kelp. In mild, dry weather they are ready in half a day; cold slows it down, rain stops it and a fire nearby helps. Hang the rack over a burning campfire and meat and fish are smoked instead: rain does not matter, and it takes a fifth of a day, about one log. Dried and smoked food lasts 32 warm days, and longer in the cold. Salt works at once and anywhere, but salted food lasts 16 days and makes you thirsty. Old food stays as old as it was.
 - **Baskets:** willow grows by the water. Cut with a knife it gives three shoots and grows back in about a day and a half, except in winter; a shoot put in wet ground becomes a new willow. Shoots and reeds (sugar cane) are woven into three things. A basket stores 18 stacks. A gathering basket is a bundle for plants, and what you pick up goes straight into it while you hold it. A fish trap stands under water and catches about two fish a day without bait, up to three before you empty it. It needs open water, catches less in winter, and shares the fish with other traps nearby.
 - **Flax:** wild flax with blue flowers grows on plains and meadows and gives the first seeds. A digging stick opens the ground for them, like a hoe. Ripe flax is laid under water, up to four sheaves in a block, and soaks for two days, longer when it is cold. Then it dries on the rack, is combed with a bone comb and spun on a spindle. The thread is vanilla's string, which had no source without spiders, so fishing rods, leads and bundles are possible from the second year. Six strings make a piece of linen, good for four bandages. String no longer turns into wool.
@@ -375,7 +399,7 @@ The mod's name does not have to be part of the lore. It means starting with noth
   | Hematite | 25 | 60 | 90 | Looks like any red sand, but is twice as heavy |
   | Pyrite | 55 | 65 | 80 | Glitters, and is heavy |
 
-  - Native copper becomes nuggets. Hematite becomes red ochre: a dye now, iron in a later age. Pyrite crystals strike sparks as well as a chunk does.
+  - Native copper becomes nuggets. Hematite becomes red ochre: a dye now, iron in a later age. Malachite is a green dye as well as copper. Pyrite crystals strike sparks as well as a chunk does.
 - **Warmth:** you cool down and warm up with the weather, wind, wet clothes and what you wear. Walls and a roof help, a fire helps most. A small thermometer appears when something is wrong; frost creeps over the screen before the cold really hurts.
 - **Fire:** a campfire is built unlit and burns what you put on it: a log lasts five minutes, a stick 25 seconds. Rain drowns it. Embers glow for three minutes, and tinder wakes them. Light it with a hand drill, a bow drill, flint and pyrite, or a torch lit at lava, a wildfire or another campfire. Each failed try makes the next one likelier.
 - **Torches:** stick and fibre, lit at a flame. One lasts 14 minutes, in the ground or in your hand, and goes out in water. Vanilla's copper torch and copper lanterns never burn out, so they wait for a later age.

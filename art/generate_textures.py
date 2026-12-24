@@ -826,6 +826,25 @@ NEEDLES = """
         ..ghi..b..b.....
         .hi.....b..a....
         ................"""
+# Two curled strips: a-e the rough outside, x-z the pale inside.
+BARK_STRIPS = """
+        ................
+        .........aaa....
+        .......aabdca...
+        ......abdcecba..
+        .....abcedbcxa..
+        ....abdbcdcxya..
+        ...abcdcebxyza..
+        ..abdcbdcxyza...
+        ..acbdcbxyzaaa..
+        ..abcebxyzabdca.
+        ..aabcxyzabcedxa
+        ...axxyzabdcbxya
+        ....aaaabcdcxyza
+        .......abebxyza.
+        .......aacxyza..
+        .........aaaa..."""
+BARK_COLORS = dict(zip("abcde", palette("2a2018 453427 5c4735 745b44 8c7258"))) | dict(zip("xyz", palette("a87c50 c0935f cfa873")))
 NEEDLE_COLORS = dict(zip("abcdef", palette("1c2b1d 263c27 335034 446843 5b8355 7da070"))) | dict(zip("ghi", WOOD[1:4][::-1]))
 
 
@@ -1295,6 +1314,8 @@ FUR_CLOTHES = {
         .aaaa......aaaa.
         ................""",
 }
+# Bleached, for the game to colour.
+PALE_FUR = palette("6a625a 8f867c a89f94 c2b9ad d9d1c5 f0eadf")
 BEDDING = palette("5a4526 7d6236 a08048 bb9a5c d2b678 7c5230")
 
 
@@ -1370,7 +1391,7 @@ WATERSKIN = """
         .......aaaa....."""
 
 
-def worn_fur(legs):
+def worn_fur(legs, colors=FUR):
     """The layer that players wear, in the layout of vanilla's armour."""
     rng = random.Random("worn_fur")
     image = Image.new("RGBA", (64, 32))
@@ -1378,15 +1399,15 @@ def worn_fur(legs):
     def fill(x0, y0, x1, y1, trim=()):
         for x in range(x0, x1):
             for y in range(y0, y1):
-                image.putpixel((x, y), FUR[3 if rng.random() < 0.6 else 2])
+                image.putpixel((x, y), colors[3 if rng.random() < 0.6 else 2])
         for _ in range((x1 - x0) * (y1 - y0) // 7):
             x, y, shade = rng.randrange(x0, x1), rng.randrange(y0, y1), rng.choice((1, 1, 2, 4))
             for step in range(rng.randrange(1, 4)):
                 if y + step < y1:
-                    image.putpixel((x, y + step), FUR[shade])
+                    image.putpixel((x, y + step), colors[shade])
         for y in trim:
             for x in range(x0, x1):
-                image.putpixel((x, y), FUR[5 if rng.random() < 0.55 else 4])
+                image.putpixel((x, y), colors[5 if rng.random() < 0.55 else 4])
 
     if legs:
         fill(4, 16, 8, 20)
@@ -1418,6 +1439,9 @@ def pot_content(kind):
     """Seen from above; only the middle shows."""
     if kind == "salt":
         return layered("pot salt", palette("c9c6c0 d9d6d0 e6e4df f1f0ec fbfaf8"), (10, 20, 30, 25, 15), ((2, 2, 0.6), (1, 1, 0.6)))
+    if kind == "dye":
+        # Grey: the game gives it the colour of the dye.
+        return layered("pot water", palette("a8a8a8 bdbdbd d0d0d0 e4e4e4 f8f8f8"), (12, 26, 34, 20, 8), ((8, 2, 0.6), (4, 1, 0.4)))
     if kind == "stew":
         image = layered("pot stew", palette("76461f 8b5728 9c6632 ad7740 bf8c52"), (12, 24, 32, 22, 10), ((4, 4, 0.5), (2, 1, 0.5), (1, 1, 0.3)))
     else:
@@ -2406,6 +2430,7 @@ def main():
     for name, (colors, text) in PLAIN.items():
         save(drawn(colors, text), f"item/{name}")
     save(from_letters(NEEDLE_COLORS, NEEDLES), "item/conifer_needles")
+    save(from_letters(BARK_COLORS, BARK_STRIPS), "item/bark")
     for stage, loop in SNARE_LOOPS.items():
         save(from_letters(dict(zip("klmnop", PLANT[1:] + PLANT[-1:])), loop), f"block/snare_{stage}")
     save(from_letters(dict(zip("abcde", WOOD)) | dict(zip("klmnop", PLANT)), SNARE), "item/snare")
@@ -2419,7 +2444,7 @@ def main():
     save(layered("clay wet", palette("626a71 6e767c 798187 858c91 93999c"), (8, 24, 36, 24, 8), bands), "block/clay_wet")
     save(layered("clay dry", palette("9b978f a6a29a b0ada4 bab7ae c5c2b9"), (8, 24, 36, 24, 8), bands), "block/clay_dry")
     save(layered("pottery", palette("744029 844b31 92573a 9f6343 ad7150"), (8, 24, 36, 24, 8), bands), "block/pottery")
-    for kind in ("water", "raw", "stew", "salt"):
+    for kind in ("water", "raw", "stew", "salt", "dye"):
         save(pot_content(kind), f"block/pot_{kind}")
     for kind in ("meat", "vegetable", "hearty"):
         save(water_bowl(f"stew_{kind}"), f"item/stew_{kind}")
@@ -2463,12 +2488,15 @@ def main():
         save(hide(kind), f"block/hide_{kind}")
     for name, text in FUR_CLOTHES.items():
         save(from_letters(dict(zip("abcdef", FUR)) | dict(zip("lm", palette("7d4526 b8754a"))), text), f"item/{name}")
+        save(from_letters(dict(zip("abcdef", PALE_FUR)) | dict(zip("lm", palette("8f867c c2b9ad"))), text), f"item/{name}_dyed")
     save(from_letters(dict(zip("abcdef", FUR)) | {"0": FUR[0]} | dict(zip("12345", FUR[1:])), PLAIN["raw_hide"][1]), "item/pelt")
     save(from_letters(dict(zip("abcde", palette(HIDE_COLORS["leather"]))) | dict(zip("klmnop", PLANT)), WATERSKIN), "item/waterskin")
     save(bedding(), "block/pelt_bed_bedding")
     save(pelt_bed(), "block/pelt_bed")
     save(worn_fur(False), "entity/equipment/humanoid/fur")
     save(worn_fur(True), "entity/equipment/humanoid_leggings/fur")
+    save(worn_fur(False, PALE_FUR), "entity/equipment/humanoid/fur_dyed")
+    save(worn_fur(True, PALE_FUR), "entity/equipment/humanoid_leggings/fur_dyed")
     for kind in MARKS:
         save(mark(kind, False), f"block/tracks_{kind}")
         save(mark(kind, True), f"block/tracks_{kind}_faded")
