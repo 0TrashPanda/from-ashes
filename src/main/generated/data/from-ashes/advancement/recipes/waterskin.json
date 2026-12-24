@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_fat": {
+    "has_fat_or_wax": {
       "conditions": {
         "items": [
           {
-            "items": "from-ashes:fat"
+            "items": "#from-ashes:fat_or_wax"
           }
         ]
       },
@@ -41,8 +41,8 @@
   "requirements": [
     [
       "has_the_recipe",
+      "has_fat_or_wax",
       "has_thread",
-      "has_fat",
       "has_leather"
     ]
   ],

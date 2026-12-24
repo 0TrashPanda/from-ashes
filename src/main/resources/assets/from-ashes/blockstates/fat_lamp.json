@@ -1,0 +1,49 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "from-ashes:block/pottery/bowl_fired"
+      }
+    },
+    {
+      "when": {
+        "lit": "false"
+      },
+      "apply": {
+        "model": "from-ashes:block/lamp/wick"
+      }
+    },
+    {
+      "when": {
+        "lit": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/lamp/wick_lit"
+      }
+    },
+    {
+      "when": {
+        "fat": "1"
+      },
+      "apply": {
+        "model": "from-ashes:block/lamp/fat_1"
+      }
+    },
+    {
+      "when": {
+        "fat": "2"
+      },
+      "apply": {
+        "model": "from-ashes:block/lamp/fat_2"
+      }
+    },
+    {
+      "when": {
+        "fat": "3"
+      },
+      "apply": {
+        "model": "from-ashes:block/lamp/fat_3"
+      }
+    }
+  ]
+}

@@ -31,6 +31,7 @@ class ModuleBoundariesTest {
 		Map.entry("climate", Set.of("core")),
 		Map.entry("warmth", Set.of("core", "climate")),
 		Map.entry("fire", Set.of("core")),
+		Map.entry("lamp", Set.of("core")),
 		Map.entry("thirst", Set.of("core", "warmth")),
 		Map.entry("food", Set.of("core", "climate")),
 		Map.entry("corpse", Set.of("core", "warmth", "thirst")),

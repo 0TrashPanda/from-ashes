@@ -19,6 +19,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `climate` | Seasons and temperature | core |
 | `warmth` | Body temperature: weather, walls, fires, water and clothes | core, climate |
 | `fire` | Campfires with fuel, fire tools and torches that burn down | core |
+| `lamp` | The fat lamp: filling, burning by the clock, and light | core |
 | `thirst` | Drinking, water quality and boiling | core, warmth |
 | `food` | Spoiling and a varied diet | core, climate |
 | `wounds` | Bleeding, broken bones and deep wounds, their treatment, and slow healing | core, warmth, thirst, food |

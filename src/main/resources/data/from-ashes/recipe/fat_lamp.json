@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bowl",
+    "from-ashes:plant_fibre"
+  ],
+  "result": {
+    "id": "from-ashes:fat_lamp"
+  }
+}

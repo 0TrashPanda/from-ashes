@@ -1,0 +1,32 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "fat": "from-ashes:block/lamp_fat",
+  "particle": "from-ashes:block/lamp_fat"
+ },
+ "elements": [
+  {
+   "from": [
+    5,
+    2.4,
+    5
+   ],
+   "to": [
+    11,
+    2.4,
+    11
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ],
+     "texture": "#fat"
+    }
+   }
+  }
+ ]
+}
