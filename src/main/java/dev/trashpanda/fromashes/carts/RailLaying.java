@@ -71,6 +71,25 @@ final class RailLaying {
 		return InteractionResult.SUCCESS;
 	}
 
+	/** Nails copper onto a wooden rail that already lies there. The track keeps its shape, and carts can stay on it. */
+	static InteractionResult top(final Player player, final Level level, final InteractionHand hand, final BlockHitResult hit) {
+		ItemStack held = player.getItemInHand(hand);
+		BlockPos pos = hit.getBlockPos();
+		BlockState rail = level.getBlockState(pos);
+		if (player.isSpectator() || !player.mayBuild() || !held.is(Carts.TOPS_RAILS) || !rail.is(Carts.WOODEN_RAIL) || !level.mayInteract(player, pos)) {
+			return InteractionResult.PASS;
+		}
+
+		if (level instanceof ServerLevel server) {
+			server.setBlock(pos, Carts.COPPER_TOPPED_RAIL.withPropertiesOf(rail), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SKIP_ON_PLACE);
+			BlockNoises.place(server, pos, Carts.COPPER_TOPPED_RAIL, 1.0F, 1.2F);
+			server.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
+			held.consume(1, player);
+		}
+
+		return InteractionResult.SUCCESS;
+	}
+
 	private static double along(final Direction way, final Player player) {
 		return way.getUnitVec3().dot(player.getLookAngle());
 	}

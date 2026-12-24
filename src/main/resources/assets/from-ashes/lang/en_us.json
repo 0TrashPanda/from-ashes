@@ -243,6 +243,7 @@
   "message.from-ashes.fish_trap.empty": "Nothing caught yet.",
   "message.from-ashes.fish_trap.shallow": "There is too little water here for fish.",
   "block.from-ashes.wooden_rail": "Wooden Rail",
+  "block.from-ashes.copper_topped_rail": "Copper-Topped Rail",
   "block.from-ashes.crushing_stone": "Crushing Stone",
   "block.from-ashes.sluice": "Sluice",
   "item.from-ashes.washing_pan": "Washing Pan",

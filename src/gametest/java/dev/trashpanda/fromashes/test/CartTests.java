@@ -7,6 +7,7 @@ import dev.trashpanda.fromashes.carts.MineCart;
 import dev.trashpanda.fromashes.flax.Flax;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Rock;
+import dev.trashpanda.fromashes.refining.Refining;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -20,13 +21,17 @@ import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.BaseRailBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class CartTests {
@@ -125,25 +130,121 @@ public class CartTests {
 		});
 	}
 
-	@GameTest(maxTicks = 120)
-	public void woodSlowsACartDown(final GameTestHelper helper) {
-		for (int z = 0; z < 8; z++) {
-			rail(helper, new BlockPos(1, 1, z), RailShape.NORTH_SOUTH);
-			rail(helper, new BlockPos(4, 1, z), RailShape.NORTH_SOUTH);
-			helper.setBlock(new BlockPos(4, 1, z), Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.NORTH_SOUTH));
+	/** From slow to fast. The last one is what iron will be. */
+	private static final List<Block> RAILS = List.of(Carts.WOODEN_RAIL, Carts.COPPER_TOPPED_RAIL, Blocks.RAIL);
+
+	/** A straight track of each kind next to each other, with a cart at the start. */
+	private static List<MineCart> race(final GameTestHelper helper, final double push) {
+		List<MineCart> carts = new ArrayList<>();
+		for (int kind = 0; kind < 3; kind++) {
+			for (int z = 0; z < 8; z++) {
+				BlockPos pos = new BlockPos(1 + 2 * kind, 1, z);
+				helper.setBlock(pos.below(), Blocks.STONE);
+				helper.setBlock(pos, RAILS.get(kind).defaultBlockState().setValue(RailBlock.SHAPE, RailShape.NORTH_SOUTH));
+			}
+
+			MineCart cart = cart(helper, new BlockPos(1 + 2 * kind, 1, 0));
+			cart.push(0.0, 0.0, push);
+			carts.add(cart);
 		}
 
-		MineCart onWood = cart(helper, new BlockPos(1, 1, 0));
-		MineCart onIron = cart(helper, new BlockPos(4, 1, 0));
-		onWood.push(0.0, 0.0, 0.1);
-		onIron.push(0.0, 0.0, 0.1);
+		return carts;
+	}
+
+	@GameTest(maxTicks = 120)
+	public void cartsRollFurtherOnCopperAndFurthestOnIron(final GameTestHelper helper) {
+		List<MineCart> carts = race(helper, 0.1);
 		helper.runAfterDelay(100, () -> {
-			double wood = helper.relativeVec(onWood.position()).z - 0.5;
-			double iron = helper.relativeVec(onIron.position()).z - 0.5;
-			helper.assertTrue(wood > 1.5 && wood < 3.5, "on wood it rolled " + wood);
-			helper.assertTrue(iron > wood + 1.5, "on iron it rolled " + iron + ", on wood " + wood);
+			double[] rolled = carts.stream().mapToDouble(cart -> helper.relativeVec(cart.position()).z - 0.5).toArray();
+			String all = "wood " + rolled[0] + ", copper " + rolled[1] + ", iron " + rolled[2];
+			helper.assertTrue(rolled[0] > 1.5 && rolled[0] < 3.0, all);
+			helper.assertTrue(rolled[1] > rolled[0] + 1.0 && rolled[2] > rolled[1] + 1.0, all);
 			helper.succeed();
 		});
+	}
+
+	@GameTest(maxTicks = 20)
+	public void cartsGoFasterOnCopperAndFastestOnIron(final GameTestHelper helper) {
+		List<MineCart> carts = race(helper, 0.6);
+		double[] fastest = new double[3];
+		double[] last = carts.stream().mapToDouble(cart -> cart.position().z).toArray();
+		helper.onEachTick(() -> {
+			for (int kind = 0; kind < 3; kind++) {
+				double now = carts.get(kind).position().z;
+				fastest[kind] = Math.max(fastest[kind], Math.abs(now - last[kind]));
+				last[kind] = now;
+			}
+		});
+		helper.runAfterDelay(10, () -> {
+			String all = "wood " + fastest[0] + ", copper " + fastest[1] + ", iron " + fastest[2];
+			helper.assertTrue(Math.abs(fastest[0] - 0.2) < 0.01 && Math.abs(fastest[1] - 0.3) < 0.01 && Math.abs(fastest[2] - 0.4) < 0.01, all);
+			helper.succeed();
+		});
+	}
+
+	/** A straight piece, a corner and a slope, laid rail by rail. Every kind gets every place once. */
+	@GameTest(maxTicks = 200)
+	public void allRailsConnect(final GameTestHelper helper) {
+		List<BlockPos> track = List.of(new BlockPos(1, 1, 0), new BlockPos(1, 1, 1), new BlockPos(1, 1, 2), new BlockPos(1, 1, 3), new BlockPos(2, 1, 3),
+			new BlockPos(3, 1, 3), new BlockPos(4, 2, 3), new BlockPos(5, 2, 3), new BlockPos(6, 2, 3));
+		List<RailShape> shapes = List.of(RailShape.NORTH_SOUTH, RailShape.NORTH_SOUTH, RailShape.NORTH_SOUTH, RailShape.NORTH_EAST, RailShape.EAST_WEST,
+			RailShape.ASCENDING_EAST, RailShape.EAST_WEST, RailShape.EAST_WEST, RailShape.EAST_WEST);
+		track.forEach(pos -> helper.setBlock(pos.below(), Blocks.STONE));
+		for (int first = 0; first < 3; first++) {
+			track.forEach(pos -> helper.setBlock(pos, Blocks.AIR));
+			for (int i = 0; i < track.size(); i++) {
+				helper.setBlock(track.get(i), RAILS.get((first + i) % 3));
+			}
+
+			for (int i = 0; i < track.size(); i++) {
+				helper.assertBlockProperty(track.get(i), RailBlock.SHAPE, shapes.get(i));
+			}
+		}
+
+		MineCart cart = cart(helper, track.getFirst());
+		helper.onEachTick(() -> {
+			if (helper.relativeVec(cart.position()).x < 2.0) {
+				cart.push(0.0, 0.0, 0.03);
+			} else {
+				cart.push(0.03, 0.0, 0.0);
+			}
+		});
+		helper.succeedWhen(() -> {
+			Vec3 at = helper.relativeVec(cart.position());
+			helper.assertTrue(at.x > 6.0 && at.y > 2.0, "it got to " + at);
+		});
+	}
+
+	@GameTest
+	public void copperIsNailedOntoARailThatLiesThere(final GameTestHelper helper) {
+		BlockPos corner = new BlockPos(1, 1, 1);
+		BlockPos slope = new BlockPos(2, 1, 1);
+		rail(helper, corner.south(), RailShape.NORTH_SOUTH);
+		rail(helper, corner, RailShape.SOUTH_EAST);
+		rail(helper, slope, RailShape.EAST_WEST);
+		rail(helper, slope.east().above(), RailShape.EAST_WEST);
+		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(1, 1, 4));
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Refining.HAMMERED_COPPER, 3));
+		for (BlockPos pos : List.of(corner, slope, slope)) {
+			BlockPos at = helper.absolutePos(pos);
+			UseBlockCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+			helper.assertBlockPresent(Carts.COPPER_TOPPED_RAIL, pos);
+		}
+
+		helper.assertBlockProperty(corner, RailBlock.SHAPE, RailShape.SOUTH_EAST);
+		helper.assertBlockProperty(slope, RailBlock.SHAPE, RailShape.ASCENDING_EAST);
+		helper.assertTrue(player.getMainHandItem().getCount() == 1, "left " + player.getMainHandItem().getCount());
+
+		// Lifting gives back what lies there.
+		TestPlayers.sneak(player);
+		BlockPos at = helper.absolutePos(corner);
+		PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(helper.getLevel(), player, at, helper.getLevel().getBlockState(at), null);
+		helper.assertTrue(player.getInventory().countItem(Carts.COPPER_TOPPED_RAIL_ITEM) == 2, "has " + player.getInventory().countItem(Carts.COPPER_TOPPED_RAIL_ITEM));
+
+		CraftingInput input = CraftingInput.of(2, 1, List.of(new ItemStack(Refining.HAMMERED_COPPER), new ItemStack(Carts.WOODEN_RAIL_ITEM)));
+		ItemStack made = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
+		helper.assertTrue(made.is(Carts.COPPER_TOPPED_RAIL_ITEM) && made.getCount() == 1, "crafted " + made);
+		helper.succeed();
 	}
 
 	@GameTest(maxTicks = 100)

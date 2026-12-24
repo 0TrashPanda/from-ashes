@@ -1726,7 +1726,16 @@ def sleeper(image, points, rng):
             image.putpixel((x, y), SLEEPER[(3 if side == 0 else 1) - (rng.random() < 0.3)])
 
 
-def wooden_rail():
+# The same colours as the sheet of hammered copper it is cut from.
+STRIP = palette("8a4025 ab5733 c66f47 dd8a5c")
+
+
+def topped(shades, rng):
+    """A pixel of the copper strip on a beam: the lit edge, or the flat of it."""
+    return STRIP[shades[1 if rng.random() < 0.6 else 0]]
+
+
+def wooden_rail(copper=False):
     image = Image.new("RGBA", (16, 16))
     rng = random.Random("wooden rail")
     for y in (1, 5, 9, 13):
@@ -1736,13 +1745,20 @@ def wooden_rail():
         for x, shades in ((2, (3, 4)), (3, (2, 3)), (4, (0, 1)), (11, (3, 4)), (12, (2, 3)), (13, (0, 1))):
             # A split beam is never quite even. Pegs hold it to the sleepers.
             image.putpixel((x, y), BEAM[shades[1 if rng.random() < 0.6 else 0]])
+    if copper:
+        # The strip leaves the shaded side of the beam bare, so it still reads as wood.
+        for y in range(16):
+            image.putpixel((2, y), topped((2, 3), rng))
+            image.putpixel((3, y), topped((1, 2), rng))
+            image.putpixel((11, y), topped((2, 3), rng))
+            image.putpixel((12, y), topped((1, 2), rng))
     for y in (1, 5, 9, 13):
         for x in (3, 12):
-            image.putpixel((x, y), SLEEPER[0])
+            image.putpixel((x, y), STRIP[0] if copper else SLEEPER[0])
     return image
 
 
-def wooden_rail_corner():
+def wooden_rail_corner(copper=False):
     """The same track around the bottom right corner."""
     image = Image.new("RGBA", (16, 16))
     rng = random.Random("wooden corner")
@@ -1762,6 +1778,13 @@ def wooden_rail_corner():
                 if 0 <= across < 3:
                     shades = ((3, 4), (2, 3), (0, 1))[int(across)]
                     image.putpixel((x, y), BEAM[shades[1 if rng.random() < 0.6 else 0]])
+                    if copper and across < 2:
+                        image.putpixel((x, y), topped(((2, 3), (1, 2))[int(across)], rng))
+    if copper:
+        for degrees in (12, 34, 56, 78):
+            angle = math.radians(degrees)
+            for radius in (12.5, 3.5):
+                image.putpixel((int(16 - radius * math.cos(angle)), int(16 - radius * math.sin(angle))), STRIP[0])
     return image
 
 
@@ -2400,6 +2423,8 @@ def main():
     save(withered_crop(), "block/withered_crop")
     save(wooden_rail(), "block/wooden_rail")
     save(wooden_rail_corner(), "block/wooden_rail_corner")
+    save(wooden_rail(True), "block/copper_topped_rail")
+    save(wooden_rail_corner(True), "block/copper_topped_rail_corner")
     save(mine_cart(), "entity/mine_cart")
     save(from_letters(dict(zip("abcdefgh", palette("33261a 5b462c 72593a 87693f a88c60 8f744a 4a3826 382a1b"))), MINE_CART), "item/mine_cart")
     save(fibre(), "item/plant_fibre")

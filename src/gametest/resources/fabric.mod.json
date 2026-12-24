@@ -61,6 +61,7 @@
       "dev.trashpanda.fromashes.test.CopperScreenshots",
       "dev.trashpanda.fromashes.test.RuinsScreenshots",
 			"dev.trashpanda.fromashes.test.CartScreenshots",
+			"dev.trashpanda.fromashes.test.RailScreenshots",
 			"dev.trashpanda.fromashes.test.ShadowScreenshots"
 		]
 	},
