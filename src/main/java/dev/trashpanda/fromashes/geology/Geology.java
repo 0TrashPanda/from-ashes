@@ -19,13 +19,14 @@ public final class Geology {
 	private static final float MOST_FLINT = 0.6F;
 	private static final float MOST_PYRITE = 0.75F;
 	private static final int OXIDISED_ABOVE = 45;
-	private static final int BED_CYCLE = 36;
-	private static final int LIMESTONE_BED = 20;
+	static final int BED_CYCLE = 36;
+	static final int LIMESTONE_BED = 20;
 	private static final int SEDIMENT_FLOOR = -20;
 	private static final int LAVA_FLOOR = -36;
-	private static final float VOLCANIC_ABOVE = 0.23F;
-	private static final float GRANITIC_ABOVE = 0.03F;
+	static final float VOLCANIC_ABOVE = 0.23F;
+	static final float GRANITIC_ABOVE = 0.03F;
 
+	private final long seed;
 	private final LatticeNoise regions;
 	private final LatticeNoise regionEdges;
 	private final LatticeNoise folds;
@@ -41,6 +42,7 @@ public final class Geology {
 	private final LatticeNoise pyriteField;
 
 	public Geology(final long seed) {
+		this.seed = seed;
 		this.regions = new LatticeNoise(seed, 1, 700.0F);
 		this.regionEdges = new LatticeNoise(seed, 2, 140.0F);
 		this.folds = new LatticeNoise(seed, 3, 180.0F);
@@ -60,8 +62,12 @@ public final class Geology {
 		return new Column(x, z);
 	}
 
+	long seed() {
+		return this.seed;
+	}
+
 	/** 0 at {@code from}, 1 at {@code to}. */
-	private static float ramp(final float value, final float from, final float to) {
+	static float ramp(final float value, final float from, final float to) {
 		return Math.clamp((value - from) / (to - from), 0.0F, 1.0F);
 	}
 
@@ -89,6 +95,16 @@ public final class Geology {
 			this.copper = ramp(Geology.this.copperField.sample(x, z), 0.33F, 0.8F);
 			this.pyrite = MOST_PYRITE * ramp(Geology.this.pyriteField.sample(x, z), 0.3F, 0.75F);
 			this.stained = Geology.this.stains.sample(x, z) > 0.05F;
+		}
+
+		/** Which kind of rock the area has, for {@link Landforms}. */
+		float region() {
+			return this.region;
+		}
+
+		/** How many blocks the beds are bent down here. */
+		float fold() {
+			return this.fold;
 		}
 
 		public Rock rock(final int y) {

@@ -27,6 +27,7 @@
 			"dev.trashpanda.fromashes.test.ToolTests",
 			"dev.trashpanda.fromashes.test.TallyTests",
 			"dev.trashpanda.fromashes.test.BiomeTests",
+			"dev.trashpanda.fromashes.test.LandformTests",
 			"dev.trashpanda.fromashes.test.GrowingTests",
 			"dev.trashpanda.fromashes.test.RefiningTests",
       "dev.trashpanda.fromashes.test.CopperTests",
@@ -36,6 +37,7 @@
 		],
 		"fabric-client-gametest": [
 			"dev.trashpanda.fromashes.test.WorldScreenshots",
+			"dev.trashpanda.fromashes.test.LandformScreenshots",
 			"dev.trashpanda.fromashes.test.HudScreenshots",
 			"dev.trashpanda.fromashes.test.FoodScreenshots",
 			"dev.trashpanda.fromashes.test.CorpseScreenshots",

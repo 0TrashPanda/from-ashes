@@ -21,6 +21,8 @@ public final class AshesConfig {
 	public String startSeason = "spring";
 	/** Blocks between the hottest and the coldest place. Changing it in an existing world leaves borders in the terrain. */
 	public int blocksFromHotToCold = 20_000;
+	/** The rock below shapes hills in new terrain: plateaus, steps and bare rock. Changing it in an existing world leaves borders in the terrain. */
+	public boolean rockShapesLand = true;
 	/** Snow falls and water freezes where it is cold at the moment, and both melt when it gets warmer. */
 	public boolean seasonalWeather = true;
 	/** Crops and trees stand still in the cold, and tender crops freeze. */

@@ -64,6 +64,7 @@ public final class GeologyBlocks implements AshesModule {
 	@Override
 	public void initialize() {
 		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, Ashes.id("geology"), GeologyMaterialRule.CODEC);
+		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, Ashes.id("landforms"), LandformFunction.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, Ashes.id("loose_rocks"), LooseRocksFeature.CODEC);
 
 		scatter(BiomeTags.IS_RIVER, "loose_rocks/riverbank");
