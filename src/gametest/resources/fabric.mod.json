@@ -60,6 +60,7 @@
 			"dev.trashpanda.fromashes.test.BasketScreenshots",
 			"dev.trashpanda.fromashes.test.FlaxScreenshots",
 			"dev.trashpanda.fromashes.test.PlantScreenshots",
+			"dev.trashpanda.fromashes.test.CropScreenshots",
 			"dev.trashpanda.fromashes.test.ToolScreenshots",
 			"dev.trashpanda.fromashes.test.FireScreenshots",
 			"dev.trashpanda.fromashes.test.LampScreenshots",
