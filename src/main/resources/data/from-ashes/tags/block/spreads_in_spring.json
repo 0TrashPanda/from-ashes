@@ -4,6 +4,9 @@
     "minecraft:sweet_berry_bush",
     "minecraft:short_grass",
     "minecraft:fern",
-    "from-ashes:wild_flax"
+    "from-ashes:wild_flax",
+    "from-ashes:wild_carrots",
+    "from-ashes:wild_potatoes",
+    "from-ashes:wild_beetroot"
   ]
 }

@@ -25,6 +25,7 @@ import dev.trashpanda.fromashes.kiln.Kilns;
 import dev.trashpanda.fromashes.knapping.Knapping;
 import dev.trashpanda.fromashes.lamp.Lamps;
 import dev.trashpanda.fromashes.material.Materials;
+import dev.trashpanda.fromashes.plants.Plants;
 import dev.trashpanda.fromashes.pottery.Pottery;
 import dev.trashpanda.fromashes.preserving.Preserving;
 import dev.trashpanda.fromashes.refining.Refining;
@@ -74,6 +75,7 @@ public class FromAshes implements ModInitializer {
 		new Preserving(),
 		new Baskets(),
 		new Flax(),
+		new Plants(),
 		new Growing(),
 		new Carts(),
 		new Refining(),

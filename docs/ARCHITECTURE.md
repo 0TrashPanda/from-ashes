@@ -37,6 +37,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `preserving` | The drying rack, smoking and salting | core, climate, thirst, food |
 | `baskets` | Willow, baskets, the gathering basket and fish traps | core, climate, food |
 | `flax` | Growing flax, soaking, combing and spinning it; rope and linen | core, climate, harvest, preserving |
+| `plants` | Wild plants to gather and to start a field with | core |
 | `carts` | Mine carts, trains and rails | core, geology |
 | `refining` | Crushing chunks, sorting the mineral out, and hammering copper | core, material, geology, tools |
 | `charcoal` | Woodpiles that turn into charcoal under earth | core |
@@ -79,6 +80,8 @@ Splitting is worth it once a second mod really exists. Until then one project is
 **A recipe:** put it in `data/from-ashes/recipe`. Datagen adds it to the recipe book, where it appears once you hold one of its ingredients.
 
 **An age:** a new module, or a few. Add them to `FromAshes` and to the table above.
+
+**A wild plant:** one line in `Plants`, and four files with its name: a biome tag for where it grows, a feature and a placed feature for how rare it is, and a loot table. List it in `spreads_in_spring` so that it comes back.
 
 ## Textures
 
