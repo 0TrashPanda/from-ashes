@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes.test;
 import dev.trashpanda.fromashes.climate.SeasonEvents;
 import dev.trashpanda.fromashes.climate.SeasonTime;
 import dev.trashpanda.fromashes.core.AshesConfig;
+import dev.trashpanda.fromashes.cooking.DyeBath;
 import dev.trashpanda.fromashes.growing.Stage;
 import dev.trashpanda.fromashes.growing.YearlyPlant;
 import dev.trashpanda.fromashes.harvest.Harvesting;
@@ -18,6 +19,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -134,6 +136,49 @@ public class PlantTests {
 		SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(PLACE)), level.getOverworldClockTime() - year);
 		helper.assertBlockProperty(PLACE, YearlyPlant.STAGE, Stage.RIPE);
 		helper.succeed();
+	}
+
+	/** Sown before its season, picked in it, and the field stays. */
+	@GameTest(environment = SPRING)
+	public void woadIsSownAndPickedInTheSameYear(final GameTestHelper helper) {
+		sow(helper, Plants.WOAD.asItem(), Blocks.GRASS_BLOCK);
+		helper.assertBlockPresent(Blocks.AIR, PLACE);
+		ServerPlayer player = sow(helper, Plants.WOAD.asItem(), Blocks.FARMLAND);
+		helper.assertBlockProperty(PLACE, YearlyPlant.STAGE, Stage.PICKED);
+		letTimePass(helper);
+		helper.assertBlockProperty(PLACE, YearlyPlant.STAGE, Stage.GREEN);
+		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		helper.setBlock(PLACE, Plants.WOAD.defaultBlockState().setValue(YearlyPlant.STAGE, Stage.RIPE));
+		helper.useBlock(PLACE, player);
+		helper.assertItemEntityPresent(Plants.WOAD_LEAVES, PLACE, 2.0);
+		helper.assertBlockPresent(Plants.WOAD, PLACE);
+		helper.succeed();
+	}
+
+	/** The test world is mild, and madder needs the south. */
+	@GameTest(environment = AUTUMN)
+	public void madderBearsNothingWhereItIsTooCold(final GameTestHelper helper) {
+		visitor(helper, Plants.MADDER);
+		letTimePass(helper);
+		helper.assertBlockProperty(PLACE, YearlyPlant.STAGE, Stage.RESTING);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void dyePlantsGiveTheirColours(final GameTestHelper helper) {
+		helper.assertTrue(DyeBath.color(new ItemStack(Plants.WOAD_LEAVES)) == DyeColor.BLUE, "woad");
+		helper.assertTrue(DyeBath.color(new ItemStack(Plants.WELD_STALKS)) == DyeColor.YELLOW, "weld");
+		helper.assertTrue(DyeBath.color(new ItemStack(Plants.MADDER_ROOTS)) == DyeColor.RED, "madder");
+		helper.succeed();
+	}
+
+	private static ServerPlayer sow(final GameTestHelper helper, final Item seeds, final Block ground) {
+		helper.setBlock(PLACE.below(), ground);
+		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(1, 1, 1));
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(seeds));
+		BlockPos soil = helper.absolutePos(PLACE.below());
+		helper.useBlock(PLACE.below(), player, new BlockHitResult(Vec3.atCenterOf(soil).add(0.0, 0.5, 0.0), Direction.UP, soil, false));
+		return player;
 	}
 
 	private static int acorns(final GameTestHelper helper) {

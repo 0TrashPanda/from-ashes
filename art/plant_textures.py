@@ -35,6 +35,16 @@ SPIKE = """
     zy
     yx"""
 
+TALL_SPIKE = """
+    y.
+    yz
+    xy
+    zy
+    yx
+    zy
+    yx
+    xy"""
+
 
 def blank():
     return Image.new("RGBA", (16, 16))
@@ -250,6 +260,79 @@ WILLOW_BARK = """
     ................"""
 
 
+WOAD_LEAVES = """
+    ................
+    ..........444...
+    .........43332..
+    ...44...4332321.
+    ..4332..4323321.
+    .43323.43233210.
+    .4323214323221..
+    .4332314233210..
+    ..433243223210..
+    ..43234232210...
+    ...4334323210...
+    ....433232210...
+    .....43w2210....
+    ......4w210.....
+    ......vw10......
+    .......v........"""
+WELD_STALKS = """
+    ..z......z......
+    .yzy..z..zy.....
+    ..zx.yzy.yz..z..
+    ..yz..zx.zy.yzy.
+    ..zy..yz.yx..zx.
+    ..yx..zy.z...yz.
+    ..2x..yx2z..2zy.
+    ..22..2x32.32yx.
+    ...2..23.3222x..
+    ...23.22.222.2..
+    ....2322222.....
+    .....00000......
+    .....2211.......
+    .....2211.......
+    ....22.11.......
+    ....2...1......."""
+MADDER_ROOTS = """
+    ................
+    ......2..3......
+    ...23.32.2.3....
+    ....23232332....
+    .....bdddcb.....
+    ...bbcdcddcbb...
+    ..bdcbcbcdbcdb..
+    .bdb..bcbdb.bcb.
+    .cb..bdb.bcb.bdb
+    bcb..bcb..bdb.bc
+    bb..bdb...bcb.bb
+    b...bcb....bdb.b
+    ....bb.....bcb..
+    ...bb.......bb..
+    ...b.........bb.
+    ..............b."""
+
+
+def seeds(seed, colors, count=11, long=2):
+    """A handful of seeds, lying every way."""
+    rng = random.Random(seed)
+    image = blank()
+    spots = []
+    for _ in range(600):
+        if len(spots) == count:
+            break
+        x, y = rng.randrange(2, 13), rng.randrange(3, 13)
+        if all(abs(x - a) + abs(y - b) >= long + 2 for a, b in spots) and (x - 7) ** 2 + (y - 8) ** 2 <= 34:
+            spots.append((x, y))
+    for x, y in spots:
+        dx, dy = rng.choice(((1, 0), (0, 1), (1, 1), (1, -1)))
+        for step in range(long):
+            dot(image, x + dx * step, y + dy * step + 1, colors[0])
+        for step in range(long):
+            dot(image, x + dx * step, y + dy * step, colors[2 if step == 0 else 1])
+    return image
+
+
 def main():
     white = palette("b9bfae dfe3d6 f7f8f1")
     hip = palette("5c1510 8a2018 b5301f d1502f e88560")
@@ -277,6 +360,26 @@ def main():
     save(from_letters(dict(zip("01234", palette("3f3420 5f5132 7f7047 a0915f bfb17e"))), WILLOW_BARK), "item/willow_bark")
     save(tea(palette("7c1d15 b5301f d9654a")), "item/rose_hip_tea")
     save(tea(palette("5f5132 8a7a4d b3a470")), "item/willow_tea")
+
+
+    yellow = palette("b89a22 dcc23a f3e173")
+    blue_green = palette("2a4a3f 3a6351 507c64 6b987b 90b697")
+    woad = rosette(blue_green, [(1, 9), (4, 6), (8, 8), (12, 6), (14, 10)])
+    save(woad, "block/woad")
+    save(merge(woad, herb("woad", GREEN, [(4, 11, 0), (8, 14, 0), (11, 12, 1)], leaves=1, every=3, up=True, top=(yellow, CLUSTER))), "block/woad_ripe")
+    weld = [(3, 7, 0), (7, 8, 0), (10, 7, 1), (13, 5, 0)]
+    save(herb("weld", GREEN, [(x, tall - 1, lean) for x, tall, lean in weld], leaves=2, every=2, up=True), "block/weld")
+    save(herb("weld", GREEN, weld, leaves=2, every=2, up=True, top=(palette("7f8a2c a9b03a d3d45e"), TALL_SPIKE)), "block/weld_ripe")
+    # Low and sprawling, with a few dark berries when the roots are ready.
+    runner = palette("5c2a1c 7c3a24 9a4c2e b5643f cc8258")
+    save(shrub("madder", LEAF, twig=runner, height=9, full=0.65), "block/madder")
+    save(shrub("madder", OLIVE, twig=runner, berries=palette("240c12 47141f 8a2f3c"), count=6, height=9, full=0.6), "block/madder_ripe")
+    save(from_letters(dict(zip("01234", blue_green)) | {"v": white[0], "w": white[1]}, WOAD_LEAVES), "item/woad_leaves")
+    save(from_letters(dict(zip("0123", GREEN)) | dict(zip("xyz", palette("7f8a2c a9b03a d3d45e"))) | {"0": DRY[3]}, WELD_STALKS), "item/weld_stalks")
+    save(from_letters(dict(zip("0123", GREEN)) | dict(zip("bcd", palette("7a2a1a ae4427 d97348"))), MADDER_ROOTS), "item/madder_roots")
+    save(seeds("woad", palette("3a2a3e 5b4560 836a86"), long=3, count=8), "item/woad_seeds")
+    save(seeds("weld", palette("1d1a14 38332a 676050"), long=1, count=16), "item/weld_seeds")
+    save(seeds("madder", palette("1c1215 3d262a 6d4a4a"), count=9), "item/madder_seeds")
 
 
 if __name__ == "__main__":

@@ -439,6 +439,17 @@
   "message.from-ashes.yearly.resting": "Nothing here now. It has its own time of the year.",
   "message.from-ashes.yearly.bloom": "It is in bloom. The fruit comes later.",
   "message.from-ashes.yearly.green": "Not ready yet.",
-  "message.from-ashes.yearly.picked": "This one was picked. It needs its time.",
-  "message.from-ashes.yearly.needs_knife": "You need something sharp for this."
+  "message.from-ashes.yearly.picked": "Not this time. It bears again in its next season.",
+  "message.from-ashes.yearly.needs_knife": "You need something sharp for this.",
+  "block.from-ashes.woad": "Woad",
+  "block.from-ashes.weld": "Weld",
+  "block.from-ashes.madder": "Madder",
+  "item.from-ashes.woad_leaves": "Woad Leaves",
+  "item.from-ashes.weld_stalks": "Weld",
+  "item.from-ashes.madder_roots": "Madder Roots",
+  "item.from-ashes.woad_seeds": "Woad Seeds",
+  "item.from-ashes.weld_seeds": "Weld Seeds",
+  "item.from-ashes.madder_seeds": "Madder Seeds",
+  "message.from-ashes.yearly.too_cold": "It lives, but it is too cold here for it to bear anything.",
+  "message.from-ashes.yearly.too_hot": "It lives, but it is too hot here for it to bear anything."
 }

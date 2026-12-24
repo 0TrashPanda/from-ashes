@@ -49,6 +49,19 @@ public final class Plants implements AshesModule {
 	public static final YearlyPlantBlock WILD_ROSE = yearly("wild_rose", 14.0,
 		Rhythm.of(from(0.3, Stage.GREEN), from(0.8, Stage.BLOOM), from(1.4, Stage.GREEN), from(2.2, Stage.RIPE), from(3.8, Stage.RESTING)));
 
+	// Dye plants. In the wild and on a field they are the same, so nobody has to find them twice.
+	public static final YearlyPlantBlock WOAD = dyePlant("woad", 15.0,
+		Rhythm.of(from(0.3, Stage.GREEN), from(1.0, Stage.RIPE), from(2.0, Stage.RESTING)).between(3.0F, 20.0F));
+	public static final YearlyPlantBlock WELD = dyePlant("weld", 15.0,
+		Rhythm.of(from(0.4, Stage.GREEN), from(1.2, Stage.RIPE), from(2.2, Stage.RESTING)).between(5.0F, 24.0F));
+	/** The red is in its roots, once the summer is over. */
+	public static final YearlyPlantBlock MADDER = dyePlant("madder", 8.0,
+		Rhythm.of(from(0.3, Stage.GREEN), from(2.0, Stage.RIPE), from(3.0, Stage.RESTING)).between(11.0F, 32.0F));
+
+	public static final Item WOAD_LEAVES = gathered("woad_leaves");
+	public static final Item WELD_STALKS = gathered("weld_stalks");
+	public static final Item MADDER_ROOTS = gathered("madder_roots");
+
 	/** They sting until they are cooked. */
 	public static final Item NETTLE_TOPS = gathered("nettle_tops");
 	public static final Item GARLIC_LEAVES = food("garlic_leaves", 1);
@@ -79,6 +92,14 @@ public final class Plants implements AshesModule {
 
 	private static YearlyPlantBlock yearly(final String name, final double height, final TagKey<Block> soil, final Rhythm rhythm) {
 		return grown(name, properties -> new YearlyPlantBlock(properties, rhythm, soil, height), plant().randomTicks());
+	}
+
+	/** Its seeds are its item, as with vanilla's crops. */
+	private static YearlyPlantBlock dyePlant(final String name, final double height, final Rhythm rhythm) {
+		YearlyPlantBlock block = Ashes.block(name, properties -> new YearlyPlantBlock(properties, rhythm, BlockTags.SUPPORTS_VEGETATION, height), plant().randomTicks());
+		Ashes.item(name + "_seeds", item -> new SeedItem(block, item), new Item.Properties().compostable(ContextIntProviders.COMPOSTABLE_LOW));
+		WILD.add(name);
+		return block;
 	}
 
 	private static <B extends Block> B grown(final String name, final Function<BlockBehaviour.Properties, B> factory, final BlockBehaviour.Properties properties) {

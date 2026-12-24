@@ -30,9 +30,13 @@ public record Rhythm(List<Phase> phases, float coldest, float hottest) {
 		return new Rhythm(this.phases, cold, hot);
 	}
 
+	public boolean suits(final float yearAverage) {
+		return yearAverage >= this.coldest && yearAverage <= this.hottest;
+	}
+
 	/** What the date says, for a plant nobody touched. */
 	public Stage at(final float moment, final float yearAverage) {
-		if (yearAverage < this.coldest || yearAverage > this.hottest) {
+		if (!this.suits(yearAverage)) {
 			return Stage.RESTING;
 		}
 

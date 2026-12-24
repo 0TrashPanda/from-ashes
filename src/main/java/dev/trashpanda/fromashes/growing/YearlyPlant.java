@@ -36,8 +36,17 @@ public interface YearlyPlant {
 			return state.setValue(STAGE, Stage.RESTING);
 		}
 
-		float average = ClimateMath.yearAverage(ClimateMath.latitude(pos.getZ(), AshesConfig.get().blocksFromHotToCold), pos.getY());
-		return state.setValue(STAGE, this.rhythm().after(state.getValue(STAGE), Seasons.at(level, clock).inYear(), average));
+		return state.setValue(STAGE, this.rhythm().after(state.getValue(STAGE), Seasons.at(level, clock).inYear(), yearAverage(pos)));
+	}
+
+	static float yearAverage(final BlockPos pos) {
+		return ClimateMath.yearAverage(ClimateMath.latitude(pos.getZ(), AshesConfig.get().blocksFromHotToCold), pos.getY());
+	}
+
+	/** Why there is nothing to take. */
+	private String refusal(final Stage stage, final BlockPos pos) {
+		float average = yearAverage(pos);
+		return stage.isPickable() ? "needs_knife" : average < this.rhythm().coldest() ? "too_cold" : average > this.rhythm().hottest() ? "too_hot" : stage.getSerializedName();
 	}
 
 	/** For a random tick. */
@@ -59,7 +68,7 @@ public interface YearlyPlant {
 			Stage stage = state.getValue(STAGE);
 			List<ItemStack> harvest = stage.isPickable() ? Block.getDrops(state, server, pos, null, player, held) : List.of();
 			if (harvest.isEmpty()) {
-				player.sendOverlayMessage(Component.translatable("message.from-ashes.yearly." + (stage.isPickable() ? "needs_knife" : stage.getSerializedName())));
+				player.sendOverlayMessage(Component.translatable("message.from-ashes.yearly." + this.refusal(stage, pos)));
 				return InteractionResult.SUCCESS;
 			}
 

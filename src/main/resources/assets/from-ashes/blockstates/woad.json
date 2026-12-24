@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=resting": {
+      "model": "from-ashes:block/resting_herb"
+    },
+    "stage=young": {
+      "model": "from-ashes:block/woad"
+    },
+    "stage=bloom": {
+      "model": "from-ashes:block/woad"
+    },
+    "stage=green": {
+      "model": "from-ashes:block/woad"
+    },
+    "stage=ripe": {
+      "model": "from-ashes:block/woad_ripe"
+    },
+    "stage=picked": {
+      "model": "from-ashes:block/woad"
+    }
+  }
+}

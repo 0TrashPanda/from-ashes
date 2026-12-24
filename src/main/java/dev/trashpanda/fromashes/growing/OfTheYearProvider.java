@@ -6,6 +6,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
@@ -21,6 +22,12 @@ record OfTheYearProvider(BlockState state) implements BlockStateProvider {
 	@Override
 	public BlockState getState(final LevelAccessor accessor, final RandomSource random, final BlockPos pos) {
 		Level level = accessor instanceof Level itself ? itself : accessor instanceof WorldGenLevel generating ? generating.getLevel() : null;
-		return level != null && this.state.getBlock() instanceof YearlyPlant plant ? plant.turned(this.state, level, level.getOverworldClockTime(), pos) : this.state;
+		if (level == null || !(this.state.getBlock() instanceof YearlyPlant plant)) {
+			return this.state;
+		}
+
+		// A biome can reach further than the climate of a plant. No herb grows wild where it would never bear.
+		return plant instanceof YearlyPlantBlock && !plant.rhythm().suits(YearlyPlant.yearAverage(pos)) ? Blocks.AIR.defaultBlockState()
+			: plant.turned(this.state, level, level.getOverworldClockTime(), pos);
 	}
 }

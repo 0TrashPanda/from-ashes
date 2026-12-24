@@ -347,14 +347,14 @@ The mod's name does not have to be part of the lore. It means starting with noth
   | Gray | Charcoal and clay | Crafting grid | Black with white |
   | Black | Charcoal | Crafting grid | Bark with red ochre (tannin and iron, the old black ink); ink sac |
   | Brown | Bark | Cooking pot | Iron-stained soil with charcoal (umber); cocoa beans |
-  | Red | Red ochre | Crafting grid | Poppy, red tulip, rose bush, beetroot |
+  | Red | Red ochre | Crafting grid | Madder roots, poppy, red tulip, rose bush, beetroot |
   | Orange | Iron-stained soil | Crafting grid | Orange tulip; red with yellow |
-  | Yellow | Leaf litter | Cooking pot | Dandelion, wildflowers, sunflower |
+  | Yellow | Leaf litter | Cooking pot | Weld, dandelion, wildflowers, sunflower |
   | Lime | Plant fibre | Cooking pot | Sea pickle; green with white |
   | Green | Malachite | Crafting grid | Conifer needles or cactus in the cooking pot |
   | Cyan | Copper nugget and salt (verdigris) | Crafting grid | Blue with green |
   | Light blue | Blue orchid | Grid or cooking pot | Blue with white |
-  | Blue | Copper-stained soil (it holds azurite) | Crafting grid | Cornflower |
+  | Blue | Copper-stained soil (it holds azurite) | Crafting grid | Woad leaves, cornflower |
   | Purple | Glow lichen (orchil) | Cooking pot | Blue with red |
   | Magenta | Allium, lilac | Grid, allium also in the pot | Purple with pink |
   | Pink | Two sweet berries | Crafting grid | Peony, pink petals, pink tulip, cactus flower; red with white |
@@ -373,6 +373,7 @@ The mod's name does not have to be part of the lore. It means starting with noth
   - *Wild roses*, in forests and on plains: hips from autumn into winter. They count as fruit, and two in hot water make a tea against scurvy.
   - *Acorns* fall from oak leaves you break in autumn. Boars love them as bait. They are too bitter to eat raw, but fine in a stew. Put one in the ground and it becomes an oak.
   - *Willow bark*, cut from willow shoots with a knife, all year. Its tea brings a fever down for half a day. You still have the infection, so clean the wound too.
+  - *Woad* (blue), *weld* (yellow) and *madder* (red) give strong dyes in the cooking pot. Woad grows on cool plains and in meadows, weld on dry ground, both ripe in summer; madder grows in warm land, and its roots are ready in autumn. They also give seeds, to sow in opened ground: what is sown in spring is picked in the same year. The plants stay on the field. Where it is too cold or too hot they live but bear nothing, and an empty hand tells so.
 - **Boats:** no longer made of planks. Lay two logs of the same wood end to end on the ground, and hold use with an axe on top of them: five strokes, and the axe gets no deeper. Light the hollow with any fire tool or a torch. It burns for a quarter of a day and goes out by itself; rain puts it out earlier, but then it can be lit again and goes on where it was. Five more strokes scrape out the charred wood, and the boat is done. Breaking it halfway leaves only sticks. A raft needs no fire, because bamboo is hollow already: three blocks of bamboo and two ropes. A chest still fits in both; it holds less than a mine cart and goes only where there is water.
 - **Rope:** tie it to the top of a wall and use more rope on it to let it down as far as you like. Sneak and use it with an empty hand to pull it up again. It can be made of rough cord or of string.
 - **More tools:** a shard on the whetstone can now also become a spear head; the stone asks which. A spear takes two sticks, reaches further than anything else and hits harder the faster you run. Tools can be bound with cord, string or tendon: string lasts longer than cord, tendon longest. Bows are strung with tendon or string, and arrows tipped with a shard or flint. A knife makes a needle or an awl from bone. Fur is sewn with the needle, leather and waterskins need the awl. Logs are split into planks with an axe in the crafting grid. The tool wears and stays in the grid. An axe also strips the bark off a log, as in vanilla.
