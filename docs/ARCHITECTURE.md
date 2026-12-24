@@ -25,6 +25,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `disease` | Upset stomach, infection, chill and scurvy | core, warmth, thirst, food, wounds |
 | `corpse` | The body you leave behind, and waking up weak | core, warmth, thirst |
 | `butchering` | Dead animals, cutting them up and dragging them home | core, food |
+| `tally` | Counting days by cutting notches in a bone. It may not ask for the season or the time | core |
 | `animals` | Fleeing, charging and scavenging animals, and winning their trust | core, wounds, corpse, butchering |
 | `tracking` | Footprints and blood trails | core, wounds, butchering |
 | `traps` | Snares, covered pits, stakes, and bait | core |

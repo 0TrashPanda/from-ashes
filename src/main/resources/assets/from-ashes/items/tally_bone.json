@@ -1,0 +1,33 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 17,
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/tally_bone_2"
+        }
+      },
+      {
+        "threshold": 33,
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/tally_bone_3"
+        }
+      },
+      {
+        "threshold": 49,
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/tally_bone_4"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "from-ashes:item/tally_bone_1"
+    }
+  }
+}

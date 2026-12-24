@@ -1946,6 +1946,33 @@ BONE_AWL = """
         ..0bb0..........
         ...00...........
         ................""".replace(" 0", "0")
+TALLY_BONE = """
+        ................
+        ...........00...
+        ..........0430..
+        ..........04400.
+        .........0444430
+        ........04443330
+        .......0444300..
+        ......044430....
+        .....044430.....
+        ....044430......
+        .00044430.......
+        0344430.........
+        0333430.........
+        .003430.........
+        ...0330.........
+        ....00.........."""
+# One more cut for every sixteen notches: the picture gives an idea, the tooltip the number.
+TALLY_CUTS = [[(9, 5), (10, 6)], [(7, 7), (8, 8)], [(5, 9), (6, 10)], [(10, 7), (8, 9)]]
+
+
+def tally_bone(cuts):
+    image = from_letters(dict(zip("01234", BONE)), TALLY_BONE)
+    for cut in TALLY_CUTS[:cuts]:
+        for at in cut:
+            image.putpixel(at, BONE[1])
+    return image
 
 
 def spear(part, size):
@@ -2346,6 +2373,8 @@ def main():
         save(spear(part, 32), f"item/spear_{part}_in_hand")
     save(from_letters(dict(zip("01234", BONE)), BONE_NEEDLE), "item/bone_needle")
     save(from_letters(dict(zip("01234", BONE)) | dict(zip("pq", PLANT[2:5:2])) | dict(zip("bcd", WOOD[1:4])), BONE_AWL), "item/bone_awl")
+    for cuts in range(1, 5):
+        save(tally_bone(cuts), f"item/tally_bone_{cuts}")
     for kind in HIDE_COLORS:
         save(hide(kind), f"block/hide_{kind}")
     for name, text in FUR_CLOTHES.items():

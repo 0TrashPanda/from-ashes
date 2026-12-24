@@ -28,6 +28,7 @@ import dev.trashpanda.fromashes.pottery.Pottery;
 import dev.trashpanda.fromashes.preserving.Preserving;
 import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.ruins.Ruins;
+import dev.trashpanda.fromashes.tally.TallyBones;
 import dev.trashpanda.fromashes.thirst.Thirst;
 import dev.trashpanda.fromashes.tools.ToolItems;
 import dev.trashpanda.fromashes.tracking.Tracking;
@@ -59,6 +60,7 @@ public class FromAshes implements ModInitializer {
 		new Diseases(),
 		new Corpses(),
 		new Butchering(),
+		new TallyBones(),
 		new Animals(),
 		new Tracking(),
 		new Traps(),
