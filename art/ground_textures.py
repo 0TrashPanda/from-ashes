@@ -13,7 +13,7 @@ import zlib
 
 from PIL import Image
 
-from generate_textures import AMOUNTS, FLECKS, MINERALS, ROCKS, SOILS, SPREAD, TEXTURES, palette
+from generate_textures import AMOUNTS, FLECKS, MINERALS, ROCKS, SOILS, SPREAD, TEXTURES, earth, palette, shade_of
 
 BLOCKS = 8
 SIZE = 16 * BLOCKS
@@ -26,14 +26,6 @@ ROCK_LOOKS = {
     "granite": ((6, 15, 26, 27, 17, 9), ((32, 32, 0.15), (8, 8, 0.15), (2, 2, 0.45), (2, 1, 0.35), (1, 1, 0.8))),
     "basalt": ((6, 18, 28, 26, 16, 6), ((32, 32, 0.25), (8, 8, 0.25), (4, 4, 0.4), (4, 2, 0.5), (2, 2, 0.6), (2, 1, 0.3), (1, 1, 0.35))),
 }
-SOIL_SHARES = (9, 18, 27, 26, 15, 5)
-SOIL_LAYERS = {
-    "limestone": ((32, 32, 0.2), (8, 8, 0.2), (2, 2, 0.8), (2, 1, 0.5), (1, 1, 0.6)),
-    "sandstone": ((32, 32, 0.2), (8, 4, 0.2), (4, 2, 0.4), (2, 1, 0.5), (1, 1, 0.7)),
-    "granite": ((32, 32, 0.2), (8, 8, 0.2), (2, 2, 0.5), (2, 1, 0.5), (1, 1, 0.8)),
-    "basalt": ((32, 32, 0.2), (8, 8, 0.2), (2, 2, 0.5), (2, 1, 0.5), (1, 1, 0.8)),
-}
-
 
 def seeded(name):
     return random.Random(zlib.crc32(name.encode()))
@@ -90,17 +82,53 @@ def rock(name):
 
 
 def soil(name):
-    return painted(field(name + " soil", SOIL_LAYERS[name]), SOILS[name], SOIL_SHARES)
+    return earth(name, SIZE)
+
+
+def stain_field(name):
+    """Where the crust is thickest: in patches, not all over."""
+    rng = seeded(name + " stain")
+    patches, clumps, fine = noise(rng, 16, 16), noise(rng, 4, 4), noise(rng, 2, 2)
+    return {pos: 1.0 * patches(*pos) + 0.9 * clumps(*pos) + 0.6 * fine(*pos) + 0.35 * rng.random() for pos in CELLS}
+
+
+def most(where, amount):
+    """The spots with the highest values. Amount is in pixels per block."""
+    return sorted(where, key=where.get)[-amount * BLOCKS * BLOCKS:]
 
 
 def stained(name, stains, amount):
-    """Amount is in pixels per block."""
     image = soil(name)
-    rng = seeded(name + " stain")
-    patches, clumps, runs = noise(rng, 16, 16), noise(rng, 4, 4), noise(rng, 2, 1)
-    where = {pos: 0.5 * patches(*pos) + 0.8 * clumps(*pos) + runs(*pos) for pos in CELLS}
-    for pos in sorted(where, key=where.get)[-amount * BLOCKS * BLOCKS:]:
-        image.putpixel(pos, stains[min(SOILS[name].index(image.getpixel(pos)), len(stains) - 1)])
+    for pos in most(stain_field(name), amount):
+        image.putpixel(pos, stains[min(shade_of(SOILS[name], image.getpixel(pos)), len(stains) - 1)])
+    return image
+
+
+def grass(name, bare):
+    """Grass for on top of stained soil, in grey like vanilla's, because the biome and the season colour it. It is thin where the crust is thickest."""
+    rng = seeded(name + " grass")
+    image = Image.new("RGBA", (SIZE, SIZE))
+    open_spots = set(most(stain_field(name), bare))
+    for x, y in CELLS:
+        if (x, y) not in open_spots:
+            # The same brightness and grain as vanilla's grass, so the edge of a patch does not show.
+            shade = round(min(195, max(112, rng.gauss(147, 17))))
+            if (x, (y - 1) % SIZE) in open_spots:
+                shade = shade * 4 // 5
+            image.putpixel((x, y), (shade, shade, shade, 255))
+    return image
+
+
+def hanging(name, colors, low, high):
+    """What hangs down over the sides, the same at every height."""
+    rng = seeded(name + " side")
+    image = Image.new("RGBA", (SIZE, SIZE))
+    depth = low
+    for x in range(SIZE):
+        depth = rng.randint(low, high) if x % 2 == 0 or rng.random() < 0.6 else depth
+        for row in range(BLOCKS):
+            for y in range(depth):
+                image.putpixel((x, 16 * row + y), colors[0] if y == depth - 1 else rng.choice(colors[1:]))
     return image
 
 
@@ -195,8 +223,12 @@ def main():
     for name in ROCKS:
         save(rock(name), name)
         save(soil(name), f"{name}_soil")
-    save(stained("sandstone", palette("70452a 7f5131 8d5e3a 9a6a44 a5774f"), 95), "iron_stained_soil")
-    save(stained("basalt", palette("3f4a42 49564b 536256 5f6f62 6d7d6f"), 42), "copper_stained_soil")
+    save(stained("sandstone", palette("693c23 7b492a 8c5834 9a6740 a7774f"), 70), "iron_stained_soil")
+    save(stained("basalt", palette("32473d 3f574b 4d685a 5d796a 6e8a79"), 42), "copper_stained_soil")
+    save(grass("sandstone", 72), "iron_stained_grass")
+    save(grass("basalt", 75), "copper_stained_grass")
+    save(hanging("grass", palette("6d6d6d 828282 949494 a5a5a5 b4b4b4"), 2, 4), "stained_grass_side")
+    save(hanging("snow", palette("b9c6cc dbe5e8 e9f0f1 f3f7f7 fcfdfd"), 4, 6), "stained_snow_side")
     for name, host in {"flint": "limestone", "hematite": "sandstone", "native_copper": "basalt", "malachite": "basalt", "pyrite": "granite"}.items():
         for i, image in enumerate(minerals(name, host)):
             save(image, f"{name}_{host}_{i + 1}")

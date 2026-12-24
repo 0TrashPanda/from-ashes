@@ -26,6 +26,8 @@ public record GeologyMaterialRule(MaterialRule base) implements MaterialRule {
 		Blocks.COPPER_ORE, Blocks.RAW_COPPER_BLOCK, Blocks.DEEPSLATE_IRON_ORE, Blocks.RAW_IRON_BLOCK
 	);
 	private static final Set<Block> SOIL = Set.of(Blocks.DIRT, Blocks.GRASS_BLOCK, Blocks.COARSE_DIRT, Blocks.PODZOL, Blocks.GRAVEL);
+	/** What has something growing or lying on it. Coarse dirt and gravel are bare, and so is everything under water. */
+	private static final Set<Block> OVERGROWN = Set.of(Blocks.GRASS_BLOCK, Blocks.PODZOL);
 	private static final Set<Block> SAND = Set.of(Blocks.SAND, Blocks.RED_SAND);
 	/** Blocks up or down over a distance of two. */
 	private static final int STEEP = 3;
@@ -71,7 +73,8 @@ public record GeologyMaterialRule(MaterialRule base) implements MaterialRule {
 			if (SOIL.contains(state.getBlock())) {
 				Mineral stain = this.column(x, z).stain(y);
 				if (stain != null) {
-					return (stain == Mineral.MALACHITE ? GeologyBlocks.COPPER_STAINED_SOIL : GeologyBlocks.IRON_STAINED_SOIL).defaultBlockState();
+					return (stain == Mineral.MALACHITE ? GeologyBlocks.COPPER_STAINED_SOIL : GeologyBlocks.IRON_STAINED_SOIL).defaultBlockState()
+						.setValue(StainedSoilBlock.GRASSY, OVERGROWN.contains(state.getBlock()));
 				}
 
 				if (state.is(Blocks.DIRT)) {

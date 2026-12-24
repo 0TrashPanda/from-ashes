@@ -1,0 +1,84 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#soil"
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#soil"
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#soil"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#soil"
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#soil"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#soil"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "cullface": "east",
+          "texture": "#side"
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#side"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#side"
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#grass",
+          "tintindex": 0
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#side"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "grass": "from-ashes:block/ground/iron_stained_grass",
+    "particle": "from-ashes:block/iron_stained_soil",
+    "side": "from-ashes:block/ground/stained_snow_side",
+    "soil": "from-ashes:block/ground/iron_stained_soil"
+  }
+}

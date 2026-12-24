@@ -1,8 +1,14 @@
 package dev.trashpanda.fromashes.test;
 
+import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.geology.StainedSoilBlock;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -43,6 +49,8 @@ public class SoilScreenshots implements FabricClientGameTest {
 				this.take(context, "soil_" + name);
 			});
 
+			server.runOnServer(minecraft -> SPOTS.values().forEach(spot -> check(minecraft.overworld(), spot)));
+
 			// A hole dug through the patch in the clearing.
 			server.runCommand("tp @a 552 70 -295 0 30");
 			context.waitTicks(200);
@@ -67,6 +75,43 @@ public class SoilScreenshots implements FabricClientGameTest {
 			server.runCommand("fill -1 200 -5 1 200 -3 dirt");
 			context.waitTicks(100);
 			this.take(context, "soil_and_rock");
+
+			// Bare, with grass, and with snow on the grass.
+			for (int i = 0; i < 2; i++) {
+				String soil = "from-ashes:" + SOILS.get(4 + i);
+				server.runCommand("fill " + (-12 + 14 * i) + " 201 -4 " + (-4 + 16 * i) + " 201 -3 " + soil);
+				server.runCommand("fill " + (-9 + 14 * i) + " 201 -4 " + (-4 + 16 * i) + " 201 -3 " + soil + "[grassy=true]");
+				server.runCommand("fill " + (-6 + 14 * i) + " 202 -4 " + (-4 + 14 * i) + " 202 -3 snow");
+			}
+
+			context.waitTicks(60);
+			this.take(context, "soil_layers");
+		}
+	}
+
+	/** Grass on the stained soil at the surface, unless there is water on it, and none on what lies below. */
+	private static void check(final ServerLevel level, final String spot) {
+		String[] at = spot.split(" ");
+		int grassy = 0;
+		int below = 0;
+		for (BlockPos pos : BlockPos.betweenClosed(Integer.parseInt(at[0]) - 40, Integer.parseInt(at[1]) - 12, Integer.parseInt(at[2]) - 40,
+			Integer.parseInt(at[0]) + 40, Integer.parseInt(at[1]) + 12, Integer.parseInt(at[2]) + 40)) {
+			BlockState state = level.getBlockState(pos);
+			if (state.getBlock() instanceof StainedSoilBlock) {
+				BlockState above = level.getBlockState(pos.above());
+				boolean covered = !above.getFluidState().isEmpty() || above.is(BlockTags.DIRT);
+				if (covered && state.getValue(StainedSoilBlock.GRASSY)) {
+					throw new AssertionError("grass at " + pos + " under " + above);
+				}
+
+				grassy += state.getValue(StainedSoilBlock.GRASSY) ? 1 : 0;
+				below += covered ? 1 : 0;
+			}
+		}
+
+		Ashes.LOGGER.info("Stained soil around {}: {} with grass, {} covered", spot, grassy, below);
+		if (grassy < 50) {
+			throw new AssertionError("hardly any grass on the stained soil at " + spot);
 		}
 	}
 

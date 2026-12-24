@@ -44,13 +44,13 @@ public final class GeologyBlocks implements AshesModule {
 	private static final Map<String, Item> CHUNKS = new LinkedHashMap<>();
 
 	public static final LooseRockBlock LOOSE_OBSIDIAN = loose("obsidian");
-	public static final Block IRON_STAINED_SOIL = soil("iron_stained_soil");
-	public static final Block COPPER_STAINED_SOIL = soil("copper_stained_soil");
+	public static final Block IRON_STAINED_SOIL = soil("iron_stained_soil", StainedSoilBlock::new);
+	public static final Block COPPER_STAINED_SOIL = soil("copper_stained_soil", StainedSoilBlock::new);
 
 	static {
 		for (Rock rock : Rock.values()) {
 			ROCKS.put(rock, ground(name(rock), rock, properties -> new GroundRockBlock(properties, rock)));
-			SOILS.put(rock, soil(name(rock) + "_soil"));
+			SOILS.put(rock, soil(name(rock) + "_soil", Block::new));
 			loose(name(rock));
 		}
 
@@ -138,8 +138,8 @@ public final class GeologyBlocks implements AshesModule {
 		});
 	}
 
-	private static Block soil(final String name) {
-		Block block = Ashes.block(name, Block::new, BlockBehaviour.Properties.of().sound(BlockSoundSets.GRAVEL).strength(0.6F));
+	private static Block soil(final String name, final Function<BlockBehaviour.Properties, Block> factory) {
+		Block block = Ashes.block(name, factory, BlockBehaviour.Properties.of().sound(BlockSoundSets.GRAVEL).strength(0.6F));
 		blockItem(name, block);
 		return block;
 	}

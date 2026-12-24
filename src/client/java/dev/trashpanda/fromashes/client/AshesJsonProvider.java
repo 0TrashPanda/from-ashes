@@ -73,10 +73,14 @@ public class AshesJsonProvider implements DataProvider {
 				.collect(Collectors.joining(",")));
 		}
 
-		soils.forEach(block -> {
+		for (Rock rock : Rock.values()) {
+			String block = name(GeologyBlocks.soil(rock));
 			this.item(block, block);
 			this.asset("blockstates/" + block, "{'variants':{'':%s}}", this.ground(block));
-		});
+		}
+
+		this.stainedSoil(name(GeologyBlocks.IRON_STAINED_SOIL), "iron_stained_grass");
+		this.stainedSoil(name(GeologyBlocks.COPPER_STAINED_SOIL), "copper_stained_grass");
 		soils.forEach(soil -> this.dropsItself(soil, soil));
 		GeologyBlocks.looseRocks().forEach(this::looseRock);
 
@@ -96,6 +100,24 @@ public class AshesJsonProvider implements DataProvider {
 		this.cube(texture);
 		this.asset("models/block/ground/" + texture, "{'parent':'minecraft:block/cube_all','textures':{'all':'from-ashes:block/ground/%1$s','particle':'from-ashes:block/%1$s'}}", texture);
 		return "{'model':'from-ashes:block/ground/" + texture + "'}";
+	}
+
+	/** Bare, or under a layer of grass with holes in it. All layers are large pictures. */
+	private void stainedSoil(final String block, final String grass) {
+		this.item(block, block);
+		this.asset("blockstates/" + block, "{'variants':{'grassy=false':%1$s,'grassy=true,snowy=false':{'model':'from-ashes:block/ground/%2$s'},"
+			+ "'grassy=true,snowy=true':{'model':'from-ashes:block/ground/%2$s_snow'}}}", this.ground(block), grass);
+		String top = "'up':{'texture':'#grass','cullface':'up','tintindex':0}";
+		for (boolean snow : new boolean[]{false, true}) {
+			String sides = Stream.of("north", "south", "west", "east")
+				.map(side -> ",'" + side + "':{'texture':'#side','cullface':'" + side + "'" + (snow ? "" : ",'tintindex':0") + "}").collect(Collectors.joining());
+			String soil = Stream.of("down", "up", "north", "south", "west", "east")
+				.map(side -> "'" + side + "':{'texture':'#soil','cullface':'" + side + "'}").collect(Collectors.joining(","));
+			this.asset("models/block/ground/" + grass + (snow ? "_snow" : ""), "{'parent':'minecraft:block/block','textures':{'soil':'from-ashes:block/ground/%s',"
+				+ "'grass':'from-ashes:block/ground/%s','side':'from-ashes:block/ground/stained_%s_side','particle':'from-ashes:block/%s'},"
+				+ "'elements':[{'from':[0,0,0],'to':[16,16,16],'faces':{%s}},{'from':[0,0,0],'to':[16,16,16],'faces':{%s}}]}",
+				block, grass, snow ? "snow" : "grass", block, soil, top + sides);
+		}
 	}
 
 	private void cube(final String texture) {
