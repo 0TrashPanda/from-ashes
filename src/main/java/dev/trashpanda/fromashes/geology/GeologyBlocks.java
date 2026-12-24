@@ -5,6 +5,7 @@ import dev.trashpanda.fromashes.core.AshesModule;
 import dev.trashpanda.fromashes.material.Materials;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -18,7 +19,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 import java.util.Collections;
@@ -66,6 +69,13 @@ public final class GeologyBlocks implements AshesModule {
 		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, Ashes.id("geology"), GeologyMaterialRule.CODEC);
 		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, Ashes.id("landforms"), LandformFunction.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, Ashes.id("loose_rocks"), LooseRocksFeature.CODEC);
+
+		// A saved chunk keeps the heights of its ground. Those from before the game knew our rocks as ground are far too low.
+		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
+			if (!generated) {
+				Heightmap.primeHeightmaps(chunk, ChunkStatus.FULL.heightmapsAfter());
+			}
+		});
 
 		scatter(BiomeTags.IS_RIVER, "loose_rocks/riverbank");
 		scatter(BiomeTags.IS_OVERWORLD, "loose_rocks/ground");
