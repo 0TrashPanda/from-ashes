@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:sub",
+  "left": "minecraft:overworld/temperature",
+  "right": {
+    "type": "from-ashes:land",
+    "field": "cooling"
+  }
+}

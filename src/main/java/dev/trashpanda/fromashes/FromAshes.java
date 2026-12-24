@@ -25,6 +25,7 @@ import dev.trashpanda.fromashes.hides.Hides;
 import dev.trashpanda.fromashes.kiln.Kilns;
 import dev.trashpanda.fromashes.knapping.Knapping;
 import dev.trashpanda.fromashes.lamp.Lamps;
+import dev.trashpanda.fromashes.land.LandGeneration;
 import dev.trashpanda.fromashes.material.Materials;
 import dev.trashpanda.fromashes.plants.Plants;
 import dev.trashpanda.fromashes.pottery.Pottery;
@@ -51,6 +52,7 @@ public class FromAshes implements ModInitializer {
 		new Materials(),
 		new GeologyBlocks(),
 		new BiomeChanges(),
+		new LandGeneration(),
 		new ToolItems(),
 		new Knapping(),
 		new Whetstones(),

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:add",
+    "left": {
+      "type": "from-ashes:land",
+      "field": "offset"
+    },
+    "right": {
+      "type": "from-ashes:landforms",
+      "land": {
+        "type": "from-ashes:land",
+        "field": "offset"
+      }
+    }
+  }
+}

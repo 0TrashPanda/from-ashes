@@ -21,6 +21,8 @@ public final class AshesConfig {
 	public String startSeason = "spring";
 	/** Blocks between the hottest and the coldest place. Changing it in an existing world leaves borders in the terrain. */
 	public int blocksFromHotToCold = 20_000;
+	/** How wide continents and mountain ranges are in new worlds. 2 is twice as wide. A world keeps the size it was made with. */
+	public double landSize = 1.0;
 	/** The rock below shapes hills in new terrain: plateaus, steps and bare rock. Changing it in an existing world leaves borders in the terrain. */
 	public boolean rockShapesLand = true;
 	/** Snow falls and water freezes where it is cold at the moment, and both melt when it gets warmer. */
@@ -123,6 +125,7 @@ public final class AshesConfig {
 	private void clamp() {
 		this.daysPerSeason = Math.max(1, this.daysPerSeason);
 		this.blocksFromHotToCold = Math.max(1_000, this.blocksFromHotToCold);
+		this.landSize = Math.clamp(this.landSize, 0.25, 8.0);
 		this.grindingEffort = Math.max(0.0, this.grindingEffort);
 		this.cropSpeed = Math.max(0.0, this.cropSpeed);
 		this.spoilSpeed = Math.max(0.0, this.spoilSpeed);

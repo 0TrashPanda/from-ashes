@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "from-ashes:land",
+    "field": "ridges"
+  }
+}

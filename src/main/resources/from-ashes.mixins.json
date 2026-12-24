@@ -37,7 +37,8 @@
 		"SnowLayerBlockMixin",
 		"StructurePieceMixin",
 		"StructureTemplateMixin",
-		"SweetBerryBushBlockMixin"
+		"SweetBerryBushBlockMixin",
+		"WorldDimensionsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
