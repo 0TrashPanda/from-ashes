@@ -5,10 +5,9 @@
   "ingredients": [
     "from-ashes:sandstone_chunk",
     "from-ashes:sandstone_chunk",
-    "from-ashes:sandstone_chunk",
     "from-ashes:sandstone_chunk"
   ],
   "result": {
-    "id": "minecraft:sandstone"
+    "id": "from-ashes:sandstone"
   }
 }

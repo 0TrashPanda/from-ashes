@@ -5,10 +5,9 @@
   "ingredients": [
     "from-ashes:limestone_chunk",
     "from-ashes:limestone_chunk",
-    "from-ashes:limestone_chunk",
     "from-ashes:limestone_chunk"
   ],
   "result": {
-    "id": "minecraft:stone"
+    "id": "from-ashes:limestone"
   }
 }

@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_limestone_chunk": {
+    "has_granite_chunk": {
       "conditions": {
         "items": [
           {
-            "items": "from-ashes:limestone_chunk"
+            "items": "from-ashes:granite_chunk"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "from-ashes:stone_from_chunks"
+        "recipes": "from-ashes:granite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_limestone_chunk"
+      "has_granite_chunk"
     ]
   ],
   "rewards": {
     "recipes": [
-      "from-ashes:stone_from_chunks"
+      "from-ashes:granite"
     ]
   }
 }

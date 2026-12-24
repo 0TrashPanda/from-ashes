@@ -135,36 +135,67 @@ public class RecipeTests {
 		helper.succeed();
 	}
 
-	/** Four chunks for a block, while the ground gives three, and a block that is made this way never turns back into chunks. */
+	/** The ground gives three chunks for a block, and three chunks give the block back. Nothing is gained and nothing is lost. */
 	@GameTest
-	public void chunksAreHammeredIntoStone(final GameTestHelper helper) {
+	public void chunksAreHammeredIntoRock(final GameTestHelper helper) {
 		ItemStack hammer = new ItemStack(ToolItems.HAMMER);
-		for (var made : Map.of(Rock.LIMESTONE, Blocks.STONE, Rock.GRANITE, Blocks.GRANITE, Rock.SANDSTONE, Blocks.SANDSTONE, Rock.BASALT, Blocks.BASALT).entrySet()) {
-			ItemStack chunk = new ItemStack(GeologyBlocks.chunk(made.getKey()));
-			ItemStack block = craft(helper, List.of(chunk, chunk, chunk, chunk, hammer));
-			helper.assertTrue(block.is(made.getValue().asItem()) && block.getCount() == 1, "no " + made.getValue() + " but " + block);
-			helper.assertTrue(craft(helper, List.of(chunk, chunk, chunk, hammer)).isEmpty(), "three chunks are enough");
+		for (Rock rock : Rock.values()) {
+			ItemStack chunk = new ItemStack(GeologyBlocks.chunk(rock));
+			ItemStack block = craft(helper, List.of(chunk, chunk, chunk, hammer));
+			helper.assertTrue(block.is(GeologyBlocks.rock(rock).asItem()) && block.getCount() == 1, "no " + rock + " but " + block);
+			helper.assertTrue(!craft(helper, List.of(chunk, chunk, hammer)).is(block.getItem()), "two chunks are enough");
+			for (Mineral mineral : Mineral.values()) {
+				helper.assertTrue(craft(helper, List.of(chunk, chunk, new ItemStack(GeologyBlocks.chunk(mineral)), hammer)).isEmpty(), mineral + " is lost in the rock");
+			}
 
-			ItemStack mineral = new ItemStack(GeologyBlocks.chunk(Mineral.HEMATITE));
-			helper.assertTrue(craft(helper, List.of(chunk, chunk, chunk, mineral, hammer)).isEmpty(), "a mineral is lost in the stone");
-			helper.setBlock(POS, made.getValue());
+			helper.setBlock(POS, GeologyBlocks.rock(rock));
 			List<ItemStack> drops = Block.getDrops(helper.getBlockState(POS), helper.getLevel(), helper.absolutePos(POS), null, null, new ItemStack(Items.IRON_PICKAXE));
-			helper.assertTrue(drops.size() == 1 && drops.getFirst().getCount() == 1, made.getValue() + " drops " + drops);
-			Set<Item> again = DyeTests.craftable(helper, new HashSet<>(List.of(drops.getFirst().getItem(), block.getItem(), ToolItems.HAMMER)));
-			helper.assertTrue(again.stream().noneMatch(item -> BuiltInRegistries.ITEM.getKey(item).getPath().endsWith("_chunk")), "chunks out of " + block);
-			helper.assertTrue(again.stream().allMatch(item -> Refining.strike(new ItemStack(item)) == null), "a crushing stone takes " + block);
+			helper.assertTrue(drops.stream().allMatch(stack -> stack.is(chunk.getItem())) && drops.stream().mapToInt(ItemStack::getCount).sum() == 3, rock + " drops " + drops);
 		}
 
 		helper.succeed();
 	}
 
+	/** Cut stone is a dead end: whatever is made of a rock never becomes that rock or its chunks again, and never more stone than went in. */
 	@GameTest
-	public void stoneBricksAndAnArmourStandFromScratch(final GameTestHelper helper) {
-		Set<Item> found = Set.of(GeologyBlocks.chunk(Rock.LIMESTONE), GeologyBlocks.chunk(Rock.GRANITE), GeologyBlocks.chunk(Rock.SANDSTONE), GeologyBlocks.chunk(Rock.BASALT),
-			Items.STICK, ToolItems.HAMMER);
-		Set<Item> made = DyeTests.craftable(helper, found);
-		Stream.of("stone", "stone_bricks", "stone_slab", "stone_stairs", "chiseled_stone_bricks", "polished_granite", "cut_sandstone", "polished_basalt", "armor_stand")
-			.forEach(name -> helper.assertTrue(made.contains(item(name)), name + " cannot be made"));
+	public void cutStoneComesFromOurRock(final GameTestHelper helper) {
+		Map<Rock, List<String>> cut = Map.of(
+			Rock.LIMESTONE, List.of("stone_bricks", "stone_slab", "stone_stairs", "stone_brick_slab", "stone_brick_stairs", "stone_brick_wall", "chiseled_stone_bricks",
+				"stone_button", "stone_pressure_plate", "armor_stand"),
+			Rock.SANDSTONE, List.of("cut_red_sandstone", "cut_red_sandstone_slab", "red_sandstone_slab", "red_sandstone_stairs", "red_sandstone_wall", "chiseled_red_sandstone"),
+			Rock.GRANITE, List.of("granite_slab", "granite_stairs", "granite_wall", "polished_granite", "polished_granite_slab", "polished_granite_stairs"),
+			Rock.BASALT, List.of("polished_basalt"));
+		cut.forEach((rock, names) -> {
+			Set<Item> made = DyeTests.craftable(helper, Set.of(GeologyBlocks.chunk(rock), Items.STICK, ToolItems.HAMMER));
+			names.forEach(name -> helper.assertTrue(made.contains(item(name)), name + " cannot be made of " + rock));
+
+			for (String name : names) {
+				Set<Item> again = DyeTests.craftable(helper, Set.of(item(name), Items.STICK, ToolItems.HAMMER));
+				helper.assertTrue(!again.contains(GeologyBlocks.rock(rock).asItem()) && !again.contains(GeologyBlocks.chunk(rock)), name + " becomes rock again");
+			}
+		});
+
+		record Cut(Rock rock, int count, String to, int gives) {
+		}
+
+		for (Cut one : List.of(new Cut(Rock.LIMESTONE, 4, "stone_bricks", 4), new Cut(Rock.LIMESTONE, 3, "stone_slab", 6), new Cut(Rock.LIMESTONE, 6, "stone_stairs", 4),
+			new Cut(Rock.SANDSTONE, 4, "cut_red_sandstone", 4), new Cut(Rock.SANDSTONE, 3, "red_sandstone_slab", 6), new Cut(Rock.GRANITE, 4, "polished_granite", 4),
+			new Cut(Rock.BASALT, 4, "polished_basalt", 4))) {
+			List<ItemStack> grid = new ArrayList<>(Collections.nCopies(one.count, new ItemStack(GeologyBlocks.rock(one.rock))));
+			grid.add(new ItemStack(ToolItems.HAMMER));
+			ItemStack result = craft(helper, grid);
+			helper.assertTrue(result.is(item(one.to)) && result.getCount() == one.gives, "no " + one.to + " but " + result);
+		}
+
+		helper.succeed();
+	}
+
+	/** Pale sandstone is pressed from sand, as in vanilla. */
+	@GameTest
+	public void paleSandstoneComesFromSand(final GameTestHelper helper) {
+		Set<Item> made = DyeTests.craftable(helper, Set.of(Items.SAND, ToolItems.HAMMER));
+		Stream.of("sandstone", "cut_sandstone", "sandstone_slab", "sandstone_stairs", "sandstone_wall", "chiseled_sandstone")
+			.forEach(name -> helper.assertTrue(made.contains(item(name)), name + " cannot be made of sand"));
 		helper.succeed();
 	}
 

@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_sandstone_chunk": {
+    "has_granite": {
       "conditions": {
         "items": [
           {
-            "items": "from-ashes:sandstone_chunk"
+            "items": "from-ashes:granite"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "from-ashes:sandstone_from_chunks"
+        "recipes": "minecraft:granite_wall"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_sandstone_chunk"
+      "has_granite"
     ]
   ],
   "rewards": {
     "recipes": [
-      "from-ashes:sandstone_from_chunks"
+      "minecraft:granite_wall"
     ]
   }
 }

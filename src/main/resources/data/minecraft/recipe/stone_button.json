@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    [
+      "from-ashes:limestone",
+      "minecraft:stone"
+    ]
+  ],
+  "result": {
+    "id": "minecraft:stone_button"
+  }
+}

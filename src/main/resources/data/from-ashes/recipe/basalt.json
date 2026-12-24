@@ -5,10 +5,9 @@
   "ingredients": [
     "from-ashes:basalt_chunk",
     "from-ashes:basalt_chunk",
-    "from-ashes:basalt_chunk",
     "from-ashes:basalt_chunk"
   ],
   "result": {
-    "id": "minecraft:basalt"
+    "id": "from-ashes:basalt"
   }
 }

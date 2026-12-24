@@ -166,27 +166,46 @@ public class AshesJsonProvider implements DataProvider {
 
 	/** Puts every hand-written crafting recipe in the recipe book as soon as you hold one of its ingredients. */
 	private void unlockRecipes() {
-		Path recipes = FabricLoader.getInstance().getModContainer(Ashes.MOD_ID).orElseThrow().findPath("data/from-ashes/recipe").orElseThrow();
+		this.ingredientsIn("from-ashes").forEach((name, ingredients) -> this.unlock("from-ashes:" + name, "", ingredients));
+
+		// Vanilla's own unlocking does not know that its cut stone is made from our rock.
+		Set<String> rocks = Stream.of(Rock.values()).map(rock -> "from-ashes:" + name(GeologyBlocks.rock(rock))).collect(Collectors.toSet());
+		this.ingredientsIn("minecraft").forEach((name, ingredients) -> {
+			ingredients.retainAll(rocks);
+			if (!ingredients.isEmpty()) {
+				this.unlock("minecraft:" + name, "cut_stone/", ingredients);
+			}
+		});
+	}
+
+	private Map<String, Set<String>> ingredientsIn(final String namespace) {
+		Path recipes = FabricLoader.getInstance().getModContainer(Ashes.MOD_ID).orElseThrow().findPath("data/" + namespace + "/recipe").orElseThrow();
+		Map<String, Set<String>> found = new TreeMap<>();
 		try (Stream<Path> files = Files.list(recipes)) {
 			for (Path file : files.filter(path -> path.toString().endsWith(".json")).toList()) {
-				String name = file.getFileName().toString().replace(".json", "");
 				Set<String> ingredients = new TreeSet<>();
 				findIngredients(JsonParser.parseString(Files.readString(file)).getAsJsonObject(), ingredients);
-				StringBuilder criteria = new StringBuilder("'has_the_recipe':{'trigger':'minecraft:recipe_unlocked','conditions':{'recipes':'from-ashes:" + name + "'}}");
-				StringBuilder names = new StringBuilder("'has_the_recipe'");
-				for (String ingredient : ingredients) {
-					String criterion = "has_" + ingredient.substring(ingredient.indexOf(':') + 1);
-					names.append(",'").append(criterion).append('\'');
-					criteria.append(",'").append(criterion).append("':{'trigger':'minecraft:inventory_changed','conditions':{'items':[{'items':'")
-						.append(ingredient).append("'}]}}");
-				}
-
-				this.json("data/from-ashes/advancement/recipes/" + name, "{'parent':'minecraft:recipes/root','criteria':{%s},'requirements':[[%s]],"
-					+ "'rewards':{'recipes':['from-ashes:%s']}}", criteria, names, name);
+				found.put(file.getFileName().toString().replace(".json", ""), ingredients);
 			}
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
+
+		return found;
+	}
+
+	private void unlock(final String recipe, final String folder, final Set<String> ingredients) {
+		StringBuilder criteria = new StringBuilder("'has_the_recipe':{'trigger':'minecraft:recipe_unlocked','conditions':{'recipes':'" + recipe + "'}}");
+		StringBuilder names = new StringBuilder("'has_the_recipe'");
+		for (String ingredient : ingredients) {
+			String criterion = "has_" + ingredient.substring(ingredient.indexOf(':') + 1);
+			names.append(",'").append(criterion).append('\'');
+			criteria.append(",'").append(criterion).append("':{'trigger':'minecraft:inventory_changed','conditions':{'items':[{'items':'")
+				.append(ingredient).append("'}]}}");
+		}
+
+		this.json("data/from-ashes/advancement/recipes/" + folder + recipe.substring(recipe.indexOf(':') + 1), "{'parent':'minecraft:recipes/root','criteria':{%s},'requirements':[[%s]],"
+			+ "'rewards':{'recipes':['%s']}}", criteria, names, recipe);
 	}
 
 	private static void findIngredients(final JsonObject recipe, final Set<String> found) {

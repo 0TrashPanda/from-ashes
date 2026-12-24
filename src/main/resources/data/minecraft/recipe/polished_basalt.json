@@ -3,10 +3,22 @@
   "category": "building",
   "tool": "from-ashes:hammer",
   "ingredients": [
-    "minecraft:basalt",
-    "minecraft:basalt",
-    "minecraft:basalt",
-    "minecraft:basalt"
+    [
+      "from-ashes:basalt",
+      "minecraft:basalt"
+    ],
+    [
+      "from-ashes:basalt",
+      "minecraft:basalt"
+    ],
+    [
+      "from-ashes:basalt",
+      "minecraft:basalt"
+    ],
+    [
+      "from-ashes:basalt",
+      "minecraft:basalt"
+    ]
   ],
   "result": {
     "count": 4,

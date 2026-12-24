@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": [
+      "from-ashes:limestone",
+      "minecraft:stone"
+    ]
+  },
+  "pattern": [
+    "##"
+  ],
+  "result": {
+    "id": "minecraft:stone_pressure_plate"
+  }
+}

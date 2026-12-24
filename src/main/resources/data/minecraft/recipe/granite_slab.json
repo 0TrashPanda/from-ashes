@@ -3,9 +3,18 @@
   "category": "building",
   "tool": "from-ashes:hammer",
   "ingredients": [
-    "minecraft:granite",
-    "minecraft:granite",
-    "minecraft:granite"
+    [
+      "from-ashes:granite",
+      "minecraft:granite"
+    ],
+    [
+      "from-ashes:granite",
+      "minecraft:granite"
+    ],
+    [
+      "from-ashes:granite",
+      "minecraft:granite"
+    ]
   ],
   "result": {
     "count": 6,

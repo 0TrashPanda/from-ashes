@@ -3,9 +3,18 @@
   "category": "building",
   "tool": "from-ashes:hammer",
   "ingredients": [
-    "minecraft:stone",
-    "minecraft:stone",
-    "minecraft:stone"
+    [
+      "from-ashes:limestone",
+      "minecraft:stone"
+    ],
+    [
+      "from-ashes:limestone",
+      "minecraft:stone"
+    ],
+    [
+      "from-ashes:limestone",
+      "minecraft:stone"
+    ]
   ],
   "result": {
     "count": 6,

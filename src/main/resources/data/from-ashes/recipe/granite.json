@@ -5,10 +5,9 @@
   "ingredients": [
     "from-ashes:granite_chunk",
     "from-ashes:granite_chunk",
-    "from-ashes:granite_chunk",
     "from-ashes:granite_chunk"
   ],
   "result": {
-    "id": "minecraft:granite"
+    "id": "from-ashes:granite"
   }
 }
