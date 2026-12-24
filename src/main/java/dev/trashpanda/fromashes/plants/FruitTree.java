@@ -28,8 +28,9 @@ import static dev.trashpanda.fromashes.growing.Rhythm.from;
 public record FruitTree(String name, FruitLeavesBlock leaves, FruitSaplingBlock sapling) {
 	private static final List<FruitTree> ALL = new ArrayList<>();
 
-	static FruitTree create(final String name, final Rhythm rhythm) {
-		FruitLeavesBlock leaves = Ashes.block(name + "_leaves", properties -> new FruitLeavesBlock(properties, rhythm), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES));
+	/** @param bearsOneIn how many of its leaf blocks there are for each that bears */
+	static FruitTree create(final String name, final int bearsOneIn, final Rhythm rhythm) {
+		FruitLeavesBlock leaves = Ashes.block(name + "_leaves", properties -> new FruitLeavesBlock(properties, rhythm, bearsOneIn), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES));
 		Ashes.item(name + "_leaves", item -> new BlockItem(leaves, item), new Item.Properties().useBlockDescriptionPrefix().compostable(ContextIntProviders.COMPOSTABLE_LOW));
 		FlammableBlockRegistry.getDefaultInstance().add(leaves, 30, 60);
 		ResourceKey<Feature> tree = Ashes.key(Registries.FEATURE, name + "_tree");

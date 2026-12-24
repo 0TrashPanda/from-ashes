@@ -9,15 +9,20 @@
     "upper_size": 0
   },
   "foliage_placer": {
-    "type": "minecraft:bush_foliage_placer",
-    "height": 2,
+    "type": "from-ashes:round_crown",
+    "radius": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 2,
+      "max_inclusive": 3
+    },
     "offset": 1,
-    "radius": 2
+    "height": 4,
+    "widest": 0.5
   },
   "trunk_placer": {
     "type": "minecraft:straight_trunk_placer",
     "base_height": 2,
-    "height_rand_a": 1,
+    "height_rand_a": 0,
     "height_rand_b": 0
   },
   "foliage_provider": {

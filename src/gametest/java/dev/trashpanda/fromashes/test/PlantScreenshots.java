@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -191,24 +192,27 @@ public class PlantScreenshots implements FabricClientGameTest {
 
 	/** On the ground a few steps away, where nothing hides the fruit. */
 	private void standBefore(final ServerPlayer player, final ServerLevel level, final List<BlockPos> crowns, final String name) {
-		for (int away = 8; away >= 4; away--) {
+		for (int away = 8; away >= -8; away--) {
+			// In the open if there is one, and otherwise under other trees.
+			int light = away > 0 ? 13 : 0;
+			int steps = Math.max(4, Math.abs(away));
 			for (BlockPos crown : crowns) {
 				Block leaves = level.getBlockState(crown).getBlock();
-				if (level.getBlockState(crown).getValue(YearlyPlant.STAGE) != Stage.RIPE) {
+				if (level.getBlockState(crown).getValueOrElse(YearlyPlant.STAGE, null) != Stage.RIPE) {
 					continue;
 				}
 
 				for (Direction side : Direction.Plane.HORIZONTAL) {
-					BlockPos stand = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, crown.relative(side, away));
+					BlockPos stand = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, crown.relative(side, steps));
 					Vec3 eyes = Vec3.atBottomCenterOf(stand).add(0.0, player.getEyeHeight(), 0.0);
 					Vec3 target = Vec3.atCenterOf(crown);
 					BlockHitResult hit = level.clip(new ClipContext(eyes, target, ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, player));
-					if (level.getBlockState(stand.below()).is(BlockTags.LEAVES) || !level.getBlockState(hit.getBlockPos()).is(leaves) || hit.getLocation().distanceTo(eyes) < 3.0) {
+					if (level.getBlockState(stand.below()).is(BlockTags.LEAVES) || level.getBrightness(LightLayer.SKY, stand) < light || !level.getBlockState(hit.getBlockPos()).is(leaves) || hit.getLocation().distanceTo(eyes) < 3.0) {
 						continue;
 					}
 
 					double drop = eyes.y - target.y;
-					player.connection.teleport(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, side.getOpposite().toYRot(), (float) Math.toDegrees(Math.atan2(drop, away)));
+					player.connection.teleport(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, side.getOpposite().toYRot(), (float) Math.toDegrees(Math.atan2(drop, steps)));
 					return;
 				}
 			}

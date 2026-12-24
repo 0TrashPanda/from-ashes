@@ -180,7 +180,8 @@ public class GrowingTests {
 		helper.succeed();
 	}
 
-	@GameTest(environment = SUMMER, maxTicks = 40)
+	/** Not next to the tests that let days pass in their whole chunk, because then the wheat grows here too. */
+	@GameTest(environment = "from-ashes-test:midsummer_alone", maxTicks = 40)
 	public void aDispenserFeedsAField(final GameTestHelper helper) {
 		plant(helper, PLACE, Blocks.WHEAT.defaultBlockState());
 		helper.setBlock(PLACE.west(), Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.EAST));

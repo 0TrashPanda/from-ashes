@@ -20,13 +20,14 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** The crown of a fruit tree. All of it blossoms, and some of the blocks bear: always the same ones, so the harvest has a size. */
 public final class FruitLeavesBlock extends TintedParticleLeavesBlock implements YearlyPlant {
-	private static final int BEARS_ONE_IN = 4;
 	private static final float FALLING_LEAVES = 0.01F;
 	private final Rhythm rhythm;
+	private final int bearsOneIn;
 
-	public FruitLeavesBlock(final Properties properties, final Rhythm rhythm) {
+	public FruitLeavesBlock(final Properties properties, final Rhythm rhythm, final int bearsOneIn) {
 		super(FALLING_LEAVES, properties);
 		this.rhythm = rhythm;
+		this.bearsOneIn = bearsOneIn;
 		this.registerDefaultState(this.defaultBlockState().setValue(STAGE, Stage.RESTING));
 	}
 
@@ -35,10 +36,12 @@ public final class FruitLeavesBlock extends TintedParticleLeavesBlock implements
 		return this.rhythm;
 	}
 
-	/** Leaves that somebody laid somewhere are only leaves. */
+	/** One block in every short row bears, so that the fruit is spread over the crown. Leaves that somebody laid somewhere are only leaves. */
 	@Override
 	public boolean bears(final BlockState state, final BlockPos pos) {
-		return !state.getValue(PERSISTENT) && Math.floorMod(Mth.murmurHash3Mixer(Long.hashCode(pos.asLong())), BEARS_ONE_IN) == 0;
+		int row = Math.floorDiv(pos.getX(), this.bearsOneIn);
+		int chosen = Math.floorMod(Mth.murmurHash3Mixer(row * 31 + pos.getY() * 7_919 ^ pos.getZ() * 104_729), this.bearsOneIn);
+		return !state.getValue(PERSISTENT) && Math.floorMod(pos.getX(), this.bearsOneIn) == chosen;
 	}
 
 	@Override

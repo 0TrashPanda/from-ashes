@@ -7,6 +7,8 @@ import dev.trashpanda.fromashes.growing.Stage;
 import dev.trashpanda.fromashes.growing.YearlyPlantBlock;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -67,8 +69,8 @@ public final class Plants implements AshesModule {
 	public static final Item WELD_STALKS = gathered("weld_stalks");
 	public static final Item MADDER_ROOTS = gathered("madder_roots");
 
-	public static final FruitTree APPLE = FruitTree.create("apple", FruitTree.year(0.3, 0.8, 2.0, 3.0).between(3.0F, 18.0F));
-	public static final FruitTree HAZEL = FruitTree.create("hazel", FruitTree.year(0.1, 0.5, 2.0, 3.0).between(1.0F, 17.0F));
+	public static final FruitTree APPLE = FruitTree.create("apple", 3, FruitTree.year(0.3, 0.8, 2.0, 3.0).between(3.0F, 18.0F));
+	public static final FruitTree HAZEL = FruitTree.create("hazel", 3, FruitTree.year(0.1, 0.5, 2.0, 3.0).between(1.0F, 17.0F));
 
 	public static final Item HAZELNUTS = food("hazelnuts", 2);
 
@@ -88,6 +90,7 @@ public final class Plants implements AshesModule {
 				Ashes.key(Registries.PLACED_FEATURE, name));
 		}
 
+		Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, Ashes.id("round_crown"), RoundCrown.TYPE);
 		Planting.initialize();
 		Planting.grows(ACORN, Blocks.OAK_SAPLING);
 		Planting.grows(Items.APPLE, APPLE.sapling());

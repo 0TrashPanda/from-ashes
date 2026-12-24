@@ -483,11 +483,11 @@ def main():
 
 
     pink = palette("d9a3ad f2d3d6 fdf6f0")
-    fruit_tree("apple", GREEN, ((white, pink), BLOSSOM, 20, 3), ((palette("55702c 7d9a3c a7c05a"),), SMALL, 5, 5),
-        ((palette("7a1614 b8261e e8705a"), palette("8f2a18 c9452a f0a060")), ROUND, 5, 5))
+    fruit_tree("apple", GREEN, ((white, pink), BLOSSOM, 20, 3), ((palette("55702c 7d9a3c a7c05a"),), SMALL, 3, 6),
+        ((palette("7a1614 b8261e e8705a"), palette("8f2a18 c9452a f0a060")), ROUND, 3, 7))
     catkins = palette("9a7f2e cdb04a ecd982")
     hazel = palette("6b4422 9c6a35 cf9d5c 7d9a45")
-    fruit_tree("hazel", LEAF, ((catkins,), CATKIN, 18, 2), ((palette("6f8a3c 93ab52 b9cc78"),), SMALL, 6, 4), ((hazel,), NUTS, 6, 4))
+    fruit_tree("hazel", LEAF, ((catkins,), CATKIN, 18, 2), ((palette("6f8a3c 93ab52 b9cc78"),), SMALL, 4, 5), ((hazel,), NUTS, 4, 5))
     save(from_letters(dict(zip("01234", GREEN)) | dict(zip("bcde", palette("5f3a1c 8f5c2c b98246 deb47a"))), HAZELNUTS), "item/hazelnuts")
 
 
