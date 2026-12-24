@@ -112,13 +112,13 @@ public class ShadowTests {
 		helper.succeed();
 	}
 
-	@GameTest(environment = SUMMER_NOON, skyAccess = true)
+	@GameTest(environment = SUMMER_NOON, skyAccess = true, maxTicks = 2000)
 	public void theShadowIsLongInWinter(final GameTestHelper helper) {
 		ground(helper);
 		ServerLevel level = helper.getLevel();
 		BlockPos post = helper.absolutePos(POST);
-		// Light needs a moment to reach new blocks.
-		helper.runAfterDelay(5, () -> {
+		// Light has a thread of its own and takes longer on a busy computer, so wait for it and do not count ticks.
+		helper.startSequence().thenWaitUntil(() -> helper.assertTrue(level.canSeeSky(post.above()), "no open sky")).thenExecute(() -> {
 			Vec3 summer = TestWorld.at(level, MIDSUMMER + 6_000, () -> Shadows.shadow(level, post));
 			Vec3 winter = TestWorld.at(level, MIDWINTER + 6_000, () -> Shadows.shadow(level, post));
 			Vec3 morning = TestWorld.at(level, MIDWINTER + 4_000, () -> Shadows.shadow(level, post));
@@ -128,11 +128,9 @@ public class ShadowTests {
 			helper.assertTrue(morning.x < -0.5 && Math.abs(morning.z - winter.z) < 0.02, "morning " + morning);
 			helper.assertTrue(TestWorld.at(level, MIDWINTER + 18_000, () -> Shadows.shadow(level, post)) == null, "a shadow at night");
 			helper.setBlock(POST.above(4), Blocks.STONE);
-		});
-		helper.runAfterDelay(15, () -> {
-			helper.assertTrue(TestWorld.at(level, MIDSUMMER + 6_000, () -> Shadows.shadow(level, post)) == null, "a shadow under a roof");
-			helper.succeed();
-		});
+		}).thenWaitUntil(() ->
+			helper.assertTrue(TestWorld.at(level, MIDSUMMER + 6_000, () -> Shadows.shadow(level, post)) == null, "a shadow under a roof")
+		).thenSucceed();
 	}
 
 	@GameTest(environment = "from-ashes-test:rainy_noon", skyAccess = true, maxTicks = 200)
