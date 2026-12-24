@@ -536,7 +536,7 @@
    "right_front_leg": [
     12,
     0,
-    0
+    -22
    ],
    "left_hind_leg": [
     10,
@@ -546,7 +546,7 @@
    "right_hind_leg": [
     -10,
     0,
-    0
+    -22
    ],
    "tail": [
     -10,

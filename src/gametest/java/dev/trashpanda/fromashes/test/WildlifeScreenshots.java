@@ -30,6 +30,8 @@ public class WildlifeScreenshots implements FabricClientGameTest {
 			var server = world.getServer();
 			server.runCommand("gamemode creative @a");
 			server.runCommand("gamerule send_command_feedback false");
+			server.runCommand("time set noon");
+			Screenshots.showHud(context, false);
 			server.runCommand("execute as @p at @s run tp @s 0.5 ~ 0.5 0 12");
 			context.waitTicks(5);
 			this.line(context, server, ROW, 0, "side", 90);
@@ -105,10 +107,12 @@ public class WildlifeScreenshots implements FabricClientGameTest {
 
 		context.waitTicks(10);
 		server.runCommand("gamemode survival @a");
-		context.waitTicks(25);
-		shot(context, "wildlife_running_1");
-		context.waitTicks(15);
-		shot(context, "wildlife_running_2");
+		context.getInput().holdKey(options -> options.keyUp);
+		for (int moment = 1; moment < 7; moment++) {
+			context.waitTicks(moment == 1 ? 25 : 6);
+			shot(context, "wildlife_running_" + moment);
+		}
+
 		for (int seconds = 0; seconds < 20; seconds += 5) {
 			int at = seconds;
 			server.runOnServer(minecraft -> {

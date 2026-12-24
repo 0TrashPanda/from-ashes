@@ -89,7 +89,7 @@ public final class Wildlife implements AshesModule {
 		}
 
 		if (AshesConfig.get().boarsReplacePigs) {
-			BiomeModifications.create(Ashes.id("boars_replace_pigs")).add(ModificationPhase.REMOVALS, BiomeSelectors.foundInOverworld(),
+			BiomeModifications.create(Ashes.id("boars_replace_pigs")).add(ModificationPhase.REMOVALS, BiomeSelectors.all(),
 				context -> context.getMobSpawnSettings().removeSpawnsOfEntityType(EntityTypes.PIG));
 		}
 	}
@@ -101,7 +101,7 @@ public final class Wildlife implements AshesModule {
 	private static EntityType<WildAnimal> animal(final String name, final int weight, final int fewest, final int most, final Kind kind) {
 		EntityType<WildAnimal> type = Registry.register(BuiltInRegistries.ENTITY_TYPE, Ashes.id(name), FabricEntityType.Builder.<WildAnimal>createMob(WildAnimal::new, MobCategory.CREATURE,
 			mob -> mob.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules)
-				.defaultAttributes(() -> Animal.createAnimalAttributes().add(Attributes.MOVEMENT_SPEED, kind.speed())))
+				.defaultAttributes(() -> Animal.createAnimalAttributes().add(Attributes.MAX_HEALTH, 10.0).add(Attributes.MOVEMENT_SPEED, kind.speed())))
 			.sized(kind.adult().width(), kind.adult().height()).eyeHeight(kind.adult().eyeHeight()).clientTrackingRange(10)
 			.build(Ashes.key(Registries.ENTITY_TYPE, name)));
 		Kind.put(type, kind);

@@ -56,7 +56,7 @@ public class WildlifeTests {
 
 	@GameTest(maxTicks = 200)
 	public void aSowStandsUpForHerYoung(final GameTestHelper helper) {
-		ServerPlayer player = field(helper, new BlockPos(1, 1, 1));
+		ServerPlayer player = field(helper, new BlockPos(3, 1, 3));
 		WildAnimal sow = helper.spawn(Wildlife.WILD_BOAR, new BlockPos(5, 1, 5));
 		WildAnimal young = helper.spawnWithNoFreeWill(Wildlife.WILD_BOAR, new BlockPos(6, 1, 6));
 		young.setBaby(true);
@@ -65,7 +65,7 @@ public class WildlifeTests {
 
 	@GameTest(maxTicks = 200)
 	public void aWoundedBoarTurnsOnWhoeverFollowsIt(final GameTestHelper helper) {
-		ServerPlayer player = field(helper, new BlockPos(1, 1, 1));
+		ServerPlayer player = field(helper, new BlockPos(3, 1, 3));
 		WildAnimal boar = helper.spawn(Wildlife.WILD_BOAR, new BlockPos(5, 1, 5));
 		boar.setHealth(0.5F * boar.getMaxHealth());
 		helper.succeedWhen(() -> helper.assertTrue(player.getHealth() < 20.0F, "it does nothing"));

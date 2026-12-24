@@ -357,8 +357,8 @@ DEER_POSES = {
               "left_front_leg": [-14, 0, 0], "right_front_leg": [10, 0, 0], "left_front_shin": [6, 0, 0], "right_front_shin": [-4, 0, 0]},
     "alert": {"neck": [-24, 0, 0, 0, -0.5, 0], "head": [22, 0, 0], "left_ear": [0, -34, -18], "right_ear": [0, 34, 18], "tail": [34, 0, 0]},
     "call": {"neck": [6, 0, 0], "head": [-44, 0, 0], "left_ear": [0, -26, 14], "right_ear": [0, 26, -14]},
-    "dead": {"neck": [30, -16, 0], "head": [12, -34, 0], "left_front_leg": [-24, 0, 0], "right_front_leg": [8, 0, 0], "left_front_shin": [38, 0, 0],
-             "right_front_shin": [16, 0, 0], "left_hind_leg": [-6, 0, 0], "right_hind_leg": [20, 0, 0], "left_hind_shin": [14, 0, 0], "right_hind_shin": [4, 0, 0],
+    "dead": {"neck": [30, -16, 0], "head": [12, -34, 0], "left_front_leg": [-24, 0, 0], "right_front_leg": [8, 0, -17], "left_front_shin": [38, 0, 0],
+             "right_front_shin": [16, 0, 0], "left_hind_leg": [-6, 0, 0], "right_hind_leg": [20, 0, -15], "left_hind_shin": [14, 0, 0], "right_hind_shin": [4, 0, 0],
              "tail": [-10, 0, 0]},
 }
 
@@ -416,7 +416,7 @@ def fawn_coat(s):
 FAWN_POSES = {
     "graze": {"neck": [96, 0, 0, 0, 2.5, -0.5], "head": [-20, 0, 0], "body": [7, 0, 0, 0, 0.5, 0]},
     "alert": {"neck": [-20, 0, 0], "head": [18, 0, 0], "left_ear": [0, -30, -16], "right_ear": [0, 30, 16], "tail": [40, 0, 0]},
-    "dead": {"neck": [30, -14, 0], "head": [10, -20, 0], "left_front_leg": [-20, 0, 0], "right_front_leg": [10, 0, 0], "right_hind_leg": [16, 0, 0], "left_hind_shin": [16, 0, 0]},
+    "dead": {"neck": [30, -14, 0], "head": [10, -20, 0], "left_front_leg": [-20, 0, 0], "right_front_leg": [10, 0, -14], "right_hind_leg": [16, 0, -14], "left_hind_shin": [16, 0, 0]},
 }
 
 # ---------------------------------------------------------------- wild boar
@@ -424,7 +424,7 @@ FAWN_POSES = {
 
 BRISTLE = palette("261e1a 382c25 4a3b30 5c4a3b 6f5b48 877259")
 GRIZZLE = palette("8b7a63 a4937a")
-SNOUT = palette("33262a 4a383b 66504f 7f6763")
+SNOUT = palette("33261f 4c3a32 6b5349 86695c")
 IVORY = palette("b5a888 dccfae f3ead2")
 EYE_SHINE = palette("e4c496")[0]
 
@@ -472,15 +472,15 @@ def boar_coat(s):
     if s.box in ("leg", "thigh"):
         return DARK[0] if s.y > 22.9 or s.face == "bottom" else BRISTLE[(0 if s.y > 18 else 2) + (s.hair > 0.55)]
     # The trunk: long bristles, dark on the shoulders and lighter behind them.
-    hair = clumps(s.side if s.face != "top" else s.x + 40, s.y, s.z, 2.0, 2.0 if s.face != "top" else 1.0)
-    return BRISTLE[max(0, 2 + (hair > 0.4) + (hair > 0.72) + (s.box == "loin" and hair > 0.5) - (s.y > 16) - (s.side < 1.2 and s.face == "top"))]
+    hair = clumps(s.side if s.face != "top" else s.x + 40, s.y, s.z, 1.0, 3.0 if s.face != "top" else 1.0)
+    return BRISTLE[max(0, 2 + (hair > 0.3) + (hair > 0.86) + (s.box == "loin" and hair > 0.5) - (s.y > 16) - (s.side < 1.2 and s.face == "top"))]
 
 
 BOAR_POSES = {
     "graze": {"head": [24, 0, 0, 0, 2.6, 0.5], "body": [8, 0, 0, 0, 1.2, 0], "left_front_leg": [-14, 0, 0], "right_front_leg": [6, 0, 0]},
     "alert": {"head": [-20, 0, 0, 0, -0.5, 0], "left_ear": [16, -14, -8], "right_ear": [16, 14, 8], "tail": [50, 0, 0]},
     "charge": {"head": [18, 0, 0, 0, 1.5, -0.5], "body": [4, 0, 0], "left_ear": [-40, 0, 0], "right_ear": [-40, 0, 0], "tail": [90, 0, 0]},
-    "dead": {"head": [-6, -14, 0], "left_front_leg": [-22, 0, 0], "right_front_leg": [12, 0, 0], "left_hind_leg": [10, 0, 0], "right_hind_leg": [-10, 0, 0], "tail": [-10, 0, 0]},
+    "dead": {"head": [-6, -14, 0], "left_front_leg": [-22, 0, 0], "right_front_leg": [12, 0, -22], "left_hind_leg": [10, 0, 0], "right_hind_leg": [-10, 0, -22], "tail": [-10, 0, 0]},
 }
 
 # ---------------------------------------------------------------- piglet
