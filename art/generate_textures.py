@@ -1268,6 +1268,61 @@ FUR_CLOTHES = {
         .aaaa......aaaa.
         ................""",
 }
+BEDDING = palette("5a4526 7d6236 a08048 bb9a5c d2b678 7c5230")
+
+
+def bedding():
+    """Dry grass and old leaves in a heap: short stalks in every direction, darker between them."""
+    rng = random.Random("bedding")
+    image = Image.new("RGBA", (16, 16), BEDDING[1])
+    for shade, count in ((0, 10), (2, 26), (3, 22), (5, 7), (4, 9)):
+        for _ in range(count):
+            x, y, slope = rng.randrange(16), rng.randrange(16), rng.choice((-1, 0, 0, 0, 1))
+            for step in range(rng.randrange(2, 5)):
+                image.putpixel(((x + step) % 16, (y + slope * (step // 2)) % 16), BEDDING[shade])
+    return image
+
+
+def pelt_bed():
+    """Left: the pelts from above, foot of the bed at the top. Right: the rolled up pelt, bare skin, grass that sticks out and hair that hangs down."""
+    rng = random.Random("pelt_bed")
+    image = Image.new("RGBA", (32, 32))
+
+    def fur(x0, y0, x1, y1, base, along=True):
+        for x in range(x0, x1):
+            for y in range(y0, y1):
+                image.putpixel((x, y), FUR[base])
+        for _ in range((x1 - x0) * (y1 - y0) // 5):
+            x, y, shade = rng.randrange(x0, x1), rng.randrange(y0, y1), rng.choice((-1, -1, 1, 1))
+            for step in range(rng.randrange(2, 4)):
+                at = (x, y + step) if along else (x + step, y)
+                if at[0] < x1 and at[1] < y1:
+                    image.putpixel(at, FUR[base + shade])
+
+    # Three pelts across the bed. Each lies over the next, with a ragged edge and a shadow under it.
+    fur(0, 0, 16, 32, 3)
+    fur(0, 0, 16, 21, 2)
+    fur(0, 0, 16, 10, 3)
+    for edge in (10, 21):
+        for x in range(16):
+            depth = (0, 1, 1, 0, 0, 1, 2, 1, 0, 0, 1, 0, 1, 1, 2, 1)[(x + edge) % 16]
+            above = image.getpixel((x, edge - 2))
+            for y in range(edge, edge + depth):
+                image.putpixel((x, y), above)
+            image.putpixel((x, edge + depth), FUR[1 if x % 5 else 0])
+    fur(16, 0, 32, 10, 2, along=False)
+    skin = palette(HIDE_COLORS["tanned"])
+    blotches = noise(rng, 4, 4)
+    for x in range(16, 32):
+        for y in range(16, 20):
+            image.putpixel((x, y), skin[1 if y in (16, 19) else 3 if blotches(x % 16, y % 16) < 0.6 else 2])
+        for y in range(24, 24 + (3, 1, 2, 3, 2, 1, 3, 2, 0, 2, 3, 1, 2, 3, 1, 2)[x - 16]):
+            image.putpixel((x, y), BEDDING[4 if y == 24 else rng.choice((2, 3, 3))])
+        for y in range(29, 29 + (1, 2, 2, 1, 1, 2, 1, 2, 1, 1, 2, 2, 1, 1, 2, 1)[x - 16]):
+            image.putpixel((x, y), FUR[3 if y == 29 else rng.choice((1, 2))])
+    return image
+
+
 # a-e leather, k-p cord.
 WATERSKIN = """
         ................
@@ -2352,6 +2407,8 @@ def main():
         save(from_letters(dict(zip("abcdef", FUR)) | dict(zip("lm", palette("7d4526 b8754a"))), text), f"item/{name}")
     save(from_letters(dict(zip("abcdef", FUR)) | {"0": FUR[0]} | dict(zip("12345", FUR[1:])), PLAIN["raw_hide"][1]), "item/pelt")
     save(from_letters(dict(zip("abcde", palette(HIDE_COLORS["leather"]))) | dict(zip("klmnop", PLANT)), WATERSKIN), "item/waterskin")
+    save(bedding(), "block/pelt_bed_bedding")
+    save(pelt_bed(), "block/pelt_bed")
     save(worn_fur(False), "entity/equipment/humanoid/fur")
     save(worn_fur(True), "entity/equipment/humanoid_leggings/fur")
     for kind in MARKS:

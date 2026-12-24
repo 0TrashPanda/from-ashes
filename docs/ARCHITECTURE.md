@@ -28,7 +28,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `animals` | Fleeing, charging and scavenging animals, and winning their trust | core, wounds, corpse, butchering |
 | `tracking` | Footprints and blood trails | core, wounds, butchering |
 | `traps` | Snares, covered pits, stakes, and bait | core |
-| `hides` | Scraping and drying hides, pelts, leather and fur clothes | core, climate, butchering |
+| `hides` | Scraping and drying hides, pelts, leather, fur clothes and the pelt bed | core, climate, butchering |
 | `pottery` | Building, drying and firing clay pots; jars | core, climate, thirst |
 | `cooking` | The cooking pot: stews, boiled water, salt | core, thirst, food, pottery |
 | `preserving` | The drying rack, smoking and salting | core, climate, thirst, food |
