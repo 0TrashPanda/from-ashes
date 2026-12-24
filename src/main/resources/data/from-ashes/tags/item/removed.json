@@ -50,6 +50,10 @@
     "minecraft:waxed_oxidized_copper_lantern",
     "minecraft:copper_axe",
     "minecraft:copper_sword",
-    "minecraft:copper_spear"
+    "minecraft:copper_spear",
+    "#from-ashes:removed/copper",
+    "#from-ashes:removed/concrete",
+    "minecraft:spyglass",
+    "minecraft:grindstone"
   ]
 }

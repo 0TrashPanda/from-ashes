@@ -7,6 +7,7 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"dev.trashpanda.fromashes.test.StoneAgeTests",
+			"dev.trashpanda.fromashes.test.RecipeTests",
 			"dev.trashpanda.fromashes.test.WarmthTests",
 			"dev.trashpanda.fromashes.test.FireTests",
 			"dev.trashpanda.fromashes.test.LampTests",

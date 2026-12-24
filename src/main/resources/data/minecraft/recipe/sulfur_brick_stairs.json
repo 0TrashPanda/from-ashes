@@ -1,0 +1,17 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "from-ashes:hammer",
+  "ingredients": [
+    "minecraft:sulfur_bricks",
+    "minecraft:sulfur_bricks",
+    "minecraft:sulfur_bricks",
+    "minecraft:sulfur_bricks",
+    "minecraft:sulfur_bricks",
+    "minecraft:sulfur_bricks"
+  ],
+  "result": {
+    "count": 4,
+    "id": "minecraft:sulfur_brick_stairs"
+  }
+}

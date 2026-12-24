@@ -1,0 +1,17 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "from-ashes:hammer",
+  "ingredients": [
+    "minecraft:calcite",
+    "minecraft:calcite",
+    "minecraft:calcite",
+    "minecraft:calcite",
+    "minecraft:calcite",
+    "minecraft:calcite"
+  ],
+  "result": {
+    "count": 4,
+    "id": "minecraft:calcite_stairs"
+  }
+}

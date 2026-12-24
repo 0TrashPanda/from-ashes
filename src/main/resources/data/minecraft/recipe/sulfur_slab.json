@@ -1,0 +1,14 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "from-ashes:hammer",
+  "ingredients": [
+    "minecraft:sulfur",
+    "minecraft:sulfur",
+    "minecraft:sulfur"
+  ],
+  "result": {
+    "count": 6,
+    "id": "minecraft:sulfur_slab"
+  }
+}

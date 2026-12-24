@@ -1,0 +1,17 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "from-ashes:hammer",
+  "ingredients": [
+    "minecraft:diorite",
+    "minecraft:diorite",
+    "minecraft:diorite",
+    "minecraft:diorite",
+    "minecraft:diorite",
+    "minecraft:diorite"
+  ],
+  "result": {
+    "count": 4,
+    "id": "minecraft:diorite_stairs"
+  }
+}
