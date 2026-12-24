@@ -84,6 +84,8 @@ public final class AshesConfig {
 	public boolean wakeWeak = true;
 	/** Campfires need fuel and torches burn down. */
 	public boolean firesBurnOut = true;
+	/** Your character has a short thought the first time something matters. On a server, it also takes the server's own setting. */
+	public boolean thoughts = true;
 	/** Multiplies how long shaping on a whetstone takes. */
 	public double grindingEffort = 1.0;
 

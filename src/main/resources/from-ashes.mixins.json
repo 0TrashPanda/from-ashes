@@ -29,6 +29,7 @@
 		"MannequinMixin",
 		"MineShaftCorridorMixin",
 		"OverworldBiomeBuilderMixin",
+		"PlayerAdvancementsMixin",
 		"PlayerMixin",
 		"PumpkinBlockMixin",
 		"ServerCommonPacketListenerImplMixin",
