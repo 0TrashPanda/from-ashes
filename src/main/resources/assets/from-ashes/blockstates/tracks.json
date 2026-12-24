@@ -179,6 +179,126 @@
     "facing=west,faded=true,kind=blood,on_snow=true": {
       "model": "from-ashes:block/tracks_blood_faded_on_snow",
       "y": 270
+    },
+    "facing=north,faded=false,kind=deer,on_snow=false": {
+      "model": "from-ashes:block/tracks_deer"
+    },
+    "facing=north,faded=false,kind=boar,on_snow=false": {
+      "model": "from-ashes:block/tracks_boar"
+    },
+    "facing=east,faded=false,kind=deer,on_snow=false": {
+      "model": "from-ashes:block/tracks_deer",
+      "y": 90
+    },
+    "facing=east,faded=false,kind=boar,on_snow=false": {
+      "model": "from-ashes:block/tracks_boar",
+      "y": 90
+    },
+    "facing=south,faded=false,kind=deer,on_snow=false": {
+      "model": "from-ashes:block/tracks_deer",
+      "y": 180
+    },
+    "facing=south,faded=false,kind=boar,on_snow=false": {
+      "model": "from-ashes:block/tracks_boar",
+      "y": 180
+    },
+    "facing=west,faded=false,kind=deer,on_snow=false": {
+      "model": "from-ashes:block/tracks_deer",
+      "y": 270
+    },
+    "facing=west,faded=false,kind=boar,on_snow=false": {
+      "model": "from-ashes:block/tracks_boar",
+      "y": 270
+    },
+    "facing=north,faded=true,kind=deer,on_snow=false": {
+      "model": "from-ashes:block/tracks_deer_faded"
+    },
+    "facing=north,faded=true,kind=boar,on_snow=false": {
+      "model": "from-ashes:block/tracks_boar_faded"
+    },
+    "facing=east,faded=true,kind=deer,on_snow=false": {
+      "model": "from-ashes:block/tracks_deer_faded",
+      "y": 90
+    },
+    "facing=east,faded=true,kind=boar,on_snow=false": {
+      "model": "from-ashes:block/tracks_boar_faded",
+      "y": 90
+    },
+    "facing=south,faded=true,kind=deer,on_snow=false": {
+      "model": "from-ashes:block/tracks_deer_faded",
+      "y": 180
+    },
+    "facing=south,faded=true,kind=boar,on_snow=false": {
+      "model": "from-ashes:block/tracks_boar_faded",
+      "y": 180
+    },
+    "facing=west,faded=true,kind=deer,on_snow=false": {
+      "model": "from-ashes:block/tracks_deer_faded",
+      "y": 270
+    },
+    "facing=west,faded=true,kind=boar,on_snow=false": {
+      "model": "from-ashes:block/tracks_boar_faded",
+      "y": 270
+    },
+    "facing=north,faded=false,kind=deer,on_snow=true": {
+      "model": "from-ashes:block/tracks_deer_on_snow"
+    },
+    "facing=north,faded=false,kind=boar,on_snow=true": {
+      "model": "from-ashes:block/tracks_boar_on_snow"
+    },
+    "facing=east,faded=false,kind=deer,on_snow=true": {
+      "model": "from-ashes:block/tracks_deer_on_snow",
+      "y": 90
+    },
+    "facing=east,faded=false,kind=boar,on_snow=true": {
+      "model": "from-ashes:block/tracks_boar_on_snow",
+      "y": 90
+    },
+    "facing=south,faded=false,kind=deer,on_snow=true": {
+      "model": "from-ashes:block/tracks_deer_on_snow",
+      "y": 180
+    },
+    "facing=south,faded=false,kind=boar,on_snow=true": {
+      "model": "from-ashes:block/tracks_boar_on_snow",
+      "y": 180
+    },
+    "facing=west,faded=false,kind=deer,on_snow=true": {
+      "model": "from-ashes:block/tracks_deer_on_snow",
+      "y": 270
+    },
+    "facing=west,faded=false,kind=boar,on_snow=true": {
+      "model": "from-ashes:block/tracks_boar_on_snow",
+      "y": 270
+    },
+    "facing=north,faded=true,kind=deer,on_snow=true": {
+      "model": "from-ashes:block/tracks_deer_faded_on_snow"
+    },
+    "facing=north,faded=true,kind=boar,on_snow=true": {
+      "model": "from-ashes:block/tracks_boar_faded_on_snow"
+    },
+    "facing=east,faded=true,kind=deer,on_snow=true": {
+      "model": "from-ashes:block/tracks_deer_faded_on_snow",
+      "y": 90
+    },
+    "facing=east,faded=true,kind=boar,on_snow=true": {
+      "model": "from-ashes:block/tracks_boar_faded_on_snow",
+      "y": 90
+    },
+    "facing=south,faded=true,kind=deer,on_snow=true": {
+      "model": "from-ashes:block/tracks_deer_faded_on_snow",
+      "y": 180
+    },
+    "facing=south,faded=true,kind=boar,on_snow=true": {
+      "model": "from-ashes:block/tracks_boar_faded_on_snow",
+      "y": 180
+    },
+    "facing=west,faded=true,kind=deer,on_snow=true": {
+      "model": "from-ashes:block/tracks_deer_faded_on_snow",
+      "y": 270
+    },
+    "facing=west,faded=true,kind=boar,on_snow=true": {
+      "model": "from-ashes:block/tracks_boar_faded_on_snow",
+      "y": 270
     }
   }
 }

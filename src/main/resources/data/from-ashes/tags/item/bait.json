@@ -7,6 +7,8 @@
     "#minecraft:sheep_food",
     "#minecraft:goat_food",
     "#minecraft:fox_food",
-    "#minecraft:horse_food"
+    "#minecraft:horse_food",
+    "#from-ashes:food/red_deer",
+    "#from-ashes:food/wild_boar"
   ]
 }

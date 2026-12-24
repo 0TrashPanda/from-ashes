@@ -532,7 +532,7 @@ PIGLET_POSES = {
 
 # name: parts, poses, width of the texture, and coats by the name of their texture
 ANIMALS = {
-    "red_deer": (deer_parts, DEER_POSES, 64, {"red_deer": deer_coat(False), "red_deer_stag": deer_coat(True)}),
+    "red_deer": (deer_parts, DEER_POSES, 64, {"red_deer": deer_coat(False), "red_deer_male": deer_coat(True)}),
     "red_deer_young": (fawn_parts, FAWN_POSES, 64, {"red_deer_young": fawn_coat}),
     "wild_boar": (boar_parts, BOAR_POSES, 64, {"wild_boar": boar_coat}),
     "wild_boar_young": (piglet_parts, PIGLET_POSES, 32, {"wild_boar_young": piglet_coat}),
@@ -554,6 +554,12 @@ def written(parts):
     return {name: one(piece) for name, piece in parts.items()}
 
 
+def lies(parts):
+    """Pixels from the middle of the body to its side and to the ground."""
+    body = parts["body"]
+    return [max(b["from"][0] + b["size"][0] for b in body["boxes"]), 24 - body["pivot"][1]]
+
+
 def stride(moment):
     a = 32 * math.sin(moment)
     return {"left_front_leg": [a, 0, 0], "right_front_leg": [-a, 0, 0], "left_hind_leg": [-a, 0, 0], "right_hind_leg": [a, 0, 0]}
@@ -561,8 +567,8 @@ def stride(moment):
 
 def views(name, texture, parts, poses, image):
     antlers, velvet = ["left_antler", "right_antler"], ["left_velvet", "right_velvet"]
-    stag = texture.endswith("stag")
-    half = {"red_deer": (11, 4), "wild_boar": (11, 4.5)}.get(name, (7, 2.5))
+    stag = texture.endswith("male")
+    side, height = lies(parts)
 
     def look(pose=(), hidden=velvet if stag else antlers + velvet + ["mane"], **how):
         return picture({"parts": parts, "poses": poses}, image, pose, hidden, zoom=13 if "young" in name else 8, **how)
@@ -574,7 +580,7 @@ def views(name, texture, parts, poses, image):
     yield look([("graze", 1)], yaw=70)
     yield look([("alert", 1)], yaw=30)
     yield look([(stride(1.2), 1)], yaw=80)
-    yield look([("dead", 1)], yaw=60, pitch=30, roll=-90, lift=half[1], aside=half[0])
+    yield look([("dead", 1)], yaw=60, pitch=30, roll=-90, lift=side, aside=height)
     if "charge" in poses:
         yield look([("charge", 1), (stride(1), 1)], yaw=50)
     if stag:
@@ -590,7 +596,7 @@ def main(pictures):
         height = next(h for h in (32, 64, 128) if used <= h)
         target = ASSETS / f"animal_models/{name}.json"
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(json.dumps({"texture": [width, height], "parts": written(parts), "poses": poses}, indent=1) + "\n", encoding="utf-8", newline="\n")
+        target.write_text(json.dumps({"texture": [width, height], "lies": lies(parts), "parts": written(parts), "poses": poses}, indent=1) + "\n", encoding="utf-8", newline="\n")
         for texture, coat in coats.items():
             image = paint(parts, coat, width, height)
             path = ASSETS / f"textures/entity/animal/{texture}.png"

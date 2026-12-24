@@ -1,5 +1,7 @@
 package dev.trashpanda.fromashes.animals;
 
+import dev.trashpanda.fromashes.wildlife.Posture;
+import dev.trashpanda.fromashes.wildlife.WildAnimal;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.PathfinderMob;
@@ -31,7 +33,19 @@ final class ChargeGoal extends Goal {
 	}
 
 	@Override
+	public void start() {
+		if (this.mob instanceof WildAnimal animal) {
+			animal.setPosture(Posture.CHARGE);
+			animal.soundAngry();
+		}
+	}
+
+	@Override
 	public void stop() {
+		if (this.mob instanceof WildAnimal animal) {
+			animal.leave(Posture.CHARGE);
+		}
+
 		this.mob.getNavigation().stop();
 	}
 

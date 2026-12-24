@@ -1,0 +1,11 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "misc",
+  "tool": "from-ashes:knife",
+  "ingredients": [
+    "from-ashes:antler"
+  ],
+  "result": {
+    "id": "from-ashes:antler_hammer"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "from-ashes:whetstone_shaping",
+  "ingredient": "from-ashes:antler",
+  "result": {
+    "id": "from-ashes:spear_head",
+    "count": 2,
+    "components": {
+      "from-ashes:material": "from-ashes:antler"
+    }
+  },
+  "strokes": 24,
+  "display_name": {
+    "translate": "item.from-ashes.spear_head"
+  },
+  "description": {
+    "translate": "dialog.from-ashes.whetstone.antler_spear_head"
+  },
+  "show_notification": false
+}

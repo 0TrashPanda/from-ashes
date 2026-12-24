@@ -4,6 +4,8 @@ import com.mojang.serialization.Codec;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.core.AshesModule;
+import dev.trashpanda.fromashes.wildlife.WildAnimal;
+import dev.trashpanda.fromashes.wildlife.Wildlife;
 import dev.trashpanda.fromashes.wounds.Wounds;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -23,6 +25,8 @@ import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Comparator;
+
 /** Wild animals notice you, run, and sometimes turn around. Feeding one by hand wins its trust. */
 public final class Animals implements AshesModule {
 	private static final AttachmentType<Boolean> TRUSTS = AttachmentRegistry.createPersistent(Ashes.id("trusts_players"), Codec.BOOL);
@@ -32,9 +36,12 @@ public final class Animals implements AshesModule {
 	private static final int FRIGHT_TICKS = 100;
 	private static final int HURT_TICKS = 600;
 	private static final int ANGER_TICKS = 300;
-	private static final double HERD = 12.0;
 	/** Too weak to fight. */
 	private static final float GIVES_UP = 0.3F;
+	/** Less health than this and it feels cornered. */
+	private static final float WOUNDED = 0.7F;
+	/** Blocks between a mother and her young at which she still stands up for it. */
+	private static final double WITH_YOUNG = 10.0;
 	private static final double WOLF_NOSE = 24.0;
 
 	@Override
@@ -48,6 +55,11 @@ public final class Animals implements AshesModule {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, dealt, taken, blocked) -> {
 			if (entity instanceof PathfinderMob mob && Species.of(mob.getType()) != null && source.getEntity() instanceof Player player && !player.isCreative()) {
 				hurtBy(mob, player);
+			}
+		});
+		Wildlife.BORN.register((mother, young) -> {
+			if (trusts(mother)) {
+				feed(young);
 			}
 		});
 	}
@@ -74,6 +86,10 @@ public final class Animals implements AshesModule {
 		if (species != null) {
 			mob.getGoalSelector().addGoal(0, new ChargeGoal(mob, species));
 			mob.getGoalSelector().addGoal(0, new FleeGoal(mob, species));
+		}
+
+		if (species != null && mob instanceof WildAnimal animal) {
+			mob.getGoalSelector().addGoal(2, new WatchGoal(animal, species));
 		}
 
 		if (mob instanceof Wolf wolf) {
@@ -107,14 +123,24 @@ public final class Animals implements AshesModule {
 
 		boolean strong = mob.getHealth() > GIVES_UP * mob.getMaxHealth() && !mob.isBaby();
 		if (strong && (isAngry(mob) || mob.getRandom().nextFloat() < Species.of(mob.getType()).anger())) {
-			mob.removeAttached(FRIGHT);
-			mob.setAttached(ANGER, Alarm.about(player, ANGER_TICKS));
+			provoke(mob, player);
 		} else {
 			mob.removeAttached(ANGER);
 			mob.setAttached(FRIGHT, Alarm.about(player, HURT_TICKS));
 		}
 
 		warnHerd(mob, player);
+	}
+
+	/** Whether this is a moment in which it rather fights than runs from somebody who comes close. */
+	static boolean standsItsGround(final PathfinderMob mob) {
+		return !mob.isBaby() && (mob.getHealth() < WOUNDED * mob.getMaxHealth() || !mob.level().getEntitiesOfClass(PathfinderMob.class, mob.getBoundingBox().inflate(WITH_YOUNG, 4.0, WITH_YOUNG),
+			each -> each.getType() == mob.getType() && each.isBaby() && each.isAlive()).isEmpty());
+	}
+
+	static void provoke(final PathfinderMob mob, final Player player) {
+		mob.removeAttached(FRIGHT);
+		mob.setAttached(ANGER, Alarm.about(player, ANGER_TICKS));
 	}
 
 	/** One that saw you is enough. */
@@ -132,9 +158,15 @@ public final class Animals implements AshesModule {
 	}
 
 	private static void warnHerd(final PathfinderMob mob, final Player player) {
-		for (PathfinderMob other : mob.level().getEntitiesOfClass(PathfinderMob.class, mob.getBoundingBox().inflate(HERD, 5.0, HERD),
+		Species species = Species.of(mob.getType());
+		double herd = species.herd();
+		for (PathfinderMob other : mob.level().getEntitiesOfClass(PathfinderMob.class, mob.getBoundingBox().inflate(herd, 0.4 * herd, herd),
 			each -> each != mob && each.getType() == mob.getType() && !trusts(each) && !each.hasAttached(FRIGHT) && !each.hasAttached(ANGER))) {
-			other.setAttached(FRIGHT, Alarm.about(player, FRIGHT_TICKS));
+			if (mob.isBaby() && mob.getLastHurtByMob() == player && species.defends() > 0.0F && !other.isBaby()) {
+				provoke(other, player);
+			} else {
+				other.setAttached(FRIGHT, Alarm.about(player, FRIGHT_TICKS));
+			}
 		}
 	}
 
@@ -148,6 +180,14 @@ public final class Animals implements AshesModule {
 
 	static void calmDown(final PathfinderMob mob) {
 		mob.removeAttached(ANGER);
+	}
+
+	/** One of its kind that already runs from the same danger, to run after. */
+	static @Nullable PathfinderMob runningAhead(final PathfinderMob mob, final Player from) {
+		double herd = Species.of(mob.getType()).herd();
+		return mob.level().getEntitiesOfClass(PathfinderMob.class, mob.getBoundingBox().inflate(herd, 0.4 * herd, herd),
+			each -> each != mob && each.getType() == mob.getType() && each.hasAttached(FRIGHT) && each.getNavigation().getTargetPos() != null && !each.getNavigation().isDone()
+				&& each.distanceToSqr(from) > mob.distanceToSqr(from)).stream().min(Comparator.comparingDouble(mob::distanceToSqr)).orElse(null);
 	}
 
 	private static boolean isAngry(final PathfinderMob mob) {

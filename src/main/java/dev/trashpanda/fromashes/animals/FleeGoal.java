@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.animals;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
@@ -87,7 +88,17 @@ final class FleeGoal extends Goal {
 
 	private void run() {
 		Player threat = Animals.fears(this.mob);
-		Vec3 to = threat == null ? null : DefaultRandomPos.getPosAway(this.mob, FAR, 7, threat.position());
+		if (threat == null) {
+			return;
+		}
+
+		// A herd runs one way, not in all directions.
+		PathfinderMob ahead = Animals.runningAhead(this.mob, threat);
+		Vec3 to = ahead == null ? null : DefaultRandomPos.getPosTowards(this.mob, FAR, 7, Vec3.atBottomCenterOf(ahead.getNavigation().getTargetPos()), 0.5);
+		if (to == null || to.distanceToSqr(threat.position()) < this.mob.distanceToSqr(threat)) {
+			to = DefaultRandomPos.getPosAway(this.mob, FAR, 7, threat.position());
+		}
+
 		if (to != null) {
 			this.mob.getNavigation().moveTo(to.x, to.y, to.z, this.speed());
 		}
@@ -98,19 +109,29 @@ final class FleeGoal extends Goal {
 			return;
 		}
 
-		double farthest = 1.5 * this.species.sight();
+		double farthest = 1.5 * this.species.open();
 		Player player = this.mob.level().getNearestPlayer(this.mob, farthest);
 		if (player != null && !player.isCreative() && !player.isSpectator() && this.notices(player, alert)) {
-			Animals.frighten(this.mob, player);
+			if (this.mob.distanceTo(player) < this.species.defends() && Animals.standsItsGround(this.mob)) {
+				Animals.provoke(this.mob, player);
+			} else {
+				Animals.frighten(this.mob, player);
+			}
 		}
 	}
 
 	private boolean notices(final Player player, final boolean alert) {
-		Vec3 toPlayer = player.position().subtract(this.mob.position()).multiply(1.0, 0.0, 1.0).normalize();
-		double facing = this.mob.getViewVector(1.0F).multiply(1.0, 0.0, 1.0).normalize().dot(toPlayer);
-		boolean still = player.getKnownMovement().horizontalDistanceSqr() < 1.0E-4;
-		boolean luring = this.mob instanceof Animal animal && animal.isFood(player.getMainHandItem());
-		float range = Senses.range(this.species.sight(), player.isCrouching(), still, player.isSprinting(), facing, luring, alert);
+		float range = range(this.mob, this.species, player, alert);
 		return this.mob.distanceToSqr(player) < range * range && (alert || this.mob.hasLineOfSight(player));
+	}
+
+	/** Blocks at which this animal notices this player now. */
+	static float range(final PathfinderMob mob, final Species species, final Player player, final boolean alert) {
+		Vec3 toPlayer = player.position().subtract(mob.position()).multiply(1.0, 0.0, 1.0).normalize();
+		double facing = mob.getViewVector(1.0F).multiply(1.0, 0.0, 1.0).normalize().dot(toPlayer);
+		boolean still = player.getKnownMovement().horizontalDistanceSqr() < 1.0E-4;
+		boolean luring = mob instanceof Animal animal && animal.isFood(player.getMainHandItem());
+		float sight = mob.level().canSeeSky(BlockPos.containing(mob.getEyePosition())) ? species.open() : species.sight();
+		return Senses.range(sight, player.isCrouching(), still, player.isSprinting(), facing, luring, alert);
 	}
 }

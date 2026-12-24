@@ -1,5 +1,7 @@
 package dev.trashpanda.fromashes.butchering;
 
+import dev.trashpanda.fromashes.wildlife.WildAnimal;
+import dev.trashpanda.fromashes.wildlife.Wildlife;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
@@ -37,6 +39,8 @@ record Cuts(double drag, List<Cut> parts) {
 		OF.put(EntityTypes.MULE, horse);
 		OF.put(EntityTypes.LLAMA, horse);
 		OF.put(EntityTypes.PIG, new Cuts(0.35, parts(1, Items.PORKCHOP, 4, 4, 1, 3)));
+		OF.put(Wildlife.WILD_BOAR, new Cuts(0.4, parts(1, Items.PORKCHOP, 5, 4, 2, 4)));
+		OF.put(Wildlife.RED_DEER, new Cuts(0.4, parts(2, Wildlife.VENISON, 6, 1, 4, 4)));
 		OF.put(EntityTypes.SHEEP, goat);
 		OF.put(EntityTypes.GOAT, goat);
 		OF.put(EntityTypes.POLAR_BEAR, new Cuts(0.6, parts(4, Items.BEEF, 4, 6, 3, 6)));
@@ -71,7 +75,18 @@ record Cuts(double drag, List<Cut> parts) {
 
 	static Cuts of(final Mob mob) {
 		Cuts cuts = OF.get(mob.getType());
+		if (mob instanceof WildAnimal animal && animal.antlers().worth() > 0) {
+			return cuts.then(new Cut(Wildlife.ANTLER, animal.antlers().worth()));
+		}
+
 		return mob instanceof Sheep sheep && sheep.readyForShearing() ? cuts.under(new Cut(Items.WOOL.pick(sheep.getColor()), WOOL)) : cuts;
+	}
+
+	/** They stay on the head until the end. */
+	private Cuts then(final Cut last) {
+		List<Cut> all = new ArrayList<>(this.parts);
+		all.add(last);
+		return new Cuts(this.drag, all);
 	}
 
 	private Cuts under(final Cut fleece) {

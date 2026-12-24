@@ -1,0 +1,362 @@
+package dev.trashpanda.fromashes.wildlife;
+
+import dev.trashpanda.fromashes.climate.Season;
+import dev.trashpanda.fromashes.climate.SeasonTime;
+import dev.trashpanda.fromashes.climate.Seasons;
+import dev.trashpanda.fromashes.core.AshesConfig;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.goal.BreedGoal;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
+
+/**
+ * An animal of our own. All of them share this class, what makes them different is in {@link Kind}. It lives by the calendar: young
+ * are born in spring and grow up in a season, and antlers come and go, also while nobody is around.
+ */
+public class WildAnimal extends Animal {
+	private static final EntityDataAccessor<Integer> POSTURE = SynchedEntityData.defineId(WildAnimal.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> ANTLERS = SynchedEntityData.defineId(WildAnimal.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Boolean> MALE = SynchedEntityData.defineId(WildAnimal.class, EntityDataSerializers.BOOLEAN);
+
+	/** Ticks between two looks at the calendar. */
+	private static final int CALENDAR = 100;
+	private static final double HERD = 24.0;
+	/** Apart from the first of a group, which always is one. */
+	private static final float MALES = 0.2F;
+	private static final float BORN_MALE = 0.4F;
+	private static final float YOUNG_IN_SPRING = 0.4F;
+	private static final float YOUNG_IN_SUMMER = 0.2F;
+	/** Part of a pose that is taken on in a tick. */
+	private static final float MOVES = 0.18F;
+
+	/** World time when it last looked at the calendar. */
+	private long seen = -1L;
+	/** Year in which it last had young. */
+	private int littered;
+	private boolean antlersKnown;
+	/** Only for drawing: how far it is into each posture. */
+	private final float[] poses = new float[Posture.values().length];
+	private final float[] posesBefore = new float[Posture.values().length];
+
+	public WildAnimal(final EntityType<? extends WildAnimal> type, final Level level) {
+		super(type, level);
+	}
+
+	public Kind kind() {
+		return Kind.of(this.getType());
+	}
+
+	/** What it does about people is added by the animals module, and bait by the traps. */
+	@Override
+	protected void registerGoals() {
+		this.goalSelector.addGoal(0, new FloatGoal(this));
+		this.goalSelector.addGoal(1, new PanicGoal(this, 1.8));
+		this.goalSelector.addGoal(3, new BreedGoal(this, 1.0));
+		this.goalSelector.addGoal(5, new KeepTogetherGoal(this));
+		this.goalSelector.addGoal(5, new CallGoal(this));
+		this.goalSelector.addGoal(6, new GrazeGoal(this));
+		this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.8));
+		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+	}
+
+	@Override
+	protected void defineSynchedData(final SynchedEntityData.Builder data) {
+		super.defineSynchedData(data);
+		data.define(POSTURE, 0);
+		data.define(ANTLERS, 0);
+		data.define(MALE, false);
+	}
+
+	public Posture posture() {
+		return Posture.byNumber(this.entityData.get(POSTURE));
+	}
+
+	public void setPosture(final Posture posture) {
+		this.entityData.set(POSTURE, posture.ordinal());
+	}
+
+	/** Back to normal, unless something else has taken over by now. */
+	public void leave(final Posture posture) {
+		if (this.posture() == posture) {
+			this.setPosture(Posture.CALM);
+		}
+	}
+
+	public boolean isMale() {
+		return this.entityData.get(MALE);
+	}
+
+	public void setMale(final boolean male) {
+		this.entityData.set(MALE, male);
+	}
+
+	public Antlers antlers() {
+		return Antlers.byNumber(this.entityData.get(ANTLERS));
+	}
+
+	public void setAntlers(final Antlers antlers) {
+		this.entityData.set(ANTLERS, antlers.ordinal());
+		this.antlersKnown = true;
+	}
+
+	/** 0 to 1, for drawing. */
+	public float pose(final Posture posture, final float partialTick) {
+		return Mth.lerp(partialTick, this.posesBefore[posture.ordinal()], this.poses[posture.ordinal()]);
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (this.isDeadOrDying() && this.getPose() != Pose.DYING) {
+			// Poses are not saved, and a carcass has to lie flat after loading too.
+			this.setPose(Pose.DYING);
+		}
+
+		if (this.level().isClientSide()) {
+			int now = this.posture().ordinal();
+			for (int posture = 0; posture < this.poses.length; posture++) {
+				this.posesBefore[posture] = this.poses[posture];
+				this.poses[posture] += ((posture == now ? 1.0F : 0.0F) - this.poses[posture]) * MOVES;
+			}
+		}
+	}
+
+	@Override
+	protected void customServerAiStep(final ServerLevel level) {
+		super.customServerAiStep(level);
+		if (this.seen < 0L || this.tickCount % CALENDAR == 0) {
+			this.liveByCalendar(level);
+		}
+	}
+
+	/** Public for the tests, which turn the pages themselves. */
+	public void liveByCalendar(final ServerLevel level) {
+		long now = level.getOverworldClockTime();
+		// It has aged for as long as it was awake. The rest is time that was slept through, or that it was not loaded.
+		boolean first = this.seen < 0L;
+		long missed = first ? 0L : now - this.seen - CALENDAR;
+		this.seen = now;
+		if (missed > CALENDAR && this.canAgeUp()) {
+			this.setAge((int) Math.min(0L, this.getAge() + missed));
+		}
+
+		SeasonTime date = Seasons.now(level);
+		if (first) {
+			this.littered = date.year();
+		}
+
+		this.growAntlers(level, date);
+		if (this.littered < date.year() && date.season() == Season.SPRING && date.progress() > 0.7F * this.late()) {
+			this.littered = date.year();
+			this.giveBirth(level);
+		}
+	}
+
+	/** 0 to 1, always the same for this animal, so that a herd does not do everything on the same day. */
+	private float late() {
+		return (this.getUUID().hashCode() & 0xFF) / 255.0F;
+	}
+
+	private void growAntlers(final ServerLevel level, final SeasonTime date) {
+		Antlers now = this.kind().antlers() && this.isMale() && !this.isBaby()
+			? Antlers.at((date.season().ordinal() + date.progress()) / 4.0F, this.late()) : Antlers.NONE;
+		if (this.antlersKnown) {
+			for (int left = Antlers.fallen(this.antlers(), now); left > 0; left--) {
+				this.shed(level);
+			}
+		}
+
+		this.setAntlers(now);
+	}
+
+	/** Lies there until somebody finds it. */
+	private void shed(final ServerLevel level) {
+		Direction way = Direction.from2DDataValue(this.random.nextInt(4));
+		BlockState antler = Wildlife.ANTLER_BLOCK.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, way);
+		for (BlockPos pos : BlockPos.withinManhattan(this.blockPosition(), 2)) {
+			BlockState there = level.getBlockState(pos);
+			if (there.canBeReplaced() && there.getFluidState().isEmpty() && !there.is(Wildlife.ANTLER_BLOCK) && antler.canSurvive(level, pos)) {
+				level.setBlock(pos, antler, Block.UPDATE_ALL);
+				return;
+			}
+		}
+
+		this.spawnAtLocation(level, new ItemStack(Wildlife.ANTLER));
+	}
+
+	private void giveBirth(final ServerLevel level) {
+		if (this.isMale() || this.isBaby()) {
+			return;
+		}
+
+		List<WildAnimal> herd = this.herd(HERD);
+		if (herd.size() + 1 >= this.kind().family() || herd.stream().noneMatch(other -> other.isMale() && !other.isBaby())) {
+			return;
+		}
+
+		WildAnimal young = this.getBreedOffspring(level, this);
+		if (young != null) {
+			young.setBaby(true);
+			young.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+			Wildlife.BORN.invoker().onBorn(this, young);
+			level.addFreshEntity(young);
+		}
+	}
+
+	/** Its own kind around it, without itself. */
+	List<WildAnimal> herd(final double range) {
+		return this.level().getEntitiesOfClass(WildAnimal.class, this.getBoundingBox().inflate(range, 8.0, range),
+			other -> other != this && other.getType() == this.getType() && other.isAlive());
+	}
+
+	@Override
+	public @Nullable SpawnGroupData finalizeSpawn(final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason reason, final @Nullable SpawnGroupData group) {
+		SeasonTime date = Seasons.now(level.getLevel());
+		AgeableMobGroupData herd = group instanceof AgeableMobGroupData known ? known : new AgeableMobGroupData(switch (date.season()) {
+			case SPRING -> YOUNG_IN_SPRING;
+			case SUMMER -> YOUNG_IN_SUMMER;
+			default -> 0.0F;
+		});
+		boolean alone = reason == EntitySpawnReason.SPAWN_ITEM_USE || reason == EntitySpawnReason.COMMAND;
+		this.setMale(!alone && herd.getGroupSize() == 0 || level.getRandom().nextFloat() < (alone ? 0.5F : MALES));
+		return super.finalizeSpawn(level, difficulty, reason, herd);
+	}
+
+	@Override
+	public @Nullable WildAnimal getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+		if (!(this.getType().create(level, EntitySpawnReason.BREEDING) instanceof WildAnimal young)) {
+			return null;
+		}
+
+		young.setMale(this.random.nextFloat() < BORN_MALE);
+		return young;
+	}
+
+	@Override
+	public boolean canMate(final Animal partner) {
+		return super.canMate(partner) && partner.getType() == this.getType() && ((WildAnimal) partner).isMale() != this.isMale();
+	}
+
+	/** Grown up after a season. */
+	@Override
+	protected int getBabyStartAge() {
+		return -AshesConfig.get().daysPerSeason * SeasonTime.TICKS_PER_DAY;
+	}
+
+	@Override
+	public boolean isFood(final ItemStack stack) {
+		return stack.is(this.kind().food());
+	}
+
+	@Override
+	public EntityDimensions getDefaultDimensions(final Pose pose) {
+		Kind kind = this.kind();
+		return this.isBaby() ? kind.young() : pose == Pose.DYING ? kind.carcass() : kind.adult();
+	}
+
+	/** You look for herds from hill to hill, so they are drawn from further away than a cow. */
+	@Override
+	public boolean shouldRenderAtSqrDistance(final double distance) {
+		return super.shouldRenderAtSqrDistance(distance / 4.0);
+	}
+
+	private Kind.Voice voice() {
+		return this.isBaby() ? this.kind().squeak() : this.kind().voice();
+	}
+
+	@Override
+	public float getVoicePitch() {
+		return this.voice().pitch() * (0.92F + 0.16F * this.random.nextFloat());
+	}
+
+	@Override
+	protected @Nullable SoundEvent getAmbientSound() {
+		return Kind.sound(this.voice().ambient());
+	}
+
+	@Override
+	public int getAmbientSoundInterval() {
+		return 400;
+	}
+
+	@Override
+	protected @Nullable SoundEvent getHurtSound(final DamageSource source) {
+		return Kind.sound(this.voice().hurt());
+	}
+
+	@Override
+	protected @Nullable SoundEvent getDeathSound() {
+		return Kind.sound(this.voice().death());
+	}
+
+	@Override
+	protected void playStepSound(final BlockPos pos, final BlockState state) {
+		this.say(this.voice().step(), 0.15F, 1.0F);
+	}
+
+	/** The moment it turns on somebody. */
+	public void soundAngry() {
+		this.say(this.voice().angry(), 1.0F, this.getVoicePitch());
+	}
+
+	/** Heard from far away: every step above 1 is another 16 blocks. */
+	void soundCall() {
+		this.say(this.voice().call(), 4.0F, this.getVoicePitch());
+	}
+
+	private void say(final @Nullable String name, final float volume, final float pitch) {
+		SoundEvent sound = Kind.sound(name);
+		if (sound != null) {
+			this.playSound(sound, volume, pitch);
+		}
+	}
+
+	@Override
+	protected void addAdditionalSaveData(final ValueOutput output) {
+		super.addAdditionalSaveData(output);
+		output.putBoolean("Male", this.isMale());
+		output.putLong("Seen", this.seen);
+		output.putInt("Littered", this.littered);
+		if (this.antlersKnown) {
+			output.putInt("Antlers", this.antlers().ordinal());
+		}
+	}
+
+	@Override
+	protected void readAdditionalSaveData(final ValueInput input) {
+		super.readAdditionalSaveData(input);
+		this.setMale(input.getBooleanOr("Male", false));
+		this.seen = input.getLongOr("Seen", -1L);
+		this.littered = input.getIntOr("Littered", 0);
+		input.getInt("Antlers").ifPresent(number -> this.setAntlers(Antlers.byNumber(number)));
+	}
+}

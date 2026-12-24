@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.animals;
 
+import dev.trashpanda.fromashes.wildlife.Wildlife;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import org.jspecify.annotations.Nullable;
@@ -14,8 +15,13 @@ import java.util.Map;
  * @param sprint how much faster than walking it flees
  * @param anger  chance that it turns on you when you hurt it, 0 for those that only run
  * @param damage of one charge
+ * @param open   the same as sight, but for one that stands under the open sky with nothing around it
+ * @param defends blocks at which it goes for you, instead of running, when it is wounded or has young with it. 0 for never
+ * @param herd   blocks at which the others hear that something is wrong
  */
-record Species(float health, float sight, double sprint, float anger, float damage) {
+record Species(float health, float sight, double sprint, float anger, float damage, float open, float defends, double herd) {
+	private static final double EARSHOT = 12.0;
+
 	private static final Map<EntityType<?>, Species> WILD = Map.of(
 		EntityTypes.RABBIT, new Species(4.0F, 14.0F, 2.4, 0.0F, 0.0F),
 		EntityTypes.CHICKEN, new Species(4.0F, 7.0F, 1.7, 0.0F, 0.0F),
@@ -23,7 +29,11 @@ record Species(float health, float sight, double sprint, float anger, float dama
 		EntityTypes.PIG, new Species(20.0F, 9.0F, 1.6, 0.8F, 4.0F),
 		EntityTypes.COW, new Species(28.0F, 13.0F, 2.1, 0.4F, 6.0F),
 		EntityTypes.HORSE, new Species(0.0F, 18.0F, 1.7, 0.0F, 0.0F),
-		EntityTypes.DONKEY, new Species(0.0F, 14.0F, 1.7, 0.0F, 0.0F)
+		EntityTypes.DONKEY, new Species(0.0F, 14.0F, 1.7, 0.0F, 0.0F),
+		// Seen from afar in open country, where it wants a lot of room. In a forest you get closer.
+		Wildlife.RED_DEER, new Species(18.0F, 20.0F, 2.1, 0.0F, 0.0F, 34.0F, 0.0F, 26.0),
+		// Bad eyes, bad temper.
+		Wildlife.WILD_BOAR, new Species(24.0F, 10.0F, 1.7, 0.8F, 5.0F, 12.0F, 6.0F, 16.0)
 	);
 	/** They already know how to behave, and only get tougher. */
 	private static final Map<EntityType<?>, Float> TOUGH = Map.of(
@@ -32,6 +42,10 @@ record Species(float health, float sight, double sprint, float anger, float dama
 		EntityTypes.GOAT, 18.0F,
 		EntityTypes.FOX, 12.0F
 	);
+
+	private Species(final float health, final float sight, final double sprint, final float anger, final float damage) {
+		this(health, sight, sprint, anger, damage, sight, 0.0F, EARSHOT);
+	}
 
 	static @Nullable Species of(final EntityType<?> type) {
 		return WILD.get(type);

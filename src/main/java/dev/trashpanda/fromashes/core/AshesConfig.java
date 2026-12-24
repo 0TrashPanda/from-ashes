@@ -54,6 +54,8 @@ public final class AshesConfig {
 	public boolean wanderingTraders = false;
 	/** Animals are tougher, run from you, and some fight back. */
 	public boolean wildAnimals = true;
+	/** Wild boars live in new land instead of pigs. Pigs that are there already stay. */
+	public boolean boarsReplacePigs = true;
 	/** Animals leave footprints and blood. */
 	public boolean tracks = true;
 	/** Dead animals have to be cut up instead of dropping their loot. */
