@@ -2731,7 +2731,7 @@ def main():
     for kind in MARKS:
         save(mark(kind, False), f"block/tracks_{kind}")
         save(mark(kind, True), f"block/tracks_{kind}_faded")
-    save(layered("antler", ANTLER[1:], (8, 26, 40, 22, 4), ((2, 8, 0.6), (1, 4, 0.5))), "block/antler")
+    save(layered("antler", ANTLER[2:], (14, 42, 38, 6), ((8, 2, 0.6), (4, 1, 0.5))), "block/antler")
     save(from_letters(ANTLER_LETTERS, ANTLER_ITEM), "item/antler")
     save(from_letters(ANTLER_LETTERS | dict(zip("pq", (PLANT[4], PLANT[2]))), ANTLER_HAMMER), "item/antler_hammer")
     save(from_letters(dict(zip("abcdef", palette("4a0d12 7c1a1f 9c2a2b b8443d cf6e5c e3a18a"))), HAUNCH), "item/venison")

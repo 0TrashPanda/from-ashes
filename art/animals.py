@@ -422,7 +422,7 @@ FAWN_POSES = {
 # ---------------------------------------------------------------- wild boar
 
 
-BRISTLE = palette("261e1a 382c25 4a3b30 5c4a3b 6f5b48 877259")
+BRISTLE = palette("2e241e 45362b 5a4737 6c5643 806851 98805f")
 GRIZZLE = palette("8b7a63 a4937a")
 SNOUT = palette("33261f 4c3a32 6b5349 86695c")
 IVORY = palette("b5a888 dccfae f3ead2")
