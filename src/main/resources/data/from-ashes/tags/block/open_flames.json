@@ -10,6 +10,7 @@
     "minecraft:wall_torch",
     "minecraft:magma_block",
     "from-ashes:unfired_pottery",
-    "from-ashes:kiln"
+    "from-ashes:kiln",
+    "from-ashes:unfinished_boat"
   ]
 }

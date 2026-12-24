@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes;
 import dev.trashpanda.fromashes.animals.Animals;
 import dev.trashpanda.fromashes.baskets.Baskets;
 import dev.trashpanda.fromashes.biomes.BiomeChanges;
+import dev.trashpanda.fromashes.boats.Boats;
 import dev.trashpanda.fromashes.butchering.Butchering;
 import dev.trashpanda.fromashes.carts.Carts;
 import dev.trashpanda.fromashes.charcoal.Charcoal;
@@ -80,6 +81,7 @@ public class FromAshes implements ModInitializer {
 		new Carts(),
 		new Refining(),
 		new Charcoal(),
+		new Boats(),
 		new Kilns(),
 		new Ruins(),
 		new VanillaChanges(),

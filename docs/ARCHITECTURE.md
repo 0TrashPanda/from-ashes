@@ -33,17 +33,18 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `traps` | Snares, covered pits, stakes, and bait | core |
 | `hides` | Scraping and drying hides, pelts, leather, fur clothes and the pelt bed | core, climate, butchering |
 | `pottery` | Building, drying and firing clay pots; jars | core, climate, thirst |
-| `cooking` | The cooking pot: stews, dye baths, boiled water, salt | core, thirst, food, pottery |
+| `cooking` | The cooking pot: stews, dye baths, boiled water, salt; flour, dough and bread | core, thirst, food, pottery, refining |
 | `preserving` | The drying rack, smoking and salting | core, climate, thirst, food |
 | `baskets` | Willow, baskets, the gathering basket and fish traps | core, climate, food |
 | `flax` | Growing flax, soaking, combing and spinning it; rope and linen | core, climate, harvest, preserving |
 | `plants` | Wild plants to gather and to start a field with | core |
 | `carts` | Mine carts, trains and rails | core, geology |
 | `refining` | Crushing chunks, sorting the mineral out, and hammering copper | core, material, geology, tools |
+| `boats` | Hollowing two logs into a boat, with an axe and with fire | core |
 | `charcoal` | Woodpiles that turn into charcoal under earth | core |
 | `kiln` | The kiln and its heat, for pots and copper | core, pottery, refining |
 | `ruins` | What is left in vanilla structures, and which of them exist | core, material, tools, fire, carts, refining, kiln |
-| `growing` | When plants grow, freeze, spread and shed their leaves | core, climate |
+| `growing` | When plants grow, freeze, spread and shed their leaves; rich soil and compost | core, climate |
 | `vanilla` | Vanilla things that are removed or changed | core |
 | `debug` | `/fromashes here` and `/fromashes survey` | core, geology, climate, warmth, thirst |
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, ruins, whetstone, wounds |

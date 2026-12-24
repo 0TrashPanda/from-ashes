@@ -1,0 +1,9 @@
+{
+ "parent": "from-ashes:block/boat/hollow",
+ "textures": {
+  "bark": "minecraft:block/mangrove_log",
+  "end": "minecraft:block/mangrove_log_top",
+  "cut": "minecraft:block/stripped_mangrove_log",
+  "inside": "minecraft:block/stripped_mangrove_log"
+ }
+}

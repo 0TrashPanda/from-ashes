@@ -20,6 +20,7 @@ import net.minecraft.world.level.material.PushReaction;
 import org.jspecify.annotations.Nullable;
 
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
@@ -64,13 +65,19 @@ public final class Refining implements AshesModule {
 	/** Copper beaten flat, ready to get an edge on a whetstone. */
 	public static final Item HAMMERED_COPPER = Ashes.item("hammered_copper", Item::new,
 		new Item.Properties().delayedHolderComponent(Materials.MATERIAL, Materials.key("copper")));
-	private static final Map<Item, Strike> METAL = Map.of(
+	/** What is neither rock nor mineral. */
+	private static final Map<Item, Strike> OTHERS = new HashMap<>(Map.of(
 		Items.COPPER_NUGGET, new Strike(3, 6, HAMMERED_COPPER, 1),
 		Items.COPPER_INGOT, new Strike(1, 8, HAMMERED_COPPER, 3)
-	);
+	));
 
 	@Override
 	public void initialize() {
+	}
+
+	/** Lets a hammer do something to one more thing on the stone. */
+	public static void crushes(final Item item, final Strike strike) {
+		OTHERS.put(item, strike);
 	}
 
 	public static CrushedItem crushed(final Refinable mineral) {
@@ -100,7 +107,7 @@ public final class Refining implements AshesModule {
 			}
 		}
 
-		return METAL.get(stack.getItem());
+		return OTHERS.get(stack.getItem());
 	}
 
 	/** One crushed piece: either the clean mineral or grit. */

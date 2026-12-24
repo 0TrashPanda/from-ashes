@@ -26,6 +26,7 @@
 			"dev.trashpanda.fromashes.test.BedTests",
 			"dev.trashpanda.fromashes.test.PotteryTests",
 			"dev.trashpanda.fromashes.test.CookingTests",
+			"dev.trashpanda.fromashes.test.BreadTests",
 			"dev.trashpanda.fromashes.test.PreservingTests",
 			"dev.trashpanda.fromashes.test.BasketTests",
 			"dev.trashpanda.fromashes.test.FlaxTests",
@@ -38,6 +39,7 @@
 			"dev.trashpanda.fromashes.test.RefiningTests",
       "dev.trashpanda.fromashes.test.CopperTests",
       "dev.trashpanda.fromashes.test.RuinsTests",
+			"dev.trashpanda.fromashes.test.BoatTests",
 			"dev.trashpanda.fromashes.test.CartTests",
 			"dev.trashpanda.fromashes.test.ShadowTests"
 		],
@@ -63,6 +65,7 @@
 			"dev.trashpanda.fromashes.test.LampScreenshots",
 			"dev.trashpanda.fromashes.test.GrowingScreenshots",
 			"dev.trashpanda.fromashes.test.RefiningScreenshots",
+			"dev.trashpanda.fromashes.test.CraftScreenshots",
       "dev.trashpanda.fromashes.test.CopperScreenshots",
       "dev.trashpanda.fromashes.test.RuinsScreenshots",
 			"dev.trashpanda.fromashes.test.CartScreenshots",

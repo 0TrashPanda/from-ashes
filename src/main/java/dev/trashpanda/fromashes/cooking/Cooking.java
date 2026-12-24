@@ -4,6 +4,8 @@ import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesModule;
 import dev.trashpanda.fromashes.pottery.Pottery;
 import dev.trashpanda.fromashes.pottery.Shape;
+import dev.trashpanda.fromashes.refining.Refining;
+import dev.trashpanda.fromashes.refining.Strike;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -20,7 +22,7 @@ import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 
-/** A pot over the fire: stews, clean water by the jug, and salt from the sea. */
+/** A pot over the fire: stews, clean water by the jug, and salt from the sea. And bread, from grain that is ground and baked. */
 public final class Cooking implements AshesModule {
 	/** Things you would not eat as they are, but that belong in a stew. */
 	static final TagKey<Item> INGREDIENTS = Ashes.itemTag("stew_ingredients");
@@ -40,8 +42,16 @@ public final class Cooking implements AshesModule {
 		.food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).build()).usingConvertsTo(Items.BOWL));
 	public static final Item SALT = Ashes.item("salt", Item::new, new Item.Properties());
 
+	/** Grain ground on a crushing stone. Dry, so it keeps like the grain does. */
+	public static final Item FLOUR = Ashes.item("flour", Item::new, new Item.Properties());
+	/** A campfire bakes it. */
+	public static final Item DOUGH = Ashes.item("dough", Item::new, new Item.Properties());
+
 	@Override
 	public void initialize() {
+		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Ashes.id("mixing"), MixingRecipe.SERIALIZER);
+		// As much as one bread takes.
+		Refining.crushes(Items.WHEAT, new Strike(3, 2, FLOUR, 3));
 		Pottery.becomes(Shape.POT, POT_ITEM);
 	}
 }
