@@ -155,7 +155,7 @@ public class AshesJsonProvider implements DataProvider {
 	}
 
 	private static void findIngredients(final JsonObject recipe, final Set<String> found) {
-		for (String key : List.of("ingredients", "ingredient", "food", "salt", "key", "head", "handle", "binding")) {
+		for (String key : List.of("ingredients", "ingredient", "food", "salt", "key", "target", "head", "handle", "binding")) {
 			if (recipe.has(key)) {
 				collect(recipe.get(key), found);
 			}

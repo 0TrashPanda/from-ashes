@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "from-ashes:iron_stained_soil"
+  ],
+  "result": {
+    "id": "minecraft:orange_dye",
+    "count": 2
+  },
+  "group": "orange_dye"
+}

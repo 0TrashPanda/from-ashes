@@ -12,6 +12,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -42,7 +43,9 @@ public final class CookingPotBlock extends BaseEntityBlock {
 		/** Water with things in it. */
 		RAW,
 		STEW,
-		SALT;
+		SALT,
+		/** Water with dye stuffs in it, or the dyes that came out of them. */
+		DYE;
 
 		@Override
 		public String getSerializedName() {
@@ -54,11 +57,13 @@ public final class CookingPotBlock extends BaseEntityBlock {
 	public static final BooleanProperty HANGING = BooleanProperty.create("hanging");
 	/** Shows bubbles. */
 	public static final BooleanProperty BOILING = BooleanProperty.create("boiling");
+	/** Only means something for a dye bath. */
+	public static final EnumProperty<DyeColor> COLOR = EnumProperty.create("color", DyeColor.class);
 	private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 10.0, 14.0);
 
 	public CookingPotBlock(final Properties properties) {
 		super(properties);
-		this.registerDefaultState(this.stateDefinition.any().setValue(CONTENT, Content.NOTHING).setValue(HANGING, false).setValue(BOILING, false));
+		this.registerDefaultState(this.stateDefinition.any().setValue(CONTENT, Content.NOTHING).setValue(HANGING, false).setValue(BOILING, false).setValue(COLOR, DyeColor.WHITE));
 	}
 
 	@Override
@@ -144,6 +149,6 @@ public final class CookingPotBlock extends BaseEntityBlock {
 
 	@Override
 	protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(CONTENT, HANGING, BOILING);
+		builder.add(CONTENT, HANGING, BOILING, COLOR);
 	}
 }

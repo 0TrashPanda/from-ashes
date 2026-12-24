@@ -1,0 +1,12 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "from-ashes:hammer",
+  "ingredients": [
+    "minecraft:cinnabar_slab",
+    "minecraft:cinnabar_slab"
+  ],
+  "result": {
+    "id": "minecraft:chiseled_cinnabar"
+  }
+}

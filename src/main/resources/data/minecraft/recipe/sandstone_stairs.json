@@ -1,0 +1,41 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "from-ashes:hammer",
+  "ingredients": [
+    [
+      "minecraft:sandstone",
+      "minecraft:chiseled_sandstone",
+      "minecraft:cut_sandstone"
+    ],
+    [
+      "minecraft:sandstone",
+      "minecraft:chiseled_sandstone",
+      "minecraft:cut_sandstone"
+    ],
+    [
+      "minecraft:sandstone",
+      "minecraft:chiseled_sandstone",
+      "minecraft:cut_sandstone"
+    ],
+    [
+      "minecraft:sandstone",
+      "minecraft:chiseled_sandstone",
+      "minecraft:cut_sandstone"
+    ],
+    [
+      "minecraft:sandstone",
+      "minecraft:chiseled_sandstone",
+      "minecraft:cut_sandstone"
+    ],
+    [
+      "minecraft:sandstone",
+      "minecraft:chiseled_sandstone",
+      "minecraft:cut_sandstone"
+    ]
+  ],
+  "result": {
+    "count": 4,
+    "id": "minecraft:sandstone_stairs"
+  }
+}

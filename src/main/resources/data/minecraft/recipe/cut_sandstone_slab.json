@@ -1,0 +1,14 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "from-ashes:hammer",
+  "ingredients": [
+    "minecraft:cut_sandstone",
+    "minecraft:cut_sandstone",
+    "minecraft:cut_sandstone"
+  ],
+  "result": {
+    "count": 6,
+    "id": "minecraft:cut_sandstone_slab"
+  }
+}

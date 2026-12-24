@@ -44,6 +44,14 @@
       "apply": {
         "model": "from-ashes:block/pottery/pot_salt"
       }
+    },
+    {
+      "when": {
+        "content": "dye"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_dye"
+      }
     }
   ]
 }

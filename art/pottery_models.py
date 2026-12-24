@@ -98,6 +98,9 @@ def main():
     for content, height in (("water", 7.5), ("raw", 7.5), ("stew", 7.5), ("salt", 2.2)):
         surface = {"from": [4, height, 4], "to": [12, height, 12], "faces": {"up": {"uv": [4, 4, 12, 12], "texture": "#content"}}}
         save(f"block/pottery/pot_{content}", [surface], {"content": f"from-ashes:block/pot_{content}", "particle": f"from-ashes:block/pot_{content}"})
+    # Coloured by the game.
+    surface = {"from": [4, 7.5, 4], "to": [12, 7.5, 12], "faces": {"up": {"uv": [4, 4, 12, 12], "texture": "#content", "tintindex": 0}}}
+    save("block/pottery/pot_dye", [surface], {"content": "from-ashes:block/pot_dye", "particle": "from-ashes:block/pot_dye"})
     for lumps, height in ((1, 2.4), (2, 3.2), (3, 4)):
         surface = {"from": [5, height, 5], "to": [11, height, 11], "faces": {"up": {"uv": [5, 5, 11, 11], "texture": "#fat"}}}
         save(f"block/lamp/fat_{lumps}", [surface], {"fat": "from-ashes:block/lamp_fat", "particle": "from-ashes:block/lamp_fat"})

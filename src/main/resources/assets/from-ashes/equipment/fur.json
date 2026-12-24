@@ -3,11 +3,19 @@
     "humanoid": [
       {
         "texture": "from-ashes:fur"
+      },
+      {
+        "dyeable": {},
+        "texture": "from-ashes:fur_dyed"
       }
     ],
     "humanoid_leggings": [
       {
         "texture": "from-ashes:fur"
+      },
+      {
+        "dyeable": {},
+        "texture": "from-ashes:fur_dyed"
       }
     ]
   }

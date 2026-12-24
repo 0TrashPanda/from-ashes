@@ -1,0 +1,14 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "from-ashes:hammer",
+  "ingredients": [
+    "minecraft:polished_andesite",
+    "minecraft:polished_andesite",
+    "minecraft:polished_andesite"
+  ],
+  "result": {
+    "count": 6,
+    "id": "minecraft:polished_andesite_slab"
+  }
+}

@@ -15,7 +15,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `tools` | Tools made of a head, a handle and a binding | core, material |
 | `knapping` | Striking shards off rocks | core, material, geology, tools |
 | `whetstone` | Grinding things into shape, and metal tools sharp again | core, material, tools |
-| `harvest` | What hands can break, fibre and cord, honey in a bowl | core |
+| `harvest` | What hands can break, fibre, cord and bark, honey in a bowl | core |
 | `climate` | Seasons and temperature | core |
 | `warmth` | Body temperature: weather, walls, fires, water and clothes | core, climate |
 | `fire` | Campfires with fuel, fire tools and torches that burn down | core |
@@ -33,7 +33,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `traps` | Snares, covered pits, stakes, and bait | core |
 | `hides` | Scraping and drying hides, pelts, leather, fur clothes and the pelt bed | core, climate, butchering |
 | `pottery` | Building, drying and firing clay pots; jars | core, climate, thirst |
-| `cooking` | The cooking pot: stews, boiled water, salt | core, thirst, food, pottery |
+| `cooking` | The cooking pot: stews, dye baths, boiled water, salt | core, thirst, food, pottery |
 | `preserving` | The drying rack, smoking and salting | core, climate, thirst, food |
 | `baskets` | Willow, baskets, the gathering basket and fish traps | core, climate, food |
 | `flax` | Growing flax, soaking, combing and spinning it; rope and linen | core, climate, harvest, preserving |
@@ -78,6 +78,8 @@ Splitting is worth it once a second mod really exists. Until then one project is
 **A mineral:** the same, with `Mineral` and its host rock. In `Geology`, give it a field that decides where its bodies are. The textures need a pattern of flecks, and the script grows it into four amounts.
 
 **A recipe:** put it in `data/from-ashes/recipe`. Datagen adds it to the recipe book, where it appears once you hold one of its ingredients.
+
+**A dye:** a plant that gives its colour in the cooking pot goes in the item tag `dye_stuffs/<colour>`; the tooltip follows by itself. Food always becomes stew, so leave that out. Something that is only ground up is an ordinary recipe.
 
 **An age:** a new module, or a few. Add them to `FromAshes` and to the table above.
 

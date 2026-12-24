@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_fur_boots": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:fur_boots"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:fur_boots_dyed"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_fur_boots"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:fur_boots_dyed"
+    ]
+  }
+}

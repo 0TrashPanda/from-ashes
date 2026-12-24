@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "from-ashes:iron_stained_soil",
+    "minecraft:charcoal"
+  ],
+  "result": {
+    "id": "minecraft:brown_dye",
+    "count": 2
+  },
+  "group": "brown_dye"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "from-ashes:hammer",
+  "ingredients": [
+    "minecraft:polished_deepslate",
+    "minecraft:polished_deepslate",
+    "minecraft:polished_deepslate",
+    "minecraft:polished_deepslate",
+    "minecraft:polished_deepslate",
+    "minecraft:polished_deepslate"
+  ],
+  "result": {
+    "count": 4,
+    "id": "minecraft:polished_deepslate_stairs"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "from-ashes:hammer",
+  "ingredients": [
+    [
+      "minecraft:red_sandstone",
+      "minecraft:chiseled_red_sandstone"
+    ],
+    [
+      "minecraft:red_sandstone",
+      "minecraft:chiseled_red_sandstone"
+    ],
+    [
+      "minecraft:red_sandstone",
+      "minecraft:chiseled_red_sandstone"
+    ]
+  ],
+  "result": {
+    "count": 6,
+    "id": "minecraft:red_sandstone_slab"
+  }
+}

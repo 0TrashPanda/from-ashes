@@ -1,0 +1,12 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "from-ashes:hammer",
+  "ingredients": [
+    "minecraft:tuff_brick_slab",
+    "minecraft:tuff_brick_slab"
+  ],
+  "result": {
+    "id": "minecraft:chiseled_tuff_bricks"
+  }
+}

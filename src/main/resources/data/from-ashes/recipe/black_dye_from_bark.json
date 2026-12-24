@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "from-ashes:bark",
+    "from-ashes:bark",
+    "from-ashes:red_ochre"
+  ],
+  "result": {
+    "id": "minecraft:black_dye",
+    "count": 2
+  },
+  "group": "black_dye"
+}

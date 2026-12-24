@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_dye",
+  "category": "equipment",
+  "target": "from-ashes:fur_hat",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "from-ashes:fur_hat"
+  },
+  "group": "fur_hat_dyed"
+}

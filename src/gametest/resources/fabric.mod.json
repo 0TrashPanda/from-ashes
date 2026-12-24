@@ -7,6 +7,8 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"dev.trashpanda.fromashes.test.StoneAgeTests",
+			"dev.trashpanda.fromashes.test.RecipeTests",
+			"dev.trashpanda.fromashes.test.DyeTests",
 			"dev.trashpanda.fromashes.test.WarmthTests",
 			"dev.trashpanda.fromashes.test.FireTests",
 			"dev.trashpanda.fromashes.test.LampTests",
@@ -51,6 +53,7 @@
 			"dev.trashpanda.fromashes.test.HideScreenshots",
 			"dev.trashpanda.fromashes.test.BedScreenshots",
 			"dev.trashpanda.fromashes.test.PotteryScreenshots",
+			"dev.trashpanda.fromashes.test.DyeScreenshots",
 			"dev.trashpanda.fromashes.test.PreservingScreenshots",
 			"dev.trashpanda.fromashes.test.BasketScreenshots",
 			"dev.trashpanda.fromashes.test.FlaxScreenshots",

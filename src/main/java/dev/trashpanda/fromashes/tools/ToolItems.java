@@ -10,6 +10,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.BlockTransformers;
@@ -35,7 +36,8 @@ public final class ToolItems implements AshesModule {
 	public static final MaterialItem HAMMER_HEAD = Ashes.item("hammer_head", MaterialItem::new, new Item.Properties().stacksTo(16));
 	public static final MaterialItem SPEAR_HEAD = Ashes.item("spear_head", MaterialItem::new, new Item.Properties().stacksTo(16));
 	public static final AssembledToolItem KNIFE = tool(ToolKind.KNIFE);
-	public static final AssembledToolItem AXE = tool(ToolKind.AXE);
+	public static final AssembledToolItem AXE = Ashes.item(ToolKind.AXE.id(), properties -> new AssembledToolItem(properties, ToolKind.AXE),
+		new Item.Properties().durability(20).delayedHolderComponent(DataComponents.BLOCK_TRANSFORMER, Ashes.key(Registries.BLOCK_TRANSFORMER, "strip_bark")));
 	public static final AssembledToolItem HAMMER = tool(ToolKind.HAMMER);
 	/** The way vanilla's stone spear handles. What it does to whoever it hits depends on the head. */
 	public static final AssembledToolItem SPEAR = Ashes.item(ToolKind.SPEAR.id(), properties -> new AssembledToolItem(properties, ToolKind.SPEAR),

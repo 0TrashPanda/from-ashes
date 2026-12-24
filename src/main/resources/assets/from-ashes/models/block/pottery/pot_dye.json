@@ -1,0 +1,33 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "content": "from-ashes:block/pot_dye",
+  "particle": "from-ashes:block/pot_dye"
+ },
+ "elements": [
+  {
+   "from": [
+    4,
+    7.5,
+    4
+   ],
+   "to": [
+    12,
+    7.5,
+    12
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      4,
+      4,
+      12,
+      12
+     ],
+     "texture": "#content",
+     "tintindex": 0
+    }
+   }
+  }
+ ]
+}
