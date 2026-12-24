@@ -349,6 +349,7 @@
   "item.from-ashes.raw_hide": "Raw Hide",
   "item.from-ashes.fat": "Fat",
   "item.from-ashes.tendon": "Tendon",
+  "message.from-ashes.animals.no_shearing": "It will not hold still. Feed it by hand first.",
   "message.from-ashes.butchering.how": "Hold use with something sharp to cut it up, or sneak and use to drag it.",
   "message.from-ashes.butchering.progress": "Part %1$s of %2$s",
   "message.from-ashes.butchering.drag": "You drag it along. Sneak and use to let go.",

@@ -117,7 +117,7 @@ public final class Butchering implements AshesModule {
 
 	private static int meat(final Mob mob) {
 		Carcass carcass = mob.getAttached(CARCASS);
-		List<Cuts.Cut> parts = Cuts.of(mob.getType()).parts();
+		List<Cuts.Cut> parts = Cuts.of(mob).parts();
 		for (int part = 0; part < parts.size(); part++) {
 			if (!carcass.gone().contains(part) && Spoiling.life(new ItemStack(parts.get(part).item())) > 0) {
 				return part;
@@ -139,7 +139,7 @@ public final class Butchering implements AshesModule {
 		Mob mob = (Mob) entity;
 		ItemStack tool = player.getMainHandItem();
 		if (player.isSecondaryUseActive()) {
-			Dragging.toggle(worker, mob, Cuts.of(mob.getType()).drag());
+			Dragging.toggle(worker, mob, Cuts.of(mob).drag());
 		} else if (tool.is(CuttingTools.TAG)) {
 			cut(worker, mob, tool);
 		} else {
@@ -156,7 +156,7 @@ public final class Butchering implements AshesModule {
 		}
 
 		player.setAttached(NEXT_STROKE, level.getGameTime() + STROKE - 1);
-		List<Cuts.Cut> parts = Cuts.of(mob.getType()).parts();
+		List<Cuts.Cut> parts = Cuts.of(mob).parts();
 		Carcass carcass = mob.getAttached(CARCASS).stroke();
 		mob.setAttached(CARCASS, carcass);
 		Vec3 middle = mob.getBoundingBox().getCenter();
@@ -177,7 +177,7 @@ public final class Butchering implements AshesModule {
 	}
 
 	private static ItemStack stack(final Mob mob, final int part) {
-		Cuts.Cut cut = Cuts.of(mob.getType()).parts().get(part);
+		Cuts.Cut cut = Cuts.of(mob).parts().get(part);
 		ItemStack stack = new ItemStack(cut.item(), cut.count());
 		Spoiling.dateFrom(stack, mob.getAttached(CARCASS).died());
 		return stack;
@@ -194,13 +194,13 @@ public final class Butchering implements AshesModule {
 	private static void remove(final Mob mob, final int part) {
 		Carcass left = mob.getAttached(CARCASS).without(part);
 		mob.setAttached(CARCASS, left);
-		if (left.next(Cuts.of(mob.getType()).parts().size()) < 0) {
+		if (left.next(Cuts.of(mob).parts().size()) < 0) {
 			vanish((ServerLevel) mob.level(), mob);
 		}
 	}
 
 	private static void fallApart(final ServerLevel level, final Mob mob) {
-		List<Cuts.Cut> parts = Cuts.of(mob.getType()).parts();
+		List<Cuts.Cut> parts = Cuts.of(mob).parts();
 		int bones = parts.size() - 1;
 		if (parts.get(bones).item() == Items.BONE && !mob.getAttached(CARCASS).gone().contains(bones)) {
 			mob.spawnAtLocation(level, new ItemStack(Items.BONE, parts.get(bones).count()));
