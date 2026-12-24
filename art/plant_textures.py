@@ -16,10 +16,6 @@ OLIVE = palette("3d4524 55602f 6f7a3e 8b9552 a9b06d")
 DRY = palette("4d3f28 6b5a38 877349 a28d5f bba87a")
 WOODY = palette("3a2c1f 54402c 6d553b 856b4c a08663")
 
-UMBEL = """
-    .xyyx.
-    yzzyzy
-    .xyyx."""
 CLUSTER = """
     .yzy.
     yzyzx
@@ -35,6 +31,18 @@ SPIKE = """
     zy
     yx"""
 
+STARS = """
+    x.y.x
+    .yzy.
+    x.y.x"""
+FLAT = """
+    .xyyyyx.
+    yzyzzyzy
+    ..xyyx.."""
+TASSEL = """
+    x.x
+    yxy
+    y.y"""
 TALL_SPIKE = """
     y.
     yz
@@ -338,19 +346,25 @@ def main():
     hip = palette("5c1510 8a2018 b5301f d1502f e88560")
     save(rosette(DRY, [(5, 13), (10, 13), (8, 12)], wide=0), "block/resting_herb")
     save(herb("nettle tops", GREEN, [(3, 6, 0), (7, 8, 0), (11, 7, 1), (13, 5, 0)], leaves=2), "block/nettles_young")
-    save(herb("nettle", LEAF, [(3, 13, 0), (8, 15, 0), (12, 14, 1)], leaves=3, every=3), "block/nettles")
-    save(herb("nettle", LEAF, [(3, 13, 0), (8, 15, 0), (12, 14, 1)], leaves=3, every=3, stalk=DRY), "block/nettles_ripe")
-    garlic = rosette(GREEN, [(1, 7), (4, 5), (8, 7), (12, 5), (14, 8)])
-    flowers = herb("garlic", GREEN, [(3, 9, 0), (8, 11, 1), (12, 8, 0)], leaves=0, top=(white, CLUSTER))
+    # What stands in a meadow has to be told apart from a distance: by its height, its leaves and the colour of its top.
+    stalks = [(3, 14, 0), (8, 16, 0), (12, 15, 0)]
+    save(herb("nettle", GREEN, stalks, leaves=3, every=3), "block/nettles")
+    tassels = herb("nettle", GREEN, stalks, leaves=3, every=3, stalk=palette("4a4a26 5f6130 777a3d 8f924d a5a75f"))
+    for x, y in ((2, 5), (5, 8), (7, 3), (10, 5), (12, 4), (14, 7)):
+        stamp(tassels, x, y, palette("6c7a34 8a9645 a3ab57"), TASSEL)
+    save(tassels, "block/nettles_ripe")
+    garlic = rosette(GREEN, [(0, 10), (3, 7), (8, 9), (12, 7), (15, 10)], wide=2)
     save(garlic, "block/wild_garlic")
-    save(merge(garlic, flowers), "block/wild_garlic_ripe")
-    yarrow = [(3, 9, 0), (8, 12, 0), (12, 10, 0)]
-    save(herb("yarrow", COOL, [(x, tall - 3, lean) for x, tall, lean in yarrow], leaves=2, every=2, up=True), "block/yarrow")
-    save(herb("yarrow", COOL, yarrow, leaves=2, every=2, up=True, top=(white, UMBEL)), "block/yarrow_ripe")
+    save(merge(garlic, herb("garlic", GREEN, [(5, 8, 0), (10, 9, 0)], leaves=0, top=(white, STARS))), "block/wild_garlic_ripe")
+    cream = palette("b59c62 d8c48c eddfb2")
+    yarrow = [(4, 9, 0), (11, 12, 0)]
+    save(herb("yarrow", COOL, [(3, 6, 0), (7, 7, 0), (11, 8, 0), (14, 5, 0)], leaves=2, every=2, up=True), "block/yarrow")
+    save(merge(herb("yarrow", COOL, [(3, 5, 0), (7, 6, 0), (14, 4, 0)], leaves=2, every=2, up=True),
+        herb("yarrow", COOL, yarrow, leaves=2, every=2, up=True, bare=2, top=(cream, FLAT))), "block/yarrow_ripe")
     save(shrub("rose", None), "block/wild_rose_resting")
     save(shrub("rose", GREEN), "block/wild_rose")
     save(shrub("rose", GREEN, berries=palette("c07a8c e3a6b2 f3d9a0"), count=6, size=2), "block/wild_rose_bloom")
-    save(shrub("rose", OLIVE, berries=palette("6f1a14 a82a1d d9543a"), count=8, full=0.5), "block/wild_rose_ripe")
+    save(shrub("rose", OLIVE, berries=palette("8c1410 c81e18 f0584a"), count=12, full=0.3), "block/wild_rose_ripe")
 
     save(from_letters(dict(zip("01234", COOL)), NETTLE_TOPS), "item/nettle_tops")
     save(from_letters(dict(zip("01234", GREEN)) | {"v": white[0], "w": white[1]}, GARLIC_LEAVES), "item/garlic_leaves")

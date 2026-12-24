@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.ArrayList;
@@ -44,7 +45,7 @@ public class PlantScreenshots implements FabricClientGameTest {
 	/** Only these, by name, separated by commas. Everything when it is empty. */
 	private static final List<String> WANTED = Arrays.stream(Objects.requireNonNullElse(System.getenv("ASHES_PLANTS"), "").split(",")).filter(name -> !name.isBlank()).toList();
 	private static final int ROWS = 4;
-	private static final int ABREAST = 7;
+	private static final int ABREAST = 5;
 
 	private static final int CHUNKS = 12;
 	/** Some climates are far from the start, so it looks from several places. */
@@ -120,18 +121,18 @@ public class PlantScreenshots implements FabricClientGameTest {
 	/** All of them in their season, at eye level, to see whether they can be told apart. */
 	private void sideBySide(final ClientGameTestContext context, final TestSingleplayerContext world) {
 		var server = world.getServer();
-		List<Block> plants = FINDS.stream().map(Find::plant).filter(plant -> plant instanceof YearlyPlantBlock).toList();
+		List<BlockState> plants = FINDS.stream().map(find -> find.plant().defaultBlockState()).map(plant -> plant.hasProperty(YearlyPlant.STAGE) ? plant.setValue(YearlyPlant.STAGE, Stage.RIPE) : plant).toList();
 		for (int first = 0; first < plants.size(); first += ABREAST) {
 			server.runCommand("fill -8 218 -4 8 218 10 grass_block");
 			server.runCommand("fill -8 219 -4 8 220 10 air");
-			List<Block> row = plants.subList(first, Math.min(plants.size(), first + ABREAST));
+			List<BlockState> row = plants.subList(first, Math.min(plants.size(), first + ABREAST));
 			server.runOnServer(minecraft -> {
 				for (int i = 0; i < row.size(); i++) {
 					BlockPos pos = new BlockPos(ABREAST / 2 - i, 219, 0);
-					minecraft.overworld().setBlock(pos, row.get(i).defaultBlockState().setValue(YearlyPlant.STAGE, Stage.RIPE), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+					minecraft.overworld().setBlock(pos, row.get(i), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 				}
 			});
-			server.runCommand("tp @a 0.5 218.4 -2.7 0 14");
+			server.runCommand("tp @a 0.5 218.4 -1.9 0 14");
 			context.waitTicks(20);
 			world.getConnection().waitForChunksRender();
 			context.takeScreenshot(TestScreenshotOptions.of("side_by_side_" + first / ABREAST).disableCounterPrefix().withSize(1280, 720));
@@ -168,6 +169,8 @@ public class PlantScreenshots implements FabricClientGameTest {
 			}
 
 			Ashes.LOGGER.info("{}: {} plants in {} chunks, in {} chunks of land or water that suits them, near {}", name, found.size(), chunks.size(), suitable / 256, middles);
+			// Some of this ground was there before the clock was set.
+			found.forEach(pos -> level.getBlockState(pos).randomTick(level, pos, level.getRandom()));
 			for (BlockPos pos : found) {
 				for (Direction side : Direction.Plane.HORIZONTAL) {
 					BlockPos stand = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos.relative(side, AWAY));
