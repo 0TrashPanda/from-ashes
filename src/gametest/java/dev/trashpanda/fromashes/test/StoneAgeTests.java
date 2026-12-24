@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.whetstone.WhetstoneDialog;
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.Rock;
@@ -21,6 +22,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -117,6 +120,52 @@ public class StoneAgeTests {
 			player.gameMode.destroyBlock(helper.absolutePos(POS));
 			helper.assertTrue(count(helper, Blocks.SHORT_DRY_GRASS.asItem()) == 1, sharp ? "dry grass is not cut" : "dry grass is pulled out by hand");
 			hold(player, ItemStack.EMPTY);
+		}
+
+		helper.succeed();
+	}
+
+	/** With golems switched on the same blocks do wake, so the shapes are right. */
+	@GameTest
+	public void aCarvedPumpkinStaysAPumpkin(final GameTestHelper helper) {
+		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(0, 1, 0));
+		List<EntityType<?>> kinds = List.of(EntityTypes.SNOW_GOLEM, EntityTypes.COPPER_GOLEM, EntityTypes.IRON_GOLEM);
+		for (boolean golems : new boolean[]{false, true}) {
+			for (EntityType<?> kind : kinds) {
+				BlockPos.betweenClosed(1, 1, 3, 5, 4, 3).forEach(pos -> helper.setBlock(pos, Blocks.AIR));
+				BlockPos head = new BlockPos(3, kind == EntityTypes.COPPER_GOLEM ? 2 : 3, 3);
+				if (kind == EntityTypes.COPPER_GOLEM) {
+					helper.setBlock(head.below(), Blocks.COPPER_BLOCK.weathering().unaffected());
+				} else {
+					Block body = kind == EntityTypes.SNOW_GOLEM ? Blocks.SNOW_BLOCK : Blocks.IRON_BLOCK;
+					List.of(head.below(), head.below(2)).forEach(pos -> helper.setBlock(pos, body));
+					if (kind == EntityTypes.IRON_GOLEM) {
+						List.of(head.below().east(), head.below().west()).forEach(pos -> helper.setBlock(pos, body));
+					}
+				}
+
+				AshesConfig.get().golems = golems;
+				try {
+					// Carving one that already lies there counts as placing it.
+					helper.setBlock(head, Blocks.PUMPKIN);
+					hold(player, ToolItems.SHARD.of(material(helper, "flint"), 1));
+					helper.useBlock(head, player);
+					if (!golems) {
+						helper.assertBlockPresent(Blocks.CARVED_PUMPKIN, head);
+						helper.setBlock(head, Blocks.AIR);
+						helper.setBlock(head, Blocks.CARVED_PUMPKIN);
+						helper.assertBlockPresent(Blocks.CARVED_PUMPKIN, head);
+					}
+				} finally {
+					AshesConfig.get().golems = false;
+				}
+
+				if (golems) {
+					helper.assertEntityPresent(kind);
+				} else {
+					helper.assertEntityNotPresent(kind);
+				}
+			}
 		}
 
 		helper.succeed();

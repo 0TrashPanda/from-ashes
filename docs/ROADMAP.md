@@ -51,4 +51,5 @@ In building order. Each step has to work and be tested before the next one start
 - [ ] 29. Space age, with ender chests
 - [ ] 30. The lore behind respawning
 - [ ] 31. Monsters, rare and scary
-- [ ] 32. Splitting into a library, separate mods and a modpack
+- [ ] 32. Golems, once there is lore behind them: who made the first one, and why one wakes up. Building them is blocked until then (`golems` in the config, `CarvedPumpkinBlockMixin`)
+- [ ] 33. Splitting into a library, separate mods and a modpack

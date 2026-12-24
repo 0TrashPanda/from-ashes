@@ -349,6 +349,7 @@ The mod's name does not have to be part of the lore. It means starting with noth
 - **Whetstone:** a flat boulder next to water. Grinding takes real strokes, more for harder stone.
 - **Hands:** blocks that need a tool cannot be broken without it, except for some soft ones.
 - **Sharp edges:** a knife or shard also does what vanilla keeps for iron shears: it carves a pumpkin, and cuts dry grass, bushes, hanging roots and seagrass in one piece.
+- **No golems yet:** a carved pumpkin on blocks of snow, copper or iron stays a pumpkin. Golems come back with a story behind them; until then `golems` in the config wakes them as in vanilla.
 - **Climate:** colder to the north, warmer to the south, looping. Seasons of 12 days. Both can be changed in `config/from-ashes.json`. Rain turns to snow below 2 °C, water freezes, and both melt again; ground nobody visited catches up when someone returns. Snow falls through bare trees and lies on the ground below.
 - **Native copper:** three nuggets beaten flat on a crushing stone give a sheet, which a whetstone turns into a knife blade or a spear head. An axe takes too much metal for that and needs molten copper. Copper is less sharp than flint but does not chip, and a worn copper tool is ground sharp again on a whetstone. Every stroke takes off a little metal for good. Stone stays the better hammer.
 - **Charcoal:** three logs make a woodpile. Put piles together (up to 64), cover them with earth until one side is open, light it there and close the hole within half a minute. After a third of a day the smoke stops, and every pile has become two or three pieces of charcoal. A pile that air gets to burns up.
@@ -398,6 +399,7 @@ How the code is organised is in [ARCHITECTURE.md](ARCHITECTURE.md), and the rese
 
 - The lore behind respawning.
 - Monsters. An earlier idea was to make them rare and scary.
+- Golems, with a story of their own.
 - Every age after the stone age, up to spaceships.
 
 ---

@@ -36,6 +36,8 @@ public final class AshesConfig {
 	/** 2 makes crops ripen twice as fast. 3 is as fast as vanilla. */
 	public double cropSpeed = 1.0;
 	public boolean monsters = false;
+	/** A carved pumpkin on snow, copper or iron blocks wakes a golem, as in vanilla. */
+	public boolean golems = false;
 	/**
 	 * Buildings that new terrain does without: every structure set of vanilla, and the placed features that build something, which are
 	 * dungeons (monster_room, and monster_room_deep far down) and desert wells. Take one off the list to have it back.

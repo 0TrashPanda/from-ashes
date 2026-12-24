@@ -12,6 +12,7 @@
 		"BucketItemMixin",
 		"CampfireBlockEntityMixin",
 		"CampfireBlockMixin",
+		"CarvedPumpkinBlockMixin",
 		"ChunkGeneratorStructureStateMixin",
 		"ConsumableMixin",
 		"EnvironmentAttributeSystemMixin",
