@@ -1,11 +1,13 @@
 package dev.trashpanda.fromashes.test;
 
+import dev.trashpanda.fromashes.baskets.Baskets;
 import dev.trashpanda.fromashes.whetstone.WhetstoneDialog;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.Rock;
 import dev.trashpanda.fromashes.harvest.Harvesting;
+import dev.trashpanda.fromashes.kiln.Kilns;
 import dev.trashpanda.fromashes.knapping.Knapping;
 import dev.trashpanda.fromashes.material.Material;
 import dev.trashpanda.fromashes.material.Materials;
@@ -78,6 +80,19 @@ public class StoneAgeTests {
 		ItemStack stick = new ItemStack(Items.STICK);
 		CraftingInput pickaxe = CraftingInput.of(3, 3, List.of(planks, planks, planks, ItemStack.EMPTY, stick, ItemStack.EMPTY, ItemStack.EMPTY, stick, ItemStack.EMPTY));
 		helper.assertTrue(craft(helper, pickaxe).isEmpty(), "wooden pickaxes can still be crafted");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void caneIsForWeavingAndNotForPaper(final GameTestHelper helper) {
+		ItemStack cane = new ItemStack(Items.SUGAR_CANE);
+		helper.assertTrue(craft(helper, cane, cane, cane).isEmpty(), "paper can still be crafted");
+		helper.assertTrue(craft(helper, CraftingInput.of(1, 3, List.of(cane, cane, new ItemStack(Items.CLAY_BALL)))).is(Kilns.BLOWPIPE), "no blowpipe from cane");
+		CraftingInput basket = CraftingInput.of(3, 3, List.of(cane, ItemStack.EMPTY, cane, cane, ItemStack.EMPTY, cane, cane, cane, cane));
+		helper.assertTrue(craft(helper, basket).is(Baskets.BASKET_ITEM), "no basket from cane");
+		// What was made before still has its uses.
+		ItemStack paper = new ItemStack(Items.PAPER);
+		helper.assertTrue(craft(helper, CraftingInput.of(2, 2, List.of(paper, paper, paper, new ItemStack(Items.LEATHER)))).is(Items.BOOK), "old paper is useless");
 		helper.succeed();
 	}
 

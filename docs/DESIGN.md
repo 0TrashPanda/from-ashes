@@ -382,6 +382,7 @@ The mod's name does not have to be part of the lore. It means starting with noth
 - **Honeycomb:** cut from a full hive with a knife or a shard. The bees get angry unless a campfire smokes below it. Wax burns in a lamp and makes a waterskin tight, just like fat.
 - **Honey:** taken from a full hive with an empty bowl, by the same smoke rule. It cleans wounds, never goes off, and leaves the bowl. Glass bottles still work, once there is glass.
 - **Vanilla:** no candles, no monsters, buckets do not move water, no wooden or stone vanilla tools, no ender chests, no ores.
+- **Paper:** not until a later age, and neither are books, bookshelves, name tags and cartography tables. Sugar cane is for weaving and for blowpipes. Signs still work.
 
 How the code is organised is in [ARCHITECTURE.md](ARCHITECTURE.md), and the research behind it in [RESEARCH.md](RESEARCH.md).
 
