@@ -6,7 +6,7 @@ public final class Land {
 	/** Over how many blocks the slope of the smooth land is measured. */
 	private static final int STEP = 8;
 	/** How deep gullies are for their width. */
-	private static final double CUT = 0.13;
+	private static final double CUT = 0.11;
 	/** Above this height over the sea mountains grow more slowly, so none reaches the top of the world. */
 	private static final double BENDS_FROM = 300.0;
 	private static final double BEND = 120.0;
@@ -154,7 +154,7 @@ public final class Land {
 
 		// Ranges run along the lines where a broad noise is 0, and end where another one is low.
 		double line = Math.abs(this.belts.value(wx / 7600.0, wz / 7600.0) + 0.14 * this.belts.value(wx / 2300.0, wz / 2300.0 + 11.0));
-		double belt = (1.0 - ramp(line, 0.0, 0.50)) * ramp(this.gaps.value(x / 5200.0, z / 5200.0), -0.6, -0.05) * ramp(inland, 0.02, 0.32);
+		double belt = (1.0 - ramp(line, 0.0, 0.50)) * ramp(this.gaps.value(x / 5200.0, z / 5200.0), -0.75, -0.25) * ramp(inland, 0.02, 0.32);
 		double uplift = smooth(belt);
 		double young = smooth(ramp(this.age.value(x / 4300.0, z / 4300.0), -0.35, 0.35));
 
@@ -171,13 +171,13 @@ public final class Land {
 		double crest = 0.0;
 		if (uplift > 0.0) {
 			double bend = 0.34 - 0.24 * young;
-			double first = ridge(this.massifs.value(wx / 2100.0, wz / 2100.0), bend);
+			double first = ridge(this.massifs.value(wx / 2400.0, wz / 2400.0), bend);
 			double second = ridge(this.massifs.value(wx / 850.0 + 20.0, wz / 850.0 - 7.0), bend);
 			crest = first * (0.74 + 0.26 * second);
 			double summit = 0.80 + 0.42 * this.summits.value(x / 2100.0, z / 2100.0);
 			double top = (215.0 + 215.0 * young) * summit * this.tall;
 			// Gentle at the foot, steep at the top.
-			double profile = 0.45 * crest + 0.55 * Math.pow(crest, 2.2 + 0.8 * young);
+			double profile = 0.45 * crest + 0.55 * Math.pow(crest, 2.0 + 0.8 * young);
 			height += uplift * top * (0.22 + 0.78 * profile * (0.3 + 0.7 * uplift));
 		}
 

@@ -68,7 +68,7 @@ public record LandFunction(Field field) implements DensityFunction {
 		FACTOR("factor", 1.0F, 8.0F) {
 			@Override
 			double from(final Land.Place place) {
-				return 6.5 - 2.5 * place.uplift * place.young * place.crest;
+				return 8.0 - 4.0 * place.uplift * place.young * place.crest;
 			}
 		},
 		CONTINENTS("continents", -1.2F, 1.0F) {
