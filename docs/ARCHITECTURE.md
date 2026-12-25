@@ -13,6 +13,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `geology` | Rocks, soils, minerals and world generation | core, material |
 | `biomes` | Which vanilla biomes exist, and what takes the place of the others | core |
 | `land` | Continents, mountain ranges and valleys of new worlds | core |
+| `rivers` | Cutting the beds, falls and banks of the rivers into new ground | core, geology, land |
 | `tools` | Tools made of a head, a handle and a binding | core, material |
 | `knapping` | Striking shards off rocks | core, material, geology, tools |
 | `whetstone` | Grinding things into shape, and metal tools sharp again | core, material, tools |
@@ -48,7 +49,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `growing` | When plants grow, freeze, spread and shed their leaves; rich soil and compost | core, climate |
 | `vanilla` | Vanilla things that are removed or changed | core |
 | `debug` | `/fromashes here` and `/fromashes survey` | core, geology, climate, warmth, thirst |
-| `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, land, ruins, whetstone, wounds |
+| `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, land, rivers, ruins, whetstone, wounds |
 
 `ModuleBoundariesTest` fails when a module uses one it should not. Change the table and the test together, and on purpose.
 

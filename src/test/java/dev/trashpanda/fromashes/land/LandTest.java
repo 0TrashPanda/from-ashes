@@ -23,7 +23,7 @@ class LandTest {
 	@Test
 	void everythingFitsIntoTheWorld() {
 		for (long seed : SEEDS) {
-			everywhere(new Land(seed, 1.0, 1.0), place -> assertTrue(place.height > 0.0 && place.height < 490.0, "y " + place.height));
+			everywhere(new Land(seed, 1.0, 1.0, true), place -> assertTrue(place.height > 0.0 && place.height < 490.0, "y " + place.height));
 		}
 	}
 
@@ -31,7 +31,7 @@ class LandTest {
 	void thereIsMoreLandThanSeaAndSomeOfItIsHigh() {
 		for (long seed : SEEDS) {
 			int[] counts = new int[4];
-			everywhere(new Land(seed, 1.0, 1.0), place -> {
+			everywhere(new Land(seed, 1.0, 1.0, true), place -> {
 				counts[0]++;
 				counts[1] += place.height >= Land.SEA ? 1 : 0;
 				counts[2] += place.height > 120.0 ? 1 : 0;
@@ -46,7 +46,7 @@ class LandTest {
 	@Test
 	void mostMountainSidesCanBeWalked() {
 		for (long seed : SEEDS) {
-			Land land = new Land(seed, 1.0, 1.0);
+			Land land = new Land(seed, 1.0, 1.0, true);
 			int high = 0;
 			int walkable = 0;
 			int cliffs = 0;
@@ -70,8 +70,8 @@ class LandTest {
 	@Test
 	void aLargerSizeIsTheSameLandButWider() {
 		// Gullies stay in proportion too, so everything but the slope is the same.
-		Land.Place normal = new Land(42L, 1.0, 1.0).at(1000, -600);
-		Land.Place wide = new Land(42L, 2.0, 1.0).at(2000, -1200);
+		Land.Place normal = new Land(42L, 1.0, 1.0, true).at(1000, -600);
+		Land.Place wide = new Land(42L, 2.0, 1.0, true).at(2000, -1200);
 		assertEquals(normal.inland, wide.inland, 1.0E-9);
 		assertEquals(normal.uplift, wide.uplift, 1.0E-9);
 	}
@@ -79,14 +79,14 @@ class LandTest {
 	@Test
 	void biomesFitTheShape() {
 		for (long seed : SEEDS) {
-			everywhere(new Land(seed, 1.0, 1.0), place -> {
+			everywhere(new Land(seed, 1.0, 1.0, true), place -> {
 				assertEquals(place.inland > 0.0, LandClimate.continents(place) > -0.19, "coast at " + place.inland);
-				if (place.height > 330.0) {
+				if (place.height > 330.0 && place.river == 0.0) {
 					assertTrue(LandClimate.erosion(place) < -0.375, "no mountain biome at " + place.height);
 				}
 
-				if (place.height > Land.SEA + 90.0) {
-					assertTrue(Math.abs(LandClimate.ridges(place)) > 0.05, "a river on a mountain");
+				if (place.height > Land.SEA + 90.0 && place.river == 0.0) {
+					assertTrue(Math.abs(LandClimate.ridges(place)) > 0.05, "a river biome without a river");
 				}
 			});
 		}
@@ -95,7 +95,7 @@ class LandTest {
 	@Test
 	void worldsStartByARiver() {
 		for (long seed = 1; seed <= 20; seed++) {
-			Land land = new Land(seed * 7919L, 1.0, 1.0);
+			Land land = new Land(seed * 7919L, 1.0, 1.0, true);
 			int[] start = LandStart.find(land);
 			assertTrue(LandStart.score(land, start[0], start[1]) > 0.0, "no river near " + start[0] + " " + start[1]);
 		}
@@ -104,8 +104,8 @@ class LandTest {
 	/** Distant Horizons and the game ask from many threads at once. */
 	@Test
 	void threadsDoNotDisturbEachOther() {
-		Land land = new Land(42L, 1.0, 1.0);
-		NearbyLand nearby = NearbyLand.of(42L, 1.0);
+		Land land = new Land(42L, 1.0, 1.0, true);
+		NearbyLand nearby = NearbyLand.of(42L, 1.0, true);
 		IntStream.range(0, 200_000).parallel().forEach(i -> {
 			int x = i % 97 * 4 - 200;
 			int z = i / 97 % 89 * 4;

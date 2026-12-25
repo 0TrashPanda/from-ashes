@@ -7,19 +7,21 @@ final class NearbyLand {
 
 	private final long seed;
 	private final double size;
+	private final boolean rivers;
 	private final Land land;
 	private final ThreadLocal<Memory> memory = ThreadLocal.withInitial(Memory::new);
 
-	private NearbyLand(final long seed, final double size) {
+	private NearbyLand(final long seed, final double size, final boolean rivers) {
 		this.seed = seed;
 		this.size = size;
-		this.land = new Land(seed, size, 1.0);
+		this.rivers = rivers;
+		this.land = new Land(seed, size, 1.0, rivers);
 	}
 
 	/** All functions of a world share one, so that they share what they remember. */
-	static synchronized NearbyLand of(final long seed, final double size) {
-		if (latest == null || latest.seed != seed || latest.size != size) {
-			latest = new NearbyLand(seed, size);
+	static synchronized NearbyLand of(final long seed, final double size, final boolean rivers) {
+		if (latest == null || latest.seed != seed || latest.size != size || latest.rivers != rivers) {
+			latest = new NearbyLand(seed, size, rivers);
 		}
 
 		return latest;
