@@ -6,7 +6,7 @@ public final class Land {
 	/** Over how many blocks the slope of the smooth land is measured. */
 	private static final int STEP = 8;
 	/** How deep gullies are for their width. */
-	private static final double CUT = 0.13;
+	private static final double CUT = 0.11;
 	/** Above this height over the sea mountains grow more slowly, so none reaches the top of the world. */
 	private static final double BENDS_FROM = 330.0;
 	private static final double BEND = 80.0;

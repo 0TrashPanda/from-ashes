@@ -118,16 +118,5 @@
     "vegetation": "minecraft:overworld/vegetation"
   },
   "sea_level": 63,
-  "spawn_target": [
-    {
-      "from-ashes:big_land/start": [
-        0.99,
-        1.0
-      ],
-      "from-ashes:big_land/temperature": [
-        -0.15,
-        0.15
-      ]
-    }
-  ]
+  "spawn_target": []
 }

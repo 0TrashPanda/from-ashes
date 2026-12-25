@@ -52,15 +52,6 @@ final class LandClimate {
 		return Math.max(0.0, place.height - Land.SEA) * 0.0024;
 	}
 
-	/** Good places are low and dry, at the lower end of a river, away from the open coast. */
-	static double start(final Land.Place place) {
-		double above = place.height - Land.SEA;
-		double dry = Land.ramp(above, 1.0, 4.0) * (1.0 - Land.ramp(above, 14.0, 40.0));
-		double nearRiver = 1.0 - Land.ramp(place.aside, 0.05, 0.5);
-		double inland = Land.ramp(place.inland, 0.02, 0.06) * (1.0 - Land.ramp(place.inland, 0.10, 0.30));
-		return place.river > 0.05 ? 0.0 : dry * (0.4 + 0.3 * nearRiver + 0.3 * inland);
-	}
-
 	private static double along(final double value, final double[] from, final double[] to) {
 		if (value <= from[0]) {
 			return to[0];

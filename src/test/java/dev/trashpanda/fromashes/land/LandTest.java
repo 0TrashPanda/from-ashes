@@ -92,6 +92,15 @@ class LandTest {
 		}
 	}
 
+	@Test
+	void worldsStartByARiver() {
+		for (long seed = 1; seed <= 20; seed++) {
+			Land land = new Land(seed * 7919L, 1.0, 1.0);
+			int[] start = LandStart.find(land);
+			assertTrue(LandStart.score(land, start[0], start[1]) > 0.0, "no river near " + start[0] + " " + start[1]);
+		}
+	}
+
 	/** Distant Horizons and the game ask from many threads at once. */
 	@Test
 	void threadsDoNotDisturbEachOther() {

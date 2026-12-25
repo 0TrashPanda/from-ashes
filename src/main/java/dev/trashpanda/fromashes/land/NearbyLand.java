@@ -25,6 +25,10 @@ final class NearbyLand {
 		return latest;
 	}
 
+	Land land() {
+		return this.land;
+	}
+
 	Land.Place at(final int x, final int z) {
 		Memory memory = this.memory.get();
 		int slot = (x >> 2) * 31 + (z >> 2) * 1009 + (x & 3) * 7 + (z & 3) * 13 & PLACES - 1;

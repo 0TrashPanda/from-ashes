@@ -71,7 +71,6 @@ write("from-ashes", "worldgen/density_function/big_land/offset.json", {
         "type": "minecraft:mul", "left": land("steps"), "right": {"type": "from-ashes:landforms", "land": land("offset")},
     }},
 })
-write("from-ashes", "worldgen/density_function/big_land/start.json", land("start"))
 write("from-ashes", "worldgen/density_function/big_land/temperature.json", {
     "type": "minecraft:sub", "left": "minecraft:overworld/temperature", "right": land("cooling"),
 })
@@ -84,7 +83,8 @@ for name in COPIED:
 
 settings = ours(read("worldgen/noise_settings/overworld.json"))
 settings["noise"]["height"] = HEIGHT
-settings["spawn_target"] = [{OURS + "start": [0.99, 1.0], OURS + "temperature": [-0.15, 0.15]}]
+# LandStart finds the place instead.
+settings["spawn_target"] = []
 write("from-ashes", "worldgen/noise_settings/overworld.json", settings)
 
 dimension = read("dimension_type/overworld.json")

@@ -16,12 +16,11 @@ import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 /** Gives world generation one number about the {@link Land}. All of them describe the same land, so biomes fit the mountains they are on. */
 public record LandFunction(Field field) implements DensityFunction {
 	public static final MapCodec<LandFunction> CODEC = Field.CODEC.fieldOf("field").xmap(LandFunction::new, LandFunction::field);
-	private static final Identifier RANDOM = Ashes.id("land");
+	static final Identifier RANDOM = Ashes.id("land");
 
 	@Override
 	public DensitySampler compileSampler(final CompileContext context) {
-		long seed = context.createRandom(RANDOM).forkPositional().at(0, 0, 0).nextLong();
-		return new Sampler(NearbyLand.of(seed, LandGeneration.size()), this.field);
+		return new Sampler(LandGeneration.land(context.createRandom(RANDOM).forkPositional()), this.field);
 	}
 
 	@Override
@@ -101,13 +100,6 @@ public record LandFunction(Field field) implements DensityFunction {
 			@Override
 			double from(final Land.Place place) {
 				return LandClimate.cooling(place);
-			}
-		},
-		/** 1 where a new world may start, less the worse a place is for it. */
-		START("start", 0.0F, 1.0F) {
-			@Override
-			double from(final Land.Place place) {
-				return LandClimate.start(place);
 			}
 		};
 
