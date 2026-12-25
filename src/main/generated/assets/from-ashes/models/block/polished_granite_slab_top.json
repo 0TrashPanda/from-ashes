@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "from-ashes:block/polished_granite",
+    "side": "from-ashes:block/polished_granite",
+    "top": "from-ashes:block/polished_granite"
+  }
+}

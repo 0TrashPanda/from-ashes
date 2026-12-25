@@ -8,11 +8,18 @@ import java.util.List;
 
 /** Each rock as it lies in the ground, the wall you build of it, and what a hammer cuts out of it. */
 public class StoneScreenshots implements FabricClientGameTest {
-	private static final List<List<String>> ROCKS = List.of(
-		List.of("limestone", "flinty_limestone", "stone_bricks", "chiseled_stone_bricks", "stone_brick_stairs[facing=south]", "stone_slab"),
-		List.of("sandstone", "rusty_sandstone", "cut_red_sandstone", "chiseled_red_sandstone", "red_sandstone_stairs[facing=south]", "red_sandstone_slab"),
-		List.of("granite", "pyrite_vein", "polished_granite", "polished_granite", "granite_stairs[facing=south]", "granite_slab"),
-		List.of("basalt", "bubbly_basalt", "polished_basalt[axis=y]", "polished_basalt[axis=y]", "polished_basalt[axis=z]", "polished_basalt[axis=x]"));
+	private static final List<List<String>> ROCKS = List.of(set("limestone", "flinty_limestone"), set("sandstone", "rusty_sandstone"), set("granite", "pyrite_vein"), set("basalt", "bubbly_basalt"));
+	/** A hut with its open side to the south, 5 wide, 5 deep and 3 high, with a low wall next to it. */
+	private static final List<String> HUT = List.of(
+		"fill ~ ~ ~ ~4 ~2 ~4 %s_bricks", "fill ~ ~ ~ ~4 ~ ~4 %s_cobble", "fill ~1 ~ ~1 ~3 ~2 ~3 air", "fill ~2 ~ ~ ~2 ~1 ~ air",
+		"fill ~ ~ ~ ~ ~2 ~ %s_pillar", "fill ~4 ~ ~ ~4 ~2 ~ %s_pillar", "setblock ~2 ~2 ~ chiseled_%s", "setblock ~ ~1 ~2 air", "setblock ~4 ~1 ~2 air",
+		"fill ~-1 ~3 ~-1 ~5 ~3 ~5 polished_%s_slab", "fill ~ ~3 ~ ~4 ~3 ~4 polished_%s", "fill ~ ~4 ~ ~4 ~4 ~ %s_brick_stairs[facing=south]", "fill ~ ~4 ~4 ~4 ~4 ~4 %s_brick_stairs[facing=north]",
+		"fill ~ ~4 ~1 ~4 ~4 ~3 %s_bricks", "fill ~5 ~ ~1 ~7 ~ ~1 %s_cobble_wall", "setblock ~2 ~ ~-1 %s_cobble_slab");
+
+	private static List<String> set(final String rock, final String variety) {
+		return List.of(rock, variety, rock + "_bricks", "chiseled_" + rock, rock + "_brick_stairs[facing=south]", "polished_" + rock + "_slab", rock + "_pillar", "polished_" + rock,
+			rock + "_cobble", rock + "_cobble_wall");
+	}
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -37,14 +44,36 @@ public class StoneScreenshots implements FabricClientGameTest {
 				server.runCommand("setblock " + (x + 3) + " 201 8 from-ashes:" + rock.get(0));
 				server.runCommand("setblock " + (x + 2) + " 202 9 from-ashes:" + rock.get(1));
 				server.runCommand("fill " + x + " 201 8 " + (x + 1) + " 202 8 from-ashes:" + rock.get(0));
-				server.runCommand("fill " + (x - 2) + " 201 8 " + (x - 1) + " 201 8 " + rock.get(2));
-				server.runCommand("setblock " + (x - 1) + " 202 8 " + rock.get(3));
-				server.runCommand("setblock " + (x - 2) + " 202 8 " + rock.get(4));
-				server.runCommand("setblock " + (x - 1) + " 201 7 " + rock.get(5));
+				server.runCommand("fill " + (x - 2) + " 201 8 " + (x - 1) + " 201 8 from-ashes:" + rock.get(2));
+				server.runCommand("setblock " + (x - 1) + " 202 8 from-ashes:" + rock.get(3));
+				server.runCommand("setblock " + (x - 2) + " 202 8 from-ashes:" + rock.get(4));
+				server.runCommand("setblock " + (x - 1) + " 201 7 from-ashes:" + rock.get(5));
+				// Behind it, higher up: what is left of the set.
+				server.runCommand("fill " + (x - 2) + " 203 9 " + (x - 2) + " 204 9 from-ashes:" + rock.get(6));
+				server.runCommand("setblock " + (x - 1) + " 203 9 from-ashes:" + rock.get(7));
+				server.runCommand("fill " + x + " 203 8 " + (x + 1) + " 203 8 from-ashes:" + rock.get(8));
+				server.runCommand("fill " + x + " 204 8 " + (x + 1) + " 204 8 from-ashes:" + rock.get(9));
 			}
 
 			context.waitTicks(100);
 			this.take(context, "stone");
+
+			server.runCommand("fill -40 200 30 40 200 70 grass_block");
+			for (int i = 0; i < ROCKS.size(); i++) {
+				String at = "execute positioned " + (10 - 9 * i) + " 201 45 run ";
+				for (String part : HUT) {
+					String full = part.formatted(ROCKS.get(i).getFirst());
+					int block = full.lastIndexOf(' ') + 1;
+					server.runCommand(at + full.substring(0, block) + (full.endsWith("air") ? "" : "from-ashes:") + full.substring(block));
+				}
+			}
+
+			server.runCommand("tp @a 0.5 201 33.0 0 0");
+			context.waitTicks(100);
+			this.take(context, "huts");
+			server.runCommand("tp @a 17.5 201 39.5 40 2");
+			context.waitTicks(60);
+			this.take(context, "hut_near");
 		}
 	}
 

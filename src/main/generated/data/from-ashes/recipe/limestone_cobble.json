@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "from-ashes:limestone_chunk",
+    "from-ashes:limestone_chunk",
+    "from-ashes:limestone_chunk"
+  ],
+  "result": {
+    "count": 1,
+    "id": "from-ashes:limestone_cobble"
+  }
+}

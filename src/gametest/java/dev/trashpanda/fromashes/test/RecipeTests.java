@@ -6,6 +6,9 @@ import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.Rock;
 import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.hides.Hides;
+import dev.trashpanda.fromashes.masonry.Form;
+import dev.trashpanda.fromashes.masonry.Masonry;
+import dev.trashpanda.fromashes.masonry.Shape;
 import dev.trashpanda.fromashes.material.Materials;
 import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.tools.ToolItems;
@@ -118,9 +121,9 @@ public class RecipeTests {
 		record Cut(String from, int count, String to, int gives) {
 		}
 
-		for (Cut cut : List.of(new Cut("stone", 4, "stone_bricks", 4), new Cut("calcite", 4, "polished_calcite", 4), new Cut("sandstone", 4, "cut_sandstone", 4),
-			new Cut("calcite", 2, "calcite_pillar", 2), new Cut("stone_brick_slab", 2, "chiseled_stone_bricks", 1), new Cut("stone", 3, "stone_slab", 6),
-			new Cut("polished_granite", 6, "polished_granite_stairs", 4))) {
+		for (Cut cut : List.of(new Cut("calcite", 4, "polished_calcite", 4), new Cut("sandstone", 4, "cut_sandstone", 4),
+			new Cut("calcite", 2, "calcite_pillar", 2), new Cut("sandstone_slab", 2, "chiseled_sandstone", 1), new Cut("red_sandstone", 3, "red_sandstone_slab", 6),
+			new Cut("polished_diorite", 6, "polished_diorite_stairs", 4))) {
 			List<ItemStack> grid = new ArrayList<>(Collections.nCopies(cut.count, new ItemStack(item(cut.from))));
 			helper.assertTrue(craft(helper, grid).isEmpty(), cut.to + " needs no hammer");
 			grid.add(hammer);
@@ -130,8 +133,6 @@ public class RecipeTests {
 			helper.assertTrue(left.is(ToolItems.HAMMER) && left.getDamageValue() == 1, "the hammer is not worn but " + left);
 		}
 
-		// Stacking stones takes no tool.
-		helper.assertTrue(craft(helper, Collections.nCopies(6, new ItemStack(Items.COBBLESTONE))).is(item("cobblestone_wall")), "no wall");
 		helper.succeed();
 	}
 
@@ -152,40 +153,6 @@ public class RecipeTests {
 			List<ItemStack> drops = Block.getDrops(helper.getBlockState(POS), helper.getLevel(), helper.absolutePos(POS), null, null, new ItemStack(Items.IRON_PICKAXE));
 			helper.assertTrue(drops.stream().allMatch(stack -> stack.is(chunk.getItem()) || stack.is(Refining.dust(rock)))
 				&& drops.stream().mapToInt(stack -> stack.is(chunk.getItem()) ? Refining.PIECES * stack.getCount() : stack.getCount()).sum() == 3 * Refining.PIECES, rock + " drops " + drops);
-		}
-
-		helper.succeed();
-	}
-
-	/** Cut stone is a dead end: whatever is made of a rock never becomes that rock or its chunks again, and never more stone than went in. */
-	@GameTest
-	public void cutStoneComesFromOurRock(final GameTestHelper helper) {
-		Map<Rock, List<String>> cut = Map.of(
-			Rock.LIMESTONE, List.of("stone_bricks", "stone_slab", "stone_stairs", "stone_brick_slab", "stone_brick_stairs", "stone_brick_wall", "chiseled_stone_bricks",
-				"stone_button", "stone_pressure_plate", "armor_stand"),
-			Rock.SANDSTONE, List.of("cut_red_sandstone", "cut_red_sandstone_slab", "red_sandstone_slab", "red_sandstone_stairs", "red_sandstone_wall", "chiseled_red_sandstone"),
-			Rock.GRANITE, List.of("granite_slab", "granite_stairs", "granite_wall", "polished_granite", "polished_granite_slab", "polished_granite_stairs"),
-			Rock.BASALT, List.of("polished_basalt"));
-		cut.forEach((rock, names) -> {
-			Set<Item> made = DyeTests.craftable(helper, Set.of(GeologyBlocks.chunk(rock), Items.STICK, ToolItems.HAMMER));
-			names.forEach(name -> helper.assertTrue(made.contains(item(name)), name + " cannot be made of " + rock));
-
-			for (String name : names) {
-				Set<Item> again = DyeTests.craftable(helper, Set.of(item(name), Items.STICK, ToolItems.HAMMER));
-				helper.assertTrue(!again.contains(GeologyBlocks.rock(rock).asItem()) && !again.contains(GeologyBlocks.chunk(rock)), name + " becomes rock again");
-			}
-		});
-
-		record Cut(Rock rock, int count, String to, int gives) {
-		}
-
-		for (Cut one : List.of(new Cut(Rock.LIMESTONE, 4, "stone_bricks", 4), new Cut(Rock.LIMESTONE, 3, "stone_slab", 6), new Cut(Rock.LIMESTONE, 6, "stone_stairs", 4),
-			new Cut(Rock.SANDSTONE, 4, "cut_red_sandstone", 4), new Cut(Rock.SANDSTONE, 3, "red_sandstone_slab", 6), new Cut(Rock.GRANITE, 4, "polished_granite", 4),
-			new Cut(Rock.BASALT, 4, "polished_basalt", 4))) {
-			List<ItemStack> grid = new ArrayList<>(Collections.nCopies(one.count, new ItemStack(GeologyBlocks.rock(one.rock))));
-			grid.add(new ItemStack(ToolItems.HAMMER));
-			ItemStack result = craft(helper, grid);
-			helper.assertTrue(result.is(item(one.to)) && result.getCount() == one.gives, "no " + one.to + " but " + result);
 		}
 
 		helper.succeed();
@@ -216,7 +183,7 @@ public class RecipeTests {
 		}
 
 		ItemStack stick = new ItemStack(Items.STICK);
-		ItemStack slab = new ItemStack(item("stone_slab"));
+		ItemStack slab = new ItemStack(Masonry.block(Rock.GRANITE, Form.POLISHED, Shape.SLAB));
 		helper.assertTrue(craft(helper, List.of(stick, stick, stick, ItemStack.EMPTY, stick, ItemStack.EMPTY, stick, slab, stick)).is(Items.ARMOR_STAND), "no armour stand");
 		helper.succeed();
 	}
@@ -251,7 +218,7 @@ public class RecipeTests {
 		return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).map(recipe -> recipe.value()).orElse(null);
 	}
 
-	private static ItemStack craft(final GameTestHelper helper, final List<ItemStack> parts) {
+	static ItemStack craft(final GameTestHelper helper, final List<ItemStack> parts) {
 		CraftingInput input = grid(parts);
 		var recipe = find(helper, input);
 		return recipe == null ? ItemStack.EMPTY : recipe.assemble(input);

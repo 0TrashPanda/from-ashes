@@ -2,10 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "#": [
-      "from-ashes:limestone",
-      "minecraft:stone"
-    ]
+    "#": "#from-ashes:plain_rock"
   },
   "pattern": [
     "##"

@@ -8,6 +8,7 @@
 		"fabric-gametest": [
 			"dev.trashpanda.fromashes.test.StoneAgeTests",
 			"dev.trashpanda.fromashes.test.RecipeTests",
+			"dev.trashpanda.fromashes.test.MasonryTests",
 			"dev.trashpanda.fromashes.test.SoilTests",
 			"dev.trashpanda.fromashes.test.CompositionTests",
 			"dev.trashpanda.fromashes.test.DyeTests",

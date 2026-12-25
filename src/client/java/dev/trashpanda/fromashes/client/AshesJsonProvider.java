@@ -93,6 +93,7 @@ public class AshesJsonProvider implements DataProvider {
 		this.blockTag("loose_rocks", GeologyBlocks.looseRocks().values().stream().map(AshesJsonProvider::name).toList());
 
 		this.unlockRecipes();
+		new MasonryFiles(this).write();
 
 		return CompletableFuture.allOf(this.files.entrySet().stream()
 			.map(file -> DataProvider.saveStable(cache, file.getValue(), this.output.getOutputFolder().resolve(file.getKey())))
@@ -124,11 +125,11 @@ public class AshesJsonProvider implements DataProvider {
 		}
 	}
 
-	private void cube(final String texture) {
+	void cube(final String texture) {
 		this.asset("models/block/" + texture, "{'parent':'minecraft:block/cube_all','textures':{'all':'from-ashes:block/%s'}}", texture);
 	}
 
-	private void item(final String item, final String blockModel) {
+	void item(final String item, final String blockModel) {
 		this.asset("items/" + item, "{'model':{'type':'minecraft:model','model':'from-ashes:block/%s'}}", blockModel);
 	}
 
@@ -150,17 +151,21 @@ public class AshesJsonProvider implements DataProvider {
 			.collect(Collectors.joining(",")) + "]}";
 	}
 
-	private void dropsItself(final String block, final String item) {
+	void dropsItself(final String block, final String item) {
 		this.json("data/from-ashes/loot_table/blocks/" + block, "{'type':'minecraft:block','pools':[{'rolls':1,'condition':{'type':'minecraft:survives_explosion'},"
 			+ "'entries':[{'type':'minecraft:item','name':'from-ashes:%s'}]}],'random_sequence':'from-ashes:blocks/%s'}", item, block);
 	}
 
 	private void blockTag(final String tag, final List<String> blocks) {
+		this.tag("from-ashes/tags/block/" + tag, blocks.stream().map(block -> Ashes.MOD_ID + ":" + block).toList());
+	}
+
+	void tag(final String path, final List<String> ids) {
 		JsonArray values = new JsonArray();
-		blocks.forEach(block -> values.add(Ashes.MOD_ID + ":" + block));
+		ids.forEach(values::add);
 		JsonObject json = new JsonObject();
 		json.add("values", values);
-		this.files.put("data/from-ashes/tags/block/" + tag + ".json", json);
+		this.files.put("data/" + path + ".json", json);
 	}
 
 	/** Puts every hand-written crafting recipe in the recipe book as soon as you hold one of its ingredients. */
@@ -169,6 +174,7 @@ public class AshesJsonProvider implements DataProvider {
 
 		// Vanilla's own unlocking does not know that its cut stone is made from our rock.
 		Set<String> rocks = Stream.of(Rock.values()).map(rock -> "from-ashes:" + name(GeologyBlocks.rock(rock))).collect(Collectors.toSet());
+		rocks.addAll(List.of("#from-ashes:plain_rock", "#from-ashes:polished_slabs"));
 		this.ingredientsIn("minecraft").forEach((name, ingredients) -> {
 			ingredients.retainAll(rocks);
 			if (!ingredients.isEmpty()) {
@@ -193,7 +199,7 @@ public class AshesJsonProvider implements DataProvider {
 		return found;
 	}
 
-	private void unlock(final String recipe, final String folder, final Set<String> ingredients) {
+	void unlock(final String recipe, final String folder, final Set<String> ingredients) {
 		StringBuilder criteria = new StringBuilder("'has_the_recipe':{'trigger':'minecraft:recipe_unlocked','conditions':{'recipes':'" + recipe + "'}}");
 		StringBuilder names = new StringBuilder("'has_the_recipe'");
 		for (String ingredient : ingredients) {
@@ -233,11 +239,11 @@ public class AshesJsonProvider implements DataProvider {
 		}
 	}
 
-	private void asset(final String path, final String json, final Object... values) {
+	void asset(final String path, final String json, final Object... values) {
 		this.json("assets/from-ashes/" + path, json, values);
 	}
 
-	private void json(final String path, final String json, final Object... values) {
+	void json(final String path, final String json, final Object... values) {
 		this.files.put(path + ".json", JsonParser.parseString(json.formatted(values).replace('\'', '"')));
 	}
 

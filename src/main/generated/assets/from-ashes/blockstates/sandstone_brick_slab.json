@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "from-ashes:block/sandstone_brick_slab"
+    },
+    "type=double": {
+      "model": "from-ashes:block/sandstone_bricks"
+    },
+    "type=top": {
+      "model": "from-ashes:block/sandstone_brick_slab_top"
+    }
+  }
+}

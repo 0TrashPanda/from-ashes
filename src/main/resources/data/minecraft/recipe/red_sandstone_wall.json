@@ -2,7 +2,6 @@
   "type": "minecraft:crafting_shaped",
   "key": {
     "#": [
-      "from-ashes:sandstone",
       "minecraft:red_sandstone"
     ]
   },

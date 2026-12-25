@@ -3,22 +3,10 @@
   "category": "building",
   "tool": "from-ashes:hammer",
   "ingredients": [
-    [
-      "from-ashes:sandstone",
-      "minecraft:red_sandstone"
-    ],
-    [
-      "from-ashes:sandstone",
-      "minecraft:red_sandstone"
-    ],
-    [
-      "from-ashes:sandstone",
-      "minecraft:red_sandstone"
-    ],
-    [
-      "from-ashes:sandstone",
-      "minecraft:red_sandstone"
-    ]
+    "minecraft:red_sandstone",
+    "minecraft:red_sandstone",
+    "minecraft:red_sandstone",
+    "minecraft:red_sandstone"
   ],
   "result": {
     "count": 4,

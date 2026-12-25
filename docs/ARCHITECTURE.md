@@ -31,6 +31,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `animals` | Fleeing, charging and scavenging animals, winning their trust, and shearing | core, wounds, corpse, butchering |
 | `tracking` | Footprints and blood trails | core, wounds, butchering |
 | `traps` | Snares, covered pits, stakes, and bait | core |
+| `masonry` | Building with stone: every rock in every form, such as cobble, bricks and pillars | core, geology |
 | `hides` | Scraping and drying hides, pelts, leather, fur clothes and the pelt bed | core, climate, butchering |
 | `pottery` | Building, drying and firing clay pots; jars | core, climate, thirst |
 | `cooking` | The cooking pot: stews, dye baths, boiled water, salt; flour, dough and bread | core, thirst, food, pottery, refining |
@@ -78,8 +79,10 @@ Splitting is worth it once a second mod really exists. Until then one project is
 1. Add it to `Rock` and `RockVariety`, and to `Geology.Column.rock` so it has a place in the world. Decide in `Landforms` how it shapes the land; without that, the land stays as it was.
 2. Give it a hardness in `GeologyBlocks`.
 3. Add its material and names.
-4. Add palettes to `art/generate_textures.py` and a look to `art/ground_textures.py`, and run both.
-5. Run `./gradlew runDatagen`, which writes the models, drops and tags.
+4. Add palettes to `art/generate_textures.py` and a look to `art/ground_textures.py`, and run both. Then run `art/masonry_textures.py`, which draws its cobble and cut stone from that; give it a carving there.
+5. Run `./gradlew runDatagen`, which writes the models, drops and tags, and for its cobble and cut stone the recipes too.
+
+**A form of cut stone:** a line in `Form` with the parts it has, a recipe in `MasonryFiles`, a picture in `art/masonry_textures.py` and names. All rocks get it.
 
 **A mineral:** the same, with `Mineral` and its host rock. In `Geology`, give it a field that decides where its bodies are. The textures need a pattern of flecks, which the script grows to any amount. A mineral that only comes along with others has no host and no field, only shares in `RockVariety`, a clean item in `Refining`, and its yields in `Refinable`.
 
@@ -95,7 +98,7 @@ Splitting is worth it once a second mod really exists. Until then one project is
 
 ## Textures
 
-`art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), and `art/vanilla_textures.py` redraws vanilla ones that clash. Both explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
+`art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), `art/masonry_textures.py` draws what is built of rock, and `art/vanilla_textures.py` redraws vanilla ones that clash. All explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
 
 ## Checks
 

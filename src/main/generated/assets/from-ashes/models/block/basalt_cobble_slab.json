@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "from-ashes:block/basalt_cobble",
+    "side": "from-ashes:block/basalt_cobble",
+    "top": "from-ashes:block/basalt_cobble"
+  }
+}

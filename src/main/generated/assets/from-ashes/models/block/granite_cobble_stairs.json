@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "from-ashes:block/granite_cobble",
+    "side": "from-ashes:block/granite_cobble",
+    "top": "from-ashes:block/granite_cobble"
+  }
+}

@@ -4,17 +4,14 @@
   "tool": "from-ashes:hammer",
   "ingredients": [
     [
-      "from-ashes:sandstone",
       "minecraft:red_sandstone",
       "minecraft:chiseled_red_sandstone"
     ],
     [
-      "from-ashes:sandstone",
       "minecraft:red_sandstone",
       "minecraft:chiseled_red_sandstone"
     ],
     [
-      "from-ashes:sandstone",
       "minecraft:red_sandstone",
       "minecraft:chiseled_red_sandstone"
     ]

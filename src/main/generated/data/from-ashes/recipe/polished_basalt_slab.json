@@ -1,0 +1,14 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "ingredients": [
+    "from-ashes:polished_basalt",
+    "from-ashes:polished_basalt",
+    "from-ashes:polished_basalt"
+  ],
+  "result": {
+    "count": 6,
+    "id": "from-ashes:polished_basalt_slab"
+  },
+  "tool": "from-ashes:hammer"
+}

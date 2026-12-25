@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_limestone": {
+    "has_plain_rock": {
       "conditions": {
         "items": [
           {
-            "items": "from-ashes:limestone"
+            "items": "#from-ashes:plain_rock"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_limestone"
+      "has_plain_rock"
     ]
   ],
   "rewards": {
