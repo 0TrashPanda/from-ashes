@@ -63,7 +63,7 @@ final class FarThunder {
 			return due || rumble.when - time > FARTHEST / SOUND;
 		});
 
-		SkyMap map = FarSky.latest();
+		SkyMap map = FarSky.shown();
 		if (map == null || map.mostThunder < 0.35F) {
 			return;
 		}
@@ -83,7 +83,7 @@ final class FarThunder {
 				double x = (i + (random >>> 20 & 255) / 255.0) * CELL;
 				double z = (j + (random >>> 40 & 255) / 255.0) * CELL;
 				double distance = Math.hypot(x - camera.x, z - camera.z);
-				FarSky.at(x, z, 1.0F, spot);
+				map.at(x, z, spot);
 				if (spot.thunder < 0.35F || distance < NEAREST || distance > FARTHEST) {
 					continue;
 				}

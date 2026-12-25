@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.test;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.weather.LocalWeather;
 import dev.trashpanda.fromashes.weather.Sky;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -10,6 +11,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CloudStatus;
+import net.minecraft.client.InactivityFpsLimit;
+import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -25,6 +28,8 @@ import java.nio.file.Path;
 public class WeatherScreenshots implements FabricClientGameTest {
 	private static final int DAY = 24_000;
 	private static final int YEAR = 48 * DAY;
+	/** With this seed a front is close to the start then, with rain and showers around. */
+	private static final long FRONT = 4_040_750L;
 
 	/** @param yaw where to look, from the south over the west */
 	private record Found(long time, double x, double z, float yaw) {
@@ -93,6 +98,10 @@ public class WeatherScreenshots implements FabricClientGameTest {
 				this.mist(context, server);
 			}
 
+			if (System.getenv("ASHES_TIMING") != null) {
+				this.time(context, server);
+			}
+
 			context.waitTicks(20);
 			server.runOnServer(minecraft -> maps(minecraft.overworld()));
 		}
@@ -153,6 +162,43 @@ public class WeatherScreenshots implements FabricClientGameTest {
 			context.waitTicks(flashes ? 4 : 1);
 			context.takeScreenshot(TestScreenshotOptions.of("weather_" + name + (flashes ? "_" + shot : "")).disableCounterPrefix().withSize(1280, 720));
 		}
+	}
+
+	/** Pictures a second and time for a tick, with the weather of the mod and with vanilla's, in turns. Set ASHES_TIMING to the number of rounds. */
+	private void time(final ClientGameTestContext context, final TestServerContext server) {
+		context.runOnClient(client -> {
+			client.options.enableVsync().set(false);
+			client.options.framerateLimit().set(260);
+			client.options.inactivityFpsLimit().set(InactivityFpsLimit.MINIMIZED);
+		});
+		int rounds = Integer.parseInt(System.getenv("ASHES_TIMING"));
+		for (String weather : new String[]{"natural", "thunder"}) {
+			double[] frames = new double[2];
+			double[] ticks = new double[2];
+			// The first two rounds only warm up.
+			for (int round = -2; round < rounds * 2; round++) {
+				boolean local = Math.floorMod(round, 2) == 0;
+				AshesConfig.get().localWeather = local;
+				server.runCommand("weather " + (local || !weather.equals("natural") ? weather : "clear"));
+				server.runOnServer(minecraft -> setTime(minecraft.overworld(), FRONT));
+				context.waitTicks(140);
+				for (int look = 0; look < 5; look++) {
+					context.waitTicks(20);
+					if (round < 0) {
+						continue;
+					}
+
+					frames[local ? 0 : 1] += context.computeOnClient(Minecraft::getFps) / 5.0 / rounds;
+					ticks[local ? 0 : 1] += server.computeOnServer(minecraft -> minecraft.getAverageTickTimeNanos() / 1_000_000.0) / 5.0 / rounds;
+				}
+			}
+
+			Ashes.LOGGER.info("{}: {} frames a second and {} ms a tick with local weather, {} and {} without", weather, frames[0], ticks[0], frames[1], ticks[1]);
+		}
+
+		AshesConfig.get().localWeather = true;
+		server.runCommand("weather natural");
+		context.waitTicks(120);
 	}
 
 	private void mist(final ClientGameTestContext context, final TestServerContext server) {

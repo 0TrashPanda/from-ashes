@@ -67,8 +67,31 @@ final class SkyMap {
 		this.mostThunder = thunder;
 	}
 
-	/** Adds this moment to a spot. Two moments with shares that make 1 give the one in between. */
-	void add(final double x, final double z, final float share, final Spot out) {
+	/** The moment between two maps. When the player has moved on, the older one is read from beside its middle. */
+	SkyMap(final SkyMap before, final SkyMap after, final float progress) {
+		this.west = after.west;
+		this.north = after.north;
+		int shiftX = (after.west - before.west) / STEP;
+		int shiftZ = (after.north - before.north) / STEP;
+		for (int z = 0; z < SIZE; z++) {
+			int oldZ = Math.clamp(z + shiftZ, 0, SIZE - 1);
+			for (int x = 0; x < SIZE; x++) {
+				int old = (oldZ * SIZE + Math.clamp(x + shiftX, 0, SIZE - 1)) * VALUES;
+				int at = (z * SIZE + x) * VALUES;
+				for (int value = 0; value < VALUES; value++) {
+					this.values[at + value] = before.values[old + value] * (1.0F - progress) + after.values[at + value] * progress;
+				}
+			}
+		}
+
+		this.mostRain = Math.max(before.mostRain, after.mostRain);
+		this.mostCover = Math.max(before.mostCover, after.mostCover);
+		this.mostMist = Math.max(before.mostMist, after.mostMist);
+		this.mostThunder = Math.max(before.mostThunder, after.mostThunder);
+	}
+
+	void at(final double x, final double z, final Spot out) {
+		out.cover = out.rain = out.thunder = out.mist = out.ground = 0.0F;
 		float gridX = (float) Math.clamp((x - this.west) / STEP, 0.0, SIZE - 1.001);
 		float gridZ = (float) Math.clamp((z - this.north) / STEP, 0.0, SIZE - 1.001);
 		int left = (int) gridX;
@@ -76,10 +99,10 @@ final class SkyMap {
 		float right = gridX - left;
 		float down = gridZ - top;
 		int at = (top * SIZE + left) * VALUES;
-		this.add(at, share * (1.0F - right) * (1.0F - down), out);
-		this.add(at + VALUES, share * right * (1.0F - down), out);
-		this.add(at + SIZE * VALUES, share * (1.0F - right) * down, out);
-		this.add(at + (SIZE + 1) * VALUES, share * right * down, out);
+		this.add(at, (1.0F - right) * (1.0F - down), out);
+		this.add(at + VALUES, right * (1.0F - down), out);
+		this.add(at + SIZE * VALUES, (1.0F - right) * down, out);
+		this.add(at + (SIZE + 1) * VALUES, right * down, out);
 	}
 
 	private void add(final int at, final float share, final Spot out) {

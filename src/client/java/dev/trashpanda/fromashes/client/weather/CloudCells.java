@@ -30,8 +30,7 @@ final class CloudCells {
 			for (int i = 0; i < size; i++) {
 				int cellX = west + i;
 				int cellZ = north + j;
-				spot.cover = spot.rain = 0.0F;
-				map.add((cellX + 0.5) * CELL + driftX, (cellZ + 0.5) * CELL + driftZ, 1.0F, spot);
+				map.at((cellX + 0.5) * CELL + driftX, (cellZ + 0.5) * CELL + driftZ, spot);
 				if (spot.cover <= 0.02F) {
 					continue;
 				}

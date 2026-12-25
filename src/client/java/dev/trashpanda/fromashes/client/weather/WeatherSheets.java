@@ -5,7 +5,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.attribute.EnvironmentAttributes;
@@ -19,7 +22,7 @@ import org.joml.Vector4fc;
  * lightning far away. All of it is soft sheets around the camera, dense where the map of the sky says so, so there is no edge to see.
  */
 final class WeatherSheets {
-	private static final int SIDES = 96;
+	private static final int SIDES = 80;
 	private static final float[] COS = new float[SIDES + 1];
 	private static final float[] SIN = new float[SIDES + 1];
 
@@ -34,6 +37,9 @@ final class WeatherSheets {
 	private static final float MIST_TOP = 11.0F;
 	/** So many blocks of heavy rain hide most of what is behind them. */
 	private static final float RAIN_HIDES = 380.0F;
+	/** Colour and nothing else. Drawn from far to near, so it needs no sorting. */
+	private static final RenderType SHEETS = RenderType.create("from_ashes_weather",
+		RenderSetup.builder(stage -> RenderPipelines.debugPrimitive(new RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.QUADS, stage))).createRenderSetup());
 	private static final float FAR = 3_100.0F;
 	private static final float SEEN = 0.004F;
 
@@ -51,21 +57,20 @@ final class WeatherSheets {
 	static void submit(final LevelSubmitContext context) {
 		Minecraft minecraft = Minecraft.getInstance();
 		ClientLevel level = minecraft.level;
-		SkyMap map = FarSky.latest();
+		SkyMap map = FarSky.shown();
 		if (level == null || map == null || map.mostRain < 0.02F && map.mostCover < 0.66F && map.mostMist < 0.02F) {
 			return;
 		}
 
 		float partialTicks = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		Drawing drawing = new Drawing(level, map, context.levelState().cameraRenderState.pos, context.levelState().cameraRenderState.depthFar, partialTicks);
-		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.debugQuads(), drawing::draw);
+		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), SHEETS, drawing::draw);
 	}
 
 	/** One frame. */
 	private static final class Drawing {
 		private final SkyMap map;
 		private final Vec3 camera;
-		private final float progress;
 		private final double time;
 		private final float cloudHeight;
 		private final float light;
@@ -88,7 +93,6 @@ final class WeatherSheets {
 			Vector4fc clouds = probe.getValue(EnvironmentAttributes.CLOUD_COLOR, partialTicks);
 			this.map = map;
 			this.camera = camera;
-			this.progress = FarSky.progress(partialTicks);
 			this.time = level.getGameTime() + partialTicks;
 			this.cloudHeight = probe.getValue(EnvironmentAttributes.CLOUD_HEIGHT, partialTicks);
 			this.light = 0.3F * clouds.x() + 0.55F * clouds.y() + 0.15F * clouds.z();
@@ -104,12 +108,12 @@ final class WeatherSheets {
 				this.findHorizon();
 			}
 
-			if (this.map.mostRain > 0.02F) {
-				this.curtains(pose, vertices);
-			}
-
 			if (this.map.mostRain > 0.02F || this.map.mostCover > 0.66F) {
 				this.cloud(pose, vertices);
+			}
+
+			if (this.map.mostRain > 0.02F) {
+				this.curtains(pose, vertices);
 			}
 
 			if (this.map.mostMist > 0.02F) {
@@ -155,7 +159,7 @@ final class WeatherSheets {
 				return;
 			}
 
-			for (int i = 0; i < CURTAINS.length; i++) {
+			for (int i = CURTAINS.length - 1; i >= 0; i--) {
 				float radius = CURTAINS[i];
 				float depth = (i + 1 < CURTAINS.length ? CURTAINS[i + 1] : radius * 1.2F) - radius;
 				float thinning = 1.0F - FarSky.smooth((radius - 0.7F * FAR) / (0.3F * FAR));
@@ -215,7 +219,7 @@ final class WeatherSheets {
 
 		/** Distant Horizons takes the fog of the game away, so the mist around the player is made of walls. */
 		private void mistWalls(final PoseStack.Pose pose, final VertexConsumer vertices) {
-			for (int i = 0; i < MIST_WALLS.length; i++) {
+			for (int i = MIST_WALLS.length - 1; i >= 0; i--) {
 				float radius = MIST_WALLS[i];
 				float depth = (i + 1 < MIST_WALLS.length ? MIST_WALLS[i + 1] : radius * 1.2F) - radius;
 				for (int level = 0; level < 2; level++) {
@@ -296,7 +300,7 @@ final class WeatherSheets {
 		}
 
 		private void look(final float x, final float z) {
-			FarSky.at(this.camera.x + x, this.camera.z + z, this.progress, this.spot);
+			this.map.at(this.camera.x + x, this.camera.z + z, this.spot);
 		}
 
 		/** How much brighter a spot is because of lightning near it. */

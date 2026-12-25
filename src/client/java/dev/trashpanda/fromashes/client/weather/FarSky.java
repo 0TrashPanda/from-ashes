@@ -32,6 +32,7 @@ public final class FarSky {
 	private static @Nullable ClientLevel level;
 	private static @Nullable SkyMap before;
 	private static @Nullable SkyMap now;
+	private static @Nullable SkyMap shown;
 	private static CloudRenderer.@Nullable TextureData clouds;
 	/** The cloud renderer has to build them again. */
 	private static boolean cloudsChanged;
@@ -62,13 +63,13 @@ public final class FarSky {
 	static void tick(final ClientLevel current) {
 		if (level != current) {
 			level = current;
-			before = now = null;
+			before = now = shown = null;
 			clouds = null;
 			asked = NEVER;
 		}
 
 		if (!LocalWeather.isLocal(current)) {
-			before = now = null;
+			before = now = shown = null;
 			cloudsChanged |= clouds != null;
 			clouds = null;
 			return;
@@ -89,6 +90,11 @@ public final class FarSky {
 				cloudsChanged = true;
 				since = time;
 			}
+		}
+
+		if (now != null) {
+			float progress = Math.clamp((time - since) / (float) EVERY, 0.0F, 1.0F);
+			shown = progress < 1.0F ? new SkyMap(before, now, progress) : now;
 		}
 
 		if (!busy && (asked == NEVER || time - asked >= EVERY || time < asked)) {
@@ -118,24 +124,12 @@ public final class FarSky {
 
 	/** Whether there is a sky of ours to draw. */
 	static boolean isThere() {
-		return now != null;
+		return shown != null;
 	}
 
-	static @Nullable SkyMap latest() {
-		return now;
-	}
-
-	/** The share of the newer map at this moment. */
-	static float progress(final float partialTicks) {
-		return level == null ? 1.0F : Math.clamp((level.getGameTime() - since + partialTicks) / EVERY, 0.0F, 1.0F);
-	}
-
-	static void at(final double x, final double z, final float progress, final SkyMap.Spot out) {
-		out.cover = out.rain = out.thunder = out.mist = out.ground = 0.0F;
-		if (now != null) {
-			before.add(x, z, 1.0F - progress, out);
-			now.add(x, z, progress, out);
-		}
+	/** The sky of this tick. */
+	static @Nullable SkyMap shown() {
+		return shown;
 	}
 
 	// For vanilla's cloud renderer
