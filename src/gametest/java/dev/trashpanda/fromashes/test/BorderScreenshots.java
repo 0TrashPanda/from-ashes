@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.geology.Geology;
 import dev.trashpanda.fromashes.geology.Rock;
 import dev.trashpanda.fromashes.geology.RockVariety;
@@ -9,8 +10,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.fabricmc.fabric.api.client.renderer.v1.Renderer;
+import net.minecraft.client.InactivityFpsLimit;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.ArrayList;
@@ -56,6 +62,11 @@ public class BorderScreenshots implements FabricClientGameTest {
 				look(context, world, "tp @a " + foot.getX() + ".5 " + (foot.getY() + 3) + " " + (foot.getZ() - 6) + ".5 0 -14", "natural_" + (i + 1));
 			}
 
+			String timing = System.getenv("ASHES_TIMING");
+			if (timing != null) {
+				measure(context, world, cliffs.get(1), Integer.parseInt(timing));
+			}
+
 			BORDERS.forEach((name, wanted) -> {
 				BlockPos wall = server.computeOnServer(minecraft -> border(minecraft.overworld(), wanted));
 				String at = "execute positioned " + wall.getX() + " " + wall.getY() + " " + wall.getZ() + " run ";
@@ -67,6 +78,61 @@ public class BorderScreenshots implements FabricClientGameTest {
 				look(context, world, at + "tp @a ~0.5 ~ ~-3.5 0 0", "border_" + name + "_near");
 			});
 		}
+	}
+
+	/** What the edges cost around a cliff of two rocks: making the faces of its blocks, and the frames after that. On and off take turns. */
+	private static void measure(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos foot, final int rounds) {
+		world.getServer().runCommand("tp @a " + foot.getX() + ".5 " + (foot.getY() + 12) + " " + (foot.getZ() - 30) + ".5 0 8");
+		context.runOnClient(client -> {
+			client.options.enableVsync().set(false);
+			client.options.framerateLimit().set(260);
+			client.options.inactivityFpsLimit().set(InactivityFpsLimit.MINIMIZED);
+		});
+		context.waitTicks(200);
+		world.getConnection().waitForChunksRender();
+		try {
+			for (int round = 0; round < 2 * rounds; round++) {
+				boolean on = round % 2 == 0;
+				context.runOnClient(client -> {
+					AshesConfig.get().blendedEdges = on;
+					client.levelExtractor.allChanged();
+				});
+				context.waitTicks(100);
+				int fps = context.computeOnClient(client -> client.getFps());
+				context.runOnClient(client -> {
+					long start = System.nanoTime();
+					int faces = 0;
+					for (int again = 0; again < 5; again++) {
+						faces = faces(client, foot);
+					}
+
+					Ashes.LOGGER.info("Edges {}: {} faces in {} ms, {} frames a second", on ? "on" : "off", faces, (System.nanoTime() - start) / 5_000_000.0, fps);
+				});
+			}
+		} finally {
+			AshesConfig.get().blendedEdges = true;
+		}
+	}
+
+	/** Makes the faces of 4 by 3 by 4 sections, as a chunk that is drawn does. */
+	private static int faces(final Minecraft client, final BlockPos foot) {
+		var mesh = Renderer.get().mutableMesh();
+		var models = client.getModelManager().getBlockStateModelSet();
+		var random = RandomSource.create(0L);
+		int faces = 0;
+		for (BlockPos pos : BlockPos.betweenClosed(foot.offset(-32, -8, -24), foot.offset(31, 39, 39))) {
+			BlockState state = client.level.getBlockState(pos);
+			if (!state.isSolidRender()) {
+				continue;
+			}
+
+			BlockPos here = pos.immutable();
+			models.get(state).emitQuads(mesh.emitter(), client.level, here, state, random, face -> face != null && client.level.getBlockState(here.relative(face)).isSolidRender());
+			faces += mesh.size();
+			mesh.clear();
+		}
+
+		return faces;
 	}
 
 	private static void look(final ClientGameTestContext context, final TestSingleplayerContext world, final String command, final String name) {

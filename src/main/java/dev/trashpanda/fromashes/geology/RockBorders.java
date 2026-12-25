@@ -12,7 +12,7 @@ final class RockBorders {
 	private static final float BED_REACH = 4.5F;
 	/** The most that borders are moved. */
 	private static final float WAVES = 2.0F;
-	private static final float CRUMBS = 1.3F;
+	private static final float CRUMBS = 1.9F;
 	/** A field that is nearly flat has no clear border, and dividing by its slope would put one far away. */
 	private static final float FLATTEST_REGION = 0.0015F;
 	private static final float FLATTEST_DYKE = 0.005F;
@@ -62,7 +62,7 @@ final class RockBorders {
 		}
 
 		// Dykes are narrow, so their sides move less.
-		float inside = basalt + (region > Geology.VOLCANIC_ABOVE ? 1.0F : 0.45F) * moved;
+		float inside = basalt + (region > Geology.VOLCANIC_ABOVE ? 1.0F : 0.7F) * moved;
 		if (inside > 0.0F) {
 			boolean pieces = inside < 4.0F && column.borders().lenses.sample(y) > 0.1F + 0.15F * inside;
 			return pieces ? RockVariety.BASALT_WITH_GRANITE : variety(column, Rock.BASALT, y);
@@ -73,7 +73,8 @@ final class RockBorders {
 			return variety;
 		}
 
-		if (inside > -2.2F) {
+		// The heat got further in some places than in others.
+		if (inside > -2.2F - 2.2F * column.borders().lenses.sample(y)) {
 			return RockVariety.BAKED_GRANITE;
 		}
 

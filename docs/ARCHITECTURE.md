@@ -72,7 +72,7 @@ Splitting is worth it once a second mod really exists. Until then one project is
 
 **A material** (such as copper for tools): add `data/from-ashes/from-ashes/material/<name>.json` and a name in the language file.
 
-**A variety of a rock:** a line in `RockVariety` with its shares, a hardness in `GeologyBlocks`, a name, and the limits in `Geology.variety` between which it belongs. Draw it in `art/ground_textures.py`, on top of the picture of its rock so that the two fit, and run datagen. If it lies between two rocks, give the shares of the other rocks as well, and a place in `RockBorders`; it should hold no more of a mineral than its rocks do, or it gives loose bits. `GeologyTest` prints how much of everything there is in a world.
+**A variety of a rock:** a line in `RockVariety` with its shares, a hardness in `GeologyBlocks`, a name, and the limits in `Geology.variety` between which it belongs. Draw it in `art/ground_textures.py`, on top of the picture of its rock so that the two fit, and run datagen. The script also cuts the strips out of it that run over other ground. `GroundTextures` lays them over whichever comes earlier in the enum. If it lies between two rocks, give the shares of the other rocks as well, and a place in `RockBorders`; it should hold no more of a mineral than its rocks do, or it gives loose bits. `GeologyTest` prints how much of everything there is in a world.
 
 **A rock:**
 1. Add it to `Rock` and `RockVariety`, and to `Geology.Column.rock` so it has a place in the world. Decide in `Landforms` how it shapes the land; without that, the land stays as it was.
@@ -105,6 +105,6 @@ Splitting is worth it once a second mod really exists. Until then one project is
 | `./gradlew runGameTest` | The first steps of the stone age, inside a real server |
 | `./gradlew runClientGameTest` | A new world in the real client, with screenshots in `build/run/clientGameTest/screenshots` |
 
-To run one set of screenshots, set the environment variable `ASHES_SCREENSHOTS` to its class name, such as `HudScreenshots`. `LandformScreenshots` also measures what the shape of the land costs in world generation, when `ASHES_TIMING` is set to a number of extra rounds.
+To run one set of screenshots, set the environment variable `ASHES_SCREENSHOTS` to its class name, such as `HudScreenshots`. `LandformScreenshots` also measures what the shape of the land costs in world generation, and `BorderScreenshots` what the blended edges cost, when `ASHES_TIMING` is set to a number of extra rounds.
 
 None of them touch the worlds in `run/saves`.

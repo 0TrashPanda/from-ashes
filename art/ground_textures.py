@@ -445,10 +445,36 @@ VARIETIES = (chalk, flinty_limestone, chert, rusty_sandstone, banded_ironstone, 
              sandy_limestone, limy_sandstone, broken_rock, gneiss, baked_granite, basalt_with_granite)
 
 
+def edges(image):
+    """What of a picture runs over the edge of the block next to it: a ragged strip, for each side of a block. It is as deep as it is long, so it runs on
+    from one block to the next. Every ground has the same strips, because only one of two lies over the other."""
+    rng = seeded("edges")
+    result = {}
+    for side in ("top", "bottom", "left", "right"):
+        level = side in ("top", "bottom")
+        # Tongues along the beds are longer than high.
+        layers = [(noise(rng, cell, 16), weight) for cell, weight in (((16, 0.5), (4, 0.7), (2, 0.5)) if level else ((16, 0.4), (4, 0.6), (2, 0.8)))]
+        specks = noise(rng, 2, 2)
+        strip = Image.new("RGBA", (SIZE, SIZE))
+        for x, y in CELLS:
+            along, across = (x, y) if level else (y, x)
+            into = across % 16 if side in ("top", "left") else 15 - across % 16
+            deep = 8.5 * sum(layer(along, across // 16 * 16) * weight for layer, weight in layers) / sum(weight for _, weight in layers) - 1.0
+            if into < deep or into < deep + 3 and into > deep + 1 and specks(x, y) > 0.8:
+                strip.putpixel((x, y), image.getpixel((x, y)))
+        result[side] = strip
+    return result
+
+
 def save(image, name):
     target = TEXTURES / f"block/ground/{name}.png"
     target.parent.mkdir(parents=True, exist_ok=True)
     image.save(target)
+
+
+def save_edges(image, name):
+    for side, strip in edges(image).items():
+        save(strip, f"edge/{name}_{side}")
 
 
 def main():
@@ -461,9 +487,12 @@ def main():
     save(grass("basalt", 75), "copper_stained_grass")
     save(hanging("grass", palette("6d6d6d 828282 949494 a5a5a5 b4b4b4"), 2, 4), "stained_grass_side")
     save(hanging("snow", palette("b9c6cc dbe5e8 e9f0f1 f3f7f7 fcfdfd"), 4, 6), "stained_snow_side")
+    for name in [f"{kind}{end}" for kind in ROCKS for end in ("", "_soil")] + ["iron_stained_soil", "copper_stained_soil"]:
+        save_edges(Image.open(TEXTURES / f"block/ground/{name}.png"), name)
     images = {variety.__name__: variety() for variety in VARIETIES} | {f"crumbly_{name}": crumbly(name) for name in ROCKS}
     for name, image in images.items():
         save(image, name)
+        save_edges(image, name)
         # As an item, and in the bits that fly off, one block of it is enough.
         image.crop((16, 16, 32, 32)).save(TEXTURES / f"block/{name}.png")
 
