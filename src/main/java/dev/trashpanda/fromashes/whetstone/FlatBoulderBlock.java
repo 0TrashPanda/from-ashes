@@ -1,6 +1,8 @@
 package dev.trashpanda.fromashes.whetstone;
 
 import dev.trashpanda.fromashes.core.Hints;
+import dev.trashpanda.fromashes.geology.LooseRocksFeature;
+import dev.trashpanda.fromashes.geology.Rock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +24,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -29,13 +32,14 @@ import org.jspecify.annotations.Nullable;
 
 /** Too heavy to carry. Wet, it is a whetstone: splash it when water is near, pour water on it, or wait for rain. */
 public class FlatBoulderBlock extends HorizontalDirectionalBlock {
+	static final EnumProperty<Rock> ROCK = LooseRocksFeature.ROCK;
 	/** How far you carry water in your hands before it has run out between your fingers. */
 	private static final int SPLASH = 3;
 	static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 8, 15);
 
 	public FlatBoulderBlock(final Properties properties) {
 		super(properties);
-		this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+		this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ROCK, Rock.SANDSTONE));
 	}
 
 	/** The side water is on, at the boulder's height or one below. */
@@ -64,7 +68,7 @@ public class FlatBoulderBlock extends HorizontalDirectionalBlock {
 
 	@Override
 	protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(FACING);
+		builder.add(FACING, ROCK);
 	}
 
 	@Override

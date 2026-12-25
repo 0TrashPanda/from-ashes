@@ -1,8 +1,49 @@
 {
   "variants": {
-    "facing=north": { "model": "from-ashes:block/flat_boulder" },
-    "facing=south": { "model": "from-ashes:block/flat_boulder", "y": 180 },
-    "facing=west":  { "model": "from-ashes:block/flat_boulder", "y": 270 },
-    "facing=east":  { "model": "from-ashes:block/flat_boulder", "y": 90 }
+    "facing=north,rock=sandstone": {
+      "model": "from-ashes:block/flat_boulder"
+    },
+    "facing=south,rock=sandstone": {
+      "model": "from-ashes:block/flat_boulder",
+      "y": 180
+    },
+    "facing=west,rock=sandstone": {
+      "model": "from-ashes:block/flat_boulder",
+      "y": 270
+    },
+    "facing=east,rock=sandstone": {
+      "model": "from-ashes:block/flat_boulder",
+      "y": 90
+    },
+    "facing=north,rock=granite": {
+      "model": "from-ashes:block/flat_boulder_granite"
+    },
+    "facing=south,rock=granite": {
+      "model": "from-ashes:block/flat_boulder_granite",
+      "y": 180
+    },
+    "facing=west,rock=granite": {
+      "model": "from-ashes:block/flat_boulder_granite",
+      "y": 270
+    },
+    "facing=east,rock=granite": {
+      "model": "from-ashes:block/flat_boulder_granite",
+      "y": 90
+    },
+    "facing=north,rock=basalt": {
+      "model": "from-ashes:block/flat_boulder_basalt"
+    },
+    "facing=south,rock=basalt": {
+      "model": "from-ashes:block/flat_boulder_basalt",
+      "y": 180
+    },
+    "facing=west,rock=basalt": {
+      "model": "from-ashes:block/flat_boulder_basalt",
+      "y": 270
+    },
+    "facing=east,rock=basalt": {
+      "model": "from-ashes:block/flat_boulder_basalt",
+      "y": 90
+    }
   }
 }

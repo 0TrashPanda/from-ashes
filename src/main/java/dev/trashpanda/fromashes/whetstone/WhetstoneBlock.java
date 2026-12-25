@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.whetstone;
 
 import dev.trashpanda.fromashes.core.Hints;
+import dev.trashpanda.fromashes.geology.Rock;
 import dev.trashpanda.fromashes.thirst.Vessels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -46,7 +47,7 @@ public class WhetstoneBlock extends BaseEntityBlock {
 
 	public WhetstoneBlock(final Properties properties) {
 		super(properties);
-		this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WET, true));
+		this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(FlatBoulderBlock.ROCK, Rock.SANDSTONE).setValue(WET, true));
 	}
 
 	@Override
@@ -61,7 +62,7 @@ public class WhetstoneBlock extends BaseEntityBlock {
 
 	@Override
 	protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(FACING, WET);
+		builder.add(FACING, FlatBoulderBlock.ROCK, WET);
 	}
 
 	@Override
@@ -105,12 +106,12 @@ public class WhetstoneBlock extends BaseEntityBlock {
 	}
 
 	private static BlockState dry(final BlockState state) {
-		return Whetstones.FLAT_BOULDER.defaultBlockState().setValue(FACING, state.getValue(FACING));
+		return Whetstones.FLAT_BOULDER.withPropertiesOf(state);
 	}
 
 	/** Works on dry boulders, and keeps a wet one wet for longer. */
 	static void wet(final ServerLevel level, final BlockPos pos) {
-		BlockState wet = Whetstones.WHETSTONE.defaultBlockState().setValue(FACING, level.getBlockState(pos).getValue(FACING));
+		BlockState wet = Whetstones.WHETSTONE.withPropertiesOf(level.getBlockState(pos)).setValue(WET, true);
 		if (level.getBlockState(pos) != wet) {
 			level.setBlock(pos, wet, Block.UPDATE_ALL);
 		}
