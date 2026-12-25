@@ -165,17 +165,17 @@ public class SmallGameTests {
 
 	@GameTest(maxTicks = 500)
 	public void aGooseGivesFeathersAndFat(final GameTestHelper helper) {
-		this.cutUp(helper, helper.spawnWithNoFreeWill(Wildlife.GOOSE, new BlockPos(3, 1, 3)), new ItemStack(Items.FEATHER, 6), new ItemStack(Wildlife.FOWL, 3), new ItemStack(Butchering.FAT, 2));
+		cutUp(helper, helper.spawnWithNoFreeWill(Wildlife.GOOSE, new BlockPos(3, 1, 3)), new ItemStack(Items.FEATHER, 6), new ItemStack(Wildlife.FOWL, 3), new ItemStack(Butchering.FAT, 2));
 	}
 
 	@GameTest(maxTicks = 500)
 	public void aBoarGivesItsTusksLast(final GameTestHelper helper) {
 		WildAnimal boar = helper.spawnWithNoFreeWill(Wildlife.WILD_BOAR, new BlockPos(3, 1, 3));
 		boar.setMale(true);
-		this.cutUp(helper, boar, new ItemStack(Items.PORKCHOP, 5), new ItemStack(Wildlife.BOAR_TUSK, 2));
+		cutUp(helper, boar, new ItemStack(Items.PORKCHOP, 5), new ItemStack(Wildlife.BOAR_TUSK, 2));
 	}
 
-	private void cutUp(final GameTestHelper helper, final WildAnimal animal, final ItemStack... parts) {
+	static void cutUp(final GameTestHelper helper, final WildAnimal animal, final ItemStack... parts) {
 		ServerPlayer player = field(helper, new BlockPos(1, 1, 1));
 		animal.kill(helper.getLevel());
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ToolItems.KNIFE));
@@ -210,7 +210,7 @@ public class SmallGameTests {
 		}
 	}
 
-	private static ServerPlayer field(final GameTestHelper helper, final BlockPos feet) {
+	static ServerPlayer field(final GameTestHelper helper, final BlockPos feet) {
 		BlockPos.betweenClosed(0, 0, 0, 7, 0, 7).forEach(pos -> helper.setBlock(pos, Blocks.GRASS_BLOCK));
 		return TestPlayers.survival(helper, feet);
 	}

@@ -111,6 +111,7 @@ public class WildlifeNatureScreenshots implements FabricClientGameTest {
 			});
 			this.shot(context, world, "nature_antlers");
 			this.smallGame(context, world, glade);
+			this.predators(context, world, glade);
 			this.water(context, world);
 			this.load(context, world);
 		}
@@ -172,6 +173,35 @@ public class WildlifeNatureScreenshots implements FabricClientGameTest {
 		this.put(world, glade, "hare", "WinterCoat:1b", 3, 0, 105, Posture.ALERT);
 		this.put(world, glade, "hare", "WinterCoat:1b", 5, 2, 60, Posture.CALM);
 		this.shot(context, world, "nature_winter_hare");
+	}
+
+	/** After the winter pictures, so the snow comes first. */
+	private void predators(final ClientGameTestContext context, final TestSingleplayerContext world, final Glade glade) {
+		var server = world.getServer();
+		this.put(world, glade, "lynx", "WinterCoat:1b", 4, 0, 115, Posture.CALM);
+		this.shot(context, world, "nature_winter_lynx");
+		this.put(world, glade, "brown_bear", "Male:0b", 5, 0, 100, Posture.REST);
+		this.put(world, glade, "brown_bear", "Age:-20000", 3, 1, 120, Posture.REST);
+		this.shot(context, world, "nature_winter_sleep");
+		server.runCommand("execute at @p run fill ~-30 ~-6 ~-30 ~30 ~10 ~30 air replace snow");
+		server.runCommand("time set " + SPRING);
+		context.waitTicks(100);
+		this.put(world, glade, "brown_bear", "Male:0b", 6, 0, 115, Posture.CALM);
+		this.put(world, glade, "brown_bear", "Age:-20000", 4, 2, 130, Posture.CALM);
+		this.put(world, glade, "brown_bear", "Age:-20000", 5, -3, 80, Posture.GRAZE);
+		this.shot(context, world, "nature_bear_family");
+		this.put(world, glade, "brown_bear", "Male:0b", 5, 0, 160, Posture.ALERT);
+		this.shot(context, world, "nature_bear_alert");
+		this.put(world, glade, "brown_bear", "Male:0b", 4, 0, 165, Posture.CHARGE);
+		this.shot(context, world, "nature_bear_threat");
+		this.put(world, glade, "lynx", "Age:0", 4, -1, 100, Posture.CHARGE);
+		this.put(world, glade, "hare", "Age:0", 6, 3, 60, Posture.GRAZE);
+		this.shot(context, world, "nature_lynx_hunt");
+		this.put(world, glade, "red_deer", "Male:0b", 4, 1, 90, Posture.CALM);
+		context.waitTicks(10);
+		server.runCommand("kill @e[type=from-ashes:red_deer]");
+		this.put(world, glade, "wolverine", "Age:0", 3, -1, 130, Posture.CHARGE);
+		this.shot(context, world, "nature_wolverine");
 	}
 
 	private void home(final TestSingleplayerContext world, final Glade glade) {
@@ -324,7 +354,7 @@ public class WildlifeNatureScreenshots implements FabricClientGameTest {
 		server.runCommand("time set " + SPRING);
 		context.waitTicks(200);
 		this.tickTime(world, "with what lives here");
-		String[] names = {"red_deer", "wild_boar", "hare", "squirrel", "partridge", "wood_pigeon", "duck", "goose"};
+		String[] names = {"red_deer", "wild_boar", "hare", "squirrel", "partridge", "wood_pigeon", "duck", "goose", "brown_bear", "lynx", "wolverine", "hare"};
 		for (int i = 0; i < 240; i++) {
 			String name = names[i % names.length];
 			server.runCommand("execute at @p positioned ~%d ~ ~%d positioned over motion_blocking_no_leaves run summon from-ashes:%s ~ ~ ~ {Settled:1b}".formatted(i % 16 * 6 - 45, i / 16 * 6 - 42, name));

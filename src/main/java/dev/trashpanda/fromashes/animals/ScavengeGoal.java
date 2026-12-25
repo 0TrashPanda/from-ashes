@@ -28,12 +28,16 @@ final class ScavengeGoal extends Goal {
 	private static final double SMELLS_FAR = 44.0;
 	private static final int LOOK = 60;
 	private static final int BITE = 160;
+	/** Ticks it tries to get there, and how long it then leaves it. */
+	private static final int PATIENCE = 500;
+	private static final int GIVES_UP = 2_400;
 	private static final double REACH = 2.5;
 
 	private final PathfinderMob mob;
 	private @Nullable LivingEntity body;
 	private int nextLook;
 	private int chewing;
+	private int since;
 
 	ScavengeGoal(final PathfinderMob mob) {
 		this.mob = mob;
@@ -58,7 +62,7 @@ final class ScavengeGoal extends Goal {
 
 	@Override
 	public boolean canContinueToUse() {
-		return this.body != null && !this.body.isRemoved() && this.mob.getTarget() == null && this.hasFood();
+		return this.body != null && !this.body.isRemoved() && this.mob.getTarget() == null && this.mob.tickCount - this.since < PATIENCE && this.hasFood();
 	}
 
 	private boolean hasFood() {
@@ -68,10 +72,15 @@ final class ScavengeGoal extends Goal {
 	@Override
 	public void start() {
 		this.chewing = 0;
+		this.since = this.mob.tickCount;
 	}
 
 	@Override
 	public void stop() {
+		if (this.mob.tickCount - this.since >= PATIENCE) {
+			this.nextLook = this.mob.tickCount + GIVES_UP;
+		}
+
 		if (this.mob instanceof WildAnimal animal) {
 			animal.leave(Posture.GRAZE);
 		}
@@ -88,6 +97,7 @@ final class ScavengeGoal extends Goal {
 			return;
 		}
 
+		this.since = this.mob.tickCount;
 		this.mob.getNavigation().stop();
 		if (this.mob instanceof WildAnimal animal) {
 			animal.setPosture(Posture.GRAZE);
