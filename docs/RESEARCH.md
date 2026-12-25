@@ -209,6 +209,21 @@ The trial also found two faults of our own. They exist without the river mod too
 | Speed | 200 to 390 chunks a second on the big land, with 14 threads |
 | Seasons | Known gap: poplar leaves are red and yellow far away in summer too, because our client changes the leaves in a way it does not see. Its interface has an event for block colours that could fix this |
 
+### Snow around plants and rocks
+
+A bald spot appeared wherever something stood in the snow, because a block has room for one thing. Four ways to fill it:
+
+| Way | For | Against |
+|---|---|---|
+| A snow state on every block | Simple to read | Eight times as many states for every plant and fence; needs a change to every vanilla block, and leaves out other mods |
+| Own snow blocks that remember what is in them, as [Snow! Real Magic](https://github.com/Snownee/SnowRealMagic) does (MIT) | Works, well tested by many players | The plant is no longer itself: growth, drops, tags and other mods must all be passed on |
+| Only draw it | Cheap | Nothing to dig, walk on or hear. In a dense meadow there is no snow nearby to copy |
+| **Snow kept beside the block, in the chunk** | Every block stays itself; plants of other mods work; old worlds need no change | Snow must be asked for in one place, and shapes, digging, steps and drawing each need a hook |
+
+We chose the last one. No code of Snow! Real Magic is used. Measured on a busy PC: asking a plant for its shape takes about 30 ns, against 13 to 15 ns for stone, which is not asked; looking at one column takes 1.2 µs, and each chunk near a player gets one such look about every 16 ticks. New winter land by a flower forest had 32 covered places per chunk, which is 130 bytes.
+
+Minecraft draws plants a little beside the middle of their block and rounds that to 1/15 of a block. The snow has to undo the rounded distance, or thin dark lines appear. Sodium does not get the rounding; it is not tested yet.
+
 ## 5. The size of the land
 
 Seed 42, 16,384 × 16,384 blocks, measured on the height of the ground. "Rivers" are the paths that rain would take, from half a square kilometre of land upwards; no river code is behind them.
