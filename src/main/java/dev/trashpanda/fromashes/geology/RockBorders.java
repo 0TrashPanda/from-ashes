@@ -68,6 +68,10 @@ final class RockBorders {
 			return pieces ? RockVariety.BASALT_WITH_GRANITE : variety(column, Rock.BASALT, y);
 		}
 
+		if (inside > -0.9F) {
+			return RockVariety.BAKED_GRANITE;
+		}
+
 		RockVariety variety = variety(column, Rock.GRANITE, y);
 		if (variety != RockVariety.GRANITE) {
 			return variety;
