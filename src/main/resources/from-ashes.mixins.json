@@ -3,6 +3,7 @@
 	"package": "dev.trashpanda.fromashes.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"AbstractBoatMixin",
 		"AnimalMixin",
 		"BeehiveBlockMixin",
 		"BiomeMixin",
@@ -17,8 +18,10 @@
 		"ComposterBlockMixin",
 		"ComposterOutputMixin",
 		"ConsumableMixin",
+		"CurrentAccumulatorMixin",
 		"EnvironmentAttributeSystemMixin",
 		"FallingParticlesLeavesBlockMixin",
+		"FlowingFluidMixin",
 		"FoodDataMixin",
 		"IceBlockMixin",
 		"ItemEntityMixin",

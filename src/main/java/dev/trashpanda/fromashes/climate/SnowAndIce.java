@@ -44,6 +44,9 @@ public final class SnowAndIce {
 	/** Says which blocks snow falls through, although they are solid. */
 	private static Open open = (level, pos, state) -> false;
 
+	/** Says how much colder it has to be before some water freezes. */
+	private static Later later = (level, pos) -> 0.0F;
+
 	/** While a chunk is brought up to date, the whole day counts and not the hour. Only used on the server thread. */
 	private static boolean settling;
 
@@ -51,6 +54,12 @@ public final class SnowAndIce {
 	@FunctionalInterface
 	public interface Open {
 		boolean isOpen(Level level, BlockPos pos, BlockState state);
+	}
+
+	/** Degrees that running water needs below the point where still water freezes. */
+	@FunctionalInterface
+	public interface Later {
+		float degrees(LevelReader level, BlockPos pos);
 	}
 
 	private SnowAndIce() {
@@ -63,6 +72,11 @@ public final class SnowAndIce {
 	/** The trees tell which crowns are bare. */
 	public static void fallsThrough(final Open blocks) {
 		open = blocks;
+	}
+
+	/** The rivers tell which water is hard to freeze. */
+	public static void freezesLater(final Later water) {
+		later = water;
 	}
 
 	/** Whether snow stays on top of a block. */
@@ -147,7 +161,7 @@ public final class SnowAndIce {
 
 	public static boolean tooWarmForIce(final LevelReader reader, final BlockPos pos, final boolean vanilla) {
 		Level level = seasonal(reader);
-		return level == null ? vanilla : temperature(reader, level, pos) >= FREEZES_BELOW;
+		return level == null ? vanilla : temperature(reader, level, pos) >= FREEZES_BELOW - later.degrees(reader, pos);
 	}
 
 	/** Whether snow or ice goes now. Out of reach of the sky it keeps, as in an ice house. */

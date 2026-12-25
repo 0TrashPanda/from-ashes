@@ -96,7 +96,7 @@ public final class Land {
 			double part = 1.0 - smooth(ramp(water.edge, 110.0, RiverMap.REACH));
 			double lower = soft(place.height, water.valley);
 			// Beside the water the ground stays dry.
-			lower = water.edge > 0.0 ? Math.max(lower, Math.min(place.height, water.bank + 1.2)) : lower;
+			lower = water.edge > 0.0 ? Math.max(lower, Math.min(place.height, water.bank + 1.4)) : lower;
 			place.height -= part * (place.height - lower);
 		}
 

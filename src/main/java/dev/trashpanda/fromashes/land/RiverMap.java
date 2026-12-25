@@ -102,7 +102,27 @@ public final class RiverMap {
 		int tileX = (int) Math.floor(x / (TILE * this.apart));
 		int tileZ = (int) Math.floor(z / (TILE * this.apart));
 		Bend[] bends = this.tile(tileX, tileZ).near(x, z);
-		return bends == null ? null : look(bends, x, z);
+		Water water = bends == null ? null : look(bends, x, z);
+		if (water != null && water.depth > 0) {
+			this.straighten(water, blockX, blockZ);
+		}
+
+		return water;
+	}
+
+	/** Turns the way of the water from the bent map back to the world. */
+	private void straighten(final Water water, final double x, final double z) {
+		double warpX = this.warpX(x, z);
+		double warpZ = this.warpZ(x, z);
+		double xx = 1.0 + this.warpX(x + 1.0, z) - warpX;
+		double xz = this.warpX(x, z + 1.0) - warpX;
+		double zx = this.warpZ(x + 1.0, z) - warpZ;
+		double zz = 1.0 + this.warpZ(x, z + 1.0) - warpZ;
+		double flowX = zz * water.flowX - xz * water.flowZ;
+		double flowZ = xx * water.flowZ - zx * water.flowX;
+		double length = Math.max(1.0E-9, Math.sqrt(flowX * flowX + flowZ * flowZ));
+		water.flowX = flowX / length;
+		water.flowZ = flowZ / length;
 	}
 
 	private Tile tile(final int x, final int z) {
@@ -150,7 +170,7 @@ public final class RiverMap {
 			int level = level(bend, along);
 			// Only the bank itself follows the steps of the water. Further away the valley goes down evenly.
 			double even = bend.from + (bend.to - bend.from) * Land.smooth(along);
-			double bank = level + (even - level) * Land.smooth(Land.ramp(edge, 1.0, 14.0));
+			double bank = level - 0.4 + (even - level + 0.4) * Land.smooth(Land.ramp(edge, 1.0, 14.0));
 			water.valley = Math.min(water.valley, bank + 1.3 + valley(edge, half, steep));
 			// Where rivers meet the lower one has the water, or it would run up into the other.
 			boolean first = edge < 0.0 && water.edge < 0.0 ? level < water.level || level == water.level && edge < water.edge : edge < water.edge;

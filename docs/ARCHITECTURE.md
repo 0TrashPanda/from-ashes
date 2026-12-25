@@ -13,7 +13,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `geology` | Rocks, soils, minerals and world generation | core, material |
 | `biomes` | Which vanilla biomes exist, and what takes the place of the others | core |
 | `land` | Continents, mountain ranges and valleys of new worlds | core |
-| `rivers` | Cutting the beds, falls and banks of the rivers into new ground | core, geology, land |
+| `rivers` | Cutting the beds, falls and banks of the rivers into new ground, and their current | core, geology, land, climate, thirst |
 | `tools` | Tools made of a head, a handle and a binding | core, material |
 | `knapping` | Striking shards off rocks | core, material, geology, tools |
 | `whetstone` | Grinding things into shape, and metal tools sharp again | core, material, tools |

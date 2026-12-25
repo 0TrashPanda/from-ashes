@@ -64,6 +64,7 @@ public final class RiverBeds {
 		}
 
 		int[] tops = tops(waters);
+		Currents.Writer currents = new Currents.Writer();
 		Geology geology = WorldGeology.of(random);
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (int z = BORDER; z < SIDE - BORDER; z++) {
@@ -71,7 +72,7 @@ public final class RiverBeds {
 				int at = z * SIDE + x;
 				pos.set(fromX + x, 0, fromZ + z);
 				if (waters[at] != null) {
-					bed(chunk, pos, waters[at], tops[at], geology);
+					bed(chunk, pos, waters[at], tops[at], geology, currents);
 				} else {
 					int held = Math.max(Math.max(tops[at - 1], tops[at + 1]), Math.max(tops[at - SIDE], tops[at + SIDE]));
 					if (held > RiverMap.SEA_TOP) {
@@ -81,6 +82,7 @@ public final class RiverBeds {
 			}
 		}
 
+		currents.attach(chunk);
 		Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG));
 	}
 
@@ -107,14 +109,15 @@ public final class RiverBeds {
 		return tops;
 	}
 
-	private static void bed(final ChunkAccess chunk, final BlockPos.MutableBlockPos pos, final RiverMap.Water water, final int top, final Geology geology) {
+	private static void bed(final ChunkAccess chunk, final BlockPos.MutableBlockPos pos, final RiverMap.Water water, final int top, final Geology geology, final Currents.Writer currents) {
 		int bottom = water.level - water.depth;
 		int ground = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, pos.getX(), pos.getZ());
-		if (water.level <= RiverMap.SEA_TOP && ground < bottom) {
+		if (water.level <= RiverMap.SEA_TOP && ground < bottom && chunk.getBlockState(pos.setY(water.level)).is(Blocks.WATER)) {
 			// Out at sea.
 			return;
 		}
 
+		currents.add(pos.getX(), pos.getZ(), water.level, water.flowX, water.flowZ, speed(water));
 		int over = Math.max(top, Math.min(ground, water.level + HEADROOM));
 		for (int y = over; y > bottom; y--) {
 			BlockState state;
@@ -141,6 +144,12 @@ public final class RiverBeds {
 				chunk.setBlockState(pos, GeologyBlocks.ground(column, y), 0);
 			}
 		}
+	}
+
+	/** Faster where it is steep, in the middle, and in great rivers. */
+	private static int speed(final RiverMap.Water water) {
+		double inside = Math.clamp(0.35 - water.edge / 5.0, 0.35, 1.0);
+		return (int) (inside * (14.0 + 1.6 * water.half + 210.0 * water.steep));
 	}
 
 	/** Makes sure that the ground beside the water is at least as high as the water and has no holes. */

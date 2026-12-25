@@ -9,12 +9,14 @@ import dev.trashpanda.fromashes.preserving.RackBlockEntity;
 import dev.trashpanda.fromashes.refining.CrushingStoneBlockEntity;
 import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.refining.SluiceBlockEntity;
+import dev.trashpanda.fromashes.rivers.Currents;
 import dev.trashpanda.fromashes.shadows.ShadowMarkBlockEntity;
 import dev.trashpanda.fromashes.shadows.ShadowPostBlockEntity;
 import dev.trashpanda.fromashes.traps.TrapBlockEntity;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSources;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -56,5 +58,6 @@ public class FromAshesClient implements ClientModInitializer {
 		DyeClient.register();
 		LeafSeasons.register();
 		GroundTextures.register();
+		Currents.shownIn(() -> Minecraft.getInstance().level);
 	}
 }

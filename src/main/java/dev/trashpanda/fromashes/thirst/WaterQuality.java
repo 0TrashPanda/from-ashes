@@ -14,6 +14,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.material.FluidState;
 
 import java.util.Locale;
+import java.util.function.BiPredicate;
 
 public enum WaterQuality implements StringRepresentable {
 	/** Boiled. */
@@ -33,6 +34,13 @@ public enum WaterQuality implements StringRepresentable {
 	public static final StreamCodec<ByteBuf, WaterQuality> STREAM_CODEC =
 		ByteBufCodecs.VAR_INT.map(id -> values()[Math.floorMod(id, values().length)], WaterQuality::ordinal);
 
+	/** Says where water is part of a river, whatever grows around it. */
+	private static BiPredicate<Level, BlockPos> runs = (level, pos) -> false;
+
+	public static void runs(final BiPredicate<Level, BlockPos> rivers) {
+		runs = rivers;
+	}
+
 	/** The water at a place in the world. */
 	public static WaterQuality at(final Level level, final BlockPos pos, final FluidState water) {
 		var biome = level.getBiome(pos);
@@ -40,7 +48,7 @@ public enum WaterQuality implements StringRepresentable {
 			return SALT;
 		}
 
-		return !water.isSource() || biome.is(RUNNING_WATER) ? FRESH : STILL;
+		return !water.isSource() || biome.is(RUNNING_WATER) || runs.test(level, pos) ? FRESH : STILL;
 	}
 
 	/** Water is as bad as the worst that went into it. */

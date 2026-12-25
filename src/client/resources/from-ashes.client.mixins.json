@@ -5,8 +5,11 @@
 	"client": [
 		"AbstractContainerScreenAccessor",
 		"ClientLevelMixin",
+		"FluidRendererMixin",
+		"FluidStateModelSetMixin",
 		"LivingEntityRendererMixin",
-		"SkyRendererMixin"
+		"SkyRendererMixin",
+		"SpriteSourcesMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

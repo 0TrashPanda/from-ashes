@@ -2,7 +2,7 @@
 
 ## Rivers and Streams
 
-The rivers of From Ashes learned from [Rivers and Streams](https://github.com/LegendarySpy/rivers-and-streams) by LegendarySpy. Keeping caves and buildings away from rivers, and the direction of the water, are adapted from it. The course of the rivers is worked out by our own code.
+The rivers of From Ashes learned from [Rivers and Streams](https://github.com/LegendarySpy/rivers-and-streams) by LegendarySpy. These parts are adapted from its code: the current that is kept with each chunk and pushes boats and items, boats that climb the steps of a river, water that does not rise above its bed, the picture of slow water, and keeping caves and buildings away from rivers. The course of the rivers, their valleys and beds are our own code.
 
 > MIT License
 > 
