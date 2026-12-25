@@ -5,6 +5,8 @@
     "minecraft:attached_melon_stem",
     "minecraft:pumpkin_stem",
     "minecraft:attached_pumpkin_stem",
-    "minecraft:cocoa"
+    "minecraft:cocoa",
+    "from-ashes:millet_crop",
+    "from-ashes:yam_crop"
   ]
 }

@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes.test;
 import dev.trashpanda.fromashes.butchering.Butchering;
 import dev.trashpanda.fromashes.hides.FrameBlock;
 import dev.trashpanda.fromashes.hides.HideBlockEntity;
+import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.hides.HideStage;
 import dev.trashpanda.fromashes.hides.Hides;
 import dev.trashpanda.fromashes.thirst.Drinking;
@@ -57,6 +58,24 @@ public class HideTests {
 			.thenIdle(45)
 			.thenExecute(() -> takeDown(helper, player, HideStage.LEATHER, Items.LEATHER))
 			.thenSucceed();
+	}
+
+	/** Bark, acorns and hulls do what fat does, but only for leather. */
+	@GameTest
+	public void tanninMakesLeather(final GameTestHelper helper) {
+		ServerPlayer player = start(helper);
+		helper.setBlock(FRAME, Hides.FRAME.defaultBlockState().setValue(FrameBlock.STAGE, HideStage.FLESHED));
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Harvesting.BARK, 5));
+		helper.useBlock(FRAME, player);
+		stage(helper, HideStage.FLESHED);
+		helper.setBlock(FRAME, Hides.FRAME.defaultBlockState().setValue(FrameBlock.STAGE, HideStage.BARE));
+		helper.useBlock(FRAME, player);
+		stage(helper, HideStage.DRYING_BARE);
+		helper.assertTrue(player.getMainHandItem().getCount() == 2, "it takes three pieces");
+		helper.setBlock(FRAME, Hides.FRAME.defaultBlockState().setValue(FrameBlock.STAGE, HideStage.BARE));
+		helper.useBlock(FRAME, player);
+		stage(helper, HideStage.BARE);
+		helper.succeed();
 	}
 
 	@GameTest

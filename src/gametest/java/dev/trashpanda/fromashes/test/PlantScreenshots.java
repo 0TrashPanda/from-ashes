@@ -50,6 +50,10 @@ public class PlantScreenshots implements FabricClientGameTest {
 		new Find(Plants.WILD_WHEAT, "wild_wheat", SUMMER), new Find(Plants.NETTLES, "nettles", SPRING), new Find(Plants.WILD_GARLIC, "wild_garlic", SPRING), new Find(Plants.YARROW, "yarrow", SUMMER),
 		new Find(Plants.WILD_ROSE, "wild_rose", AUTUMN),
 		new Find(Plants.WOAD, "woad", SUMMER), new Find(Plants.WELD, "weld", LATE_SUMMER), new Find(Plants.MADDER, "madder", AUTUMN, SOUTH),
+		new Find(Plants.WILD_BARLEY, "wild_barley", SUMMER), new Find(Plants.WILD_MILLET, "wild_millet", SUMMER, SOUTH), new Find(Plants.WILD_PEAS, "wild_peas", SUMMER),
+		new Find(Plants.WILD_LENTILS, "wild_lentils", SUMMER, SOUTH), new Find(Plants.WILD_YAM, "wild_yam", SUMMER, SOUTH), new Find(Plants.KALE, "kale", WINTER),
+		new Find(Plants.BILBERRY, "bilberry", LATE_SUMMER), new Find(Plants.LINGONBERRY, "lingonberry", AUTUMN), new Find(Plants.HEATHER, "heather", LATE_SUMMER),
+		new Find(Plants.ICELAND_MOSS, "iceland_moss", WINTER), new Find(Plants.ALOE, "aloe", SUMMER, SOUTH), new Find(Plants.CATTAIL, "cattail", AUTUMN),
 		new Find(Plants.APPLE.leaves(), "apple_trees", AUTUMN), new Find(Plants.HAZEL.leaves(), "hazel_trees", AUTUMN),
 		new Find(Plants.PEAR.leaves(), "pear_trees", AUTUMN), new Find(Plants.CHERRY.leaves(), "cherry_trees", SUMMER), new Find(Plants.PLUM.leaves(), "plum_trees", LATE_SUMMER),
 		new Find(Plants.WALNUT.leaves(), "walnut_trees", AUTUMN), new Find(Plants.FIG.leaves(), "fig_trees", LATE_SUMMER, SOUTH), new Find(Plants.OLIVE.leaves(), "olive_trees", LATE_AUTUMN, SOUTH),
@@ -271,13 +275,17 @@ public class PlantScreenshots implements FabricClientGameTest {
 				return;
 			}
 
-			for (BlockPos pos : found) {
-				for (Direction side : Direction.Plane.HORIZONTAL) {
-					BlockPos stand = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos.relative(side, AWAY));
-					BlockPos between = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos.relative(side, 2));
-					if (stand.getY() == pos.getY() && between.getY() == pos.getY() && level.getFluidState(stand.below()).isEmpty()) {
-						player.connection.teleport(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, side.getOpposite().toYRot(), 14.0F);
-						return;
+			for (int slope = 0; slope <= 3; slope++) {
+				for (BlockPos pos : found) {
+					for (Direction side : Direction.Plane.HORIZONTAL) {
+						BlockPos stand = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos.relative(side, AWAY));
+						Vec3 eyes = Vec3.atBottomCenterOf(stand).add(0.0, player.getEyeHeight(), 0.0);
+						Vec3 target = Vec3.atCenterOf(pos);
+						BlockHitResult hit = level.clip(new ClipContext(eyes, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
+						if (Math.abs(stand.getY() - pos.getY()) <= slope && level.getFluidState(stand.below()).isEmpty() && hit.getLocation().distanceTo(target) < 0.5) {
+							player.connection.teleport(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, side.getOpposite().toYRot(), (float) Math.toDegrees(Math.atan2(eyes.y - target.y, AWAY)));
+							return;
+						}
 					}
 				}
 			}

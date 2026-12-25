@@ -16,6 +16,12 @@
     "minecraft:pumpkin",
     "minecraft:kelp",
     "from-ashes:nettle_tops",
-    "from-ashes:garlic_leaves"
+    "from-ashes:garlic_leaves",
+    "from-ashes:kale",
+    "from-ashes:yam",
+    "from-ashes:baked_yam",
+    "from-ashes:cattail_roots",
+    "from-ashes:aloe_leaf",
+    "from-ashes:tulip_bulb"
   ]
 }

@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=resting": {
+      "model": "from-ashes:block/lingonberry"
+    },
+    "stage=young": {
+      "model": "from-ashes:block/lingonberry"
+    },
+    "stage=bloom": {
+      "model": "from-ashes:block/lingonberry"
+    },
+    "stage=green": {
+      "model": "from-ashes:block/lingonberry"
+    },
+    "stage=ripe": {
+      "model": "from-ashes:block/lingonberry_ripe"
+    },
+    "stage=picked": {
+      "model": "from-ashes:block/lingonberry"
+    }
+  }
+}

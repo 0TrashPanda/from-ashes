@@ -52,12 +52,23 @@ public final class Diseases implements AshesModule {
 	/** From a season without anything fresh. */
 	public static final Holder<MobEffect> SCURVY = illness("scurvy", 0xA8903F, new Weakens(Attributes.MAX_HEALTH, -0.15), new Weakens(Attributes.BLOCK_BREAK_SPEED, -0.1));
 
-	/** From willow bark. A fever does no harm for a while, but the infection stays. */
+	/** From willow bark or yarrow. A fever does no harm for a while, but the infection stays. */
 	public static final Holder<MobEffect> FEVER_DOWN = Conditions.register("fever_down", new Conditions.Condition(MobEffectCategory.BENEFICIAL, 0xB9A06A));
+
+	/** From poppies: a broken bone hurts less, but does not heal faster. */
+	public static final Holder<MobEffect> PAIN_DULLED = Conditions.register("pain_dulled", new Conditions.Condition(MobEffectCategory.BENEFICIAL, 0xA8503C)
+		.addAttributeModifier(Attributes.MOVEMENT_SPEED, Ashes.id("pain_dulled"), 0.2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 
 	public static final Item NEEDLE_TEA = tea("needle_tea");
 	public static final Item ROSE_HIP_TEA = tea("rose_hip_tea");
 	public static final Item WILLOW_TEA = tea("willow_tea");
+	public static final Item YARROW_TEA = tea("yarrow_tea");
+	public static final Item MADDER_TEA = tea("madder_tea");
+	public static final Item ICELAND_MOSS_TEA = tea("iceland_moss_tea");
+	public static final Item POPPY_TEA = tea("poppy_tea");
+	public static final Item PEONY_TEA = tea("peony_tea");
+	/** What a cook gives to the sick. */
+	public static final Item BARLEY_WATER = tea("barley_water");
 
 	private static final TagKey<Item> SICKENS_OFTEN = Ashes.itemTag("sickens/often");
 	private static final TagKey<Item> SICKENS_SOMETIMES = Ashes.itemTag("sickens/sometimes");
@@ -65,6 +76,9 @@ public final class Diseases implements AshesModule {
 	private static final TagKey<Item> CLEANS_WOUNDS = Ashes.itemTag("cleans_wounds");
 	private static final TagKey<Item> HOT_DRINKS = Ashes.itemTag("hot_drinks");
 	private static final TagKey<Item> EASES_FEVER = Ashes.itemTag("eases_fever");
+	private static final TagKey<Item> EASES_PAIN = Ashes.itemTag("eases_pain");
+	private static final TagKey<Item> EASES_CHILL = Ashes.itemTag("eases_chill");
+	private static final TagKey<Item> CALMS_STOMACH = Ashes.itemTag("calms_stomach");
 
 	private static final AttachmentType<Course> COURSE = AttachmentRegistry.createPersistent(Ashes.id("course_of_illness"), Course.CODEC);
 
@@ -73,6 +87,7 @@ public final class Diseases implements AshesModule {
 	private static final int STOMACH_TICKS = 12_000;
 	private static final int CHILL_TICKS = 24_000;
 	private static final int FEVER_DOWN_TICKS = 12_000;
+	private static final int PAIN_DULLED_TICKS = 6_000;
 	/** How long each step of an infection takes to get worse. The last one stays. */
 	private static final int[] INFECTION_TICKS = {24_000, 16_000, MobEffectInstance.INFINITE_DURATION};
 	/** Per handful of pond water: a whole day on it rarely ends well. */
@@ -84,6 +99,10 @@ public final class Diseases implements AshesModule {
 	private static final float STAYS_OPEN = 1.0F / 600.0F;
 	/** Ticks that one drop of clean water takes off a stomach sickness. A bowl is worth more than two minutes. */
 	private static final int WATER_HELPS = 450;
+	/** Half of a whole sickness. */
+	private static final int TEA_CALMS = STOMACH_TICKS / 2;
+	/** The same for a chill. */
+	private static final int TEA_SOOTHES = CHILL_TICKS / 2;
 	private static final float TEA_WARMS = 0.15F;
 
 	@Override
@@ -135,6 +154,18 @@ public final class Diseases implements AshesModule {
 			Conditions.replace(player, FEVER_DOWN, FEVER_DOWN_TICKS, 0);
 		}
 
+		if (stack.is(EASES_PAIN) && player.hasEffect(Wounds.FRACTURE)) {
+			Conditions.replace(player, PAIN_DULLED, PAIN_DULLED_TICKS, 0);
+		}
+
+		if (stack.is(CALMS_STOMACH)) {
+			Conditions.shorten(player, STOMACH_SICKNESS, TEA_CALMS);
+		}
+
+		if (stack.is(EASES_CHILL)) {
+			Conditions.shorten(player, CHILL, TEA_SOOTHES);
+		}
+
 		if (stack.is(HOT_DRINKS) && AshesConfig.get().bodyWarmth && Warmth.of(player) < 0.0F) {
 			Warmth.set(player, Math.min(0.0F, Warmth.of(player) + TEA_WARMS), Warmth.wetness(player));
 		}
@@ -150,6 +181,10 @@ public final class Diseases implements AshesModule {
 		Course course = before.after(level.getOverworldClockTime(), AshesConfig.get().bodyWarmth ? Warmth.of(player) : 0.0F, Warmth.wetness(player));
 		int skipped = (int) Math.clamp(course.clock() - before.clock() - INTERVAL, 0L, Course.DAY);
 		boolean resting = Wounds.isResting(player) || skipped > 0;
+
+		if (!player.hasEffect(Wounds.FRACTURE)) {
+			player.removeEffect(PAIN_DULLED);
+		}
 
 		stomach(player, skipped, resting);
 		infection(level, player, skipped);

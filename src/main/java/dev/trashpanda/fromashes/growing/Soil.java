@@ -74,7 +74,12 @@ public final class Soil {
 			return false;
 		}
 
-		BlockPos soil = under(level, clicked).immutable();
+		enrich(server, under(level, clicked).immutable());
+		food.shrink(1);
+		return true;
+	}
+
+	static void enrich(final ServerLevel server, final BlockPos soil) {
 		long now = server.getOverworldClockTime();
 		LevelChunk chunk = server.getChunkAt(soil);
 		Map<BlockPos, Long> rich = new HashMap<>(chunk.getAttachedOrElse(RICH, Map.of()));
@@ -82,8 +87,6 @@ public final class Soil {
 		rich.put(soil, now + AshesConfig.get().daysPerSeason * DAY);
 		chunk.setAttached(RICH, Map.copyOf(rich));
 		server.sendParticles(ParticleTypes.HAPPY_VILLAGER, soil.getX() + 0.5, soil.getY() + 1.05, soil.getZ() + 0.5, 8, 0.3, 0.05, 0.3, 0.0);
-		food.shrink(1);
-		return true;
 	}
 
 	/** What is dug up is gone. */

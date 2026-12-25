@@ -588,7 +588,7 @@ def fruit_items():
     for x, y in ((7, 4), (1, 8), (14, 7), (6, 13), (9, 13), (11, 14), (4, 14)):
         dot(image, x, y, salt[1])
     save(image, "item/salted_olives")
-    save(bowl_of(palette("7d7a20 a9a22e cfc548 ece58c")), "item/olive_oil")
+    save(bowl_of(palette("7d7a20 a9a22e cfc548 ece58c")), "item/oil")
 
     image = blank()
     date = palette("3d1c0c 6a3214 93501f ba7534 e0ab68")
@@ -596,6 +596,191 @@ def fruit_items():
     for x, y in ((4.5, 7), (11.5, 7), (8, 7), (6, 10.5), (10, 11), (8, 13)):
         ball(image, x, y, 1.9, 2.6, date)
     save(image, "item/dates")
+
+
+def heather(colors, bloom):
+    """Many stiff twigs. In bloom each is a small purple brush."""
+    image = blank()
+    for x, lean, tall in ((2, -1, 7), (4, 0, 10), (6, 1, 8), (8, -1, 11), (10, 0, 9), (12, 1, 10), (13, 2, 6)):
+        for step in range(tall):
+            at = x + round(lean * step / tall)
+            dot(image, at, 15 - step, WOODY[2] if step < 3 else colors[1])
+            if step >= 3:
+                shades = bloom if bloom and step >= tall // 2 else colors[1:4]
+                dot(image, at - 1 + 2 * (step % 2), 15 - step, shades[1 + step % 2])
+                if bloom and step >= tall // 2:
+                    dot(image, at, 15 - step, shades[step % 3])
+    return image
+
+
+def moss(seed, colors):
+    """Pale curled lobes, hardly higher than a boot."""
+    rng = random.Random(seed)
+    image = blank()
+    for x in range(1, 15):
+        tall = rng.choice((2, 3, 4, 5)) - (x < 3 or x > 12)
+        for step in range(tall):
+            dot(image, x + (step > 1) * rng.choice((-1, 0, 1)), 15 - step, colors[min(4, 1 + step + rng.choice((0, 1)))])
+        dot(image, x, 15, WOODY[1 + x % 2])
+    return image
+
+
+def aloe(colors):
+    """Thick pointed leaves with teeth."""
+    image = blank()
+    for tip, tall in ((-7, 6), (7, 5), (-5, 11), (5, 10), (0, 14)):
+        for step in range(tall):
+            part = step / (tall - 1)
+            x = round(7.5 + tip * part ** 0.9)
+            half = 1 if 0.15 < part < 0.6 or tip == 0 and part < 0.8 else 0
+            for side in range(-half, half + 1):
+                dot(image, x + side, 15 - step, colors[3 if side < 0 else 1 if side else 2])
+            if step % 3 == 2 and part < 0.8:
+                dot(image, x + (2 if tip > 0 else -2), 15 - step, colors[4])
+    return image
+
+
+def cattail(leaf, head, fluffy=False):
+    """Taller than anything else at the water, with its brown clubs."""
+    image = blank()
+    for x, lean, tall in ((3, -2, 11), (6, 1, 14), (9, -1, 12), (12, 2, 13), (10, 3, 9)):
+        for step in range(tall):
+            dot(image, x + round(lean * (step / tall) ** 2), 15 - step, leaf[1 + (step > tall * 0.4) + (step > tall * 0.8)])
+    if head:
+        for x, tall in ((5, 16), (11, 14)):
+            for step in range(tall):
+                dot(image, x, 15 - step, leaf[1])
+            for step in range(tall - 6, tall - 1):
+                dot(image, x, 15 - step, head[1])
+                dot(image, x + 1, 15 - step, head[0])
+                if fluffy and step % 2:
+                    dot(image, x - 1, 15 - step, head[2])
+                    dot(image, x + 2, 14 - step, head[2])
+    return image
+
+
+def berry_item(name, colors, spots, size):
+    image = blank()
+    for points in (((7, 1), (7, 2), (6, 3), (5, 4)), ((8, 3), (9, 4), (10, 5))):
+        stalk(image, points, WOODY[2])
+    leaf(image, 8, 4, GREEN)
+    leaf(image, 6, 5, GREEN, -1)
+    for x, y in spots:
+        ball(image, x, y, size, size, colors)
+        dot(image, round(x), round(y) - 1, colors[4])
+    save(image, f"item/{name}")
+
+
+def far_land():
+    """The plants of the cold and the hot land, and of the water."""
+    blue = palette("161b33 252d52 3a4678 5b6aa3 97a3cc")
+    red = palette("5e0d14 97151e cc2a2c e65a4a f9a994")
+    save(shrub("bilberry", LEAF, height=9, full=0.7), "block/bilberry")
+    save(shrub("bilberry", LEAF, berries=palette("c97a86 e0a3a6 f2cfc8"), count=6, height=9, full=0.65), "block/bilberry_bloom")
+    save(shrub("bilberry", LEAF, berries=blue[1:4], count=9, height=9, full=0.6), "block/bilberry_ripe")
+    gloss = palette("1d3b20 2b5230 3f6e3c 5b8e4d 8fbb70")
+    save(shrub("lingon", gloss, height=6, full=0.85), "block/lingonberry")
+    save(shrub("lingon", gloss, berries=red[1:4], count=9, height=6, full=0.75), "block/lingonberry_ripe")
+    dull = palette("2f3b28 435236 596b46 748759 93a472")
+    save(heather(dull, None), "block/heather")
+    save(heather(dull, palette("7a3f78 a55fa0 cf95c6 e8c4e0")), "block/heather_ripe")
+    lichen = palette("6b6a4c 8a8a66 abab84 c6c6a2 dedfc4")
+    save(moss("iceland moss", lichen), "block/iceland_moss")
+    fleshy = palette("2f5a4a 447860 5f967a 86b89a d8dcb0")
+    save(aloe(fleshy), "block/aloe")
+    reed = palette("33502c 4a6b38 668a48 8bac62 abc684")
+    dry = palette("6b5a38 877349 a28d5f bba87a cdbd92")
+    club = palette("4a2a16 6e4222 e6dcc4")
+    save(cattail(reed, None), "block/cattail")
+    save(cattail(reed, club), "block/cattail_bloom")
+    save(cattail(dry, club, True), "block/cattail_ripe")
+
+    berry_item("bilberries", blue, ((5, 9), (10, 8), (7.5, 12), (12, 12)), 2.4)
+    berry_item("lingonberries", red, ((4, 9), (8, 8), (11.5, 9), (6, 12.5), (10, 12.5)), 2.0)
+    save(bunch(dull), "item/heather_twigs")
+    image = blank()
+    rng = random.Random("moss item")
+    for y in range(4, 14):
+        half = (3, 5, 6, 6, 6, 6, 5, 5, 4, 2)[y - 4]
+        for x in range(8 - half, 8 + half):
+            if rng.random() < 0.88:
+                dot(image, x, y, lichen[min(4, max(0, 3 - (y - 4) // 4 + rng.choice((-1, 0, 1))))])
+    save(image, "item/moss_handful")
+
+    image = blank()
+    pear = palette("5c1030 8d1c48 bf3a62 de6b80 f4aeb0")
+    ball(image, 7.5, 9, 4.6, 5.6, pear)
+    for x in range(5, 11):
+        dot(image, x, 3, palette("6f8a3c 93ab52")[x % 2])
+    for x, y in ((5, 7), (8, 6), (10, 9), (6, 11), (9, 12), (7, 9)):
+        dot(image, x, y, palette("f6e9b8")[0])
+    save(image, "item/prickly_pear")
+
+    image = blank()
+    for step in range(13):
+        half = 0 if step > 10 else 1 if step > 6 else 2
+        for side in range(-half, half + 1):
+            dot(image, 2 + step + side, 14 - step, fleshy[3 if side < 0 else 1 if side > 0 else 2])
+        if step % 3 == 1:
+            dot(image, 1 + step - half, 14 - step, fleshy[4])
+    for x, y in ((1, 14), (2, 14), (3, 14)):
+        dot(image, x, y, palette("dff0c8")[0])
+    save(image, "item/aloe_leaf")
+
+    image = blank()
+    root = palette("5a4228 846440 b3935e d8bf8c efdfb6")
+    for x, y, wide in ((8, 5, 5.5), (7, 9, 5), (9, 12.5, 4.5)):
+        ball(image, x, y, wide, 1.8, root)
+    for x, y in ((3, 6), (4, 7), (12, 7), (13, 8), (3, 11), (2, 12), (5, 14), (13, 14)):
+        dot(image, x, y, root[1])
+    save(image, "item/cattail_roots")
+
+    image = blank()
+    down = palette("a99c80 cfc4aa e6dcc4 f3ecda faf6ea")
+    for x, y, size in ((5, 9, 3.2), (10, 8, 3.6), (8, 11.5, 3), (7.5, 5.5, 2.4)):
+        ball(image, x, y, size, size * 0.9, down)
+    for x, y in ((1, 5), (13, 3), (14, 12), (3, 13)):
+        dot(image, x, y, down[3])
+    save(image, "item/cattail_fluff")
+
+    image = blank()
+    cake = palette("38190f 5a2c1a 7c4227 9c5f3b bd8557")
+    ball(image, 7.5, 9.5, 6, 4, cake)
+    for x, y, color in ((5, 8, red[2]), (9, 7, red[3]), (7, 10, red[2]), (11, 10, red[1]), (4, 11, blue[2]), (8, 12, cake[4]), (10, 8, cake[4])):
+        dot(image, x, y, color)
+    save(image, "item/pemmican")
+    save(tea(lichen[2:]), "item/iceland_moss_tea")
+
+
+def flowers():
+    """What the flowers of vanilla are good for."""
+    image = blank()
+    skin = palette("4f2a14 7d4a22 a86d36 cd9553 e8c288")
+    ball(image, 7.5, 9, 4.2, 4.2, skin)
+    for x, y, color in ((7, 3, 2), (8, 4, 3), (7, 4, 3), (6, 5, 3), (7, 5, 4), (8, 5, 2), (9, 5, 1)):
+        dot(image, x, y, skin[color])
+    for x, y in ((5, 8), (5, 9), (6, 11), (9, 7), (10, 9), (9, 11)):
+        dot(image, x, y, skin[1])
+    for x, y in ((6, 14), (7, 13), (8, 14), (9, 13), (10, 14)):
+        dot(image, x, y, palette("d9cdb0")[0])
+    save(image, "item/tulip_bulb")
+    save(tea(palette("7a1712 b52a1e d8432f")), "item/poppy_tea")
+    save(tea(palette("a85a86 d284ae efb4d0")), "item/peony_tea")
+
+
+def bunch(colors):
+    """Cut twigs, tied in the middle."""
+    image = blank()
+    purple = palette("7a3f78 a55fa0 cf95c6 e8c4e0")
+    for lean in (-5, -3, -1, 1, 3, 5):
+        for step in range(13):
+            x = round(7.5 + lean * (step - 4) / 9)
+            dot(image, x, 14 - step, WOODY[2] if step < 5 else colors[2])
+            if step > 6:
+                dot(image, x + (step + lean) % 2, 14 - step, purple[(step + lean) % 4])
+    for x in range(6, 10):
+        dot(image, x, 10, palette("c9b98a")[0])
+    return image
 
 
 def main():
@@ -631,6 +816,9 @@ def main():
     save(from_letters(dict(zip("01234", palette("3f3420 5f5132 7f7047 a0915f bfb17e"))), WILLOW_BARK), "item/willow_bark")
     save(tea(palette("7c1d15 b5301f d9654a")), "item/rose_hip_tea")
     save(tea(palette("5f5132 8a7a4d b3a470")), "item/willow_tea")
+    save(tea(palette("8f8a5a c9c08c f0e8c0")), "item/yarrow_tea")
+    save(tea(palette("6e1f14 9c3420 c25a38")), "item/madder_tea")
+    save(bowl_of(palette("a8946a c4b188 d8c9a2 eadfc0")), "item/barley_water")
 
 
     yellow = palette("b89a22 dcc23a f3e173")
@@ -687,6 +875,8 @@ def main():
         ((palette("8a3a10 cc6a1c f0a848 d8a83c a07a30"),), DATES, 3, 6))
     save(merge(rosette(palm, [(0, 9), (3, 4), (12, 4), (15, 9)], wide=1), rosette(palm, [(1, 13), (7, 1), (14, 13)], wide=1)), "block/date_sapling")
     fruit_items()
+    far_land()
+    flowers()
 
 
 if __name__ == "__main__":

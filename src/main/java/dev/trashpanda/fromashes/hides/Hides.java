@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAssets;
@@ -31,6 +32,9 @@ public final class Hides implements AshesModule {
 		BlockBehaviour.Properties.of().noOcclusion().strength(0.2F).sound(BlockSoundSets.WOOL).ignitedByLava().pushReaction(PushReaction.POPPED));
 	/** What goes into an empty frame. */
 	static final TagKey<Item> STRETCHABLE = Ashes.itemTag("stretchable");
+	/** Turns a bare hide into leather without any fat. */
+	private static final TagKey<Item> TANNIN = Ashes.itemTag("tannin");
+	private static final int TANNIN_NEEDED = 3;
 
 	/** Little protection: it is worn for the winter. */
 	private static final ArmorMaterial FUR = new ArmorMaterial(6,
@@ -49,6 +53,15 @@ public final class Hides implements AshesModule {
 
 	@Override
 	public void initialize() {
+	}
+
+	static boolean isTannin(final ItemStack stack) {
+		return stack.is(TANNIN);
+	}
+
+	/** How many of what is rubbed in a hide takes. */
+	static int needed(final ItemStack rubbed) {
+		return isTannin(rubbed) ? TANNIN_NEEDED : 1;
 	}
 
 	private static Item clothes(final String name, final ArmorType type) {

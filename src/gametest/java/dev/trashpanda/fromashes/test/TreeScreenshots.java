@@ -164,13 +164,13 @@ public class TreeScreenshots implements FabricClientGameTest {
 				}
 
 				for (Direction side : Direction.Plane.HORIZONTAL) {
-					int trees = 0;
+					int trees = level.getBlockState(ground).liquid() ? -99 : 0;
 					for (int along = 1; along <= 30; along++) {
 						for (int across = -along / 2; across <= along / 2; across += 2) {
 							BlockPos column = ground.relative(side, along).relative(side.getClockWise(), across);
 							boolean crown = level.getBlockState(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column).below()).is(BlockTags.LEAVES);
 							int rise = Math.abs(ground(level, column).getY() - ground.getY());
-							trees += rise > 3 ? -2 : crown ? along < 7 ? -4 : 1 : 0;
+							trees += rise > (along < 12 ? 1 : 4) ? -3 : crown ? along < 8 ? -8 : 1 : 0;
 						}
 					}
 
@@ -189,7 +189,7 @@ public class TreeScreenshots implements FabricClientGameTest {
 
 	/** Found once, so that pictures from before and after a change are from the same spot. */
 	private static String known(final String forest) {
-		return forest.equals("forest") ? "281.5 79 -319.5 270.0" : "";
+		return "";
 	}
 
 	private static BlockPos ground(final ServerLevel level, final BlockPos column) {

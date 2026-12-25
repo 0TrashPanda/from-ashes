@@ -168,16 +168,16 @@ Inspiration: [Gneiss Name](https://www.youtube.com/@gneissname), a geologist who
 | Wound | Caused by | Effect |
 |---|---|---|
 | Bleeding | Blades, spears, arrows, bites | Weakens over time, leaves a trail |
-| Fracture | Clubs, hammers, falls | Slows movement or weakens attacks |
+| Fracture | Clubs, hammers, falls | Slows movement or weakens attacks. Poppy tea dulls the pain for a quarter of a day: you walk faster, but it heals no sooner |
 | Deep wound | A well-placed spear or arrow, a boar's tusks | Can kill quickly |
 
 **Diseases**
 
 | Illness | Cause | Help |
 |---|---|---|
-| Stomach sickness | Dirty water, rotten or raw meat | Clean water, rest |
+| Stomach sickness | Dirty water, rotten or raw meat | Clean water, madder tea or barley water, rest |
 | Infection | Untreated or dirty wound | Clean the wound, honey, fresh bandage |
-| Chill | Being cold and wet too long | Warmth, dry clothes, rest |
+| Chill | Being cold and wet too long | Warmth, dry clothes, rest, Iceland moss tea |
 | Scurvy | A winter of only meat | Berries, pine needle tea |
 
 ### Suggested
@@ -332,31 +332,31 @@ The mod's name does not have to be part of the lore. It means starting with noth
 - **Butchering:** a dead animal stays where it fell. Hold use with a knife or shard to cut it up: first the wool of a sheep that was not shorn, two pieces in its own colour, then the hide, meat, fat, tendons and bones, one part every one and a half seconds. A cow gives seven parts. Sneak and use to drag it home; a pig makes you a third slower, a cow half. The meat ages from the moment of death, wolves and foxes eat from it, and after six days only bones are left.
 - **Tracking:** animals leave prints on snow, sand, mud and bare soil, and on grass only when they run. Hoofs and paws look different and point the way the animal went. A bleeding animal, or one that is dragged home, leaves blood on any ground. Marks get lighter halfway and then disappear: 3 minutes on grass, 6 on soft ground, 15 in snow, 8 for blood, and much faster in rain or falling snow.
 - **Traps:** a snare (three sticks and a cord) holds rabbits, chickens, foxes and cats. The animal lives for three more minutes, so you can kill it, feed it to win its trust, or let it go. Foxes and cats sometimes tear loose, and one snare in four breaks after a catch. Pit covers lie level with the ground over a hole up to three wide. Rabbits and chickens cross them, anything bigger falls in, and so do you unless you sneak. Stakes at the bottom wound badly, more so in a deeper pit. Food laid on a snare or cover draws animals that like it from 20 blocks, but only when nobody is within 9 blocks.
-- **Hides:** stretch a raw hide in a frame of sticks and hold use with something sharp to scrape off the flesh. Then choose: rub it with fat to keep the hair, or scrape on until it is bare. It dries in about a third of a day, two and a half times as fast near a campfire, slower in the cold and not at all in rain. With hair it is a pelt, without it leather. Seven pelts make a full set of fur clothes, the warmest there is; leather clothes cost the same, keep you half as warm and protect better. Four rabbit hides sewn together count as one hide.
+- **Hides:** stretch a raw hide in a frame of sticks and hold use with something sharp to scrape off the flesh. Then choose: rub it with fat to keep the hair, or scrape on until it is bare. It dries in about a third of a day, two and a half times as fast near a campfire, slower in the cold and not at all in rain. Without hair it also takes bark, acorns or walnut hulls instead of fat. With hair it is a pelt, without it leather. Seven pelts make a full set of fur clothes, the warmest there is; leather clothes cost the same, keep you half as warm and protect better. Four rabbit hides sewn together count as one hide.
 - **Bed:** three pelts on six handfuls of dry grass, leaf litter, conifer needles or plant fibre. One cow, or three smaller animals, so it competes with a fur coat in the first weeks. It works like vanilla's beds: you sleep through the night, heal most while you do, and wake up there after dying. Nobody sleeps while bleeding. Vanilla's beds need three wool and planks, and its straw bed, from three bales of hay, lasts one night and does not remember you.
 - **Waterskin:** two pieces of leather, thread, and fat or honeycomb. It holds four bowls. Fill it at the water, or click bowls onto it in the inventory to carry boiled water. The worst water in it counts for all of it.
 - **Pottery:** lay clay on the ground and keep adding. Three pieces make a bowl, five a jug, six a cooking pot, eight a jar. Smooth it with an empty hand and let it dry for a third of a day; rain makes it soft again. Then put it in a hole, lay two logs on it and light it. After a quarter of a day it is hard. Pots next to each other in a trench catch fire from one another. All bowls are made of clay. A jug holds three bowls and can be boiled on a campfire, a jar stores nine stacks.
 - **Cooking:** a cooking pot over a campfire holds four bowls. Boiling makes water safe, and sea water leaves salt, one per bowl. For a stew, pour in water, then up to two pieces of food per bowl, and wait a minute. It feeds a fifth better than the same food roasted and counts for every kind of food in it. Vanilla's stews without fire are gone, suspicious stew too.
-- **Bread:** three wheat on a crushing stone become three flour in two blows of a hammer. Flour and a bowl of water make dough: fresh or pond water, because baking makes it safe, but no sea water. A campfire bakes four at a time in half a minute. Grain and flour keep forever and dough two days, so you bake when you need it. A stew gets more food out of the same grain, but bread keeps twice as long and needs no bowl. Cookies, cake and pumpkin pie wait for an oven.
+- **Bread:** three wheat, barley or millet on a crushing stone become three flour in two blows of a hammer. Flour and a bowl of water make dough: fresh or pond water, because baking makes it safe, but no sea water. A campfire bakes four at a time in half a minute. Grain and flour keep forever and dough two days, so you bake when you need it. A stew gets more food out of the same grain, but bread keeps twice as long and needs no bowl. Cookies, cake and pumpkin pie wait for an oven.
 - **Dyes:** all sixteen colours can be made in the stone age, each in at least two ways, without a furnace, glass or iron. Earth, minerals and soot are ground in the crafting grid. Plants give their colour in hot water: put them in a cooking pot instead of food, two pieces per bowl of water, and take out the dyes with an empty hand after a minute. Every piece gives two. Food and dye do not go into one pot. The tooltip tells what a plant is good for.
 
   | Colour | Source | Method | Other ways |
   |---|---|---|---|
   | White | Bone | Bone meal | Limestone chunk, ground to chalk with a hammer; lily of the valley |
-  | Light gray | Clay | Crafting grid | Oxeye daisy, azure bluet, white tulip; black or gray with white |
+  | Light gray | Clay | Crafting grid | Oxeye daisy, white tulip; black or gray with white |
   | Gray | Charcoal and clay | Crafting grid | Black with white |
   | Black | Charcoal | Crafting grid | Bark with red ochre (tannin and iron, the old black ink); ink sac |
   | Brown | Bark, walnut hulls | Cooking pot | Iron-stained soil with charcoal (umber); cocoa beans |
   | Red | Red ochre | Crafting grid | Madder roots, poppy, red tulip, rose bush, beetroot |
-  | Orange | Iron-stained soil | Crafting grid | Orange tulip; red with yellow |
+  | Orange | Iron-stained soil | Crafting grid | Orange tulip, heather; red with yellow |
   | Yellow | Leaf litter | Cooking pot | Weld, dandelion, wildflowers, sunflower |
   | Lime | Plant fibre | Cooking pot | Sea pickle; green with white |
   | Green | Malachite | Crafting grid | Conifer needles or cactus in the cooking pot |
   | Cyan | Copper nugget and salt (verdigris) | Crafting grid | Blue with green |
-  | Light blue | Blue orchid | Grid or cooking pot | Blue with white |
+  | Light blue | | | Blue with white |
   | Blue | Copper-stained soil (it holds azurite) | Crafting grid | Woad leaves, cornflower |
-  | Purple | Glow lichen (orchil) | Cooking pot | Blue with red |
-  | Magenta | Allium, lilac | Grid, allium also in the pot | Purple with pink |
+  | Purple | Glow lichen (orchil), bilberries | Cooking pot, bilberries also in the grid | Blue with red |
+  | Magenta | Allium, prickly pear | Grid, allium also in the pot | Purple with pink |
   | Pink | Two sweet berries | Crafting grid | Peony, pink petals, pink tulip, cactus flower; red with white |
 
   - Vanilla's flowers in the grid stay, so nobody needs a pot for a first colour. A small flower gives one dye there and two in the pot. Mixing dyes works as in vanilla.
@@ -367,6 +367,19 @@ The mod's name does not have to be part of the lore. It means starting with noth
 - **Flax:** wild flax with blue flowers grows on plains and meadows and gives the first seeds. A digging stick opens the ground for them, like a hoe. Ripe flax is laid under water, up to four sheaves in a block, and soaks for two days, longer when it is cold. Then it dries on the rack, is combed with a bone comb and spun on a spindle. The thread is vanilla's string, which had no source without spiders, so fishing rods, leads and bundles are possible from the second year. Six strings make a piece of linen, good for four bandages. String no longer turns into wool.
 - **Wild crops:** carrots, potatoes and beetroot grow wild in rare patches, for whoever finds them. Carrots, with white flower heads, on plains and in light forests; potatoes, with purple flowers, in cool hills, meadows and taiga; beetroot, with red stalks, along rivers, rocky coasts and in savanna. Dig them up by hand for one or two carrots or potatoes, or a beetroot and its seeds, and plant those in opened ground. They spread in spring as long as some are left. Only land that is generated from now on has them.
 - **Wild wheat:** the only way to the first wheat, because grass and ferns no longer hide seeds. It grows in patches on open, sunny land: plains and savanna. From a distance its thin golden ears stand out in summer, when it is ripe. One plant gives one to three seeds and sometimes a single ear of grain, so it starts a field but feeds nobody. From a cold forest or a swamp it is a walk. Like all wild plants it stays when you pick it and bears again the next summer.
+- **More crops:** each has a thin wild form that gives the first ones to sow, and what you harvest is also the seed. Every climate has its own.
+
+  | Crop | Wild in | Climate | For |
+  |---|---|---|---|
+  | Barley | cool plains, meadows, hills | grows from 1 °C, so earlier and later than wheat; suffers above 24 °C | flour, stew |
+  | Peas | plains, meadows | the same | eaten fresh; dried on the rack they keep for the winter stew |
+  | Millet | savanna | needs heat, from 12 °C and best at 20; dies in the frost | flour, stew |
+  | Lentils | savanna, dry hills | needs heat | stew, keep as long as you like |
+  | Yam | jungle | needs heat; dies in the frost | poisonous raw, very filling when baked on a campfire |
+
+  - *Kale* grows on beaches and rocky coasts, and gives seeds for a field. It is ready from autumn to the end of winter: the one crop to pick in the snow. It stays when you pick it.
+  - Barley and millet are ground on the crushing stone like wheat. Barley, millet, peas and lentils count with the grain, so they do not stop scurvy. Kale and yam count as vegetables.
+  - A field that is too hot for its crop tells so to an empty hand.
 - **Wild plants:** each has its own time of the year, grows in rare patches in land that is generated from now on, and is picked with an empty hand or a knife. The plant stays, and bears again the next year. An empty hand also tells why there is nothing to pick.
   - *Nettles*, in cool forests and along rivers: tender tops in spring, for the stew, and from the middle of summer stalks with two or three pieces of fibre.
   - *Wild garlic*, in forests: leaves in spring only, the first fresh vegetable of the year.
@@ -375,6 +388,14 @@ The mod's name does not have to be part of the lore. It means starting with noth
   - *Acorns* fall from oak leaves you break in autumn. Boars love them as bait. They are too bitter to eat raw, but fine in a stew. Put one in the ground and it becomes an oak.
   - *Willow bark*, cut from willow shoots with a knife, all year. Its tea brings a fever down for half a day. You still have the infection, so clean the wound too.
   - *Woad* (blue), *weld* (yellow) and *madder* (red) give strong dyes in the cooking pot. Woad grows on cool plains and in meadows, weld on dry ground, both ripe in summer; madder grows in warm land, and its roots are ready in autumn. They also give seeds, to sow in opened ground: what is sown in spring is picked in the same year. The plants stay on the field. Where it is too cold or too hot they live but bear nothing, and an empty hand tells so.
+- **Cold land, hot land and water:** where the usual plants stop, others begin.
+  - *Bilberries*, low bushes in the taiga with dark blue fruit at the end of summer. *Lingonberries*, lower still and always green, with red fruit from autumn until spring.
+  - *Heather*, on cold hills and in high meadows, purple at the end of summer. Cut it at any time from spring on.
+  - *Iceland moss*, pale tufts in snowy land, for whoever has nothing else in winter.
+  - *Prickly pears:* a cactus flower you pick in summer is a fruit. With shears you still get the flower.
+  - *Aloe*, a star of thick leaves in the desert and the savanna.
+  - *Cattails*, tall leaves with brown clubs in swamps and along rivers. The roots are good from autumn to the end of winter.
+  - *Pemmican:* dried meat, fat and berries. It fills almost as a whole roast, counts as meat and as fruit, and never goes bad.
 - **Fruit trees:** nine kinds stand in small, rare groups in new land, in the open and in gaps of the forest. The crown blossoms, so you see one from afar. Then small green fruit hangs in some of the leaves, and later it is ripe. Pick it with an empty hand: the tree stays, and what nobody picked falls at the end of its season. Where they grow follows from the climate as well as from the biome.
 
   | Tree | Where | Ripe | Looks like |
@@ -395,7 +416,54 @@ The mod's name does not have to be part of the lore. It means starting with noth
   - The wood is that of an oak, and of the vanilla cherry and jungle tree for cherries and palms. Oaks themselves no longer drop apples, they have acorns.
   - Hazelnuts and walnuts count with the grain, so they do not stop scurvy, and they keep for as long as you like. Of the fruit, dates keep longest, then pears, then plums; cherries and figs are soon bad, but dry well.
   - Walnuts come with their hulls, which dye brown in the cooking pot.
-  - Raw olives are too bitter to eat. With salt they become food that keeps 32 warm days. Four olives, a bowl and a hammer give a bowl of oil, which works wherever fat or wax does: in a lamp, or to make a waterskin. The lamp gives the bowl back.
+  - Raw olives are too bitter to eat. With salt they become food that keeps 32 warm days. They also give oil. A bowl of oil works wherever fat or wax does: in a lamp, or to make a waterskin. The lamp gives the bowl back.
+- **Two uses:** everything that grows is good for at least two really different things. Compost, fire and feeding animals do not count.
+
+  | Thing | Use 1 | Use 2 |
+  |---|---|---|
+  | Woad | blue dye | leaves on a bandage: a poultice (seeds give oil) |
+  | Weld | yellow dye | lamp oil from its seeds |
+  | Madder | red dye | tea that calms a sick stomach |
+  | Yarrow | poultice | tea that eases a fever |
+  | Wild garlic | first vegetable of the year | poultice |
+  | Nettle | greens for the stew | fibre for cord and bandages |
+  | Wild rose | hips to eat | tea against scurvy |
+  | Willow bark | tea that eases a fever | tanning |
+  | Bark | brown dye | tanning |
+  | Acorn | food in a stew | tanning, bait for boars |
+  | Walnut | food that keeps | oil; its hulls dye brown and tan |
+  | Hazelnut | food that keeps | oil |
+  | Olive | food, once salted | oil |
+  | Apple, pear, plum, fig | fresh and dried food | bait for boars |
+  | Date | food that keeps very long | bait for boars |
+  | Cherry | fresh and dried food | bait for foxes |
+  | Wheat, wild wheat | flour, stew | straw: fibre for cord, bedding and tinder |
+  | Barley | flour, stew | straw; barley water for a sick stomach |
+  | Millet | flour, stew | straw; bait for birds |
+  | Peas | fresh, or dried for winter | leave the field rich for the next crop |
+  | Lentils | stew | leave the field rich for the next crop |
+  | Yam | very filling when baked | bait for boars |
+  | Kale | the vegetable of the winter | lamp oil from its seeds |
+  | Flax | linen, string, rope | lamp oil from its seeds |
+  | Bilberry | fresh and dried food | purple dye |
+  | Lingonberry | fruit that keeps through the winter | pemmican |
+  | Heather | bedding and tinder | orange dye |
+  | Iceland moss | poor winter food for the stew | tea that eases a chill |
+  | Prickly pear | food with water in it | magenta dye |
+  | Aloe | poultice | a little water in the desert |
+  | Cattail | roots to eat, or for flour | fluff for tinder and bedding |
+  | Sunflower | oil | yellow dye |
+  | Poppy | tea against pain, oil | red dye |
+  | Peony | tea against fever | pink dye |
+  | Tulips | poor food in winter, cut from the bulb | their dyes |
+  | Lily of the valley | poison for arrows | white dye |
+
+  Lilac, azure bluet and blue orchid are only pretty. They give no dye.
+
+  - *Tanning:* a bare hide takes fat, or three pieces of bark, acorns, hulls or willow bark. Fur still needs fat.
+  - *Oil:* four olives, walnuts, hazelnuts or sunflowers, or six seeds of flax, weld, woad or kale, or poppies, beaten into a bowl with a hammer.
+  - *Teas:* two yarrow flowers, one madder root or two barley in a bowl of clean water. Yarrow does what willow bark does; madder and barley take a quarter of a day off a stomach sickness, which is half of it. Two poppies make a tea against the pain of a fracture, and one peony a tea against fever.
+  - *Poisoned arrows:* a lily of the valley and four arrows. It weakens an animal for a few seconds, so it cannot run as long, but it never kills by itself.
 - **Boats:** no longer made of planks. Lay two logs of the same wood end to end on the ground, and hold use with an axe on top of them: five strokes, and the axe gets no deeper. Light the hollow with any fire tool or a torch. It burns for a quarter of a day and goes out by itself; rain puts it out earlier, but then it can be lit again and goes on where it was. Five more strokes scrape out the charred wood, and the boat is done. Breaking it halfway leaves only sticks. A raft needs no fire, because bamboo is hollow already: three blocks of bamboo and two ropes. A chest still fits in both; it holds less than a mine cart and goes only where there is water.
 - **Rope:** tie it to the top of a wall and use more rope on it to let it down as far as you like. Sneak and use it with an empty hand to pull it up again. It can be made of rough cord or of string.
 - **More tools:** a shard on the whetstone can now also become a spear head; the stone asks which. A spear takes two sticks, reaches further than anything else and hits harder the faster you run. Tools can be bound with cord, string or tendon: string lasts longer than cord, tendon longest. Bows are strung with tendon or string, and arrows tipped with a shard or flint. A knife makes a needle or an awl from bone. Fur is sewn with the needle, leather and waterskins need the awl. Logs are split into planks with an axe in the crafting grid. The tool wears and stays in the grid. An axe also strips the bark off a log, as in vanilla.
