@@ -3,6 +3,9 @@
   "below_trunk_provider": "minecraft:soil_beneath_tree",
   "decorators": [
     {
+      "type": "from-ashes:leafy_wood"
+    },
+    {
       "type": "minecraft:pale_moss",
       "ground_probability": 0.8,
       "leaves_probability": 0.15,
