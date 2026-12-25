@@ -535,6 +535,15 @@ public class PlantTests {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void flowersOfVanillaAreGoodForSomething(final GameTestHelper helper) {
+		craft(helper, Plants.OIL, ToolItems.HAMMER, Items.BOWL, Items.SUNFLOWER, Items.SUNFLOWER, Items.SUNFLOWER, Items.SUNFLOWER);
+		craft(helper, Plants.OIL, ToolItems.HAMMER, Items.BOWL, Items.POPPY, Items.POPPY, Items.POPPY, Items.POPPY, Items.POPPY, Items.POPPY);
+		craft(helper, Plants.TULIP_BULB, ToolItems.KNIFE, Items.PINK_TULIP);
+		craft(helper, Items.TIPPED_ARROW, Items.LILY_OF_THE_VALLEY, Items.ARROW, Items.ARROW, Items.ARROW, Items.ARROW);
+		helper.succeed();
+	}
+
 	private static int acorns(final GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		int acorns = 0;

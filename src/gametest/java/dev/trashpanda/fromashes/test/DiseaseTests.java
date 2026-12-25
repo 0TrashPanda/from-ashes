@@ -16,6 +16,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -71,6 +73,39 @@ public class DiseaseTests {
 				helper.assertTrue(step(player, Diseases.INFECTION) == -1 && poultices.getCount() == 1, "it cannot be cured");
 			})
 			.thenSucceed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void poppyTeaDullsPainAndNothingElse(final GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		new ItemStack(Diseases.POPPY_TEA).finishUsingItem(helper.getLevel(), player);
+		helper.assertTrue(!player.hasEffect(Diseases.PAIN_DULLED), "there is no pain to dull");
+		player.addEffect(Conditions.quiet(Wounds.FRACTURE, 20_000, 1));
+		double limping = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+		new ItemStack(Diseases.POPPY_TEA).finishUsingItem(helper.getLevel(), player);
+		helper.assertTrue(player.hasEffect(Diseases.PAIN_DULLED) && player.getAttributeValue(Attributes.MOVEMENT_SPEED) > limping, "it still hurts as much");
+		helper.assertTrue(left(player, Wounds.FRACTURE) == 20_000 && step(player, Wounds.FRACTURE) == 1, "tea does not mend bones");
+		player.removeEffect(Wounds.FRACTURE);
+		helper.onEachTick(player::doTick);
+		helper.succeedWhen(() -> helper.assertTrue(!player.hasEffect(Diseases.PAIN_DULLED), "faster than a healthy person"));
+	}
+
+	@GameTest
+	public void otherTeasHelpToo(final GameTestHelper helper) {
+		for (Item tea : List.of(Diseases.YARROW_TEA, Diseases.PEONY_TEA)) {
+			ServerPlayer player = player(helper);
+			player.addEffect(Conditions.quiet(Diseases.INFECTION, MobEffectInstance.INFINITE_DURATION, 2));
+			new ItemStack(tea).finishUsingItem(helper.getLevel(), player);
+			helper.assertTrue(player.hasEffect(Diseases.FEVER_DOWN), tea + " does not ease a fever");
+		}
+
+		ServerPlayer player = player(helper);
+		player.addEffect(Conditions.quiet(Diseases.STOMACH_SICKNESS, 12_000, 0));
+		player.addEffect(Conditions.quiet(Diseases.CHILL, 24_000, 0));
+		new ItemStack(Diseases.BARLEY_WATER).finishUsingItem(helper.getLevel(), player);
+		new ItemStack(Diseases.ICELAND_MOSS_TEA).finishUsingItem(helper.getLevel(), player);
+		helper.assertTrue(left(player, Diseases.STOMACH_SICKNESS) <= 6_000 && left(player, Diseases.CHILL) <= 12_000, "barley water or moss tea does nothing");
+		helper.succeed();
 	}
 
 	@GameTest(maxTicks = 100)

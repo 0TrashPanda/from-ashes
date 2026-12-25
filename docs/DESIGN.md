@@ -168,7 +168,7 @@ Inspiration: [Gneiss Name](https://www.youtube.com/@gneissname), a geologist who
 | Wound | Caused by | Effect |
 |---|---|---|
 | Bleeding | Blades, spears, arrows, bites | Weakens over time, leaves a trail |
-| Fracture | Clubs, hammers, falls | Slows movement or weakens attacks |
+| Fracture | Clubs, hammers, falls | Slows movement or weakens attacks. Poppy tea dulls the pain for a quarter of a day: you walk faster, but it heals no sooner |
 | Deep wound | A well-placed spear or arrow, a boar's tusks | Can kill quickly |
 
 **Diseases**
@@ -343,7 +343,7 @@ The mod's name does not have to be part of the lore. It means starting with noth
   | Colour | Source | Method | Other ways |
   |---|---|---|---|
   | White | Bone | Bone meal | Limestone chunk, ground to chalk with a hammer; lily of the valley |
-  | Light gray | Clay | Crafting grid | Oxeye daisy, azure bluet, white tulip; black or gray with white |
+  | Light gray | Clay | Crafting grid | Oxeye daisy, white tulip; black or gray with white |
   | Gray | Charcoal and clay | Crafting grid | Black with white |
   | Black | Charcoal | Crafting grid | Bark with red ochre (tannin and iron, the old black ink); ink sac |
   | Brown | Bark, walnut hulls | Cooking pot | Iron-stained soil with charcoal (umber); cocoa beans |
@@ -353,10 +353,10 @@ The mod's name does not have to be part of the lore. It means starting with noth
   | Lime | Plant fibre | Cooking pot | Sea pickle; green with white |
   | Green | Malachite | Crafting grid | Conifer needles or cactus in the cooking pot |
   | Cyan | Copper nugget and salt (verdigris) | Crafting grid | Blue with green |
-  | Light blue | Blue orchid | Grid or cooking pot | Blue with white |
+  | Light blue | | | Blue with white |
   | Blue | Copper-stained soil (it holds azurite) | Crafting grid | Woad leaves, cornflower |
   | Purple | Glow lichen (orchil), bilberries | Cooking pot, bilberries also in the grid | Blue with red |
-  | Magenta | Allium, lilac, prickly pear | Grid, allium also in the pot | Purple with pink |
+  | Magenta | Allium, prickly pear | Grid, allium also in the pot | Purple with pink |
   | Pink | Two sweet berries | Crafting grid | Peony, pink petals, pink tulip, cactus flower; red with white |
 
   - Vanilla's flowers in the grid stay, so nobody needs a pot for a first colour. A small flower gives one dye there and two in the pot. Mixing dyes works as in vanilla.
@@ -452,10 +452,18 @@ The mod's name does not have to be part of the lore. It means starting with noth
   | Prickly pear | food with water in it | magenta dye |
   | Aloe | poultice | a little water in the desert |
   | Cattail | roots to eat, or for flour | fluff for tinder and bedding |
+  | Sunflower | oil | yellow dye |
+  | Poppy | tea against pain, oil | red dye |
+  | Peony | tea against fever | pink dye |
+  | Tulips | poor food in winter, cut from the bulb | their dyes |
+  | Lily of the valley | poison for arrows | white dye |
+
+  Lilac, azure bluet and blue orchid are only pretty. They give no dye.
 
   - *Tanning:* a bare hide takes fat, or three pieces of bark, acorns, hulls or willow bark. Fur still needs fat.
-  - *Oil:* four olives, walnuts or hazelnuts, or six seeds of flax, weld, woad or kale, beaten into a bowl with a hammer.
-  - *Teas:* two yarrow flowers, one madder root or two barley in a bowl of clean water. Yarrow does what willow bark does; madder and barley take a quarter of a day off a stomach sickness, which is half of it.
+  - *Oil:* four olives, walnuts, hazelnuts or sunflowers, or six seeds of flax, weld, woad or kale, or poppies, beaten into a bowl with a hammer.
+  - *Teas:* two yarrow flowers, one madder root or two barley in a bowl of clean water. Yarrow does what willow bark does; madder and barley take a quarter of a day off a stomach sickness, which is half of it. Two poppies make a tea against the pain of a fracture, and one peony a tea against fever.
+  - *Poisoned arrows:* a lily of the valley and four arrows. It weakens an animal for a few seconds, so it cannot run as long, but it never kills by itself.
 - **Boats:** no longer made of planks. Lay two logs of the same wood end to end on the ground, and hold use with an axe on top of them: five strokes, and the axe gets no deeper. Light the hollow with any fire tool or a torch. It burns for a quarter of a day and goes out by itself; rain puts it out earlier, but then it can be lit again and goes on where it was. Five more strokes scrape out the charred wood, and the boat is done. Breaking it halfway leaves only sticks. A raft needs no fire, because bamboo is hollow already: three blocks of bamboo and two ropes. A chest still fits in both; it holds less than a mine cart and goes only where there is water.
 - **Rope:** tie it to the top of a wall and use more rope on it to let it down as far as you like. Sneak and use it with an empty hand to pull it up again. It can be made of rough cord or of string.
 - **More tools:** a shard on the whetstone can now also become a spear head; the stone asks which. A spear takes two sticks, reaches further than anything else and hits harder the faster you run. Tools can be bound with cord, string or tendon: string lasts longer than cord, tendon longest. Bows are strung with tendon or string, and arrows tipped with a shard or flint. A knife makes a needle or an awl from bone. Fur is sewn with the needle, leather and waterskins need the awl. Logs are split into planks with an axe in the crafting grid. The tool wears and stays in the grid. An axe also strips the bark off a log, as in vanilla.

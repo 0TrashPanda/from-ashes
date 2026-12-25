@@ -105,6 +105,8 @@ public final class Plants implements AshesModule {
 	public static final Item PRICKLY_PEAR = food("prickly_pear", 3);
 	public static final Item ALOE_LEAF = food("aloe_leaf", 1);
 	public static final Item CATTAIL_ROOTS = food("cattail_roots", 2);
+	/** Cut from any tulip. Nobody eats it who has something better. */
+	public static final Item TULIP_BULB = food("tulip_bulb", 1);
 	public static final Item CATTAIL_FLUFF = gathered("cattail_fluff");
 	/** Dried meat, fat and berries. The food for a long way. */
 	public static final Item PEMMICAN = Ashes.item("pemmican", Item::new, new Item.Properties().food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.9F).build()));
@@ -122,7 +124,7 @@ public final class Plants implements AshesModule {
 		Rhythm.of(from(0.4, Stage.GREEN), from(1.2, Stage.RIPE), from(2.4, Stage.RESTING)).between(10.0F, 100.0F));
 	public static final YearlyPlantBlock WILD_PEAS = yearly("wild_peas", 14.0,
 		Rhythm.of(from(0.1, Stage.GREEN), from(0.6, Stage.BLOOM), from(1.0, Stage.RIPE), from(1.7, Stage.RESTING)).between(3.0F, 18.0F));
-	public static final YearlyPlantBlock WILD_LENTILS = yearly("wild_lentils", 8.0,
+	public static final YearlyPlantBlock WILD_LENTILS = yearly("wild_lentils", 8.0, POOR_GROUND,
 		Rhythm.of(from(0.1, Stage.GREEN), from(0.6, Stage.BLOOM), from(1.0, Stage.RIPE), from(1.8, Stage.RESTING)).between(10.0F, 100.0F));
 	/** Dug up, like the other wild roots. It has no season. */
 	public static final WildPlantBlock WILD_YAM = wild("wild_yam");

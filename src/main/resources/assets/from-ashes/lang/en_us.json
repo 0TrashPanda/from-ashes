@@ -523,5 +523,9 @@
   "block.from-ashes.heather": "Heather",
   "block.from-ashes.iceland_moss": "Iceland Moss",
   "block.from-ashes.aloe": "Aloe",
-  "block.from-ashes.cattail": "Cattail"
+  "block.from-ashes.cattail": "Cattail",
+  "item.from-ashes.poppy_tea": "Poppy Tea",
+  "item.from-ashes.peony_tea": "Peony Tea",
+  "item.from-ashes.tulip_bulb": "Tulip Bulb",
+  "effect.from-ashes.pain_dulled": "Pain Dulled"
 }

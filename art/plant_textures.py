@@ -752,6 +752,22 @@ def far_land():
     save(tea(lichen[2:]), "item/iceland_moss_tea")
 
 
+def flowers():
+    """What the flowers of vanilla are good for."""
+    image = blank()
+    skin = palette("4f2a14 7d4a22 a86d36 cd9553 e8c288")
+    ball(image, 7.5, 9, 4.2, 4.2, skin)
+    for x, y, color in ((7, 3, 2), (8, 4, 3), (7, 4, 3), (6, 5, 3), (7, 5, 4), (8, 5, 2), (9, 5, 1)):
+        dot(image, x, y, skin[color])
+    for x, y in ((5, 8), (5, 9), (6, 11), (9, 7), (10, 9), (9, 11)):
+        dot(image, x, y, skin[1])
+    for x, y in ((6, 14), (7, 13), (8, 14), (9, 13), (10, 14)):
+        dot(image, x, y, palette("d9cdb0")[0])
+    save(image, "item/tulip_bulb")
+    save(tea(palette("7a1712 b52a1e d8432f")), "item/poppy_tea")
+    save(tea(palette("a85a86 d284ae efb4d0")), "item/peony_tea")
+
+
 def bunch(colors):
     """Cut twigs, tied in the middle."""
     image = blank()
@@ -860,6 +876,7 @@ def main():
     save(merge(rosette(palm, [(0, 9), (3, 4), (12, 4), (15, 9)], wide=1), rosette(palm, [(1, 13), (7, 1), (14, 13)], wide=1)), "block/date_sapling")
     fruit_items()
     far_land()
+    flowers()
 
 
 if __name__ == "__main__":
