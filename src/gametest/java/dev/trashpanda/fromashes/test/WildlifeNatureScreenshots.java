@@ -1,6 +1,8 @@
 package dev.trashpanda.fromashes.test;
 
+import dev.trashpanda.fromashes.climate.Climate;
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.wildlife.NestBlock;
 import dev.trashpanda.fromashes.wildlife.Posture;
 import dev.trashpanda.fromashes.wildlife.WildAnimal;
 import dev.trashpanda.fromashes.wildlife.Wildlife;
@@ -13,11 +15,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -31,6 +36,9 @@ public class WildlifeNatureScreenshots implements FabricClientGameTest {
 	/** Twelve days to a season: the middle of spring and of autumn, at noon. */
 	private static final int SPRING = 6 * 24000 + 6000;
 	private static final int AUTUMN = 30 * 24000 + 6000;
+	private static final int WINTER = 42 * 24000 + 6000;
+	private static final int LATE_AUTUMN = 35 * 24000 + 6000;
+	private static final int NEXT_SPRING = 53 * 24000 + 6000;
 	private static final int DEEP = 13;
 
 	/** An open place with trees behind it. */
@@ -102,7 +110,239 @@ public class WildlifeNatureScreenshots implements FabricClientGameTest {
 				level.setBlockAndUpdate(at(level, glade, 3, 1), Wildlife.ANTLER_BLOCK.defaultBlockState());
 			});
 			this.shot(context, world, "nature_antlers");
+			this.smallGame(context, world, glade);
+			this.water(context, world);
+			this.load(context, world);
 		}
+	}
+
+	private void smallGame(final ClientGameTestContext context, final TestSingleplayerContext world, final Glade glade) {
+		var server = world.getServer();
+		server.runCommand("time set " + SPRING);
+		context.waitTicks(60);
+		server.runOnServer(minecraft -> {
+			ServerLevel level = minecraft.overworld();
+			level.removeBlock(at(level, glade, 2, 0), false);
+			level.removeBlock(at(level, glade, 3, 1), false);
+			level.setBlockAndUpdate(at(level, glade, 2, 0), Wildlife.NEST.defaultBlockState().setValue(NestBlock.EGGS, 4));
+		});
+		this.put(world, glade, "partridge", "Male:0b", 3, -1, 110, Posture.ALERT);
+		this.put(world, glade, "partridge", "Male:1b", 4, 1, 60, Posture.GRAZE);
+		this.put(world, glade, "partridge", "Age:-20000", 2, 1, 120, Posture.CALM);
+		this.shot(context, world, "nature_partridge_nest");
+		server.runOnServer(minecraft -> minecraft.overworld().removeBlock(at(minecraft.overworld(), glade, 2, 0), false));
+
+		this.put(world, glade, "hare", "Age:0", 3, -1, 105, Posture.ALERT);
+		this.put(world, glade, "hare", "Age:0", 4, 1, 70, Posture.GRAZE);
+		this.shot(context, world, "nature_hare");
+
+		// A covey that lets you come close.
+		for (int i = 0; i < 6; i++) {
+			BlockPos pos = at(world, glade, 7 + i % 3, i - 3);
+			server.runCommand("summon from-ashes:partridge %d.5 %d %d.5".formatted(pos.getX(), pos.getY(), pos.getZ()));
+		}
+
+		context.waitTicks(20);
+		server.runCommand("gamemode survival @a");
+		context.getInput().holdKey(options -> options.keyUp);
+		for (int moment = 1; moment < 6; moment++) {
+			context.waitTicks(9);
+			context.takeScreenshot(TestScreenshotOptions.of("nature_covey_" + moment).disableCounterPrefix().withSize(1920, 1080));
+		}
+
+		context.getInput().releaseKey(options -> options.keyUp);
+		server.runCommand("gamemode creative @a");
+		this.clear(world);
+		this.squirrel(context, world);
+		this.home(world, glade);
+		server.runCommand("time set " + WINTER);
+		server.runOnServer(minecraft -> {
+			ServerLevel level = minecraft.overworld();
+			for (int far = -2; far < 40; far++) {
+				for (int side = -30; side <= 30; side++) {
+					BlockPos pos = at(level, glade, far, side);
+					if (level.getBlockState(pos).canBeReplaced() && level.getFluidState(pos.below()).isEmpty() && level.getFluidState(pos).isEmpty()) {
+						level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(), 2);
+						level.setBlock(pos, Blocks.SNOW.defaultBlockState(), 2);
+					}
+				}
+			}
+		});
+		context.waitTicks(40);
+		this.put(world, glade, "hare", "WinterCoat:1b", 3, 0, 105, Posture.ALERT);
+		this.put(world, glade, "hare", "WinterCoat:1b", 5, 2, 60, Posture.CALM);
+		this.shot(context, world, "nature_winter_hare");
+	}
+
+	private void home(final TestSingleplayerContext world, final Glade glade) {
+		world.getServer().runOnServer(minecraft -> minecraft.getPlayerList().getPlayers().getFirst().connection
+			.teleport(glade.pos.getX() + 0.5, glade.pos.getY(), glade.pos.getZ() + 0.5, glade.way.toYRot(), 6.0F));
+	}
+
+	/** On the nearest trunk that can be seen from the side. */
+	private void squirrel(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		boolean found = world.getServer().computeOnServer(minecraft -> {
+			ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
+			ServerLevel level = player.level();
+			for (BlockPos trunk : BlockPos.withinManhattan(player.blockPosition(), 40)) {
+				if (!level.getBlockState(trunk).is(BlockTags.LOGS) || !level.getBlockState(trunk.above(4)).is(BlockTags.LOGS) || level.getBlockState(trunk.below()).is(BlockTags.LOGS)) {
+					continue;
+				}
+
+				for (Direction way : Direction.Plane.HORIZONTAL) {
+					Direction side = way.getClockWise();
+					boolean open = true;
+					for (int far = 0; far < 5 && open; far++) {
+						for (int up = 1; up < 4; up++) {
+							open &= level.getBlockState(trunk.relative(way, far + 1).above(up)).isAir() && level.getBlockState(trunk.relative(way, far).relative(side).above(up)).isAir();
+						}
+					}
+
+					BlockPos stand = trunk.relative(way, 4);
+					if (open && level.getBlockState(stand).canBeReplaced() && level.getFluidState(stand).isEmpty()) {
+						player.connection.teleport(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, way.getOpposite().toYRot(), -10.0F);
+						minecraft.getCommands().performPrefixedCommand(minecraft.createCommandSourceStack(), String.format(java.util.Locale.ROOT,
+							"summon from-ashes:squirrel %.2f %.2f %.2f {NoAI:1b,NoGravity:1b,Tags:[\"p%d\"],Rotation:[%.1ff,0f]}", trunk.getX() + 0.5 + 0.72 * side.getStepX(), trunk.getY() + 2.2,
+							trunk.getZ() + 0.5 + 0.72 * side.getStepZ(), Posture.CLIMB.ordinal(), side.getOpposite().toYRot()));
+						return true;
+					}
+				}
+			}
+
+			return false;
+		});
+		if (found) {
+			context.waitTicks(20);
+			this.shot(context, world, "nature_squirrel");
+		}
+	}
+
+	/** Ducks on a river. Then autumn comes, geese leave in a wedge, and are back in spring. */
+	private void water(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		var server = world.getServer();
+		server.runCommand("time set " + SPRING);
+		server.runOnServer(minecraft -> {
+			ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
+			BlockPos pos = player.level().findClosestBiome3d(biome -> biome.is(BiomeTags.IS_RIVER), new BlockPos(0, 64, 0), 6400, 32, 64).getFirst();
+			player.level().getChunk(pos);
+			player.connection.teleport(pos.getX(), 80, pos.getZ(), 0.0F, 20.0F);
+		});
+		context.waitTicks(200);
+		Glade shore = server.computeOnServer(minecraft -> {
+			ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
+			ServerLevel level = player.level();
+			for (BlockPos near : BlockPos.withinManhattan(new BlockPos(player.getBlockX(), 0, player.getBlockZ()), 90)) {
+				if (near.getY() != 0) {
+					continue;
+				}
+
+				BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, near);
+				for (Direction way : Direction.Plane.HORIZONTAL) {
+					boolean fits = level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON);
+					for (int far = 2; far < 9 && fits; far++) {
+						for (int side = -2; side <= 2; side++) {
+							BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos.relative(way, far).relative(way.getClockWise(), side)).below();
+							fits &= level.getFluidState(top).is(FluidTags.WATER) && Math.abs(top.getY() - pos.getY()) < 3;
+						}
+					}
+
+					if (fits) {
+						return new Glade(pos.immutable(), way);
+					}
+				}
+			}
+
+			return null;
+		});
+		if (shore == null) {
+			Ashes.LOGGER.info("No shore for the ducks");
+			return;
+		}
+
+		this.home(world, shore);
+		context.waitTicks(20);
+		for (int i = 0; i < 5; i++) {
+			BlockPos pos = at(world, shore, 4 + i % 2 * 2, i - 2);
+			server.runCommand("summon from-ashes:duck %d.5 %d %d.5 {Settled:1b,Male:%db,Age:%d}".formatted(pos.getX(), pos.getY(), pos.getZ(), i % 2, i > 2 ? -20000 : 0));
+		}
+
+		context.waitTicks(60);
+		context.takeScreenshot(TestScreenshotOptions.of("nature_ducks").disableCounterPrefix().withSize(1920, 1080));
+		this.clear(world);
+		for (int i = 0; i < 7; i++) {
+			BlockPos pos = at(world, shore, 3 + i % 3, i - 3);
+			server.runCommand("summon from-ashes:goose %d.5 %d %d.5 {Male:%db}".formatted(pos.getX(), pos.getY(), pos.getZ(), i % 2));
+		}
+
+		context.waitTicks(40);
+		context.takeScreenshot(TestScreenshotOptions.of("nature_geese").disableCounterPrefix().withSize(1920, 1080));
+		server.runCommand("time set " + LATE_AUTUMN);
+		server.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 -25");
+		for (int moment = 1; moment < 16; moment++) {
+			context.waitTicks(25);
+			if (moment == 4) {
+				// Up in the air next to them.
+				server.runCommand("gamemode spectator @a");
+				server.runCommand("execute as @p at @s run tp @s ~22 ~14 ~34 100 -10");
+			}
+
+			if (moment > 3 && moment < 12) {
+				context.takeScreenshot(TestScreenshotOptions.of("nature_geese_leave_" + moment).disableCounterPrefix().withSize(1920, 1080));
+			}
+
+			this.geese(world, "leaving");
+		}
+
+		server.runCommand("gamemode creative @a");
+		this.home(world, shore);
+		server.runCommand("time set " + NEXT_SPRING);
+		for (int moment = 1; moment < 14; moment++) {
+			context.waitTicks(25);
+			if (moment > 3 && moment < 8) {
+				context.takeScreenshot(TestScreenshotOptions.of("nature_geese_return_" + moment).disableCounterPrefix().withSize(1920, 1080));
+			}
+
+			this.geese(world, "coming back");
+		}
+
+		this.clear(world);
+	}
+
+	private void geese(final TestSingleplayerContext world, final String what) {
+		world.getServer().runOnServer(minecraft -> {
+			ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
+			StringBuilder all = new StringBuilder();
+			minecraft.overworld().getEntities(Wildlife.GOOSE, goose -> true).forEach(goose -> all.append(" (").append(goose.getBlockX() - player.getBlockX()).append(", ")
+				.append(goose.getBlockY() - player.getBlockY()).append(", ").append(goose.getBlockZ() - player.getBlockZ()).append(")"));
+			Ashes.LOGGER.info("Geese {} at {} degrees:{}", what, Climate.outsideAllDay(minecraft.overworld(), player.blockPosition(), minecraft.overworld().getOverworldClockTime()), all);
+		});
+	}
+
+	/** How long the server needs per tick, without and with many animals around. */
+	private void load(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		var server = world.getServer();
+		server.runCommand("time set " + SPRING);
+		context.waitTicks(200);
+		this.tickTime(world, "with what lives here");
+		String[] names = {"red_deer", "wild_boar", "hare", "squirrel", "partridge", "wood_pigeon", "duck", "goose"};
+		for (int i = 0; i < 240; i++) {
+			String name = names[i % names.length];
+			server.runCommand("execute at @p positioned ~%d ~ ~%d positioned over motion_blocking_no_leaves run summon from-ashes:%s ~ ~ ~ {Settled:1b}".formatted(i % 16 * 6 - 45, i / 16 * 6 - 42, name));
+		}
+
+		context.waitTicks(200);
+		this.tickTime(world, "with 240 more");
+		server.runCommand("gamemode survival @a");
+		context.waitTicks(200);
+		this.tickTime(world, "with 240 more that flee");
+		server.runCommand("gamemode creative @a");
+		this.clear(world);
+		context.waitTicks(200);
+		this.tickTime(world, "with none");
+	}
+
+	private void tickTime(final TestSingleplayerContext world, final String what) {
+		world.getServer().runOnServer(minecraft -> Ashes.LOGGER.info("Tick time {}: {} ms", what, minecraft.getAverageTickTimeNanos() / 1.0E6));
 	}
 
 	/** Walks through a few woods and counts what lives there. */
@@ -222,6 +462,10 @@ public class WildlifeNatureScreenshots implements FabricClientGameTest {
 
 	private static BlockPos at(final ServerLevel level, final Glade glade, final int far, final int side) {
 		return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, glade.pos.relative(glade.way, far).relative(glade.way.getClockWise(), side));
+	}
+
+	private static BlockPos at(final TestSingleplayerContext world, final Glade glade, final int far, final int side) {
+		return world.getServer().computeOnServer(minecraft -> at(minecraft.overworld(), glade, far, side));
 	}
 
 	private void put(final TestSingleplayerContext world, final Glade glade, final String name, final String data, final int far, final int side, final int turn, final Posture posture) {

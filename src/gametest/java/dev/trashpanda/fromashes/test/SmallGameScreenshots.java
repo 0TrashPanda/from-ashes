@@ -11,6 +11,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.entity.EntityTypeTest;
 
+import java.util.Locale;
+
 /** Small game and birds on a flat field, from close by: every posture, prints, nests, and a flock that takes off. */
 public class SmallGameScreenshots implements FabricClientGameTest {
 	private static final String[][] GROWN = {
@@ -65,7 +67,7 @@ public class SmallGameScreenshots implements FabricClientGameTest {
 		server.runOnServer(minecraft -> minecraft.overworld().getEntities(EntityTypeTest.forClass(Entity.class), entity -> !(entity instanceof Player)).forEach(Entity::discard));
 		double x = 0.45 * (animals.length - 1);
 		for (String[] animal : animals) {
-			server.runCommand("execute at @p run summon from-ashes:%s ~%s ~ ~3.2 {NoAI:1b,Rotation:[%df,0f],%s}".formatted(animal[0], x, turn, animal[1]));
+			server.runCommand(String.format(Locale.ROOT, "execute at @p run summon from-ashes:%s ~%.2f ~ ~3.2 {NoAI:1b,Rotation:[%df,0f],%s}", animal[0], x, turn, animal[1]));
 			x -= 0.9;
 		}
 	}
