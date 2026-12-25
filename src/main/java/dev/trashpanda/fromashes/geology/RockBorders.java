@@ -8,11 +8,11 @@ package dev.trashpanda.fromashes.geology;
  */
 final class RockBorders {
 	/** Nothing further from a border than this is changed. */
-	private static final float REACH = 11.0F;
+	private static final float REACH = 13.0F;
 	private static final float BED_REACH = 4.5F;
 	/** The most that borders are moved. */
 	private static final float WAVES = 2.0F;
-	private static final float CRUMBS = 1.9F;
+	private static final float CRUMBS = 2.7F;
 	/** A field that is nearly flat has no clear border, and dividing by its slope would put one far away. */
 	private static final float FLATTEST_REGION = 0.0015F;
 	private static final float FLATTEST_DYKE = 0.005F;
