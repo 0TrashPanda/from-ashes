@@ -14,7 +14,8 @@
             {
               "type": "minecraft:copy_components",
               "include": [
-                "from-ashes:lamp_fuel"
+                "from-ashes:lamp_fuel",
+                "from-ashes:lamp_shade"
               ],
               "source": "block_entity"
             }

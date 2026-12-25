@@ -24,6 +24,9 @@ public final class Pottery implements AshesModule {
 	/** Wood that burns long enough. */
 	static final TagKey<Item> FIRING_WOOD = Ashes.itemTag("firing_wood");
 
+	/** Hard grains that keep clay open, so it dries fast and does not crack. */
+	static final TagKey<Item> TEMPER = Ashes.itemTag("temper");
+
 	public static final ClayWorkBlock CLAY_WORK = Ashes.block("clay_work", ClayWorkBlock::new,
 		BlockBehaviour.Properties.of().noOcclusion().strength(0.3F).sound(BlockSoundSets.MUD).pushReaction(PushReaction.POPPED));
 	public static final UnfiredBlock UNFIRED = Ashes.block("unfired_pottery", UnfiredBlock::new,

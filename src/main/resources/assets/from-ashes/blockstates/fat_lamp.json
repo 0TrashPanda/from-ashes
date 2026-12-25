@@ -44,6 +44,14 @@
       "apply": {
         "model": "from-ashes:block/lamp/fat_3"
       }
+    },
+    {
+      "when": {
+        "shaded": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/lamp/shade"
+      }
     }
   ]
 }

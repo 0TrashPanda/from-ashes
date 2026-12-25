@@ -1,5 +1,7 @@
 package dev.trashpanda.fromashes.masonry;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.List;
 import java.util.Set;
 
@@ -11,7 +13,10 @@ public enum Form {
 	POLISHED("polished_%s", "polished_%s", Set.of(Shape.SLAB, Shape.STAIRS), 3),
 	/** Carved with a figure. */
 	CHISELED("chiseled_%s", "chiseled_%s", Set.of(), 1),
-	PILLAR("%s_pillar", "%s_pillar", Set.of(), 1);
+	PILLAR("%s_pillar", "%s_pillar", Set.of(), 1),
+	/** Brushed with lime where it stands. Taking it down gives the bare stone back, without the lime. */
+	WHITEWASHED_COBBLE("whitewashed_%s_cobble", "whitewashed_%s_cobble", Set.of(), 3),
+	WHITEWASHED_BRICKS("whitewashed_%s_bricks", "whitewashed_%s_brick", Set.of(), 3);
 
 	private final String name;
 	private final String partName;
@@ -44,8 +49,13 @@ public enum Form {
 		return this.pictures;
 	}
 
+	/** What it is without its whitewash, or null if it has none. */
+	public @Nullable Form bare() {
+		return this == WHITEWASHED_COBBLE ? COBBLE : this == WHITEWASHED_BRICKS ? BRICKS : null;
+	}
+
 	/** Whether it is only stacked, which takes no tool, neither to build it nor to take it down. */
 	public boolean isStacked() {
-		return this == COBBLE;
+		return this == COBBLE || this == WHITEWASHED_COBBLE;
 	}
 }

@@ -64,7 +64,7 @@ public class CompositionTests {
 
 	private static void gives(final GameTestHelper helper, final BlockState state, final RockVariety variety, final BlockPos pos) {
 		Map<Item, Integer> drops = drops(helper, state, pos);
-		Map<Item, Float> expected = Extraction.DIGGING.of(variety).stream().collect(Collectors.toMap(Extraction.Piece::item, piece -> piece.chance() * piece.count()));
+		Map<Item, Float> expected = Extraction.DIGGING.of(variety).stream().collect(Collectors.toMap(Extraction.Piece::item, piece -> piece.chance() * piece.count(), Float::sum));
 		double all = Extraction.DIGGING.of(variety).stream().mapToDouble(Extraction.Piece::chance).sum();
 		helper.assertTrue(expected.keySet().containsAll(drops.keySet()), state + " gives " + drops);
 		expected.forEach((item, chance) -> {
@@ -96,7 +96,7 @@ public class CompositionTests {
 			for (Mineral mineral : Mineral.values()) {
 				double out = 0.0;
 				for (Extraction.Piece piece : Extraction.DIGGING.of(variety)) {
-					out += piece.chance() / all * (rocks.containsKey(piece.item())
+					out += piece.chance() / all * (piece.shattered() != null ? piece.shattered() == mineral ? 100.0 : 0.0 : rocks.containsKey(piece.item())
 						? RockVariety.plain(rocks.get(piece.item())).percent(mineral) : kinds.get(piece.item()) == mineral ? 100.0 : 0.0);
 				}
 

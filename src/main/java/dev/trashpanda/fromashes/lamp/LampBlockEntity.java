@@ -52,7 +52,7 @@ public final class LampBlockEntity extends BlockEntity {
 			lamp.left = Math.max(0, lamp.left - passed);
 		}
 
-		if (lamp.left == 0 || level.isRainingAt(pos)) {
+		if (lamp.left == 0 || !state.getValue(LampBlock.SHADED) && level.isRainingAt(pos)) {
 			lamp.putOut(level);
 			level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.2F, 1.6F);
 		} else {
@@ -119,6 +119,10 @@ public final class LampBlockEntity extends BlockEntity {
 		super.collectImplicitComponents(components);
 		if (this.left > 0) {
 			components.set(Lamps.LEFT, this.left);
+		}
+
+		if (this.getBlockState().getValue(LampBlock.SHADED)) {
+			components.set(Lamps.SHADE, true);
 		}
 	}
 

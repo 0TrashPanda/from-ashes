@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "from-ashes:block/whitewashed_basalt_cobble"
+      },
+      {
+        "model": "from-ashes:block/whitewashed_basalt_cobble_2"
+      },
+      {
+        "model": "from-ashes:block/whitewashed_basalt_cobble_3"
+      }
+    ]
+  }
+}

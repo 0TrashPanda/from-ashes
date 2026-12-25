@@ -6,6 +6,7 @@ import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.masonry.Form;
 import dev.trashpanda.fromashes.masonry.Masonry;
 import dev.trashpanda.fromashes.masonry.Shape;
+import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.tools.ToolItems;
 import dev.trashpanda.fromashes.vanilla.VanillaChanges;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -13,13 +14,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.BlockItemTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
@@ -69,6 +73,11 @@ public class MasonryTests {
 			this.makes(helper, worth, plain, 4, true, Masonry.block(rock, Form.BRICKS), 4);
 			this.makes(helper, worth, Masonry.block(rock, Form.POLISHED).asItem(), 1, true, Masonry.block(rock, Form.CHISELED), 1);
 			for (Form form : Form.values()) {
+				if (form.bare() != null) {
+					// Lime is no stone.
+					worth.put(Masonry.block(rock, form).asItem(), worth.get(Masonry.block(rock, form.bare()).asItem()));
+				}
+
 				Item whole = Masonry.block(rock, form).asItem();
 				for (Shape shape : form.shapes()) {
 					Block part = Masonry.block(rock, form, shape);
@@ -151,6 +160,26 @@ public class MasonryTests {
 			helper.assertBlockPresent(Block.byItem(vanilla(name)), POS);
 		}
 
+		helper.succeed();
+	}
+
+	@GameTest
+	public void limeMakesAWallWhite(final GameTestHelper helper) {
+		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(1, 1, 1));
+		Map<Block, Block> walls = new HashMap<>(Map.of(Blocks.MUD_BRICKS, Masonry.WHITEWASHED_MUD, Blocks.PACKED_MUD, Masonry.WHITEWASHED_MUD));
+		for (Rock rock : Rock.values()) {
+			walls.put(Masonry.block(rock, Form.COBBLE), Masonry.block(rock, Form.WHITEWASHED_COBBLE));
+			walls.put(Masonry.block(rock, Form.BRICKS), Masonry.block(rock, Form.WHITEWASHED_BRICKS));
+		}
+
+		walls.forEach((bare, white) -> {
+			helper.setBlock(POS, bare);
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Refining.LIME, 2));
+			PotteryTests.click(helper, player, POS);
+			PotteryTests.click(helper, player, POS);
+			helper.assertBlockPresent(white, POS);
+			helper.assertTrue(player.getMainHandItem().getCount() == 1, bare + " leaves " + player.getMainHandItem());
+		});
 		helper.succeed();
 	}
 

@@ -38,7 +38,9 @@ public enum RockVariety {
 	BASALT(Rock.BASALT, Map.of(MAGNETITE, 3, NATIVE_COPPER, 1)),
 	BUBBLY_BASALT(Rock.BASALT, Map.of(NATIVE_COPPER, 14, CALCITE, 3, MAGNETITE, 2, MALACHITE, 1)),
 	COPPER_LODE(Rock.BASALT, Map.of(NATIVE_COPPER, 42, MALACHITE, 8, CALCITE, 5, QUARTZ, 3)),
-	WEATHERED_BASALT(Rock.BASALT, Map.of(MALACHITE, 20, NATIVE_COPPER, 4, HEMATITE, 2, MAGNETITE, 2)),
+	WEATHERED_BASALT(Rock.BASALT, Map.of(MALACHITE, 15, NATIVE_COPPER, 4, HEMATITE, 2, MAGNETITE, 2)),
+	/** Water turned nearly all the copper into malachite. */
+	GREEN_COPPER_ROCK(Rock.BASALT, Map.of(MALACHITE, 55, NATIVE_COPPER, 5)),
 
 	/** Sand that was washed into the lime while it settled, and the other way round. */
 	SANDY_LIMESTONE(Rock.LIMESTONE, Map.of(Rock.SANDSTONE, 32), Map.of(QUARTZ, 3, FLINT, 2, CALCITE, 1, HEMATITE, 1, PYRITE, 1)),

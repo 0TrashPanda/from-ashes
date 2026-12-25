@@ -181,7 +181,7 @@ public class FireTests {
 	}
 
 	/** Through the same door as a real click, so the events run too. */
-	private static void click(final GameTestHelper helper, final ServerPlayer player, final BlockPos pos) {
+	static void click(final GameTestHelper helper, final ServerPlayer player, final BlockPos pos) {
 		BlockPos target = helper.absolutePos(pos);
 		player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
 			new BlockHitResult(Vec3.atCenterOf(target).add(0.0, 0.5, 0.0), Direction.UP, target, false));

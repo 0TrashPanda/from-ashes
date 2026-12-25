@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "from-ashes:magnetite",
+    "#from-ashes:thread"
+  ],
+  "result": {
+    "id": "from-ashes:hanging_lodestone"
+  }
+}

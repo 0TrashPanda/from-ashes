@@ -19,12 +19,27 @@
         },
         {
           "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "flint"
+            }
+          ],
+          "name": "from-ashes:limestone_dust",
+          "weight": 7
+        },
+        {
+          "type": "minecraft:item",
           "modifier": {
             "type": "minecraft:set_count",
             "count": 2
           },
           "name": "minecraft:flint",
-          "weight": 72
+          "weight": 65
         }
       ],
       "rolls": 3

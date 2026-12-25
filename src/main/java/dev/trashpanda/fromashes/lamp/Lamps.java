@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.lamp;
 
+import com.mojang.serialization.Codec;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesModule;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
@@ -22,6 +23,12 @@ public final class Lamps implements AshesModule {
 	/** Ticks that the lamp can still burn, kept when you pick it up. An empty lamp has none. */
 	public static final DataComponentType<Integer> LEFT = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Ashes.id("lamp_fuel"),
 		new DataComponentType.Builder<Integer>().persistent(ExtraCodecs.POSITIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+	/** Panes of mica around the flame, which keep the rain off it. */
+	public static final DataComponentType<Boolean> SHADE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Ashes.id("lamp_shade"),
+		new DataComponentType.Builder<Boolean>().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+	static final TagKey<Item> PANES = Ashes.itemTag("lamp_panes");
+	/** One for each side. */
+	static final int SIDES = 4;
 	/** A torch gives 14. */
 	private static final int LIGHT = 11;
 

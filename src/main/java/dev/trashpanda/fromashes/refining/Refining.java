@@ -70,6 +70,8 @@ public final class Refining implements AshesModule {
 	public static final Item CALCITE = Ashes.item("calcite", Item::new, new Item.Properties());
 	public static final Item MICA = Ashes.item("mica", Item::new, new Item.Properties());
 	public static final Item MAGNETITE = Ashes.item("magnetite", Item::new, new Item.Properties());
+	/** Limestone or calcite that has been through a hot fire. */
+	public static final Item LIME = Ashes.item("lime", Item::new, new Item.Properties());
 	/** Rock without anything in it. */
 	public static final Item GRIT = Ashes.item("grit", Item::new, new Item.Properties());
 
@@ -84,6 +86,7 @@ public final class Refining implements AshesModule {
 
 	@Override
 	public void initialize() {
+		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, Ashes.id("shattered"), Shattered.CODEC);
 	}
 
 	/** Lets a hammer do something to one more thing on the stone. */

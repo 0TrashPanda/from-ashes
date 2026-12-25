@@ -213,17 +213,44 @@ def pillar_top(name):
     return image_of(pixels)
 
 
+def whitewashed(image, name, variant=0):
+    """Brushed with lime. It is thick on the stones and thin in the joints, so you still see how the wall was built."""
+    rng = seeded(f"whitewash {name} {variant}")
+    streaks = [rng.uniform(-0.05, 0.05) for _ in range(WIDTH)]
+    pixels = {}
+    for x, y in CELLS:
+        color = image.getpixel((x, y))
+        dark = 1 - sum(color[:3]) / 3 / 255
+        much = 0.88 - 0.25 * max(0.0, dark - 0.45) + streaks[(y + x // 5) % WIDTH] + rng.uniform(-0.025, 0.025)
+        pixels[x, y] = mixed((233, 229, 217, 255), color, max(0.0, min(0.95, much)))
+    return image_of(pixels)
+
+
+def mud_wall():
+    """Mud smoothed by hand, with bits of straw in it."""
+    rng = seeded("mud wall")
+    pixels = {pos: shaded((142, 106, 79, 255), rng.uniform(-0.12, 0.12)) for pos in CELLS}
+    for _ in range(7):
+        x, y = rng.randrange(WIDTH), rng.randrange(WIDTH)
+        for step in range(rng.randrange(2, 5)):
+            pixels[(x + step) % WIDTH, (y + step // 2) % WIDTH] = shaded((142, 106, 79, 255), -0.45)
+    return image_of(pixels)
+
+
 def draw(name):
     pictures = {f"chiseled_{name}": chiseled(name), f"{name}_pillar": pillar(name), f"{name}_pillar_top": pillar_top(name)}
     for variant in range(VARIANTS):
         end = f"_{variant + 1}" if variant else ""
         pictures[f"{name}_cobble{end}"] = cobble(name, variant)
         pictures[f"{name}_bricks{end}"] = bricks(name, variant)
+        pictures[f"whitewashed_{name}_cobble{end}"] = whitewashed(cobble(name, variant), name, variant)
+        pictures[f"whitewashed_{name}_bricks{end}"] = whitewashed(bricks(name, variant), name, variant)
         pictures[f"polished_{name}{end}"] = polished(name, variant)
     return pictures
 
 
 def main():
+    whitewashed(mud_wall(), "mud").save(TEXTURES / "block/whitewashed_mud.png")
     for name in ROCKS:
         for file, picture in draw(name).items():
             picture.save(TEXTURES / f"block/{file}.png")

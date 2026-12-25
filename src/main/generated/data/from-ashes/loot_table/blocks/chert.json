@@ -19,8 +19,23 @@
         },
         {
           "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "flint"
+            }
+          ],
+          "name": "from-ashes:limestone_dust",
+          "weight": 72
+        },
+        {
+          "type": "minecraft:item",
           "name": "from-ashes:flint_chunk",
-          "weight": 542
+          "weight": 488
         },
         {
           "type": "minecraft:item",
@@ -29,7 +44,22 @@
             "count": 2
           },
           "name": "minecraft:flint",
-          "weight": 181
+          "weight": 163
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "hematite"
+            }
+          ],
+          "name": "from-ashes:limestone_dust",
+          "weight": 1
         },
         {
           "type": "minecraft:item",
@@ -38,7 +68,22 @@
             "count": 2
           },
           "name": "from-ashes:crushed_hematite",
-          "weight": 10
+          "weight": 9
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "quartz"
+            }
+          ],
+          "name": "from-ashes:limestone_dust",
+          "weight": 2
         },
         {
           "type": "minecraft:item",
@@ -47,7 +92,7 @@
             "count": 2
           },
           "name": "from-ashes:quartz",
-          "weight": 20
+          "weight": 18
         }
       ],
       "rolls": 3

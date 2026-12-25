@@ -57,7 +57,7 @@ public final class GeologyBlocks implements AshesModule {
 
 	static {
 		for (RockVariety variety : RockVariety.values()) {
-			Block block = Ashes.block(name(variety), Block::new, ground(variety));
+			Block block = Ashes.block(name(variety), variety == RockVariety.plain(variety.rock()) ? PlainRockBlock::new : Block::new, ground(variety));
 			ROCKS.put(variety, block);
 			blockItem(name(variety), block);
 		}
@@ -118,6 +118,11 @@ public final class GeologyBlocks implements AshesModule {
 		return ROCKS.entrySet().stream().filter(rock -> state.is(rock.getValue())).map(Map.Entry::getKey).findFirst().orElse(null);
 	}
 
+	/** The same, but null as well for rock that somebody built with. */
+	public static @Nullable RockVariety untouched(final BlockState state) {
+		return state.getValueOrElse(PlainRockBlock.LAID, false) ? null : variety(state);
+	}
+
 	/** The block the ground is made of at a height. Only for generating the world. */
 	public static BlockState ground(final Geology.Column column, final int y) {
 		return rock(column.variety(y)).defaultBlockState();
@@ -160,7 +165,7 @@ public final class GeologyBlocks implements AshesModule {
 			case SANDSTONE, RUSTY_SANDSTONE, LIMY_SANDSTONE -> 3.0F;
 			case LIMESTONE, FLINTY_LIMESTONE, SANDY_LIMESTONE -> 3.5F;
 			case BROKEN_ROCK -> 4.0F;
-			case WEATHERED_BASALT, BANDED_IRONSTONE -> 5.0F;
+			case WEATHERED_BASALT, GREEN_COPPER_ROCK, BANDED_IRONSTONE -> 5.0F;
 			case BASALT, BUBBLY_BASALT, COPPER_LODE, CHERT, BASALT_WITH_GRANITE -> 6.0F;
 			case GRANITE, PYRITE_VEIN, GNEISS, BAKED_GRANITE -> 7.0F;
 		};
