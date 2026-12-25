@@ -21,6 +21,8 @@ final class FleeGoal extends Goal {
 	private static final float WIND = 300.0F;
 	private static final double TIRED = 0.6;
 	private static final float RECOVERS = 0.3F;
+	/** Blocks at which steps wake one that sleeps through the winter. */
+	private static final float SLEEPS = 4.0F;
 
 	private final PathfinderMob mob;
 	private final Species species;
@@ -121,9 +123,9 @@ final class FleeGoal extends Goal {
 		double farthest = 1.5 * this.species.open();
 		Player player = this.mob.level().getNearestPlayer(this.mob, farthest);
 		if (player != null && !player.isCreative() && !player.isSpectator() && this.notices(player, alert)) {
-			if (this.mob.distanceTo(player) < this.species.defends() * Animals.wildness(this.mob) && Animals.standsItsGround(this.mob)) {
+			if (asleep(this.mob) || this.mob.distanceTo(player) < this.species.defends() * Animals.wildness(this.mob) && Animals.standsItsGround(this.mob)) {
 				Animals.provoke(this.mob, player);
-			} else {
+			} else if (!Animals.guards(this.mob)) {
 				Animals.frighten(this.mob, player);
 			}
 		}
@@ -134,8 +136,17 @@ final class FleeGoal extends Goal {
 		return this.mob.distanceToSqr(player) < range * range && (alert || this.mob.hasLineOfSight(player));
 	}
 
+	/** In the deep sleep of winter. */
+	private static boolean asleep(final PathfinderMob mob) {
+		return mob instanceof WildAnimal animal && animal.isAsleep();
+	}
+
 	/** Blocks at which this animal notices this player now. */
 	static float range(final PathfinderMob mob, final Species species, final Player player, final boolean alert) {
+		if (asleep(mob)) {
+			return Senses.range(SLEEPS, player.isCrouching(), false, player.isSprinting(), 1.0, false, false);
+		}
+
 		Vec3 toPlayer = player.position().subtract(mob.position()).multiply(1.0, 0.0, 1.0).normalize();
 		double facing = mob.getViewVector(1.0F).multiply(1.0, 0.0, 1.0).normalize().dot(toPlayer);
 		boolean still = player.getKnownMovement().horizontalDistanceSqr() < 1.0E-4;

@@ -31,7 +31,7 @@ final class WatchGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
-		if (this.animal.tickCount < this.nextLook || Animals.trusts(this.animal)) {
+		if (this.animal.tickCount < this.nextLook || this.animal.isAsleep() || Animals.trusts(this.animal)) {
 			return false;
 		}
 

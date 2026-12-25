@@ -12,6 +12,7 @@ one or two signs by which you know the animal from far away. Markings are never 
 """
 import sys
 
+import predators
 import small_game
 from shaping import *
 
@@ -392,6 +393,7 @@ ANIMALS = {
     "wild_boar_young": (piglet_parts, PIGLET_POSES, 32, {"wild_boar_young": piglet_coat, **looks("wild_boar_young_tame1", lambda look: half_tame_piglet_coat),
         **looks("wild_boar_young_tame2", tame_piglet_coat)}),
     **small_game.ANIMALS,
+    **predators.ANIMALS,
 }
 
 if __name__ == "__main__":

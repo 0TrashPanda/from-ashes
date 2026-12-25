@@ -1,9 +1,11 @@
 package dev.trashpanda.fromashes.animals;
 
 import com.mojang.serialization.Codec;
+import dev.trashpanda.fromashes.butchering.Butchering;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.core.AshesModule;
+import dev.trashpanda.fromashes.wildlife.Habit;
 import dev.trashpanda.fromashes.wildlife.WildAnimal;
 import dev.trashpanda.fromashes.wildlife.Wildlife;
 import dev.trashpanda.fromashes.wounds.Wounds;
@@ -11,6 +13,9 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -47,6 +52,11 @@ public final class Animals implements AshesModule {
 	/** Blocks from which birds see that somebody takes their eggs. */
 	private static final double EGGS_MATTER = 12.0;
 	private static final double WOLF_NOSE = 24.0;
+	/** Blocks around a dead animal within which a hunter calls it its own. */
+	private static final double ITS_MEAL = 6.0;
+	private static final TagKey<EntityType<?>> WOLF_PREY = TagKey.create(Registries.ENTITY_TYPE, Ashes.id("prey/wolf"));
+	/** Wolves only try these when they are young or wounded. */
+	private static final TagKey<EntityType<?>> WOLF_WEAK_PREY = TagKey.create(Registries.ENTITY_TYPE, Ashes.id("prey/wolf_weak"));
 
 	@Override
 	public void initialize() {
@@ -115,11 +125,17 @@ public final class Animals implements AshesModule {
 			mob.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(WOLF_NOSE);
 			mob.getGoalSelector().addGoal(4, new NearestAttackableTargetGoal<>(wolf, Player.class, 10, false, false,
 				(player, level) -> !wolf.isTame() && player.hasEffect(Wounds.BLEEDING)));
+			mob.getGoalSelector().addGoal(5, new NearestAttackableTargetGoal<>(wolf, WildAnimal.class, 10, false, false,
+				(other, level) -> !wolf.isTame() && isWolfPrey(other)));
 		}
 
-		if (mob instanceof Wolf || mob instanceof Fox) {
+		if (mob instanceof Wolf || mob instanceof Fox || mob instanceof WildAnimal hunter && hunter.kind().has(Habit.HUNTS)) {
 			mob.getGoalSelector().addGoal(4, new ScavengeGoal(mob));
 		}
+	}
+
+	private static boolean isWolfPrey(final LivingEntity other) {
+		return other.is(WOLF_PREY) || other.is(WOLF_WEAK_PREY) && (other.isBaby() || other.getHealth() < WOUNDED * other.getMaxHealth());
 	}
 
 	/** Changes the animal itself, not a bonus on top, because wounds are measured against it. */
@@ -162,8 +178,21 @@ public final class Animals implements AshesModule {
 
 	/** Whether this is a moment in which it rather fights than runs from somebody who comes close. */
 	static boolean standsItsGround(final PathfinderMob mob) {
-		return !mob.isBaby() && (mob.getHealth() < WOUNDED * mob.getMaxHealth() || !mob.level().getEntitiesOfClass(PathfinderMob.class, mob.getBoundingBox().inflate(WITH_YOUNG, 4.0, WITH_YOUNG),
-			each -> each.getType() == mob.getType() && each.isBaby() && each.isAlive()).isEmpty());
+		return !mob.isBaby() && (mob.getHealth() < WOUNDED * mob.getMaxHealth() || hasYoung(mob) || guards(mob));
+	}
+
+	private static boolean hasYoung(final PathfinderMob mob) {
+		return !mob.level().getEntitiesOfClass(PathfinderMob.class, mob.getBoundingBox().inflate(WITH_YOUNG, 4.0, WITH_YOUNG),
+			each -> each.getType() == mob.getType() && each.isBaby() && each.isAlive()).isEmpty();
+	}
+
+	/** A hunter with young or a meal stays where it is, and lets you see what it thinks of you. */
+	static boolean guards(final PathfinderMob mob) {
+		return isHunter(mob) && !mob.isBaby() && (hasYoung(mob) || Butchering.nearestWithMeat(mob, ITS_MEAL) != null);
+	}
+
+	static boolean isHunter(final PathfinderMob mob) {
+		return mob instanceof WildAnimal animal && animal.kind().has(Habit.HUNTS);
 	}
 
 	static void provoke(final PathfinderMob mob, final Player player) {
@@ -214,7 +243,7 @@ public final class Animals implements AshesModule {
 			each -> each != mob && each.getType() == mob.getType() && !trusts(each) && !each.hasAttached(ANGER))) {
 			if (mob.isBaby() && mob.getLastHurtByMob() == player && species.defends() > 0.0F && !other.isBaby()) {
 				provoke(other, player);
-			} else {
+			} else if (!guards(other)) {
 				Alarm known = other.getAttached(FRIGHT);
 				if (known == null || known.until() < alarm.until()) {
 					other.setAttached(FRIGHT, alarm);

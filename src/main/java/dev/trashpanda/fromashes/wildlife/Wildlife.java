@@ -119,6 +119,26 @@ public final class Wildlife implements AshesModule {
 		new Kind.Voice(HEN + "ambient", HEN + "hurt", HEN + "death", "entity.cat.hiss", HEN + "hurt", HEN + "step", 0.5F),
 		new Kind.Voice(CHICK + "ambient", CHICK + "hurt", CHICK + "death", null, null, CHICK + "step", 0.9F)));
 
+	private static final String BEAR = "entity.polar_bear.";
+
+	/** Keeps away from people, unless they come too close to its young or its food. */
+	public static final EntityType<WildAnimal> BROWN_BEAR = animal("brown_bear", 2, 1, 3, new Kind(
+		"brown_bear", size(1.3F, 1.45F, 1.2F), size(0.6F, 0.65F, 0.5F), size(1.7F, 0.8F, 0.4F)).speed(0.24).family(4).shy(14)
+		.habits(Habit.HUNTS, Habit.SCAVENGES, Habit.PICKS_BERRIES, Habit.LONER, Habit.WINTER_SLEEP).voices(
+		new Kind.Voice(BEAR + "ambient", BEAR + "hurt", BEAR + "death", BEAR + "warning", null, BEAR + "step", 0.8F),
+		new Kind.Voice(BEAR + "ambient_baby", BEAR + "hurt", BEAR + "death", null, null, BEAR + "step", 1.2F)));
+	public static final EntityType<WildAnimal> LYNX = animal("lynx", 2, 1, 2, new Kind(
+		"lynx", size(0.6F, 0.85F, 0.72F), size(0.35F, 0.45F, 0.38F), size(1.0F, 0.4F, 0.2F)).speed(0.27).family(4).shy(12).calls(Season.WINTER)
+		.habits(Habit.HUNTS, Habit.STALKS, Habit.CLIMBS, Habit.WINTER_COAT, Habit.LONER).voices(
+		new Kind.Voice(null, "entity.ocelot.hurt", "entity.ocelot.death", "entity.cat.hiss", "entity.fox.screech", null, 0.65F),
+		new Kind.Voice("entity.ocelot.ambient", "entity.ocelot.hurt", "entity.ocelot.death", null, null, null, 1.4F)));
+	/** Small, afraid of nothing, and always at the dead animals first. */
+	public static final EntityType<WildAnimal> WOLVERINE = animal("wolverine", 1, 1, 2, new Kind(
+		"wolverine", size(0.7F, 0.65F, 0.5F), size(0.4F, 0.35F, 0.28F), size(1.0F, 0.4F, 0.2F)).speed(0.26).family(4).shy(12)
+		.habits(Habit.HUNTS, Habit.SCAVENGES, Habit.LONER).voices(
+		new Kind.Voice("entity.fox.sniff", BEAR + "hurt", BEAR + "death", BEAR + "warning", null, null, 1.6F),
+		new Kind.Voice(null, BEAR + "hurt", BEAR + "death", null, null, null, 2.0F)));
+
 	public static final NestBlock NEST = Ashes.block("nest", NestBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
 		.noCollision().noOcclusion().randomTicks().strength(0.2F).sound(BlockSoundSets.GRASS).pushReaction(PushReaction.POPPED));
 	public static final BlockEntityType<NestBlockEntity> NEST_ENTITY = Registry.register(
@@ -139,6 +159,11 @@ public final class Wildlife implements AshesModule {
 
 	/** From a boar. Harder than bone, and pointed by itself. */
 	public static final Item BOAR_TUSK = Ashes.item("boar_tusk", Item::new, new Item.Properties());
+	/** From a bear, a lynx or a wolverine. Curved and sharp. */
+	public static final Item CLAW = Ashes.item("claw", Item::new, new Item.Properties());
+	/** Never eat it raw: it is full of worms. */
+	public static final Item BEAR_MEAT = food("bear_meat", 3, 0.3F);
+	public static final Item COOKED_BEAR_MEAT = food("cooked_bear_meat", 8, 0.9F);
 	/** All birds that fly. */
 	public static final Item FOWL = food("fowl", 2, 0.3F);
 	public static final Item COOKED_FOWL = food("cooked_fowl", 6, 0.6F);

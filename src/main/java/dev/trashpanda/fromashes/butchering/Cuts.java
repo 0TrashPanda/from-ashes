@@ -47,6 +47,9 @@ record Cuts(double drag, List<Cut> parts) {
 		OF.put(Wildlife.WOOD_PIGEON, bird(2, 1, 0));
 		OF.put(Wildlife.DUCK, bird(3, 1, 1));
 		OF.put(Wildlife.GOOSE, bird(6, 3, 2));
+		OF.put(Wildlife.BROWN_BEAR, new Cuts(0.6, parts(4, Wildlife.BEAR_MEAT, 6, 8, 3, 6)).then(new Cut(Wildlife.CLAW, 4)));
+		OF.put(Wildlife.LYNX, new Cuts(0.1, parts(1, null, 0, 0, 1, 2)).then(new Cut(Wildlife.CLAW, 2)));
+		OF.put(Wildlife.WOLVERINE, new Cuts(0.1, parts(1, null, 0, 1, 0, 2)).then(new Cut(Wildlife.CLAW, 2)));
 		OF.put(EntityTypes.SHEEP, goat);
 		OF.put(EntityTypes.GOAT, goat);
 		OF.put(EntityTypes.POLAR_BEAR, new Cuts(0.6, parts(4, Items.BEEF, 4, 6, 3, 6)));

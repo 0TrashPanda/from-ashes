@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes.wildlife;
 import dev.trashpanda.fromashes.climate.Season;
 import dev.trashpanda.fromashes.core.Ashes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
@@ -28,6 +29,7 @@ public final class Kind {
 	private final EntityDimensions young;
 	private final EntityDimensions carcass;
 	private final TagKey<Item> food;
+	private final TagKey<EntityType<?>> prey;
 	private final Set<Habit> habits = EnumSet.noneOf(Habit.class);
 	private double speed = 0.2;
 	private Voice voice = Voice.SILENT;
@@ -64,6 +66,7 @@ public final class Kind {
 	 */
 	Kind(final String name, final EntityDimensions adult, final EntityDimensions young, final EntityDimensions carcass) {
 		this.food = Ashes.itemTag("food/" + name);
+		this.prey = TagKey.create(Registries.ENTITY_TYPE, Ashes.id("prey/" + name));
 		this.adult = adult;
 		this.young = young;
 		this.carcass = carcass;
@@ -143,6 +146,10 @@ public final class Kind {
 
 	TagKey<Item> food() {
 		return this.food;
+	}
+
+	TagKey<EntityType<?>> prey() {
+		return this.prey;
 	}
 
 	Voice voice() {

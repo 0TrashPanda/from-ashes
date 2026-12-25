@@ -66,6 +66,8 @@ public class WildAnimal extends Animal {
 	/** Average of a day, in degrees, at which snow stays and a white coat is of use. */
 	private static final float SNOW_STAYS = 3.0F;
 	private static final float HOARDS_FROM = 0.3F;
+	/** Average of a day at which there is nothing left to eat for one that sleeps through the winter. */
+	private static final float NOTHING_GROWS = 8.0F;
 
 	/** Ticks between two looks at the calendar. */
 	private static final int CALENDAR = 100;
@@ -80,6 +82,9 @@ public class WildAnimal extends Animal {
 	/** Ticks that a meal keeps it calm: half a day. */
 	private static final int CALMED_BY_FOOD = 12_000;
 	private static final int SNIFFS = 200;
+	/** Ticks until a hunter is hungry again after a meal: a day. */
+	private static final int FULL = 24_000;
+	private static final int FIRST_HUNGER = 6_000;
 
 	/** World time when it last looked at the calendar. */
 	private long seen = -1L;
@@ -95,6 +100,11 @@ public class WildAnimal extends Animal {
 	private long atEase;
 	/** Year in which it last hid food. */
 	private int hoarded;
+	/** Game time until which it does not hunt, less than 0 before it is known. */
+	private long full = -1L;
+	/** It is the time to sleep through, and whether it does so right now. */
+	private boolean sleepy;
+	private boolean asleep;
 	/** Moves exactly as its deltaMovement says: in the air, or up a tree. */
 	private boolean loose;
 	/** Set while the goals are made, which is before the fields get their first value. */
@@ -132,6 +142,16 @@ public class WildAnimal extends Animal {
 
 		if (this.kind().has(Habit.GUARDS)) {
 			this.goalSelector.addGoal(3, new GuardGoal(this));
+		}
+
+		if (this.kind().has(Habit.HUNTS)) {
+			this.goalSelector.addGoal(2, new RestGoal(this, true));
+			this.goalSelector.addGoal(4, new HuntGoal(this));
+			this.goalSelector.addGoal(6, new RestGoal(this, false));
+		}
+
+		if (this.kind().has(Habit.PICKS_BERRIES)) {
+			this.goalSelector.addGoal(5, new BerryGoal(this));
 		}
 
 		this.goalSelector.addGoal(6, new GrazeGoal(this));
@@ -195,6 +215,39 @@ public class WildAnimal extends Animal {
 
 	public void setWinterCoat(final boolean winter) {
 		this.entityData.set(WINTER_COAT, winter);
+	}
+
+	/** Only hunters get hungry. */
+	boolean isHungry() {
+		if (this.full < 0L) {
+			this.full = this.level().getGameTime() + this.random.nextInt(FIRST_HUNGER);
+		}
+
+		return this.level().getGameTime() >= this.full;
+	}
+
+	/** Public for the tests. */
+	public void setHungry(final boolean hungry) {
+		this.full = this.level().getGameTime() + (hungry ? 0 : FULL);
+	}
+
+	/** Whether it wants to sleep until spring. */
+	final boolean isSleepy() {
+		return this.sleepy;
+	}
+
+	/** Public for the tests and pictures. Its next look at the calendar changes it back. */
+	public void setSleepy(final boolean sleepy) {
+		this.sleepy = sleepy;
+	}
+
+	/** Fast asleep, so you may come very close. */
+	public boolean isAsleep() {
+		return this.asleep;
+	}
+
+	final void setAsleep(final boolean asleep) {
+		this.asleep = asleep;
 	}
 
 	/** Whether it has a better way out than running, and takes it. way: where the others go. */
@@ -391,6 +444,7 @@ public class WildAnimal extends Animal {
 		this.growAntlers(level, date);
 		this.changeCoat(level, date);
 		this.hoard(level, date);
+		this.sleepy = this.isTimeToSleep(level, date);
 		if (this.littered < date.year() && date.season() == Season.SPRING && date.progress() > 0.7F * this.late()) {
 			this.littered = date.year();
 			this.giveBirth(level);
@@ -418,6 +472,12 @@ public class WildAnimal extends Animal {
 		boolean time = date.season() == Season.WINTER || date.season() == Season.AUTUMN && date.progress() > 0.7F || date.season() == Season.SPRING && date.progress() < 0.2F;
 		this.setWinterCoat(time && this.kind().has(Habit.WINTER_COAT) && !this.isBaby()
 			&& Climate.outsideAllDay(level, this.blockPosition(), level.getOverworldClockTime()) < SNOW_STAYS);
+	}
+
+	private boolean isTimeToSleep(final ServerLevel level, final SeasonTime date) {
+		boolean time = date.season() == Season.WINTER || date.season() == Season.AUTUMN && date.progress() > 0.75F + 0.2F * this.late()
+			|| date.season() == Season.SPRING && date.progress() < 0.15F * this.late();
+		return time && this.kind().has(Habit.WINTER_SLEEP) && Climate.outsideAllDay(level, this.blockPosition(), level.getOverworldClockTime()) < NOTHING_GROWS;
 	}
 
 	private void hoard(final ServerLevel level, final SeasonTime date) {
@@ -457,11 +517,14 @@ public class WildAnimal extends Animal {
 
 		List<WildAnimal> herd = this.herd(HERD);
 		WildAnimal father = herd.stream().filter(other -> other.isMale() && !other.isBaby()).findFirst().orElse(null);
-		if (herd.size() + 1 >= this.kind().family() || father == null) {
-			return;
+		if (father == null && this.kind().has(Habit.LONER)) {
+			// He came by last year, and has long gone his own way.
+			father = this;
 		}
 
-		this.bear(level, father);
+		if (herd.size() + 1 < this.kind().family() && father != null) {
+			this.bear(level, father);
+		}
 	}
 
 	/** The young come into the world. */
@@ -484,14 +547,33 @@ public class WildAnimal extends Animal {
 	@Override
 	public @Nullable SpawnGroupData finalizeSpawn(final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason reason, final @Nullable SpawnGroupData group) {
 		SeasonTime date = Seasons.now(level.getLevel());
-		AgeableMobGroupData herd = group instanceof AgeableMobGroupData known ? known : new AgeableMobGroupData(switch (date.season()) {
+		AgeableMobGroupData herd = group instanceof AgeableMobGroupData known ? known : this.kind().has(Habit.LONER) ? new MotherAndYoung(this) : new AgeableMobGroupData(switch (date.season()) {
 			case SPRING -> YOUNG_IN_SPRING;
 			case SUMMER -> YOUNG_IN_SUMMER;
 			default -> 0.0F;
 		});
 		boolean alone = reason == EntitySpawnReason.SPAWN_ITEM_USE || reason == EntitySpawnReason.COMMAND;
+		if (herd instanceof MotherAndYoung family) {
+			this.setMale(level.getRandom().nextFloat() < 0.5F);
+			if (family.mother != this) {
+				family.mother.setMale(false);
+			}
+
+			return super.finalizeSpawn(level, difficulty, reason, herd);
+		}
+
 		this.setMale(!alone && herd.getGroupSize() == 0 || level.getRandom().nextFloat() < (alone ? 0.5F : MALES));
 		return super.finalizeSpawn(level, difficulty, reason, herd);
+	}
+
+	/** The first of a group is grown up, all others are hers. */
+	private static final class MotherAndYoung extends AgeableMobGroupData {
+		private final WildAnimal mother;
+
+		private MotherAndYoung(final WildAnimal mother) {
+			super(1.0F);
+			this.mother = mother;
+		}
 	}
 
 	@Override
@@ -599,6 +681,10 @@ public class WildAnimal extends Animal {
 		this.playSound(SoundEvents.PHANTOM_FLAP, 0.25F, 1.5F * this.kind().wings().pitch());
 	}
 
+	void soundSnore() {
+		this.playSound(SoundEvents.FOX_SLEEP, 0.7F, 0.45F + 0.1F * this.random.nextFloat());
+	}
+
 	private void say(final @Nullable String name, final float volume, final float pitch) {
 		SoundEvent sound = Kind.sound(name);
 		if (sound != null) {
@@ -615,6 +701,7 @@ public class WildAnimal extends Animal {
 		output.putInt("Tameness", this.tameness());
 		output.putInt("Hoarded", this.hoarded);
 		output.putBoolean("WinterCoat", this.hasWinterCoat());
+		output.putLong("Full", this.full);
 		output.putInt("Meals", this.meals);
 		output.putLong("LastMeal", this.lastMeal);
 		output.putBoolean("Familiar", this.familiar);
@@ -633,6 +720,7 @@ public class WildAnimal extends Animal {
 		this.hoarded = input.getIntOr("Hoarded", 0);
 		this.setWinterCoat(input.getBooleanOr("WinterCoat", false));
 		this.setTameness(Math.clamp(input.getIntOr("Tameness", 0), 0, Math.max(0, this.kind().generations() - 1)));
+		this.full = input.getLongOr("Full", -1L);
 		this.meals = input.getIntOr("Meals", 0);
 		this.lastMeal = input.getLongOr("LastMeal", -1L);
 		this.familiar = input.getBooleanOr("Familiar", false);

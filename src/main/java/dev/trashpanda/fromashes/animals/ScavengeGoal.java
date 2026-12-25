@@ -2,6 +2,9 @@ package dev.trashpanda.fromashes.animals;
 
 import dev.trashpanda.fromashes.butchering.Butchering;
 import dev.trashpanda.fromashes.corpse.Corpses;
+import dev.trashpanda.fromashes.wildlife.Habit;
+import dev.trashpanda.fromashes.wildlife.Posture;
+import dev.trashpanda.fromashes.wildlife.WildAnimal;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +25,7 @@ import java.util.EnumSet;
 /** Finds dead animals and eats the meat, or bodies of players and eats the food they carried. Everything else is safe. */
 final class ScavengeGoal extends Goal {
 	private static final double SMELLS = 20.0;
+	private static final double SMELLS_FAR = 44.0;
 	private static final int LOOK = 60;
 	private static final int BITE = 160;
 	private static final double REACH = 2.5;
@@ -43,9 +47,10 @@ final class ScavengeGoal extends Goal {
 		}
 
 		this.nextLook = this.mob.tickCount + LOOK;
-		this.body = Butchering.nearestWithMeat(this.mob, SMELLS);
+		double smells = this.mob instanceof WildAnimal animal && animal.kind().has(Habit.SCAVENGES) ? SMELLS_FAR : SMELLS;
+		this.body = Butchering.nearestWithMeat(this.mob, smells);
 		if (this.body == null) {
-			this.body = Corpses.nearestWithFood(this.mob, SMELLS);
+			this.body = Corpses.nearestWithFood(this.mob, smells);
 		}
 
 		return this.body != null;
@@ -66,6 +71,13 @@ final class ScavengeGoal extends Goal {
 	}
 
 	@Override
+	public void stop() {
+		if (this.mob instanceof WildAnimal animal) {
+			animal.leave(Posture.GRAZE);
+		}
+	}
+
+	@Override
 	public void tick() {
 		this.mob.getLookControl().setLookAt(this.body.getBoundingBox().getCenter());
 		if (this.mob.distanceToSqr(this.body.getBoundingBox().getCenter()) > REACH * REACH) {
@@ -77,6 +89,10 @@ final class ScavengeGoal extends Goal {
 		}
 
 		this.mob.getNavigation().stop();
+		if (this.mob instanceof WildAnimal animal) {
+			animal.setPosture(Posture.GRAZE);
+		}
+
 		this.chewing += this.adjustedTickDelay(1) == 1 ? 1 : 2;
 		if (this.chewing >= BITE && this.mob.level() instanceof ServerLevel level) {
 			this.chewing = 0;

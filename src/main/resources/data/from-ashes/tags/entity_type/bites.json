@@ -10,6 +10,9 @@
     "minecraft:cave_spider",
     "minecraft:hoglin",
     "minecraft:panda",
-    "from-ashes:wild_boar"
+    "from-ashes:wild_boar",
+    "from-ashes:brown_bear",
+    "from-ashes:lynx",
+    "from-ashes:wolverine"
   ]
 }

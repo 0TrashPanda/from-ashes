@@ -58,6 +58,9 @@ public class FromAshesClient implements ClientModInitializer {
 		WildAnimalRenderer.register("wood_pigeon", false, false, 0, 0.2F);
 		WildAnimalRenderer.register("duck", true, false, 0, 0.25F);
 		WildAnimalRenderer.register("goose", false, false, 0, 0.35F);
+		WildAnimalRenderer.register("brown_bear", false, false, 0, 0.9F);
+		WildAnimalRenderer.register("lynx", false, true, 0, 0.45F);
+		WildAnimalRenderer.register("wolverine", false, false, 0, 0.45F);
 		BodyHud.register();
 		ThirstClient.register();
 		FoodClient.register();

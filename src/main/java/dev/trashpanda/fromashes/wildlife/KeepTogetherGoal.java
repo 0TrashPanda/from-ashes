@@ -32,7 +32,7 @@ final class KeepTogetherGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
-		if (this.animal.tickCount < this.nextLook) {
+		if (this.animal.tickCount < this.nextLook || !this.animal.isBaby() && this.animal.kind().has(Habit.LONER)) {
 			return false;
 		}
 

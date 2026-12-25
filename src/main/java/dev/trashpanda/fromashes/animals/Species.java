@@ -40,7 +40,11 @@ record Species(float health, float sight, double sprint, float anger, float dama
 		Map.entry(Wildlife.PARTRIDGE, new Species(4.0F, 6.0F, 1.9, 0.0F, 0.0F, 8.0F, 0.0F, 14.0)),
 		Map.entry(Wildlife.WOOD_PIGEON, new Species(4.0F, 13.0F, 1.6, 0.0F, 0.0F, 22.0F, 0.0F, 18.0)),
 		Map.entry(Wildlife.DUCK, new Species(5.0F, 14.0F, 1.6, 0.0F, 0.0F, 20.0F, 0.0F, 18.0)),
-		Map.entry(Wildlife.GOOSE, new Species(10.0F, 16.0F, 1.6, 0.6F, 1.0F, 26.0F, 5.0F, 24.0))
+		Map.entry(Wildlife.GOOSE, new Species(10.0F, 16.0F, 1.6, 0.6F, 1.0F, 26.0F, 5.0F, 24.0)),
+		// The nose tells it that you come. It leaves, unless there is something to defend.
+		Map.entry(Wildlife.BROWN_BEAR, new Species(46.0F, 15.0F, 1.8, 0.8F, 8.0F, 24.0F, 9.0F, 14.0)),
+		Map.entry(Wildlife.LYNX, new Species(14.0F, 20.0F, 2.1, 0.3F, 3.0F, 30.0F, 4.0F, 10.0)),
+		Map.entry(Wildlife.WOLVERINE, new Species(16.0F, 11.0F, 1.7, 0.9F, 4.0F, 17.0F, 6.0F, 10.0))
 	);
 	/** They already know how to behave, and only get tougher. */
 	private static final Map<EntityType<?>, Float> TOUGH = Map.of(

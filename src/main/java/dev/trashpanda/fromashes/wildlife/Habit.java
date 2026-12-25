@@ -22,6 +22,16 @@ public enum Habit {
 	SITS_TIGHT,
 	/** Makes a noise at everything that hunts. */
 	GUARDS,
-	/** Eats others. */
-	HUNTS
+	/** Eats others, those in the entity tag {@code prey/<name>}. */
+	HUNTS,
+	/** Creeps up on them first. */
+	STALKS,
+	/** Smells a dead animal from far away. */
+	SCAVENGES,
+	/** Picks ripe berries. */
+	PICKS_BERRIES,
+	/** Lives alone, or a mother with her young. */
+	LONER,
+	/** Sleeps through a cold winter. */
+	WINTER_SLEEP
 }
