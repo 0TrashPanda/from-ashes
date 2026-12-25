@@ -5,6 +5,9 @@
 	"name": "From Ashes tests",
 	"environment": "*",
 	"entrypoints": {
+		"main": [
+			"dev.trashpanda.fromashes.test.QuietWeather"
+		],
 		"fabric-gametest": [
 			"dev.trashpanda.fromashes.test.StoneAgeTests",
 			"dev.trashpanda.fromashes.test.RecipeTests",
@@ -43,7 +46,8 @@
       "dev.trashpanda.fromashes.test.RuinsTests",
 			"dev.trashpanda.fromashes.test.BoatTests",
 			"dev.trashpanda.fromashes.test.CartTests",
-			"dev.trashpanda.fromashes.test.ShadowTests"
+			"dev.trashpanda.fromashes.test.ShadowTests",
+			"dev.trashpanda.fromashes.weather.WeatherTests"
 		],
 		"fabric-client-gametest": [
 			"dev.trashpanda.fromashes.test.WorldScreenshots",

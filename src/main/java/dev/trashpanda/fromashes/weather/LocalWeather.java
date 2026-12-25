@@ -289,6 +289,19 @@ public final class LocalWeather implements AshesModule {
 		}
 	}
 
+	/** For tests: another moment of the weather, without touching the sun. */
+	static void jump(final ServerLevel level, final long now) {
+		WeatherClock clock = level.getAttachedOrThrow(CLOCK);
+		level.setAttached(CLOCK, clock.at(level, clock.pace(), now));
+	}
+
+	/** For tests: a world whose weather has not started. */
+	static void forget(final ServerLevel level) {
+		level.removeAttached(CLOCK);
+		level.removeAttached(HELD);
+		level.removeAttached(WEATHER);
+	}
+
 	private static void lookAround(final ServerLevel level) {
 		LevelWeather weather = weather(level);
 		if (weather == null) {

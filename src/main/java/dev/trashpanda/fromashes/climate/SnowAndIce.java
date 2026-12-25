@@ -129,10 +129,15 @@ public final class SnowAndIce {
 
 		if (seasonal(level) != null) {
 			mendPeak(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column).below());
-			sift(level, column, level.precipitationAt(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column)) == Biome.Precipitation.SNOW);
+			sift(level, column, isSnowing(level, column));
 		}
 
 		SeasonEvents.COLUMN.invoker().tick(level, column);
+	}
+
+	/** Whether snow comes down on this column now. The weather is asked at this place. */
+	public static boolean isSnowing(final ServerLevel level, final BlockPos column) {
+		return level.precipitationAt(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column)) == Biome.Precipitation.SNOW;
 	}
 
 	/** Rain or snow by the temperature of the moment. A dry biome stays dry. */

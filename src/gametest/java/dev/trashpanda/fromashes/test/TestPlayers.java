@@ -16,12 +16,12 @@ import net.minecraft.world.phys.Vec3;
 import java.util.UUID;
 
 /** Vanilla's mock player says it is in creative whatever you do. These really play survival. */
-final class TestPlayers {
+public final class TestPlayers {
 	private TestPlayers() {
 	}
 
 	/** They have no client, so call {@code player.doTick()} for things that a player ticks itself. */
-	static ServerPlayer survival(final GameTestHelper helper, final BlockPos feet) {
+	public static ServerPlayer survival(final GameTestHelper helper, final BlockPos feet) {
 		var server = helper.getLevel().getServer();
 		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-player"), false);
 		ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
