@@ -1,0 +1,30 @@
+{
+  "criteria": {
+    "known": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#minecraft:boats"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "noticed": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#minecraft:logs"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "noticed",
+      "known"
+    ]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "known": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "from-ashes:hematite_chunk",
+              "from-ashes:pyrite_chunk"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "noticed": {
+      "conditions": {
+        "looking_at": {
+          "blocks": "from-ashes:iron_stained_soil"
+        }
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "requirements": [
+    [
+      "noticed",
+      "known"
+    ]
+  ]
+}

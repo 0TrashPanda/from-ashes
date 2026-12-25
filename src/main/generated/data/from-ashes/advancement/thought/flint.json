@@ -14,10 +14,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "from-ashes:flint_chunk",
-              "from-ashes:obsidian_chunk"
-            ]
+            "items": "from-ashes:flint_chunk"
           }
         ]
       },

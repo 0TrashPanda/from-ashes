@@ -1,0 +1,23 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:wheat_seeds",
+              "minecraft:beetroot_seeds",
+              "from-ashes:flax_seeds"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}

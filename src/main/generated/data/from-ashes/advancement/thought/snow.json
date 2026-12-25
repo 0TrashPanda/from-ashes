@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {
+        "looking_at": {
+          "blocks": [
+            "minecraft:snow",
+            "minecraft:snow_block"
+          ]
+        }
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}

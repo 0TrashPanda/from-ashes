@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {
+        "looking_at": {
+          "blocks": [
+            "from-ashes:wild_carrots",
+            "from-ashes:wild_potatoes",
+            "from-ashes:wild_beetroot"
+          ]
+        }
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}

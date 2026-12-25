@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "known": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:bowl",
+              "from-ashes:jug",
+              "from-ashes:cooking_pot",
+              "from-ashes:jar"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "noticed": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "from-ashes:unfired_bowl",
+              "from-ashes:unfired_jug",
+              "from-ashes:unfired_pot",
+              "from-ashes:unfired_jar"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "noticed",
+      "known"
+    ]
+  ]
+}

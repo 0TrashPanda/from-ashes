@@ -1,20 +1,10 @@
 {
   "criteria": {
-    "known_1": {
+    "known": {
       "conditions": {
         "items": [
           {
-            "items": "#from-ashes:tough_stones"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
-    "known_2": {
-      "conditions": {
-        "items": [
-          {
-            "items": "from-ashes:flint_chunk"
+            "items": "#from-ashes:hammerstones"
           }
         ]
       },
@@ -28,8 +18,7 @@
   "requirements": [
     [
       "noticed",
-      "known_1",
-      "known_2"
+      "known"
     ]
   ]
 }

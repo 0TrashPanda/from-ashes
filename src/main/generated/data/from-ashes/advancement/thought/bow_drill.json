@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:bow_drill"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}

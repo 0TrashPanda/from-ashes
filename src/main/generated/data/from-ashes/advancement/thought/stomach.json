@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {
+        "effects": {
+          "from-ashes:stomach_sickness": {}
+        }
+      },
+      "trigger": "minecraft:effects_changed"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}

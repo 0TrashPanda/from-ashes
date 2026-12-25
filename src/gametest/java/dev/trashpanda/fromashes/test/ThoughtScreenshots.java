@@ -14,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -50,7 +51,19 @@ public class ThoughtScreenshots implements FabricClientGameTest {
 			this.goTo(world, state -> state.is(Foliage.SHEDS), 3, -12.0F);
 			this.think(context, world, "start", "");
 			this.think(context, world, "fibre", "give @a from-ashes:plant_fibre 3");
-			this.goTo(world, state -> state.is(GeologyBlocks.COPPER_STAINED_SOIL), 4, 24.0F);
+			// The nearest real stain is too far to walk to in a test.
+			this.goTo(world, state -> state.is(Blocks.GRASS_BLOCK), 3, 30.0F);
+			world.getServer().runOnServer(minecraft -> {
+				ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
+				BlockPos middle = player.blockPosition().relative(player.getDirection(), 3);
+				for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-2, -3, -2), middle.offset(2, 2, 2))) {
+					if (player.level().getBlockState(pos).is(Blocks.GRASS_BLOCK) && pos.distManhattan(middle) < 4) {
+						player.level().setBlockAndUpdate(pos, GeologyBlocks.COPPER_STAINED_SOIL.defaultBlockState());
+						// Grass would stand in the way of the look.
+						player.level().setBlockAndUpdate(pos.above(), Blocks.AIR.defaultBlockState());
+					}
+				}
+			});
 			context.waitTicks(20);
 			world.getConnection().waitForChunksRender();
 			this.think(context, world, "green_soil", "");

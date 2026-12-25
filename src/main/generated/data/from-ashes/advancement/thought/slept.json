@@ -1,0 +1,13 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {},
+      "trigger": "minecraft:slept_in_bed"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}
