@@ -32,6 +32,9 @@ public final class Hides implements AshesModule {
 	/** What goes into an empty frame. */
 	static final TagKey<Item> STRETCHABLE = Ashes.itemTag("stretchable");
 
+	static final TagKey<Item> LOOSENS_HAIR = Ashes.itemTag("loosens_hair");
+	static final TagKey<Item> CURES = Ashes.itemTag("cures_hides");
+
 	/** Little protection: it is worn for the winter. */
 	private static final ArmorMaterial FUR = new ArmorMaterial(6,
 		Map.of(ArmorType.HELMET, 1, ArmorType.CHESTPLATE, 2, ArmorType.LEGGINGS, 1, ArmorType.BOOTS, 1),

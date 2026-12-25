@@ -1,5 +1,7 @@
 package dev.trashpanda.fromashes.shadows;
 
+import java.util.List;
+import java.util.Optional;
 import dev.trashpanda.fromashes.climate.Sun;
 import dev.trashpanda.fromashes.climate.SunPath;
 import dev.trashpanda.fromashes.core.Ashes;
@@ -8,10 +10,14 @@ import dev.trashpanda.fromashes.core.BlockNoises;
 import dev.trashpanda.fromashes.geology.LooseRockBlock;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -19,6 +25,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -46,6 +54,13 @@ public final class Shadows implements AshesModule {
 	public static final BlockEntityType<ShadowMarkBlockEntity> MARK_ENTITY = Registry.register(
 		BuiltInRegistries.BLOCK_ENTITY_TYPE, Ashes.id("shadow_mark"), FabricBlockEntityTypeBuilder.create(ShadowMarkBlockEntity::new, MARK).build()
 	);
+
+	/** So far north that it is north from everywhere. */
+	private static final BlockPos NORTH = new BlockPos(0, 64, -29_000_000);
+	/** A stone of magnetite turns one end to the north, by night and under the ground too. Elsewhere than in this world it only spins. */
+	public static final Item HANGING_LODESTONE = Ashes.item("hanging_lodestone", Item::new, new Item.Properties().stacksTo(1)
+		.component(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(Optional.of(GlobalPos.of(Level.OVERWORLD, NORTH)), false))
+		.component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("tooltip.from-ashes.hanging_lodestone").withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))))));
 
 	@Override
 	public void initialize() {

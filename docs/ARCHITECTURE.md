@@ -27,7 +27,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `corpse` | The body you leave behind, and waking up weak | core, warmth, thirst |
 | `butchering` | Dead animals, cutting them up and dragging them home | core, food |
 | `tally` | Counting days by cutting notches in a bone. It may not ask for the season or the time | core |
-| `shadows` | The shadow post and the rocks that mark its tip. It draws no conclusion from the shadow: no text, no number | core, climate, geology |
+| `shadows` | The shadow post and the rocks that mark its tip, and the hanging lodestone. It draws no conclusion from the shadow: no text, no number | core, climate, geology |
 | `animals` | Fleeing, charging and scavenging animals, winning their trust, and shearing | core, wounds, corpse, butchering |
 | `tracking` | Footprints and blood trails | core, wounds, butchering |
 | `traps` | Snares, covered pits, stakes, and bait | core |
@@ -43,7 +43,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `refining` | Crushing chunks, sorting the mineral out, and hammering copper | core, material, geology, tools |
 | `boats` | Hollowing two logs into a boat, with an axe and with fire | core |
 | `charcoal` | Woodpiles that turn into charcoal under earth | core |
-| `kiln` | The kiln and its heat, for pots and copper | core, pottery, refining |
+| `kiln` | The kiln and its heat, for pots, copper and lime | core, geology, pottery, refining |
 | `ruins` | What is left in vanilla structures, and which of them exist | core, material, tools, fire, carts, refining, kiln |
 | `growing` | When plants grow, freeze, spread and shed their leaves; rich soil and compost | core, climate |
 | `vanilla` | Vanilla things that are removed or changed | core |
@@ -82,7 +82,9 @@ Splitting is worth it once a second mod really exists. Until then one project is
 4. Add palettes to `art/generate_textures.py` and a look to `art/ground_textures.py`, and run both. Then run `art/masonry_textures.py`, which draws its cobble and cut stone from that; give it a carving there.
 5. Run `./gradlew runDatagen`, which writes the models, drops and tags, and for its cobble and cut stone the recipes too.
 
-**A form of cut stone:** a line in `Form` with the parts it has, a recipe in `MasonryFiles`, a picture in `art/masonry_textures.py` and names. All rocks get it.
+**A form of cut stone:** a line in `Form` with the parts it has, a recipe in `MasonryFiles`, a picture in `art/masonry_textures.py` and names. All rocks get it. The whitewashed forms are no recipe: `Form.bare()` says what lies under the lime.
+
+**A second use:** everything needs at least two. Many jobs are an item tag, so that a module does not have to know the item: `temper`, `loosens_hair`, `cures_hides`, `whitewash`, `lamp_panes`. What the kiln makes is a line in `Kilns`. `TwoUsesTests` counts the uses of everything that comes out of the ground; a new tag that is a job goes in its list.
 
 **A mineral:** the same, with `Mineral` and its host rock. In `Geology`, give it a field that decides where its bodies are. The textures need a pattern of flecks, which the script grows to any amount. A mineral that only comes along with others has no host and no field, only shares in `RockVariety`, a clean item in `Refining`, and its yields in `Refinable`.
 

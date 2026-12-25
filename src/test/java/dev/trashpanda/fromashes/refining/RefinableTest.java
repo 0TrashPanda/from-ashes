@@ -24,10 +24,8 @@ class RefinableTest {
 	@Test
 	void everythingLosesALittleAndNothingEverything() {
 		for (Refinable mineral : Refinable.values()) {
-			// Mica has no use yet, so it stays in the dust.
-			assertEquals(mineral != Refinable.MICA, mineral.comesOut(), mineral + "");
 			for (Method method : Method.values()) {
-				assertTrue(!mineral.comesOut() || mineral.yield(method) >= 20 && mineral.yield(method) < 100, mineral + " " + method);
+				assertTrue(mineral.yield(method) >= 20 && mineral.yield(method) < 100, mineral + " " + method);
 			}
 		}
 	}

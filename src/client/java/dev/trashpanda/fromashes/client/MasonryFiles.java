@@ -52,6 +52,10 @@ final class MasonryFiles {
 			this.recipes(rock);
 		}
 
+		this.out.cube("whitewashed_mud");
+		this.out.item("whitewashed_mud", "whitewashed_mud");
+		this.out.asset("blockstates/whitewashed_mud", "{'variants':{'':{'model':'from-ashes:block/whitewashed_mud'}}}");
+		this.out.dropsOther("whitewashed_mud", "minecraft:packed_mud");
 		this.tags();
 		this.replace();
 	}
@@ -70,11 +74,11 @@ final class MasonryFiles {
 			this.out.asset("blockstates/" + name, "{'variants':{'':[%s]}}", pictures.stream().map(picture -> "{'model':'from-ashes:block/" + picture + "'}").collect(Collectors.joining(",")));
 		}
 
-		if (form == Form.COBBLE) {
+		if (form.isStacked()) {
 			this.out.json("data/from-ashes/loot_table/blocks/" + name, "{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':'%s','modifier':"
 				+ "[{'type':'minecraft:set_count','count':3},{'type':'minecraft:explosion_decay'}]}]}],'random_sequence':'from-ashes:blocks/%s'}", chunk(rock), name);
 		} else {
-			this.out.dropsItself(name, name);
+			this.out.dropsItself(name, form.bare() == null ? name : form.bare().name(name(rock)));
 		}
 	}
 
@@ -141,6 +145,7 @@ final class MasonryFiles {
 		List<String> cobble = new ArrayList<>();
 		for (Rock rock : Rock.values()) {
 			cobble.add(id(rock, Form.COBBLE));
+			cobble.add(id(rock, Form.WHITEWASHED_COBBLE));
 			Form.COBBLE.shapes().forEach(shape -> cobble.add("from-ashes:" + Form.COBBLE.name(name(rock), shape)));
 		}
 

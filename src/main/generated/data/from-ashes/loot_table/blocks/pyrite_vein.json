@@ -15,7 +15,7 @@
             "count": 2
           },
           "name": "from-ashes:granite_dust",
-          "weight": 67
+          "weight": 49
         },
         {
           "type": "minecraft:item",
@@ -53,6 +53,15 @@
           },
           "name": "from-ashes:quartz",
           "weight": 40
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:mica",
+          "weight": 18
         }
       ],
       "rolls": 3

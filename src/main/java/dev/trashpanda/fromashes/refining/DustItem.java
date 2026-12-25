@@ -48,9 +48,7 @@ public final class DustItem extends Item implements Washable {
 	public void appendHoverText(final ItemStack stack, final TooltipContext context, final TooltipDisplay display, final Consumer<Component> lines, final TooltipFlag flag) {
 		lines.accept(Component.translatable("tooltip.from-ashes.dust").withStyle(ChatFormatting.GRAY));
 		for (Mineral mineral : RockVariety.plain(this.rock).percent().keySet()) {
-			if (Refinable.of(mineral).comesOut()) {
-				lines.accept(Component.literal(" ").append(new ItemStack(Refining.clean(mineral)).getHoverName()).withStyle(ChatFormatting.DARK_GRAY));
-			}
+			lines.accept(Component.literal(" ").append(new ItemStack(Refining.clean(mineral)).getHoverName()).withStyle(ChatFormatting.DARK_GRAY));
 		}
 	}
 }

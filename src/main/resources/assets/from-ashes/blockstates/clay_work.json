@@ -1,28 +1,52 @@
 {
   "variants": {
-    "clay=1": {
+    "clay=1,tempered=false": {
       "model": "from-ashes:block/pottery/work_1"
     },
-    "clay=2": {
+    "clay=1,tempered=true": {
+      "model": "from-ashes:block/pottery/work_1_tempered"
+    },
+    "clay=2,tempered=false": {
       "model": "from-ashes:block/pottery/work_2"
     },
-    "clay=3": {
+    "clay=2,tempered=true": {
+      "model": "from-ashes:block/pottery/work_2_tempered"
+    },
+    "clay=3,tempered=false": {
       "model": "from-ashes:block/pottery/work_3"
     },
-    "clay=4": {
+    "clay=3,tempered=true": {
+      "model": "from-ashes:block/pottery/work_3_tempered"
+    },
+    "clay=4,tempered=false": {
       "model": "from-ashes:block/pottery/work_4"
     },
-    "clay=5": {
+    "clay=4,tempered=true": {
+      "model": "from-ashes:block/pottery/work_4_tempered"
+    },
+    "clay=5,tempered=false": {
       "model": "from-ashes:block/pottery/work_5"
     },
-    "clay=6": {
+    "clay=5,tempered=true": {
+      "model": "from-ashes:block/pottery/work_5_tempered"
+    },
+    "clay=6,tempered=false": {
       "model": "from-ashes:block/pottery/work_6"
     },
-    "clay=7": {
+    "clay=6,tempered=true": {
+      "model": "from-ashes:block/pottery/work_6_tempered"
+    },
+    "clay=7,tempered=false": {
       "model": "from-ashes:block/pottery/work_7"
     },
-    "clay=8": {
+    "clay=7,tempered=true": {
+      "model": "from-ashes:block/pottery/work_7_tempered"
+    },
+    "clay=8,tempered=false": {
       "model": "from-ashes:block/pottery/work_8"
+    },
+    "clay=8,tempered=true": {
+      "model": "from-ashes:block/pottery/work_8_tempered"
     }
   }
 }

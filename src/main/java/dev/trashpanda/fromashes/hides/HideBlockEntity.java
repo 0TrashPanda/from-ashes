@@ -28,6 +28,9 @@ public final class HideBlockEntity extends BlockEntity {
 	/** Per side of the hide. Holding use gives five a second. */
 	static final int STROKES = 28;
 	private static final int STROKE = 4;
+	/** How far lime takes the hair off by itself. */
+	private static final int LIMED = STROKES * 3 / 4;
+	private static final float OCHRE_HELPS = 2.0F;
 	private static final int INTERVAL = 40;
 	/** A third of a day, or more in the cold. */
 	private static final float DRY = 9_600.0F;
@@ -59,10 +62,25 @@ public final class HideBlockEntity extends BlockEntity {
 			this.become(level, HideStage.RAW);
 			level.playSound(null, this.worldPosition, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 0.8F, 0.8F);
 			say(player, "raw");
+		} else if (held.is(Hides.CURES) && stage != HideStage.RAW) {
+			if (!this.getBlockState().getValue(FrameBlock.OCHRED)) {
+				level.setBlock(this.worldPosition, this.getBlockState().setValue(FrameBlock.OCHRED, true), Block.UPDATE_ALL);
+				this.rub(level, player, held);
+			}
+
+			say(player, "ochred");
 		} else if (stage.dried() != null) {
 			player.sendOverlayMessage(Component.translatable("message.from-ashes.hides.drying", (int) (100.0F * this.dried / DRY)));
 		} else if (held.is(CuttingTools.TAG) && stage.scraped() != null) {
 			this.scrape(level, player, held);
+		} else if (held.is(Hides.LOOSENS_HAIR) && stage == HideStage.FLESHED) {
+			if (this.strokes < LIMED) {
+				this.strokes = LIMED;
+				this.setChanged();
+				this.rub(level, player, held);
+			}
+
+			say(player, "limed");
 		} else if (held.is(Butchering.FAT) && stage.greased() != null) {
 			held.consume(1, player);
 			this.dried = 0.0F;
@@ -108,6 +126,13 @@ public final class HideBlockEntity extends BlockEntity {
 		say(player, next.getSerializedName());
 	}
 
+	private void rub(final ServerLevel level, final Player player, final ItemStack powder) {
+		Vec3 middle = Vec3.atCenterOf(this.worldPosition);
+		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(powder.copyWithCount(1))), middle.x, middle.y, middle.z, 10, 0.25, 0.25, 0.25, 0.02);
+		level.playSound(null, this.worldPosition, SoundEvents.BRUSH_SAND, SoundSource.BLOCKS, 0.8F, 1.0F);
+		powder.consume(1, player);
+	}
+
 	private void takeDown(final ServerLevel level, final Player player) {
 		player.getInventory().placeItemBackInInventory(content(this.stage()), Prediction.SERVER_ONLY);
 		this.become(level, HideStage.EMPTY);
@@ -116,7 +141,12 @@ public final class HideBlockEntity extends BlockEntity {
 
 	private void become(final ServerLevel level, final HideStage stage) {
 		this.strokes = 0;
-		level.setBlock(this.worldPosition, this.getBlockState().setValue(FrameBlock.STAGE, stage), Block.UPDATE_ALL);
+		BlockState state = this.getBlockState();
+		if (stage == HideStage.EMPTY || stage.isDone()) {
+			state = state.setValue(FrameBlock.OCHRED, false);
+		}
+
+		level.setBlock(this.worldPosition, state.setValue(FrameBlock.STAGE, stage), Block.UPDATE_ALL);
 		this.setChanged();
 	}
 
@@ -139,7 +169,7 @@ public final class HideBlockEntity extends BlockEntity {
 		}
 
 		long now = level.getOverworldClockTime();
-		hide.dried += Drying.since(level, pos, hide.clock, INTERVAL);
+		hide.dried += Drying.since(level, pos, hide.clock, INTERVAL) * (state.getValue(FrameBlock.OCHRED) ? OCHRE_HELPS : 1.0F);
 		hide.clock = now;
 		hide.setChanged();
 		HideStage done = state.getValue(FrameBlock.STAGE).dried();

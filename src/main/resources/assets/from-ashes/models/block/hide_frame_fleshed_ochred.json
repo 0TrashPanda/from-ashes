@@ -1,0 +1,7 @@
+{
+  "parent": "from-ashes:block/hide_frame_fleshed",
+  "textures": {
+    "front": "from-ashes:block/hide_fleshed_ochred",
+    "back": "from-ashes:block/hide_fur"
+  }
+}

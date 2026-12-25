@@ -3,7 +3,8 @@
     {
       "when": {
         "shape": "bowl",
-        "stage": "wet"
+        "stage": "wet",
+        "tempered": "false"
       },
       "apply": {
         "model": "from-ashes:block/pottery/bowl_wet"
@@ -12,7 +13,18 @@
     {
       "when": {
         "shape": "bowl",
-        "stage": "dry|stacked|ready"
+        "stage": "wet",
+        "tempered": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/bowl_wet_tempered"
+      }
+    },
+    {
+      "when": {
+        "shape": "bowl",
+        "stage": "dry|stacked|ready",
+        "tempered": "false"
       },
       "apply": {
         "model": "from-ashes:block/pottery/bowl_dry"
@@ -20,8 +32,19 @@
     },
     {
       "when": {
+        "shape": "bowl",
+        "stage": "dry|stacked|ready",
+        "tempered": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/bowl_dry_tempered"
+      }
+    },
+    {
+      "when": {
         "shape": "jug",
-        "stage": "wet"
+        "stage": "wet",
+        "tempered": "false"
       },
       "apply": {
         "model": "from-ashes:block/pottery/jug_wet"
@@ -30,7 +53,18 @@
     {
       "when": {
         "shape": "jug",
-        "stage": "dry|stacked|ready"
+        "stage": "wet",
+        "tempered": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/jug_wet_tempered"
+      }
+    },
+    {
+      "when": {
+        "shape": "jug",
+        "stage": "dry|stacked|ready",
+        "tempered": "false"
       },
       "apply": {
         "model": "from-ashes:block/pottery/jug_dry"
@@ -38,8 +72,19 @@
     },
     {
       "when": {
+        "shape": "jug",
+        "stage": "dry|stacked|ready",
+        "tempered": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/jug_dry_tempered"
+      }
+    },
+    {
+      "when": {
         "shape": "pot",
-        "stage": "wet"
+        "stage": "wet",
+        "tempered": "false"
       },
       "apply": {
         "model": "from-ashes:block/pottery/pot_wet"
@@ -48,7 +93,18 @@
     {
       "when": {
         "shape": "pot",
-        "stage": "dry|stacked|ready"
+        "stage": "wet",
+        "tempered": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_wet_tempered"
+      }
+    },
+    {
+      "when": {
+        "shape": "pot",
+        "stage": "dry|stacked|ready",
+        "tempered": "false"
       },
       "apply": {
         "model": "from-ashes:block/pottery/pot_dry"
@@ -56,8 +112,19 @@
     },
     {
       "when": {
+        "shape": "pot",
+        "stage": "dry|stacked|ready",
+        "tempered": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_dry_tempered"
+      }
+    },
+    {
+      "when": {
         "shape": "jar",
-        "stage": "wet"
+        "stage": "wet",
+        "tempered": "false"
       },
       "apply": {
         "model": "from-ashes:block/pottery/jar_wet"
@@ -66,10 +133,31 @@
     {
       "when": {
         "shape": "jar",
-        "stage": "dry|stacked|ready"
+        "stage": "wet",
+        "tempered": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/jar_wet_tempered"
+      }
+    },
+    {
+      "when": {
+        "shape": "jar",
+        "stage": "dry|stacked|ready",
+        "tempered": "false"
       },
       "apply": {
         "model": "from-ashes:block/pottery/jar_dry"
+      }
+    },
+    {
+      "when": {
+        "shape": "jar",
+        "stage": "dry|stacked|ready",
+        "tempered": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/jar_dry_tempered"
       }
     },
     {

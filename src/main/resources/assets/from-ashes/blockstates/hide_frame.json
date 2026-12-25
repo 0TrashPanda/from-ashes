@@ -1,122 +1,242 @@
 {
   "variants": {
-    "facing=north,stage=empty": {
+    "facing=north,ochred=false,stage=empty": {
       "model": "from-ashes:block/hide_frame_empty"
     },
-    "facing=east,stage=empty": {
+    "facing=north,ochred=true,stage=empty": {
+      "model": "from-ashes:block/hide_frame_empty"
+    },
+    "facing=east,ochred=false,stage=empty": {
       "model": "from-ashes:block/hide_frame_empty",
       "y": 90
     },
-    "facing=south,stage=empty": {
+    "facing=east,ochred=true,stage=empty": {
+      "model": "from-ashes:block/hide_frame_empty",
+      "y": 90
+    },
+    "facing=south,ochred=false,stage=empty": {
       "model": "from-ashes:block/hide_frame_empty",
       "y": 180
     },
-    "facing=west,stage=empty": {
+    "facing=south,ochred=true,stage=empty": {
+      "model": "from-ashes:block/hide_frame_empty",
+      "y": 180
+    },
+    "facing=west,ochred=false,stage=empty": {
       "model": "from-ashes:block/hide_frame_empty",
       "y": 270
     },
-    "facing=north,stage=raw": {
+    "facing=west,ochred=true,stage=empty": {
+      "model": "from-ashes:block/hide_frame_empty",
+      "y": 270
+    },
+    "facing=north,ochred=false,stage=raw": {
       "model": "from-ashes:block/hide_frame_raw"
     },
-    "facing=east,stage=raw": {
+    "facing=north,ochred=true,stage=raw": {
+      "model": "from-ashes:block/hide_frame_raw"
+    },
+    "facing=east,ochred=false,stage=raw": {
       "model": "from-ashes:block/hide_frame_raw",
       "y": 90
     },
-    "facing=south,stage=raw": {
+    "facing=east,ochred=true,stage=raw": {
+      "model": "from-ashes:block/hide_frame_raw",
+      "y": 90
+    },
+    "facing=south,ochred=false,stage=raw": {
       "model": "from-ashes:block/hide_frame_raw",
       "y": 180
     },
-    "facing=west,stage=raw": {
+    "facing=south,ochred=true,stage=raw": {
+      "model": "from-ashes:block/hide_frame_raw",
+      "y": 180
+    },
+    "facing=west,ochred=false,stage=raw": {
       "model": "from-ashes:block/hide_frame_raw",
       "y": 270
     },
-    "facing=north,stage=fleshed": {
+    "facing=west,ochred=true,stage=raw": {
+      "model": "from-ashes:block/hide_frame_raw",
+      "y": 270
+    },
+    "facing=north,ochred=false,stage=fleshed": {
       "model": "from-ashes:block/hide_frame_fleshed"
     },
-    "facing=east,stage=fleshed": {
+    "facing=north,ochred=true,stage=fleshed": {
+      "model": "from-ashes:block/hide_frame_fleshed_ochred"
+    },
+    "facing=east,ochred=false,stage=fleshed": {
       "model": "from-ashes:block/hide_frame_fleshed",
       "y": 90
     },
-    "facing=south,stage=fleshed": {
+    "facing=east,ochred=true,stage=fleshed": {
+      "model": "from-ashes:block/hide_frame_fleshed_ochred",
+      "y": 90
+    },
+    "facing=south,ochred=false,stage=fleshed": {
       "model": "from-ashes:block/hide_frame_fleshed",
       "y": 180
     },
-    "facing=west,stage=fleshed": {
+    "facing=south,ochred=true,stage=fleshed": {
+      "model": "from-ashes:block/hide_frame_fleshed_ochred",
+      "y": 180
+    },
+    "facing=west,ochred=false,stage=fleshed": {
       "model": "from-ashes:block/hide_frame_fleshed",
       "y": 270
     },
-    "facing=north,stage=bare": {
+    "facing=west,ochred=true,stage=fleshed": {
+      "model": "from-ashes:block/hide_frame_fleshed_ochred",
+      "y": 270
+    },
+    "facing=north,ochred=false,stage=bare": {
       "model": "from-ashes:block/hide_frame_bare"
     },
-    "facing=east,stage=bare": {
+    "facing=north,ochred=true,stage=bare": {
+      "model": "from-ashes:block/hide_frame_bare_ochred"
+    },
+    "facing=east,ochred=false,stage=bare": {
       "model": "from-ashes:block/hide_frame_bare",
       "y": 90
     },
-    "facing=south,stage=bare": {
+    "facing=east,ochred=true,stage=bare": {
+      "model": "from-ashes:block/hide_frame_bare_ochred",
+      "y": 90
+    },
+    "facing=south,ochred=false,stage=bare": {
       "model": "from-ashes:block/hide_frame_bare",
       "y": 180
     },
-    "facing=west,stage=bare": {
+    "facing=south,ochred=true,stage=bare": {
+      "model": "from-ashes:block/hide_frame_bare_ochred",
+      "y": 180
+    },
+    "facing=west,ochred=false,stage=bare": {
       "model": "from-ashes:block/hide_frame_bare",
       "y": 270
     },
-    "facing=north,stage=drying_fur": {
+    "facing=west,ochred=true,stage=bare": {
+      "model": "from-ashes:block/hide_frame_bare_ochred",
+      "y": 270
+    },
+    "facing=north,ochred=false,stage=drying_fur": {
       "model": "from-ashes:block/hide_frame_drying_fur"
     },
-    "facing=east,stage=drying_fur": {
+    "facing=north,ochred=true,stage=drying_fur": {
+      "model": "from-ashes:block/hide_frame_drying_fur_ochred"
+    },
+    "facing=east,ochred=false,stage=drying_fur": {
       "model": "from-ashes:block/hide_frame_drying_fur",
       "y": 90
     },
-    "facing=south,stage=drying_fur": {
+    "facing=east,ochred=true,stage=drying_fur": {
+      "model": "from-ashes:block/hide_frame_drying_fur_ochred",
+      "y": 90
+    },
+    "facing=south,ochred=false,stage=drying_fur": {
       "model": "from-ashes:block/hide_frame_drying_fur",
       "y": 180
     },
-    "facing=west,stage=drying_fur": {
+    "facing=south,ochred=true,stage=drying_fur": {
+      "model": "from-ashes:block/hide_frame_drying_fur_ochred",
+      "y": 180
+    },
+    "facing=west,ochred=false,stage=drying_fur": {
       "model": "from-ashes:block/hide_frame_drying_fur",
       "y": 270
     },
-    "facing=north,stage=drying_bare": {
+    "facing=west,ochred=true,stage=drying_fur": {
+      "model": "from-ashes:block/hide_frame_drying_fur_ochred",
+      "y": 270
+    },
+    "facing=north,ochred=false,stage=drying_bare": {
       "model": "from-ashes:block/hide_frame_drying_bare"
     },
-    "facing=east,stage=drying_bare": {
+    "facing=north,ochred=true,stage=drying_bare": {
+      "model": "from-ashes:block/hide_frame_drying_bare_ochred"
+    },
+    "facing=east,ochred=false,stage=drying_bare": {
       "model": "from-ashes:block/hide_frame_drying_bare",
       "y": 90
     },
-    "facing=south,stage=drying_bare": {
+    "facing=east,ochred=true,stage=drying_bare": {
+      "model": "from-ashes:block/hide_frame_drying_bare_ochred",
+      "y": 90
+    },
+    "facing=south,ochred=false,stage=drying_bare": {
       "model": "from-ashes:block/hide_frame_drying_bare",
       "y": 180
     },
-    "facing=west,stage=drying_bare": {
+    "facing=south,ochred=true,stage=drying_bare": {
+      "model": "from-ashes:block/hide_frame_drying_bare_ochred",
+      "y": 180
+    },
+    "facing=west,ochred=false,stage=drying_bare": {
       "model": "from-ashes:block/hide_frame_drying_bare",
       "y": 270
     },
-    "facing=north,stage=pelt": {
+    "facing=west,ochred=true,stage=drying_bare": {
+      "model": "from-ashes:block/hide_frame_drying_bare_ochred",
+      "y": 270
+    },
+    "facing=north,ochred=false,stage=pelt": {
       "model": "from-ashes:block/hide_frame_pelt"
     },
-    "facing=east,stage=pelt": {
+    "facing=north,ochred=true,stage=pelt": {
+      "model": "from-ashes:block/hide_frame_pelt"
+    },
+    "facing=east,ochred=false,stage=pelt": {
       "model": "from-ashes:block/hide_frame_pelt",
       "y": 90
     },
-    "facing=south,stage=pelt": {
+    "facing=east,ochred=true,stage=pelt": {
+      "model": "from-ashes:block/hide_frame_pelt",
+      "y": 90
+    },
+    "facing=south,ochred=false,stage=pelt": {
       "model": "from-ashes:block/hide_frame_pelt",
       "y": 180
     },
-    "facing=west,stage=pelt": {
+    "facing=south,ochred=true,stage=pelt": {
+      "model": "from-ashes:block/hide_frame_pelt",
+      "y": 180
+    },
+    "facing=west,ochred=false,stage=pelt": {
       "model": "from-ashes:block/hide_frame_pelt",
       "y": 270
     },
-    "facing=north,stage=leather": {
+    "facing=west,ochred=true,stage=pelt": {
+      "model": "from-ashes:block/hide_frame_pelt",
+      "y": 270
+    },
+    "facing=north,ochred=false,stage=leather": {
       "model": "from-ashes:block/hide_frame_leather"
     },
-    "facing=east,stage=leather": {
+    "facing=north,ochred=true,stage=leather": {
+      "model": "from-ashes:block/hide_frame_leather"
+    },
+    "facing=east,ochred=false,stage=leather": {
       "model": "from-ashes:block/hide_frame_leather",
       "y": 90
     },
-    "facing=south,stage=leather": {
+    "facing=east,ochred=true,stage=leather": {
+      "model": "from-ashes:block/hide_frame_leather",
+      "y": 90
+    },
+    "facing=south,ochred=false,stage=leather": {
       "model": "from-ashes:block/hide_frame_leather",
       "y": 180
     },
-    "facing=west,stage=leather": {
+    "facing=south,ochred=true,stage=leather": {
+      "model": "from-ashes:block/hide_frame_leather",
+      "y": 180
+    },
+    "facing=west,ochred=false,stage=leather": {
+      "model": "from-ashes:block/hide_frame_leather",
+      "y": 270
+    },
+    "facing=west,ochred=true,stage=leather": {
       "model": "from-ashes:block/hide_frame_leather",
       "y": 270
     }

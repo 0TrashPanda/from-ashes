@@ -1,0 +1,7 @@
+{
+  "parent": "from-ashes:block/pottery/pot_dry",
+  "textures": {
+    "clay": "from-ashes:block/clay_dry_tempered",
+    "particle": "from-ashes:block/clay_dry_tempered"
+  }
+}

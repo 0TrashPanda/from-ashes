@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.lamp;
 
+import dev.trashpanda.fromashes.core.BlockNoises;
 import dev.trashpanda.fromashes.core.Ignitable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -39,12 +40,13 @@ public final class LampBlock extends BaseEntityBlock implements Ignitable {
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
 	/** Lumps of fat, the one that is burning included. */
 	public static final IntegerProperty FAT = IntegerProperty.create("fat", 0, LampBlockEntity.LUMPS);
+	public static final BooleanProperty SHADED = BooleanProperty.create("shaded");
 	private static final VoxelShape SHAPE = Block.box(4.0, 0.0, 4.0, 12.0, 5.0, 12.0);
 	private static final double FLAME = 0.45;
 
 	public LampBlock(final Properties properties) {
 		super(properties);
-		this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false).setValue(FAT, 0));
+		this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false).setValue(FAT, 0).setValue(SHADED, false));
 	}
 
 	@Override
@@ -54,11 +56,12 @@ public final class LampBlock extends BaseEntityBlock implements Ignitable {
 
 	@Override
 	public @Nullable Component whyNot(final Level level, final BlockPos pos) {
-		if (level.getBlockState(pos).getValue(FAT) == 0) {
+		BlockState state = level.getBlockState(pos);
+		if (state.getValue(FAT) == 0) {
 			return LampBlockEntity.message("empty");
 		}
 
-		return level.isRainingAt(pos) ? LampBlockEntity.message("wet") : null;
+		return !state.getValue(SHADED) && level.isRainingAt(pos) ? LampBlockEntity.message("wet") : null;
 	}
 
 	@Override
@@ -71,6 +74,14 @@ public final class LampBlock extends BaseEntityBlock implements Ignitable {
 	/** An empty hand looks at it, or pinches out the flame when you sneak. Everything but fat is left to the item, so fire tools work. */
 	@Override
 	protected InteractionResult useItemOn(final ItemStack held, final BlockState state, final Level level, final BlockPos pos, final Player player, final InteractionHand hand, final BlockHitResult hit) {
+		if (held.is(Lamps.PANES)) {
+			if (level instanceof ServerLevel server) {
+				shade(server, pos, state, player, held);
+			}
+
+			return InteractionResult.SUCCESS;
+		}
+
 		if (!(level.getBlockEntity(pos) instanceof LampBlockEntity lamp) || !held.is(Lamps.FUEL) && (!held.isEmpty() || hand != InteractionHand.MAIN_HAND)) {
 			return InteractionResult.PASS;
 		}
@@ -87,6 +98,21 @@ public final class LampBlock extends BaseEntityBlock implements Ignitable {
 		}
 
 		return InteractionResult.SUCCESS;
+	}
+
+	private static void shade(final ServerLevel level, final BlockPos pos, final BlockState state, final Player player, final ItemStack panes) {
+		if (!state.getValue(SHADED)) {
+			if (panes.getCount() < Lamps.SIDES) {
+				player.sendOverlayMessage(LampBlockEntity.message("few_panes"));
+				return;
+			}
+
+			panes.consume(Lamps.SIDES, player);
+			level.setBlock(pos, state.setValue(SHADED, true), Block.UPDATE_ALL);
+			BlockNoises.place(level, pos, Blocks.AMETHYST_CLUSTER, 0.8F, 1.3F);
+		}
+
+		player.sendOverlayMessage(LampBlockEntity.message("shaded"));
 	}
 
 	@Override
@@ -110,7 +136,8 @@ public final class LampBlock extends BaseEntityBlock implements Ignitable {
 
 	@Override
 	public BlockState getStateForPlacement(final BlockPlaceContext context) {
-		return this.defaultBlockState().setValue(FAT, LampBlockEntity.lumps(context.getItemInHand().getOrDefault(Lamps.LEFT, 0)));
+		return this.defaultBlockState().setValue(FAT, LampBlockEntity.lumps(context.getItemInHand().getOrDefault(Lamps.LEFT, 0)))
+			.setValue(SHADED, context.getItemInHand().getOrDefault(Lamps.SHADE, false));
 	}
 
 	@Override
@@ -142,6 +169,6 @@ public final class LampBlock extends BaseEntityBlock implements Ignitable {
 
 	@Override
 	protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(LIT, FAT);
+		builder.add(LIT, FAT, SHADED);
 	}
 }

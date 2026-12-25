@@ -9,6 +9,7 @@
     "from-ashes:polished_limestone_stairs",
     "from-ashes:chiseled_limestone",
     "from-ashes:limestone_pillar",
+    "from-ashes:whitewashed_limestone_bricks",
     "from-ashes:sandstone_bricks",
     "from-ashes:sandstone_brick_slab",
     "from-ashes:sandstone_brick_stairs",
@@ -18,6 +19,7 @@
     "from-ashes:polished_sandstone_stairs",
     "from-ashes:chiseled_sandstone",
     "from-ashes:sandstone_pillar",
+    "from-ashes:whitewashed_sandstone_bricks",
     "from-ashes:granite_bricks",
     "from-ashes:granite_brick_slab",
     "from-ashes:granite_brick_stairs",
@@ -27,6 +29,7 @@
     "from-ashes:polished_granite_stairs",
     "from-ashes:chiseled_granite",
     "from-ashes:granite_pillar",
+    "from-ashes:whitewashed_granite_bricks",
     "from-ashes:basalt_bricks",
     "from-ashes:basalt_brick_slab",
     "from-ashes:basalt_brick_stairs",
@@ -35,6 +38,7 @@
     "from-ashes:polished_basalt_slab",
     "from-ashes:polished_basalt_stairs",
     "from-ashes:chiseled_basalt",
-    "from-ashes:basalt_pillar"
+    "from-ashes:basalt_pillar",
+    "from-ashes:whitewashed_basalt_bricks"
   ]
 }

@@ -156,6 +156,12 @@ public class AshesJsonProvider implements DataProvider {
 			+ "'entries':[{'type':'minecraft:item','name':'from-ashes:%s'}]}],'random_sequence':'from-ashes:blocks/%s'}", item, block);
 	}
 
+	/** Another item, by its full id. */
+	void dropsOther(final String block, final String item) {
+		this.json("data/from-ashes/loot_table/blocks/" + block, "{'type':'minecraft:block','pools':[{'rolls':1,'condition':{'type':'minecraft:survives_explosion'},"
+			+ "'entries':[{'type':'minecraft:item','name':'%s'}]}],'random_sequence':'from-ashes:blocks/%s'}", item, block);
+	}
+
 	private void blockTag(final String tag, final List<String> blocks) {
 		this.tag("from-ashes/tags/block/" + tag, blocks.stream().map(block -> Ashes.MOD_ID + ":" + block).toList());
 	}

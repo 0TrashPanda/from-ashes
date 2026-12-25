@@ -1240,6 +1240,84 @@ def pit_cover():
     return image
 
 
+def ochred(image):
+    """The skin side, rubbed with red ochre: thick in the middle, thin at the edge. The cords stay as they were."""
+    rng = random.Random("ochred")
+    thick = noise(rng, 4, 4)
+    red = palette("6b352b 854538 9c5848")
+    result = image.copy()
+    for x in range(4, 12):
+        for y in range(3, 13):
+            color = image.getpixel((x, y))
+            if color[3] and color not in PLANT:
+                much = 0.35 + 0.4 * thick(x, y)
+                over = red[rng.randrange(3)]
+                result.putpixel((x, y), tuple(round(a * (1 - much) + b * much) for a, b in zip(color[:3], over[:3])) + (255,))
+    return result
+
+
+def tempered(image, light, dark):
+    """Clay with grains in it."""
+    rng = random.Random("temper")
+    result = image.copy()
+    for i in range(26):
+        result.putpixel((rng.randrange(16), rng.randrange(16)), light if i % 2 else dark)
+    return result
+
+
+def lamp_shade():
+    """A pane of mica: thin, smoky and a little cracked, so you see the flame through it."""
+    image = Image.new("RGBA", (16, 16))
+    rng = random.Random("shade")
+    thick = noise(rng, 4, 2)
+    for x in range(4, 12):
+        for y in range(5, 11):
+            edge = x in (4, 11) or y == 5
+            alpha = 170 if edge else round(50 + 70 * thick(x, y))
+            image.putpixel((x, y), ((171, 156, 125) if edge else (222, 208, 174)) + (alpha,))
+    for x, y in ((6, 7), (7, 8), (9, 6)):
+        image.putpixel((x, y), (120, 104, 78, 130))
+    return image
+
+
+def lamp_shade_item():
+    """The panes seen from the side, over the picture of the lamp."""
+    image = Image.new("RGBA", (16, 16))
+    for x in range(4, 12):
+        for y in range(1, 6):
+            edge = x in (4, 11) or y == 1
+            image.putpixel((x, y), (171, 156, 125, 230) if edge else (222, 208, 174, 105 + 25 * ((x + y) % 3)))
+    return image
+
+
+def hanging_lodestone(turn):
+    """Seen from above and a little from the side: a long black stone on a thread. One end is polished bright. Turn 0 points up, and it goes round in 16."""
+    colors = palette("121216 24252b 34363e 474a53 5f636d")
+    bright = palette("a9adb8 d5d9e2")
+    image = Image.new("RGBA", (16, 16))
+    angle = math.tau * turn / 16
+    ahead = (math.sin(angle), -math.cos(angle))
+    middle = (7.5, 9.0)
+    inside = {}
+    for x in range(16):
+        for y in range(16):
+            dx, dy = x - middle[0], y - middle[1]
+            along, across = dx * ahead[0] + dy * ahead[1], dx * -ahead[1] + dy * ahead[0]
+            # Pointed at the bright end.
+            wide = 2.7 if along < 1 else 2.7 - 0.36 * (along - 1)
+            if abs(along) <= 6.4 and abs(across) <= wide:
+                inside[x, y] = (along, dy - dx)
+    for (x, y), (along, low) in inside.items():
+        edge = any((x + a, y + b) not in inside for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        shade = 0 if edge else 1 if low > 2.5 else 2 if low > -1 else 3 if low > -3 else 4
+        image.putpixel((x, y), bright[0 if edge else 1] if along > 3.4 else colors[shade])
+    for y in range(0, 9):
+        image.putpixel((7, y), PLANT[4 if y % 2 else 3])
+    for x in (6, 7, 8):
+        image.putpixel((x, 9), PLANT[2 if x == 7 else 3])
+    return image
+
+
 HIDE_COLORS = {
     "raw": "6b2f2a 8f4a42 a65d52 bb7466 d29a8a",
     "fleshed": "8a6a4e ab876a bf9b7d ceac8e dcbfa3",
@@ -2576,6 +2654,7 @@ def main():
         save(small(), f"item/{small.__name__}")
     save(drawn(CHUNKS["pyrite"], PYRITE_CRYSTALS), "item/pyrite_crystals")
     save(from_letters(dict(zip("abcde", palette("4f2720 6b352b 854538 9c5848 b27160"))), SALT), "item/red_ochre")
+    save(from_letters(dict(zip("abcde", palette("9a9890 bdbbb2 d6d4cb e9e7df f8f7f2"))), SALT), "item/lime")
     save(drawn(WOOD, WASHING_PAN), "item/washing_pan")
     for end in (False, True):
         for lit in (False, True):
@@ -2629,8 +2708,10 @@ def main():
     save(stick(True), "block/trap_tip")
     save(pit_cover(), "block/pit_cover")
     bands = ((16, 2, 0.8), (4, 2, 0.35), (2, 1, 0.3))
-    save(layered("clay wet", palette("626a71 6e767c 798187 858c91 93999c"), (8, 24, 36, 24, 8), bands), "block/clay_wet")
-    save(layered("clay dry", palette("9b978f a6a29a b0ada4 bab7ae c5c2b9"), (8, 24, 36, 24, 8), bands), "block/clay_dry")
+    for state, colors in (("wet", "626a71 6e767c 798187 858c91 93999c"), ("dry", "9b978f a6a29a b0ada4 bab7ae c5c2b9")):
+        clay = layered(f"clay {state}", palette(colors), (8, 24, 36, 24, 8), bands)
+        save(clay, f"block/clay_{state}")
+        save(tempered(clay, *palette("c9c3b4 45423d" if state == "wet" else "ece7da 6f6a61")), f"block/clay_{state}_tempered")
     save(layered("pottery", palette("744029 844b31 92573a 9f6343 ad7150"), (8, 24, 36, 24, 8), bands), "block/pottery")
     for kind in ("water", "raw", "stew", "salt", "dye"):
         save(pot_content(kind), f"block/pot_{kind}")
@@ -2676,6 +2757,8 @@ def main():
         save(tally_bone(cuts), f"item/tally_bone_{cuts}")
     for kind in HIDE_COLORS:
         save(hide(kind), f"block/hide_{kind}")
+    for kind in ("fleshed", "bare", "greased"):
+        save(ochred(hide(kind)), f"block/hide_{kind}_ochred")
     for name, text in FUR_CLOTHES.items():
         save(from_letters(dict(zip("abcdef", FUR)) | dict(zip("lm", palette("7d4526 b8754a"))), text), f"item/{name}")
         save(from_letters(dict(zip("abcdef", PALE_FUR)) | dict(zip("lm", palette("8f867c c2b9ad"))), text), f"item/{name}_dyed")
@@ -2698,8 +2781,12 @@ def main():
         save(torch(state), f"block/torch{state}")
     save(fat_lamp(True), "item/fat_lamp")
     save(fat_lamp(False), "item/fat_lamp_empty")
+    save(lamp_shade_item(), "item/fat_lamp_shade")
     save(lamp_wick(False), "block/lamp_wick")
     save(lamp_wick(True), "block/lamp_wick_lit")
+    save(lamp_shade(), "block/lamp_shade")
+    for turn in range(16):
+        save(hanging_lodestone(turn), f"item/hanging_lodestone_{turn}")
     save(layered("lamp fat", FAT, (12, 30, 38, 20), ((4, 4, 0.6), (2, 2, 0.4))), "block/lamp_fat")
     save(rotten_food(), "item/rotten_food")
     save(dough(), "item/dough")

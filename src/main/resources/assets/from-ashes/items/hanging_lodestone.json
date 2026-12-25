@@ -1,0 +1,129 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:compass",
+    "target": "lodestone",
+    "scale": 16.0,
+    "entries": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/hanging_lodestone_0"
+        },
+        "threshold": 0.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/hanging_lodestone_1"
+        },
+        "threshold": 0.5
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/hanging_lodestone_2"
+        },
+        "threshold": 1.5
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/hanging_lodestone_3"
+        },
+        "threshold": 2.5
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/hanging_lodestone_4"
+        },
+        "threshold": 3.5
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/hanging_lodestone_5"
+        },
+        "threshold": 4.5
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/hanging_lodestone_6"
+        },
+        "threshold": 5.5
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/hanging_lodestone_7"
+        },
+        "threshold": 6.5
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/hanging_lodestone_8"
+        },
+        "threshold": 7.5
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/hanging_lodestone_9"
+        },
+        "threshold": 8.5
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/hanging_lodestone_10"
+        },
+        "threshold": 9.5
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/hanging_lodestone_11"
+        },
+        "threshold": 10.5
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/hanging_lodestone_12"
+        },
+        "threshold": 11.5
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/hanging_lodestone_13"
+        },
+        "threshold": 12.5
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/hanging_lodestone_14"
+        },
+        "threshold": 13.5
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/hanging_lodestone_15"
+        },
+        "threshold": 14.5
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "from-ashes:item/hanging_lodestone_0"
+        },
+        "threshold": 15.5
+      }
+    ]
+  }
+}

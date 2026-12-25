@@ -75,7 +75,7 @@ public class DyeTests {
 		helper.succeed();
 	}
 
-	private static List<CraftingRecipe> recipes(final GameTestHelper helper) {
+	static List<CraftingRecipe> recipes(final GameTestHelper helper) {
 		return helper.getLevel().recipeAccess().getRecipes().stream().map(recipe -> recipe.value())
 			.filter(recipe -> recipe instanceof ShapedRecipe || recipe instanceof ShapelessRecipe || recipe instanceof ToolCraftingRecipe)
 			.map(CraftingRecipe.class::cast).toList();

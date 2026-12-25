@@ -2,6 +2,8 @@ package dev.trashpanda.fromashes.kiln;
 
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesModule;
+import dev.trashpanda.fromashes.geology.GeologyBlocks;
+import dev.trashpanda.fromashes.geology.Rock;
 import dev.trashpanda.fromashes.pottery.Pottery;
 import dev.trashpanda.fromashes.pottery.Shape;
 import dev.trashpanda.fromashes.refining.Refining;
@@ -49,6 +51,12 @@ public final class Kilns implements AshesModule {
 
 		fires(new Firing(Items.CLAY_BALL, 8, KilnFire.CLAY_HARDENS, 3_000, Items.BRICK, 8));
 		fires(new Firing(Items.CLAY, 4, KilnFire.CLAY_HARDENS, 3_000, Items.TERRACOTTA, 4));
+		// Two bits or two pieces of dust are as much as a chunk.
+		fires(new Firing(GeologyBlocks.chunk(Rock.LIMESTONE), 4, KilnFire.LIME_BURNS, 3_000, Refining.LIME, 4));
+		fires(new Firing(Refining.dust(Rock.LIMESTONE), 8, KilnFire.LIME_BURNS, 3_000, Refining.LIME, 4));
+		fires(new Firing(Refining.CALCITE, 8, KilnFire.LIME_BURNS, 3_000, Refining.LIME, 4));
+		// The sulphur goes up in smoke and leaves the iron, as red as ochre.
+		fires(new Firing(Refining.PYRITE_CRYSTALS, 8, KilnFire.CLAY_HARDENS, 3_000, Refining.RED_OCHRE, 4));
 		fires(new Firing(Items.COPPER_NUGGET, 9, KilnFire.COPPER_MELTS, 800, Items.COPPER_INGOT, 1));
 		fires(new Firing(Refining.MALACHITE, 9, KilnFire.COPPER_MELTS, 800, Items.COPPER_INGOT, 1));
 	}

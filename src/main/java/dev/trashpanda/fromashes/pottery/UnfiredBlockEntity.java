@@ -4,6 +4,7 @@ import dev.trashpanda.fromashes.climate.Drying;
 import dev.trashpanda.fromashes.core.BlockNoises;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -12,6 +13,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -29,6 +31,7 @@ public final class UnfiredBlockEntity extends BlockEntity {
 	private static final float DRY = 7_200.0F;
 	/** A quarter of a day in the fire. */
 	private static final float HARD = 6_000.0F;
+	private static final float TEMPER_HELPS = 2.0F;
 	private static final int INTERVAL = 40;
 	private static final int LONGEST_STEP = 24_000;
 	/** Looks in the rain until a fire drowns or dry clay is soft again, on average. */
@@ -67,7 +70,13 @@ public final class UnfiredBlockEntity extends BlockEntity {
 	/** The wood first, then the pot itself. */
 	private void takeAway(final ServerLevel level, final Player player, final BlockState state, final UnfiredBlock.Stage stage) {
 		if (stage == UnfiredBlock.Stage.DRY) {
-			player.getInventory().placeItemBackInInventory(new ItemStack(Pottery.unfired(state.getValue(UnfiredBlock.SHAPE))), Prediction.SERVER_ONLY);
+			ItemStack pot = new ItemStack(Pottery.unfired(state.getValue(UnfiredBlock.SHAPE)));
+			if (state.getValue(UnfiredBlock.TEMPERED)) {
+				// So that it looks the same where it is put down.
+				pot.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(UnfiredBlock.TEMPERED, true));
+			}
+
+			player.getInventory().placeItemBackInInventory(pot, Prediction.SERVER_ONLY);
 			level.removeBlock(this.worldPosition, false);
 			BlockNoises.place(level, this.worldPosition, Blocks.DECORATED_POT, 0.5F, 1.2F);
 			return;
@@ -94,11 +103,16 @@ public final class UnfiredBlockEntity extends BlockEntity {
 		boolean rain = level.isRainingAt(pos.above());
 		boolean rainWins = rain && level.getRandom().nextInt(RAIN_WINS) == 0;
 		long now = level.getOverworldClockTime();
+		if (pot.clock == 0L) {
+			// Just made: the time before that does not dry it.
+			pot.clock = now;
+		}
+
 		if (state.getValue(UnfiredBlock.LIT)) {
 			pot.burn(level, state, now, rainWins);
 		} else if (state.getValue(UnfiredBlock.STAGE) == UnfiredBlock.Stage.WET) {
 			if (!rain) {
-				pot.progress += Drying.since(level, pos, pot.clock, INTERVAL);
+				pot.progress += Drying.since(level, pos, pot.clock, INTERVAL) * (state.getValue(UnfiredBlock.TEMPERED) ? TEMPER_HELPS : 1.0F);
 			}
 
 			if (pot.progress >= DRY) {

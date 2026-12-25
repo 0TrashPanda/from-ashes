@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "from-ashes:block/whitewashed_limestone_cobble"
+      },
+      {
+        "model": "from-ashes:block/whitewashed_limestone_cobble_2"
+      },
+      {
+        "model": "from-ashes:block/whitewashed_limestone_cobble_3"
+      }
+    ]
+  }
+}
