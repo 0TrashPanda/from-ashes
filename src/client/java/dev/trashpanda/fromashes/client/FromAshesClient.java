@@ -5,6 +5,7 @@ import dev.trashpanda.fromashes.baskets.FishTrapBlockEntity;
 import dev.trashpanda.fromashes.carts.CartMenu;
 import dev.trashpanda.fromashes.carts.MineCart;
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.far.FarLand;
 import dev.trashpanda.fromashes.kiln.KilnBlockEntity;
 import dev.trashpanda.fromashes.preserving.RackBlockEntity;
 import dev.trashpanda.fromashes.refining.CrushingStoneBlockEntity;
@@ -75,6 +76,11 @@ public class FromAshesClient implements ClientModInitializer {
 		ThoughtClient.register();
 		LeafSeasons.register();
 		BushyLeaves.register();
+		SnowAround.register();
+		if (FarLand.isDrawn()) {
+			FarSeasons.register();
+		}
+
 		GroundTextures.register();
 		Currents.shownIn(() -> Minecraft.getInstance().level);
 		WeatherClient.register();

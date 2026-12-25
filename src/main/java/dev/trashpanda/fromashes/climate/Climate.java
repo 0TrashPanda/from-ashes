@@ -16,6 +16,7 @@ public final class Climate implements AshesModule {
 		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, Ashes.id("latitude"), LatitudeFunction.CODEC);
 		Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, Ashes.id("season"), SeasonCondition.CODEC);
 		SnowAndIce.register();
+		SnowCover.register();
 		ServerLifecycleEvents.SERVER_STARTED.register(Sun::startInTheLight);
 	}
 

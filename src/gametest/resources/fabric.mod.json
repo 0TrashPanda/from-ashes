@@ -68,7 +68,8 @@
 			"dev.trashpanda.fromashes.test.AdvancementTests",
 			"dev.trashpanda.fromashes.test.RegrowthTests",
 			"dev.trashpanda.fromashes.test.TrunkTests",
-			"dev.trashpanda.fromashes.weather.WeatherTests"
+			"dev.trashpanda.fromashes.weather.WeatherTests",
+			"dev.trashpanda.fromashes.test.SnowTests"
 		],
 		"fabric-client-gametest": [
 			"dev.trashpanda.fromashes.test.WorldScreenshots",
@@ -121,7 +122,10 @@
 			"dev.trashpanda.fromashes.test.RegrowthScreenshots",
 			"dev.trashpanda.fromashes.test.FirstDayScreenshots",
 			"dev.trashpanda.fromashes.test.BoulderScreenshots",
-			"dev.trashpanda.fromashes.test.WeatherScreenshots"
+			"dev.trashpanda.fromashes.test.WeatherScreenshots",
+			"dev.trashpanda.fromashes.test.SnowScreenshots",
+			"dev.trashpanda.fromashes.test.ThawScreenshots",
+			"dev.trashpanda.fromashes.test.FarScreenshots"
 		]
 	},
 	"depends": {

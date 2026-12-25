@@ -32,6 +32,8 @@ public final class AshesConfig {
 	public boolean seasonalWeather = true;
 	/** Rain, storms and clouds belong to a place and move over the land. Without this it rains in the whole world at once. */
 	public boolean localWeather = true;
+	/** With Distant Horizons: the far land shows the season too, instead of the one in which it was first seen. */
+	public boolean seasonalFarLand = true;
 	/** Crops and trees stand still in the cold, and tender crops freeze. */
 	public boolean seasonalGrowth = true;
 	/** Trees that are gone come back where a forest was, near others of their kind, and never more than there were. Cut trees leave stumps. */

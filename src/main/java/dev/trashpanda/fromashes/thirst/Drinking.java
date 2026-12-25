@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.thirst;
 
+import dev.trashpanda.fromashes.climate.SnowCover;
 import dev.trashpanda.fromashes.core.Ashes;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -151,15 +152,15 @@ public final class Drinking {
 	private static InteractionResult scoopSnow(final Player player, final Level level, final InteractionHand hand, final BlockHitResult hit) {
 		BlockPos pos = hit.getBlockPos();
 		BlockState state = level.getBlockState(pos);
-		if (!player.getItemInHand(hand).is(Items.BOWL) || player.isSpectator() || !state.is(Blocks.SNOW) && !state.is(Blocks.SNOW_BLOCK)) {
+		int layers = state.is(Blocks.SNOW_BLOCK) ? SnowLayerBlock.MAX_HEIGHT : SnowCover.layers(level, pos, state);
+		if (!player.getItemInHand(hand).is(Items.BOWL) || player.isSpectator() || layers == 0) {
 			return InteractionResult.PASS;
 		}
 
 		if (!level.isClientSide()) {
 			fill(player, hand, WaterQuality.SNOW);
-			level.levelEvent(null, 2001, pos, Block.getId(state));
-			int layers = state.is(Blocks.SNOW) ? state.getValue(SnowLayerBlock.LAYERS) : SnowLayerBlock.MAX_HEIGHT;
-			level.setBlockAndUpdate(pos, layers == 1 ? Blocks.AIR.defaultBlockState() : Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, layers - 1));
+			level.levelEvent(null, 2001, pos, Block.getId(Blocks.SNOW.defaultBlockState()));
+			SnowCover.lay(level, pos, layers - 1);
 		}
 
 		return InteractionResult.SUCCESS;

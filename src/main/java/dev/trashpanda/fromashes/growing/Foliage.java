@@ -7,7 +7,6 @@ import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -88,21 +87,12 @@ public record Foliage(float turned, boolean bare) {
 
 	/** 0 to 1 by place. Neighbours are alike, and single leaves go a little before or after the rest. */
 	public static float when(final BlockPos pos) {
-		return Math.clamp(0.8F * patch(pos.getX(), pos.getZ()) + 0.2F * hash(pos.getX() * 31 + pos.getY() * 17, pos.getZ() * 13 + pos.getY()), 0.0F, 1.0F);
+		return Math.clamp(0.8F * patch(pos.getX(), pos.getZ()) + 0.2F * ClimateMath.random(pos.getX() * 31 + pos.getY() * 17, pos.getZ() * 13 + pos.getY()), 0.0F, 1.0F);
 	}
 
-	/** Smooth noise about as wide as a tree. */
+	/** Smooth noise about as wide as a tree, 0 to 1. */
 	public static float patch(final int x, final int z) {
-		float size = 9.0F;
-		int cellX = Mth.floor(x / size);
-		int cellZ = Mth.floor(z / size);
-		float alongX = Mth.smoothstep(x / size - cellX) ;
-		float alongZ = Mth.smoothstep(z / size - cellZ);
-		return Mth.lerp(alongZ, Mth.lerp(alongX, hash(cellX, cellZ), hash(cellX + 1, cellZ)), Mth.lerp(alongX, hash(cellX, cellZ + 1), hash(cellX + 1, cellZ + 1)));
-	}
-
-	private static float hash(final int x, final int z) {
-		return (Mth.murmurHash3Mixer(x * 73_428_767 ^ z * 91_227_153) >>> 8) / (float) (1 << 24);
+		return ClimateMath.patch(x, z, 9.0F);
 	}
 
 	private static float yearAverage(final int z) {

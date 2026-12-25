@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.tracking;
 
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.climate.SnowCover;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -17,7 +18,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -100,7 +100,7 @@ public final class MarkBlock extends HorizontalDirectionalBlock {
 	/** Leaves a mark at an animal's feet, if there is a place for it. */
 	static void leave(final ServerLevel level, final BlockPos feet, final Kind kind, final Direction facing, final int life) {
 		BlockState there = level.getBlockState(feet);
-		boolean snow = there.is(Blocks.SNOW) && there.getValue(SnowLayerBlock.LAYERS) == 1;
+		boolean snow = SnowCover.layers(level, feet, there) == 1;
 		BlockPos pos = snow ? feet.above() : feet;
 		BlockState old = level.getBlockState(pos);
 		// Blood is worth more than another footprint.
@@ -134,7 +134,7 @@ public final class MarkBlock extends HorizontalDirectionalBlock {
 	@Override
 	protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
 		BlockState below = level.getBlockState(pos.below());
-		return state.getValue(ON_SNOW) ? below.is(Blocks.SNOW) && below.getValue(SnowLayerBlock.LAYERS) == 1 : below.isFaceSturdy(level, pos.below(), Direction.UP);
+		return state.getValue(ON_SNOW) ? SnowCover.layers(level, pos.below(), below) == 1 : below.isFaceSturdy(level, pos.below(), Direction.UP);
 	}
 
 	@Override

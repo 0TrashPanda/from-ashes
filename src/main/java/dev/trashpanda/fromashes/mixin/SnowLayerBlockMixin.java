@@ -15,14 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class SnowLayerBlockMixin {
 	@Inject(method = "randomTick", at = @At("HEAD"), cancellable = true)
 	private void fromAshes$melt(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random, final CallbackInfo info) {
-		if (SnowAndIce.melts(level, pos, random)) {
-			int layers = state.getValue(SnowLayerBlock.LAYERS);
-			if (layers > 1) {
-				level.setBlockAndUpdate(pos, state.setValue(SnowLayerBlock.LAYERS, layers - 1));
-			} else {
-				level.removeBlock(pos, false);
-			}
-
+		if (SnowAndIce.thaw(level, pos, random)) {
 			info.cancel();
 		}
 	}

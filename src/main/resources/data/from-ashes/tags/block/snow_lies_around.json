@@ -1,0 +1,27 @@
+{
+  "values": [
+    "#from-ashes:loose_rocks",
+    "#minecraft:fences",
+    "#minecraft:fence_gates",
+    "#minecraft:walls",
+    "#minecraft:wool_carpets",
+    "#minecraft:flower_pots",
+    "minecraft:bamboo",
+    "minecraft:azalea",
+    "minecraft:flowering_azalea",
+    "minecraft:moss_carpet",
+    "minecraft:pale_moss_carpet",
+    "minecraft:sweet_berry_bush",
+    "from-ashes:basket",
+    "from-ashes:clay_work",
+    "from-ashes:drying_rack",
+    "from-ashes:fired_pottery",
+    "from-ashes:hide_frame",
+    "from-ashes:jar",
+    "from-ashes:snare",
+    "from-ashes:stakes",
+    "from-ashes:unfired_pottery",
+    "from-ashes:whet_stone",
+    "from-ashes:willow"
+  ]
+}

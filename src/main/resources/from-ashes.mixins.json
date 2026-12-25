@@ -64,7 +64,10 @@
 		"PandaMixin",
 		"ServerPlayerMixin",
 		"SleepInStormMixin",
-		"WeatherCheckMixin"
+		"WeatherCheckMixin",
+		"EntityMixin",
+		"ServerPlayerGameModeMixin",
+		"SnowyBlockMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

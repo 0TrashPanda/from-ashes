@@ -20,10 +20,11 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `harvest` | What hands can break, fibre, cord and bark, honey in a bowl | core |
 | `climate` | Seasons and temperature | core |
 | `weather` | Rain, storms, clouds, mist and wind that belong to a place and move, see [WEATHER.md](WEATHER.md) | core, climate |
+| `far` | The season in the far land of Distant Horizons, if that mod is there | core, climate |
 | `warmth` | Body temperature: weather, walls, fires, water and clothes | core, climate |
 | `fire` | Campfires that are laid piece by piece (`Pile` holds the rules without the game, `Campfires` puts them in the world, `Look` is what clients see), fire tools and torches that burn down | core |
 | `lamp` | The fat lamp: filling, burning by the clock, and light | core |
-| `thirst` | Drinking, water quality and boiling | core, warmth |
+| `thirst` | Drinking, water quality and boiling | core, climate, warmth |
 | `food` | Spoiling and a varied diet | core, climate |
 | `wounds` | Bleeding, broken bones and deep wounds, their treatment, and slow healing | core, warmth, thirst, food |
 | `disease` | Upset stomach, infection, chill and scurvy | core, warmth, thirst, food, wounds |
@@ -39,6 +40,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `tracking` | Footprints and blood trails | core, wounds, butchering |
 | `balance` | How many of each kind live in every area: hunting makes them rare, time brings them back | core, animals, wildlife |
 | `tracking` | Footprints, droppings and blood trails | core, wounds, butchering |
+| `tracking` | Footprints and blood trails | core, climate, wounds, butchering |
 | `traps` | Snares, covered pits, stakes, and bait | core |
 | `masonry` | Building with stone: every rock in every form, such as cobble, bricks and pillars | core, geology |
 | `hides` | Scraping and drying hides, pelts, leather, fur clothes and the pelt bed | core, climate, butchering |
@@ -98,6 +100,9 @@ Splitting is worth it once a second mod really exists. Until then one project is
 - **Rivers are part of the land.** `RiverMap` works out where they run from the land alone: rain falls on a net of points and runs down to the sea. It does this one square at a time, and looks as far around as it needs until nothing outside can change the result, so chunks and threads never have to agree on anything. `Land` lays the valleys, so biomes, soil and Distant Horizons see them too; `RiverBeds` cuts the water, the falls and tight banks into each new chunk.
 - **A current is kept with its chunk.** River water is made of still blocks, which cannot tell where they run. `Currents` keeps the direction and speed of each column with the chunk. Boats, items, ice and drinking water ask it. What a player builds or digs later does not change it.
 - **Many threads ask at once.** Distant Horizons generates land on its own threads. Code that world generation calls may not keep state, except per thread.
+- **The far land has no season in it.** What Distant Horizons stores is the land as it is all year: `StoredLand` leaves out thin snow, ice on water, white grass and very small things (tag `left_out_of_far_land`). `FarSeasons` paints today's snow, ice and leaves while the far land is drawn, from the place, the height and the date alone, and asks for a new drawing when these have changed enough. Leaves use the same colours as up close, so a new tree needs its tint registered through `LeafSeasons.color` and the tag `sheds_leaves`, and nothing else. All classes that touch the other mod are only loaded if it is there (`FarLand.isDrawn`).
+- **The game picks when, `Drifts` picks where.** Snow falls and melts as often as in vanilla, at random places. From there `Drifts` takes a few steps to the place nearby whose turn it is. So patches cost no memory. `Drifts.patch` is the same noise near, far and in new land.
+- **Snow around things is kept beside the blocks.** A block has room for one thing, so `SnowCover` keeps this snow in the chunk, as one small sorted array that is replaced and never changed. The plant stays the block it is. Ask `SnowCover.layers` how much snow lies somewhere, and never only for `Blocks.SNOW`. `SnowCover.holds` decides from the block itself what snow lies around: anything without a collision box, and thin poles up to 10 pixels wide. The tags are for the rest. `SnowAround` draws it on the client. Why it is done this way is in `RESEARCH.md`.
 - **Properties, not special cases.** A tool looks at its material's numbers. Nothing in the code says "if obsidian".
 - **Data before code.** Materials, recipes and tags are JSON, so a modpack can change them.
 - **Season source can be swapped.** Everything asks `Seasons`. Another mod can take over with `Seasons.use(...)`.

@@ -17,6 +17,7 @@
 		"LivingEntityRendererMixin",
 		"LocalPlayerMixin",
 		"MinecraftMixin",
+		"MultiPlayerGameModeMixin",
 		"OptionsMixin",
 		"PlayerModelMixin",
 		"PlayerTravelMixin",

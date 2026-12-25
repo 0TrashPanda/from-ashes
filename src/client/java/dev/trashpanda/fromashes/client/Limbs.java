@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.client;
 
+import dev.trashpanda.fromashes.climate.SnowCover;
 import dev.trashpanda.fromashes.trunks.BoughBlock;
 import dev.trashpanda.fromashes.trunks.From;
 import dev.trashpanda.fromashes.trunks.LivingWood;
@@ -129,6 +130,11 @@ final class Limbs {
 
 	/** Snow around it lies up to the bark, where the ground would show as a square hole. */
 	static void snow(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos) {
+		// Around a thin one the snow is really there, and drawn with it.
+		if (SnowCover.holds(level.getBlockState(pos))) {
+			return;
+		}
+
 		int snowy = 0;
 		int layers = SnowLayerBlock.MAX_HEIGHT;
 		for (Direction side : Direction.Plane.HORIZONTAL) {

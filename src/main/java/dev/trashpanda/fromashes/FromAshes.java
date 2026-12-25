@@ -17,6 +17,7 @@ import dev.trashpanda.fromashes.core.ServerSettings;
 import dev.trashpanda.fromashes.corpse.Corpses;
 import dev.trashpanda.fromashes.debug.AshesCommand;
 import dev.trashpanda.fromashes.disease.Diseases;
+import dev.trashpanda.fromashes.far.FarLand;
 import dev.trashpanda.fromashes.fire.Fires;
 import dev.trashpanda.fromashes.flax.Flax;
 import dev.trashpanda.fromashes.food.Foods;
@@ -74,6 +75,7 @@ public class FromAshes implements ModInitializer {
 		new Harvesting(),
 		new Climate(),
 		new LocalWeather(),
+		new FarLand(),
 		new Warmth(),
 		new Fires(),
 		new Lamps(),

@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.tracking;
 
 import dev.trashpanda.fromashes.butchering.Butchering;
+import dev.trashpanda.fromashes.climate.SnowCover;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.core.AshesModule;
@@ -104,7 +105,7 @@ public final class Tracking implements AshesModule {
 			BlockPos feet = BlockPos.containing(animal.position().add(0.0, 0.2, 0.0));
 			boolean bleeds = animal.hasEffect(Wounds.BLEEDING) || Butchering.isCarcass(animal);
 			BlockState at = level.getBlockState(feet);
-			boolean snow = at.is(Blocks.SNOW);
+			boolean snow = SnowCover.layers(level, feet, at) > 0;
 			BlockState ground = level.getBlockState(feet.below());
 			Direction ahead = Direction.getApproximateNearest(way.x, 0.0, way.z);
 			boolean hurries = distance / Math.max(1L, now - last.time()) > HURRY;

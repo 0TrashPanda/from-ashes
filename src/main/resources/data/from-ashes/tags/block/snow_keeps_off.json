@@ -1,0 +1,17 @@
+{
+  "values": [
+    "#minecraft:campfires",
+    "#minecraft:fire",
+    "#minecraft:rails",
+    "minecraft:redstone_wire",
+    "minecraft:redstone_torch",
+    "minecraft:redstone_wall_torch",
+    "minecraft:tripwire",
+    "minecraft:end_rod",
+    "from-ashes:cooking_pot",
+    "from-ashes:fat_lamp",
+    "from-ashes:torch",
+    "from-ashes:wall_torch",
+    "from-ashes:soaking_flax"
+  ]
+}
