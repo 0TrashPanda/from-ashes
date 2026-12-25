@@ -7,10 +7,17 @@
       "field": "offset"
     },
     "right": {
-      "type": "from-ashes:landforms",
-      "land": {
+      "type": "minecraft:mul",
+      "left": {
         "type": "from-ashes:land",
-        "field": "offset"
+        "field": "steps"
+      },
+      "right": {
+        "type": "from-ashes:landforms",
+        "land": {
+          "type": "from-ashes:land",
+          "field": "offset"
+        }
       }
     }
   }

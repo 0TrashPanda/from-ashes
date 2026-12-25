@@ -67,7 +67,9 @@ for name in FIELDS:
     write("from-ashes", f"worldgen/density_function/big_land/{name}.json", {"type": "minecraft:cache", "input": land(name)})
 write("from-ashes", "worldgen/density_function/big_land/offset.json", {
     "type": "minecraft:cache",
-    "input": {"type": "minecraft:add", "left": land("offset"), "right": {"type": "from-ashes:landforms", "land": land("offset")}},
+    "input": {"type": "minecraft:add", "left": land("offset"), "right": {
+        "type": "minecraft:mul", "left": land("steps"), "right": {"type": "from-ashes:landforms", "land": land("offset")},
+    }},
 })
 write("from-ashes", "worldgen/density_function/big_land/start.json", land("start"))
 write("from-ashes", "worldgen/density_function/big_land/temperature.json", {

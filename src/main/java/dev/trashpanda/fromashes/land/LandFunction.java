@@ -71,6 +71,13 @@ public record LandFunction(Field field) implements DensityFunction {
 				return 8.0 - 4.0 * place.uplift * place.young * place.crest;
 			}
 		},
+		/** How much of the steps and plateaus of the rock below shows. On the crests of great ranges ice and frost have the last word. */
+		STEPS("steps", 0.0F, 1.0F) {
+			@Override
+			double from(final Land.Place place) {
+				return 1.0 - 0.75 * Land.ramp(place.height, 150.0, 300.0);
+			}
+		},
 		CONTINENTS("continents", -1.2F, 1.0F) {
 			@Override
 			double from(final Land.Place place) {
