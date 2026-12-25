@@ -153,13 +153,20 @@ public class WildlifeTests {
 	public void aStagLosesItsAntlers(final GameTestHelper helper) {
 		field(helper, new BlockPos(1, 1, 1));
 		WildAnimal stag = stag(helper, new BlockPos(4, 1, 4));
-		stag.liveByCalendar(helper.getLevel());
+		newYear(helper, stag);
 		helper.assertTrue(stag.antlers() == Antlers.NONE, "still there: " + stag.antlers());
 		long lying = BlockPos.betweenClosedStream(0, 1, 0, 7, 1, 7).filter(pos -> helper.getBlockState(pos).is(Wildlife.ANTLER_BLOCK)).count();
 		helper.assertTrue(lying == 2, "there are " + lying + " on the ground");
-		stag.liveByCalendar(helper.getLevel());
+		newYear(helper, stag);
 		helper.assertTrue(BlockPos.betweenClosedStream(0, 1, 0, 7, 1, 7).filter(pos -> helper.getBlockState(pos).is(Wildlife.ANTLER_BLOCK)).count() == 2, "it loses more than it had");
 		helper.succeed();
+	}
+
+	private static void newYear(final GameTestHelper helper, final WildAnimal animal) {
+		TestWorld.at(helper.getLevel(), 0L, () -> {
+			animal.liveByCalendar(helper.getLevel());
+			return animal;
+		});
 	}
 
 	@GameTest

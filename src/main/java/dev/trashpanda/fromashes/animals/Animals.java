@@ -270,7 +270,7 @@ public final class Animals implements AshesModule {
 		double herd = species.herd();
 		Alarm alarm = new Alarm(player.getId(), mob.level().getGameTime() + FRIGHT_TICKS, wayOut(mob, player));
 		for (PathfinderMob other : mob.level().getEntitiesOfClass(PathfinderMob.class, mob.getBoundingBox().inflate(herd, 0.4 * herd, herd),
-			each -> each != mob && each.getType() == mob.getType() && !trusts(each) && !each.hasAttached(ANGER))) {
+			each -> each != mob && each.getType() == mob.getType() && !trusts(each) && !each.hasAttached(ANGER) && !(each instanceof WildAnimal wild && wild.isAsleep()))) {
 			if (mob.isBaby() && mob.getLastHurtByMob() == player && species.defends() > 0.0F && !other.isBaby()) {
 				provoke(other, player);
 			} else if (!guards(other)) {
