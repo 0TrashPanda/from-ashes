@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.whetstone;
 
+import dev.trashpanda.fromashes.core.Rough;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -33,9 +34,19 @@ public class WhetstoneBlockEntity extends BlockEntity {
 	private String recipe = "";
 	private int strokes;
 	private long nextStroke;
+	private long wetUntil;
 
 	public WhetstoneBlockEntity(final BlockPos pos, final BlockState state) {
 		super(Whetstones.BLOCK_ENTITY, pos, state);
+	}
+
+	long wetUntil() {
+		return this.wetUntil;
+	}
+
+	void stayWetUntil(final long gameTime) {
+		this.wetUntil = gameTime;
+		this.setChanged();
 	}
 
 	public boolean isWorking() {
@@ -84,7 +95,7 @@ public class WhetstoneBlockEntity extends BlockEntity {
 			player.sendOverlayMessage(Component.translatable("message.from-ashes.whetstone.done", result.getHoverName()));
 			give(player, result);
 		} else {
-			player.sendOverlayMessage(Component.translatable("message.from-ashes.whetstone.progress", shape.displayName(), this.strokes * 100 / needed));
+			player.sendOverlayMessage(Component.translatable("message.from-ashes.whetstone.progress", shape.displayName(), Rough.progress(this.strokes / (float) needed)));
 		}
 
 		this.setChanged();
@@ -102,7 +113,7 @@ public class WhetstoneBlockEntity extends BlockEntity {
 		Sharpening.stroke(tool);
 		level.playSound(null, this.getBlockPos(), SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.25F, 1.6F + level.getRandom().nextFloat() * 0.3F);
 		player.sendOverlayMessage(Component.translatable(Sharpening.isWorn(tool) ? "message.from-ashes.whetstone.sharpening" : "message.from-ashes.whetstone.sharp",
-			100 * (tool.getMaxDamage() - tool.getDamageValue()) / tool.getMaxDamage()));
+			Rough.progress(1.0F - tool.getDamageValue() / (float) tool.getMaxDamage())));
 	}
 
 	void takeBack(final ServerPlayer player) {
@@ -139,6 +150,7 @@ public class WhetstoneBlockEntity extends BlockEntity {
 		output.store("workpiece", ItemStack.OPTIONAL_CODEC, this.workpiece);
 		output.putString("recipe", this.recipe);
 		output.putInt("strokes", this.strokes);
+		output.putLong("wet_until", this.wetUntil);
 	}
 
 	@Override
@@ -147,5 +159,6 @@ public class WhetstoneBlockEntity extends BlockEntity {
 		this.workpiece = input.read("workpiece", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
 		this.recipe = input.getStringOr("recipe", "");
 		this.strokes = input.getIntOr("strokes", 0);
+		this.wetUntil = input.getLongOr("wet_until", 0L);
 	}
 }

@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:type_specific/player": {
+              "food": {
+                "level": {
+                  "max": 8
+                }
+              }
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}

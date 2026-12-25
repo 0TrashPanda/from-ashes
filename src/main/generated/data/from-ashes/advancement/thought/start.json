@@ -1,0 +1,24 @@
+{
+  "criteria": {
+    "known": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#from-ashes:hammerstones"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "noticed": {
+      "conditions": {},
+      "trigger": "minecraft:location"
+    }
+  },
+  "requirements": [
+    [
+      "noticed",
+      "known"
+    ]
+  ]
+}

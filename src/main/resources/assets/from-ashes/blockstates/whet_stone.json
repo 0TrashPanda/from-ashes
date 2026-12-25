@@ -1,8 +1,34 @@
 {
   "variants": {
-    "facing=north": { "model": "from-ashes:block/whet_stone" },
-    "facing=south": { "model": "from-ashes:block/whet_stone", "y": 180 },
-    "facing=west":  { "model": "from-ashes:block/whet_stone", "y": 270 },
-    "facing=east":  { "model": "from-ashes:block/whet_stone", "y": 90 }
+    "facing=north,wet=true": {
+      "model": "from-ashes:block/whet_stone"
+    },
+    "facing=north,wet=false": {
+      "model": "from-ashes:block/whet_stone_dry"
+    },
+    "facing=south,wet=true": {
+      "model": "from-ashes:block/whet_stone",
+      "y": 180
+    },
+    "facing=south,wet=false": {
+      "model": "from-ashes:block/whet_stone_dry",
+      "y": 180
+    },
+    "facing=west,wet=true": {
+      "model": "from-ashes:block/whet_stone",
+      "y": 270
+    },
+    "facing=west,wet=false": {
+      "model": "from-ashes:block/whet_stone_dry",
+      "y": 270
+    },
+    "facing=east,wet=true": {
+      "model": "from-ashes:block/whet_stone",
+      "y": 90
+    },
+    "facing=east,wet=false": {
+      "model": "from-ashes:block/whet_stone_dry",
+      "y": 90
+    }
   }
 }

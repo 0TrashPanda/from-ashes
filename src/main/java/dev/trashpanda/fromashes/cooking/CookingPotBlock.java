@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.cooking;
 
+import dev.trashpanda.fromashes.core.Hints;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -68,7 +69,12 @@ public final class CookingPotBlock extends BaseEntityBlock {
 
 	@Override
 	protected InteractionResult useItemOn(final ItemStack held, final BlockState state, final Level level, final BlockPos pos, final Player player, final InteractionHand hand, final BlockHitResult hit) {
-		if (hand != InteractionHand.MAIN_HAND || !(level.getBlockEntity(pos) instanceof CookingPotBlockEntity pot) || !held.isEmpty() && !CookingPotBlockEntity.takes(held)) {
+		if (hand != InteractionHand.MAIN_HAND || !(level.getBlockEntity(pos) instanceof CookingPotBlockEntity pot)) {
+			return InteractionResult.PASS;
+		}
+
+		if (!held.isEmpty() && !CookingPotBlockEntity.takes(held)) {
+			Hints.sayUnfit(player, held, "cooking.unfit");
 			return InteractionResult.PASS;
 		}
 

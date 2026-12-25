@@ -4,7 +4,7 @@
   "ingredients": [
     "from-ashes:hand_drill",
     "minecraft:stick",
-    "from-ashes:cord"
+    "#from-ashes:thread"
   ],
   "result": {
     "id": "from-ashes:bow_drill"

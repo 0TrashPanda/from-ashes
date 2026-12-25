@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.preserving;
 
+import dev.trashpanda.fromashes.core.Hints;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -44,7 +45,12 @@ public final class RackBlock extends BaseEntityBlock {
 
 	@Override
 	protected InteractionResult useItemOn(final ItemStack held, final BlockState state, final Level level, final BlockPos pos, final Player player, final InteractionHand hand, final BlockHitResult hit) {
-		if (hand != InteractionHand.MAIN_HAND || !held.isEmpty() && !Preserving.canHang(held) || !(level.getBlockEntity(pos) instanceof RackBlockEntity rack)) {
+		if (hand != InteractionHand.MAIN_HAND || !(level.getBlockEntity(pos) instanceof RackBlockEntity rack)) {
+			return InteractionResult.PASS;
+		}
+
+		if (!held.isEmpty() && !Preserving.canHang(held)) {
+			Hints.sayUnfit(player, held, "rack.unfit");
 			return InteractionResult.PASS;
 		}
 

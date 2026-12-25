@@ -4,8 +4,8 @@
   "ingredients": [
     "minecraft:stick",
     "minecraft:stick",
-    "from-ashes:cord",
-    "from-ashes:cord"
+    "#from-ashes:holds_splints",
+    "#from-ashes:holds_splints"
   ],
   "result": {
     "id": "from-ashes:splint"

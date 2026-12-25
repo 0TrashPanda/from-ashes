@@ -1,9 +1,9 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "from-ashes:tool_crafting",
   "category": "equipment",
+  "tool": "#from-ashes:cutting_tools",
   "ingredients": [
-    "minecraft:stick",
-    "from-ashes:rock_shard"
+    "minecraft:stick"
   ],
   "result": {
     "id": "from-ashes:digging_stick"

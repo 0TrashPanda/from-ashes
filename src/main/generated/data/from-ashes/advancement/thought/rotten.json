@@ -1,0 +1,38 @@
+{
+  "criteria": {
+    "known": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "from-ashes:dried_meat",
+              "from-ashes:smoked_meat",
+              "from-ashes:dried_fish",
+              "from-ashes:smoked_fish",
+              "from-ashes:dried_fruit",
+              "from-ashes:salted_meat",
+              "from-ashes:salted_fish"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "noticed": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:rotten_food"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "noticed",
+      "known"
+    ]
+  ]
+}

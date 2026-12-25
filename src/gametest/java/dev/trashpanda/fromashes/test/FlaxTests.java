@@ -111,6 +111,19 @@ public class FlaxTests {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void woolSpinsIntoThreadToo(final GameTestHelper helper) {
+		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(1, 1, 1));
+		ItemStack spindle = new ItemStack(Flax.SPINDLE);
+		player.setItemInHand(InteractionHand.MAIN_HAND, spindle);
+		helper.assertTrue(!spindle.use(helper.getLevel(), player, InteractionHand.MAIN_HAND).consumesAction(), "spins nothing");
+		player.getInventory().setItem(5, new ItemStack(Items.WOOL.brown(), 2));
+		helper.assertTrue(spindle.use(helper.getLevel(), player, InteractionHand.MAIN_HAND).consumesAction(), "does not take wool");
+		spindle.finishUsingItem(helper.getLevel(), player);
+		helper.assertTrue(player.getInventory().countItem(Items.STRING) == 2 && player.getInventory().countItem(Items.WOOL.brown()) == 1, "wrong amount of thread");
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 60)
 	public void aRopeIsLetOutAndPulledUp(final GameTestHelper helper) {
 		BlockPos wall = new BlockPos(2, 6, 2);

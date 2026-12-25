@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "from-ashes:plant_fibre",
-    "from-ashes:plant_fibre",
-    "from-ashes:plant_fibre"
+    "#from-ashes:twists_into_cord",
+    "#from-ashes:twists_into_cord",
+    "#from-ashes:twists_into_cord"
   ],
   "result": {
     "id": "from-ashes:cord"

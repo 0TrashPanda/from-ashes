@@ -21,6 +21,21 @@ This document covers the overall vision and the stone age, which is the current 
 3. **Long, slow progression** with realistic mechanics and recipes, from the stone age to spaceships.
 4. **Mainly singleplayer**, but it must also work with friends.
 
+### No wiki needed: the rules of the stone age (decided)
+
+Nobody should have to leave the game to find out how it works. Every feature has to pass these six:
+
+1. **Looking is enough.** You see the state of a thing: wet, dry, ripe, rotten, hot.
+2. **Anything sensible works.** If three plants look fibrous, all three give fibre.
+3. **Failing teaches.** You always see why it went wrong, and you lose little.
+4. **Numbers stay hidden.** Nobody needs to know percentages.
+5. **Extras are optional.** The simple way is enough to survive; knowing more makes it faster or better.
+6. **Everything has at least two uses**, really different and realistic: every item, plant, animal product, block and tool. Composting, burning and selling do not count, and no use is forced. Exceptions are steps in between, such as a half-finished thing, and decoration that is meant as decoration.
+
+Each later age may adapt these rules when it is designed. Chemistry, for example, may need amounts you can see.
+
+What these rules cannot show, the character thinks of: see Thoughts in chapter 11.
+
 ### The Minecraft test
 
 Check every idea against how the game actually behaves:
@@ -340,6 +355,9 @@ The mod's name does not have to be part of the lore. It means starting with noth
 ---
 
 ## 11. Already in the mod
+
+- **Thoughts:** when you see, hold or feel something for the first time, your character has one short thought about it, low on the screen and never in the chat. It gives a direction, not a recipe: "Tough stems. Twisted together, these could make cord." Each comes once per player, also after dying. One at a time with half a minute between them, and none while you fight, bleed, freeze, fall or sleep. What you found out yourself is never told. There is no calendar in them: they only say what can be seen or felt. J opens a page with the earlier ones, and `thoughts` in the config turns them off, on a server and for each player.
+- **Reasons:** whatever does not work says why above the hotbar, and work in progress is told in words such as "about half done", never in percentages.
 
 - **Ground:** limestone, sandstone, granite and basalt in large regions with folded beds, each with its own soil. Flint, hematite, native copper, malachite and pyrite in large bodies of changing concentration. Rust in the soil shows iron or pyrite, green crusts show copper.
 - **Big land:** new worlds have continents, mountain ranges with foothills, and broad lowlands that slope to the sea, so that rivers can be long. Mountains are wide and rise slowly at first and steeply near the top: old ranges are round, young ones sharp. The world is 192 blocks higher than vanilla (the top is y 511) and the highest summits are near y 480. Snow stays all year from about y 250 at the latitude of the start, higher in the south and lower in the north. A new world starts on low ground near the lower end of a river. `landSize` in the config makes everything wider or narrower. A world keeps the size it was made with, and worlds from before the big land keep their own terrain.

@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.kiln;
 
+import dev.trashpanda.fromashes.core.Hints;
 import dev.trashpanda.fromashes.core.Ignitable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -57,7 +58,15 @@ public final class KilnBlock extends BaseEntityBlock implements Ignitable {
 		}
 
 		boolean fuel = held.is(Kilns.WOOD) || held.is(Kilns.CHARCOAL);
-		if (!fuel && Kilns.firing(held) == null || !(level.getBlockEntity(pos) instanceof KilnBlockEntity kiln)) {
+		if (!(level.getBlockEntity(pos) instanceof KilnBlockEntity kiln)) {
+			return InteractionResult.PASS;
+		}
+
+		if (!fuel && Kilns.firing(held) == null) {
+			if (hand == InteractionHand.MAIN_HAND && !(held.getItem() instanceof BlowpipeItem)) {
+				Hints.sayUnfit(player, held, "kiln.unfit");
+			}
+
 			return InteractionResult.PASS;
 		}
 

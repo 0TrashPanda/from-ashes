@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.baskets;
 
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesModule;
+import dev.trashpanda.fromashes.core.PickyBlockItem;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
@@ -40,7 +41,7 @@ public final class Baskets implements AshesModule {
 	public static final Item BASKET_ITEM = Ashes.item("basket", properties -> new BlockItem(BASKET, properties), new Item.Properties().useBlockDescriptionPrefix().stacksTo(16));
 	public static final GatheringBasketItem GATHERING_BASKET = Ashes.item("gathering_basket", GatheringBasketItem::new,
 		new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY));
-	public static final Item FISH_TRAP_ITEM = Ashes.item("fish_trap", properties -> new BlockItem(FISH_TRAP, properties), new Item.Properties().useBlockDescriptionPrefix().stacksTo(16));
+	public static final Item FISH_TRAP_ITEM = Ashes.item("fish_trap", properties -> new PickyBlockItem(FISH_TRAP, properties, "fish_trap.needs_water"), new Item.Properties().useBlockDescriptionPrefix().stacksTo(16));
 
 	/** What goes into a gathering basket. */
 	static final TagKey<Item> GATHERED = Ashes.itemTag("gathered");

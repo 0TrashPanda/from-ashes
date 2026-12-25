@@ -76,7 +76,7 @@ public class AnimalTests {
 		ServerPlayer player = field(helper, new BlockPos(1, 1, 1));
 		Sheep sheep = helper.spawnWithNoFreeWill(EntityTypes.SHEEP, new BlockPos(2, 1, 2));
 		sheep.setColor(DyeColor.BROWN);
-		Animals.feed(sheep);
+		Animals.befriend(sheep);
 		for (DyeColor color : DyeColor.values()) {
 			ItemStack dye = new ItemStack(Items.DYE.pick(color), 2);
 			player.setItemInHand(InteractionHand.MAIN_HAND, dye);

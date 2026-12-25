@@ -1,0 +1,44 @@
+{
+  "criteria": {
+    "known": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "from-ashes:unfired_bowl",
+              "from-ashes:unfired_jug",
+              "from-ashes:unfired_pot",
+              "from-ashes:unfired_jar"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "noticed_1": {
+      "conditions": {
+        "looking_at": {
+          "blocks": "minecraft:clay"
+        }
+      },
+      "trigger": "from-ashes:notice"
+    },
+    "noticed_2": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:clay_ball"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "noticed_1",
+      "noticed_2",
+      "known"
+    ]
+  ]
+}

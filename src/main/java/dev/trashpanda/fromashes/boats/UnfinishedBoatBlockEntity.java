@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.boats;
 
 import dev.trashpanda.fromashes.core.BlockNoises;
 import dev.trashpanda.fromashes.core.CuttingTools;
+import dev.trashpanda.fromashes.core.Rough;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -133,7 +134,7 @@ public final class UnfinishedBoatBlockEntity extends BlockEntity {
 			case HOLLOW -> this.burnt > 0 ? "went_out" : "hollow";
 			case CHARRED -> "charred";
 		};
-		player.sendOverlayMessage(Component.translatable("message.from-ashes.boat." + message, 100 * this.burnt / BURNS));
+		player.sendOverlayMessage(Component.translatable("message.from-ashes.boat." + message, Rough.progress(this.burnt / (float) BURNS)));
 	}
 
 	@Override

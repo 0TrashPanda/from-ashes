@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "from-ashes:waterskin",
+              "from-ashes:jug"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}

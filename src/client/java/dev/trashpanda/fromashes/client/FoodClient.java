@@ -55,12 +55,12 @@ final class FoodClient {
 			case OLD -> ChatFormatting.YELLOW;
 			case ALMOST_ROTTEN, ROTTEN -> ChatFormatting.RED;
 		};
-		int hours = (life - (freshness == null ? 0 : freshness.spent())) / 1_000;
-		Component left = hours >= 36 ? Component.translatable("tooltip.from-ashes.food.days", Math.round(hours / 24.0F))
-			: hours >= 24 ? Component.translatable("tooltip.from-ashes.food.day") : Component.translatable("tooltip.from-ashes.food.hours", Math.max(1, hours));
 		int line = Math.min(1, lines.size());
 		lines.add(line, Component.translatable("tooltip.from-ashes.food." + stage.name().toLowerCase(Locale.ROOT)).withStyle(color));
-		lines.add(line + 1, Component.empty().append(left).withStyle(ChatFormatting.GRAY));
+		if (stage != Freshness.Stage.ROTTEN) {
+			String keeps = Freshness.keeps(life - (freshness == null ? 0 : freshness.spent()), AshesConfig.get().daysPerSeason);
+			lines.add(line + 1, Component.translatable("tooltip.from-ashes.food.keeps." + keeps).withStyle(ChatFormatting.GRAY));
+		}
 	}
 
 	private static void diet(final Screen screen, final GuiGraphicsExtractor graphics) {

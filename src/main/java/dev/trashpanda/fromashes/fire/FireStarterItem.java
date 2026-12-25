@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.fire;
 
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.core.Hints;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
@@ -18,6 +19,7 @@ import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.jspecify.annotations.Nullable;
@@ -49,6 +51,10 @@ public final class FireStarterItem extends Item {
 		Level level = context.getLevel();
 		BlockPos pos = context.getClickedPos();
 		if (player == null || !Kindling.canLight(level.getBlockState(pos))) {
+			if (!level.getBlockState(pos).getValueOrElse(BlockStateProperties.LIT, false)) {
+				Hints.say(player, "fire.nothing_to_light");
+			}
+
 			return InteractionResult.PASS;
 		}
 

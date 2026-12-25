@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.refining;
 
+import dev.trashpanda.fromashes.core.Hints;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -39,6 +40,7 @@ public final class WashingPanItem extends Item {
 	@Override
 	public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
 		if (water(level, player) == null) {
+			Hints.say(player, "pan.needs_water");
 			return InteractionResult.PASS;
 		}
 

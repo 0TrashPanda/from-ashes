@@ -3,6 +3,8 @@ package dev.trashpanda.fromashes.hides;
 import dev.trashpanda.fromashes.butchering.Butchering;
 import dev.trashpanda.fromashes.climate.Drying;
 import dev.trashpanda.fromashes.core.CuttingTools;
+import dev.trashpanda.fromashes.core.Hints;
+import dev.trashpanda.fromashes.core.Rough;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -52,6 +54,7 @@ public final class HideBlockEntity extends BlockEntity {
 			this.takeDown(level, player);
 		} else if (stage == HideStage.EMPTY) {
 			if (!held.is(Butchering.RAW_HIDE)) {
+				Hints.sayUnfit(player, held, held.is(Items.RABBIT_HIDE) ? "hides.too_small" : "hides.empty");
 				return false;
 			}
 
@@ -60,7 +63,7 @@ public final class HideBlockEntity extends BlockEntity {
 			level.playSound(null, this.worldPosition, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 0.8F, 0.8F);
 			say(player, "raw");
 		} else if (stage.dried() != null) {
-			player.sendOverlayMessage(Component.translatable("message.from-ashes.hides.drying", (int) (100.0F * this.dried / DRY)));
+			player.sendOverlayMessage(Component.translatable("message.from-ashes.hides.drying", Rough.progress(this.dried / DRY)));
 		} else if (held.is(CuttingTools.TAG) && stage.scraped() != null) {
 			this.scrape(level, player, held);
 		} else if (stage == HideStage.BARE && Hides.isTannin(held) && held.getCount() < Hides.needed(held)) {
@@ -98,7 +101,7 @@ public final class HideBlockEntity extends BlockEntity {
 		}
 
 		if (this.strokes < STROKES) {
-			player.sendOverlayMessage(Component.translatable("message.from-ashes.hides.scraping", 100 * this.strokes / STROKES));
+			player.sendOverlayMessage(Component.translatable("message.from-ashes.hides.scraping", Rough.progress(this.strokes / (float) STROKES)));
 			return;
 		}
 

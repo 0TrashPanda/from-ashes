@@ -55,7 +55,10 @@
       "dev.trashpanda.fromashes.test.RuinsTests",
 			"dev.trashpanda.fromashes.test.BoatTests",
 			"dev.trashpanda.fromashes.test.CartTests",
-			"dev.trashpanda.fromashes.test.ShadowTests"
+			"dev.trashpanda.fromashes.test.ShadowTests",
+			"dev.trashpanda.fromashes.test.ThoughtTests",
+			"dev.trashpanda.fromashes.test.BoulderTests",
+			"dev.trashpanda.fromashes.test.AdvancementTests"
 		],
 		"fabric-client-gametest": [
 			"dev.trashpanda.fromashes.test.WorldScreenshots",
@@ -99,7 +102,8 @@
 			"dev.trashpanda.fromashes.test.RailScreenshots",
 			"dev.trashpanda.fromashes.test.ShadowScreenshots",
 			"dev.trashpanda.fromashes.test.TreeScreenshots",
-			"dev.trashpanda.fromashes.test.TreeSpeed"
+			"dev.trashpanda.fromashes.test.TreeSpeed",
+			"dev.trashpanda.fromashes.test.ThoughtScreenshots"
 		]
 	},
 	"depends": {

@@ -71,6 +71,6 @@ final class Waking {
 		}
 
 		Bearing bearing = Bearing.of(dx, dz);
-		return Component.translatable("message.from-ashes.corpse.far", bearing.blocks(), Component.translatable("direction.from-ashes." + bearing.direction()));
+		return Component.translatable("message.from-ashes.corpse.far", Component.translatable("distance.from-ashes." + bearing.distance()), Component.translatable("direction.from-ashes." + bearing.direction()));
 	}
 }

@@ -15,7 +15,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `land` | Continents, mountain ranges and valleys of new worlds | core |
 | `tools` | Tools made of a head, a handle and a binding | core, material |
 | `knapping` | Striking shards off rocks | core, material, geology, tools |
-| `whetstone` | Grinding things into shape, and metal tools sharp again | core, material, tools |
+| `whetstone` | Grinding things into shape, and metal tools sharp again | core, material, tools, thirst |
 | `harvest` | What hands can break, fibre, cord and bark, honey in a bowl | core |
 | `climate` | Seasons and temperature | core |
 | `warmth` | Body temperature: weather, walls, fires, water and clothes | core, climate |
@@ -53,10 +53,12 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `kiln` | The kiln and its heat, for pots and copper | core, pottery, refining |
 | `ruins` | What is left in vanilla structures, and which of them exist | core, material, tools, fire, carts, refining, kiln |
 | `growing` | When plants grow, freeze, spread and shed their leaves; rich soil and compost | core, climate |
+| `thoughts` | What the character thinks, once per player, and waiting for a quiet moment to say it | core, climate, warmth, thirst, growing |
 | `vanilla` | Vanilla things that are removed or changed | core |
 | `debug` | `/fromashes here` and `/fromashes survey` | core, geology, climate, warmth, thirst |
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, land, ruins, whetstone, wounds |
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, ruins, whetstone, wounds, youngtrees |
+| `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, ruins, thoughts, vanilla, whetstone, wounds |
 
 `ModuleBoundariesTest` fails when a module uses one it should not. Change the table and the test together, and on purpose.
 
@@ -135,6 +137,19 @@ Measured in one world: 240 of our animals close to the player cost the server 2 
 `WildlifeCensus` travels to every kind of land and writes in the log what lives there. Run it when you change a weight or a biome tag.
 
 Kept in the save per animal: male or female, antlers, how tame it is and when it was last fed, the last day it was seen and the last year it had young. Animals that were away in unloaded land catch up when you come back.
+**A thought:** one line in `ThoughtProvider` (datagen), with a name, the words, what brings it up, and what shows that the player knows it already:
+
+```java
+this.thought("fibre", "Tough stems. Twisted together, these could make cord.", has("from-ashes:plant_fibre")).unless(has("from-ashes:cord"));
+```
+
+It becomes an advancement without a display in `advancement/thought`, so any trigger of vanilla works, and a data pack can add one as well: criteria whose name starts with `known` settle it silently, the others bring it up, and the text is `thought.<namespace>.<name>`. Our own trigger `from-ashes:notice` adds what vanilla does not know: what you look at, which water it is, leaves that turn, cold, thirst and the dark. Every new item, block and danger gets one, when a new player would wonder about it. An id that does not exist stops the world from loading, so run `runGameTest` after adding one.
+
+**A reason:** anything that can fail calls `Hints.say`. Progress goes through `Rough`, which turns it into words.
+
+**Uses:** `TwoUsesTest` counts what every item is made into and the tags that give it a job, and fails for a new item with fewer than two. When code gives it a use, or when it is a step in between, write that down in `src/test/resources/uses.json`. The file is also the list of exceptions.
+
+**A wild plant:** one line in `Plants`, and four files with its name: a biome tag for where it grows, a feature and a placed feature for how rare it is, and a loot table. List it in `spreads_in_spring` so that it comes back.
 
 ## Textures
 

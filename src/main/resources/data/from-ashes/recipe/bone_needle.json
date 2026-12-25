@@ -1,7 +1,7 @@
 {
   "type": "from-ashes:tool_crafting",
   "category": "misc",
-  "tool": "from-ashes:knife",
+  "tool": "#from-ashes:cutting_tools",
   "ingredients": [
     "minecraft:bone"
   ],

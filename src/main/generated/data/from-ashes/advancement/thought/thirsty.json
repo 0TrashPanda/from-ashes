@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {
+        "thirst": {
+          "max": 10
+        }
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}

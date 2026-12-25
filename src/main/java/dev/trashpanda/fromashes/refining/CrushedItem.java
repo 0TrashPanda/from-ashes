@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.refining;
 
+import dev.trashpanda.fromashes.core.Rough;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
@@ -27,7 +28,7 @@ public final class CrushedItem extends Item implements Washable {
 	@Override
 	public void appendHoverText(final ItemStack stack, final TooltipContext context, final TooltipDisplay display, final Consumer<Component> lines, final TooltipFlag flag) {
 		for (Method method : Method.values()) {
-			lines.accept(Component.translatable(method.translationKey(), this.mineral.yield(method)).withStyle(ChatFormatting.GRAY));
+			lines.accept(Component.translatable(method.translationKey(), Rough.share(this.mineral.yield(method) / 100.0F)).withStyle(ChatFormatting.GRAY));
 		}
 	}
 }

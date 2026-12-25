@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes.fire;
 import com.mojang.serialization.Codec;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
+import dev.trashpanda.fromashes.core.Rough;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -41,6 +42,8 @@ public final class Campfires {
 		.persistent(Codec.BOOL)
 		.syncWith(ByteBufCodecs.BOOL.cast(), AttachmentSyncPredicate.all()));
 	private static final int STEP = 20;
+	/** Less than a log or a few sticks: time to add wood. */
+	private static final int ALMOST_OUT = 900;
 	/** Steps in the rain before a fire drowns, on average. */
 	private static final int RAIN_DROWNS = 45;
 
@@ -163,16 +166,15 @@ public final class Campfires {
 
 	static Component describe(final CampfireBlockEntity campfire) {
 		Hearth hearth = hearth(campfire);
-		int minutes = Math.round(hearth.fuel() / 1200.0F);
 		if (campfire.getBlockState().getValue(CampfireBlock.LIT)) {
-			return minutes == 0 ? message("almost_out") : minutes == 1 ? message("burns_one") : message("burns", minutes);
+			return hearth.fuel() < ALMOST_OUT ? message("almost_out") : message("burns", Rough.lasting(hearth.fuel()));
 		}
 
 		if (hearth.fuel() == 0) {
 			return message(hearth.embers() > 0 ? "embers_no_fuel" : "no_fuel");
 		}
 
-		return hearth.embers() > 0 ? message("embers") : minutes <= 1 ? message("fuel_one") : message("fuel", minutes);
+		return hearth.embers() > 0 ? message("embers") : message("fuel", Rough.lasting(hearth.fuel()));
 	}
 
 	static Component message(final String name, final Object... values) {

@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {
+        "effects": {
+          "from-ashes:scurvy": {}
+        }
+      },
+      "trigger": "minecraft:effects_changed"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}

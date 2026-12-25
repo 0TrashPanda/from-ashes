@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.refining;
 
+import dev.trashpanda.fromashes.core.Hints;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -58,7 +59,15 @@ public final class SluiceBlock extends BaseEntityBlock {
 			return hand == InteractionHand.MAIN_HAND ? InteractionResult.TRY_WITH_EMPTY_HAND : InteractionResult.PASS;
 		}
 
-		if (!(held.getItem() instanceof Washable) || !(level.getBlockEntity(pos) instanceof SluiceBlockEntity sluice)) {
+		if (!(level.getBlockEntity(pos) instanceof SluiceBlockEntity sluice)) {
+			return InteractionResult.PASS;
+		}
+
+		if (!(held.getItem() instanceof Washable)) {
+			if (hand == InteractionHand.MAIN_HAND) {
+				Hints.say(player, "sluice.unfit");
+			}
+
 			return InteractionResult.PASS;
 		}
 

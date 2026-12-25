@@ -3,8 +3,8 @@
   "category": "equipment",
   "ingredients": [
     "minecraft:stick",
-    "from-ashes:plant_fibre",
-    "from-ashes:plant_fibre"
+    "#from-ashes:torch_wrappings",
+    "#from-ashes:torch_wrappings"
   ],
   "result": {
     "id": "from-ashes:torch"

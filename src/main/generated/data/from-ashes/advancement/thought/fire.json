@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {
+        "looking_at": {
+          "blocks": "minecraft:campfire",
+          "state": {
+            "lit": "true"
+          }
+        }
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}
