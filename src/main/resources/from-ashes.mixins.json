@@ -28,6 +28,8 @@
 		"LivingEntityMixin",
 		"MannequinMixin",
 		"MineShaftCorridorMixin",
+		"MobMixin",
+		"NaturalSpawnerMixin",
 		"OverworldBiomeBuilderMixin",
 		"PlayerMixin",
 		"PumpkinBlockMixin",

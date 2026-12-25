@@ -228,8 +228,11 @@ public class WildlifeTests {
 		helper.assertTrue(lives(helper, Biomes.PLAINS, Wildlife.RED_DEER) && !lives(helper, Biomes.PLAINS, Wildlife.WILD_BOAR), "wrong in the plains");
 		helper.assertTrue(!lives(helper, Biomes.DESERT, Wildlife.RED_DEER), "deer in the desert");
 		for (ResourceKey<Biome> biome : List.of(Biomes.FOREST, Biomes.PLAINS, Biomes.SAVANNA, Biomes.TAIGA)) {
-			helper.assertTrue(!lives(helper, biome, EntityTypes.PIG) && lives(helper, biome, EntityTypes.SHEEP), "pigs, or no sheep, in " + biome.identifier());
+			helper.assertTrue(!lives(helper, biome, EntityTypes.PIG) && lives(helper, biome, EntityTypes.COW) == (biome != Biomes.TAIGA), "pigs, or no cattle, in " + biome.identifier());
 		}
+
+		helper.assertTrue(lives(helper, Biomes.MEADOW, EntityTypes.SHEEP) && !lives(helper, Biomes.FOREST, EntityTypes.SHEEP), "sheep belong on open hills");
+		helper.assertTrue(lives(helper, Biomes.JUNGLE, EntityTypes.CHICKEN) && !lives(helper, Biomes.PLAINS, EntityTypes.CHICKEN), "fowl belong in warm forests");
 
 		helper.succeed();
 	}

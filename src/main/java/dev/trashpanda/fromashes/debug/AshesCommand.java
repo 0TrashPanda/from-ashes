@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.debug;
 
 import com.mojang.brigadier.context.CommandContext;
+import dev.trashpanda.fromashes.balance.Balance;
 import dev.trashpanda.fromashes.climate.Climate;
 import dev.trashpanda.fromashes.climate.SeasonTime;
 import dev.trashpanda.fromashes.climate.Seasons;
@@ -27,13 +28,14 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/** {@code /fromashes here} and {@code /fromashes survey}: look behind the scenes while tuning the world. For operators. */
+/** {@code /fromashes here}, {@code /fromashes animals} and {@code /fromashes survey}: look behind the scenes while tuning the world. For operators. */
 public final class AshesCommand implements AshesModule {
 	@Override
 	public void initialize() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> dispatcher.register(Commands.literal("fromashes")
 			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.then(Commands.literal("here").executes(AshesCommand::here))
+			.then(Commands.literal("animals").executes(AshesCommand::animals))
 			.then(Commands.literal("survey").then(Commands.argument("chunks", IntegerArgument.integer(0, 12)).executes(AshesCommand::survey)))));
 	}
 
@@ -55,6 +57,13 @@ public final class AshesCommand implements AshesModule {
 		}
 
 		source.sendSuccess(() -> Component.literal(text.toString()), false);
+		return 1;
+	}
+
+	private static int animals(final CommandContext<CommandSourceStack> context) {
+		CommandSourceStack source = context.getSource();
+		String text = Balance.describe(source.getLevel(), BlockPos.containing(source.getPosition()));
+		source.sendSuccess(() -> Component.literal(text), false);
 		return 1;
 	}
 

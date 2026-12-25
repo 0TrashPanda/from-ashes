@@ -28,6 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
+import java.util.Map;
 
 /** Something left on the ground that wears off: footprints or blood. You cannot touch it, and anything can be put in its place. */
 public final class MarkBlock extends HorizontalDirectionalBlock {
@@ -40,14 +41,31 @@ public final class MarkBlock extends HorizontalDirectionalBlock {
 		HARE("hares"),
 		BIRD("birds"),
 		WEBBED("webbed"),
-		BEAR("bears");
+		BEAR("bears"),
+		PELLETS(null),
+		DUNG(null),
+		SCAT(null);
 
 		private static final Kind[] ALL = values();
+		/** Droppings, and the entity tags of those that leave them. */
+		private static final Map<Kind, TagKey<EntityType<?>>> DROPPINGS = Map.of(PELLETS, tag("droppings/pellets"), DUNG, tag("droppings/dung"), SCAT, tag("droppings/scat"));
 
 		private final @Nullable TagKey<EntityType<?>> walkers;
 
 		Kind(final @Nullable String walkers) {
-			this.walkers = walkers == null ? null : TagKey.create(Registries.ENTITY_TYPE, Ashes.id("tracks/" + walkers));
+			this.walkers = walkers == null ? null : tag("tracks/" + walkers);
+		}
+
+		private static TagKey<EntityType<?>> tag(final String name) {
+			return TagKey.create(Registries.ENTITY_TYPE, Ashes.id(name));
+		}
+
+		static @Nullable Kind droppingsOf(final Entity animal) {
+			return DROPPINGS.entrySet().stream().filter(each -> animal.is(each.getValue())).map(Map.Entry::getKey).findFirst().orElse(null);
+		}
+
+		boolean isPrint() {
+			return this.walkers != null;
 		}
 
 		/** The print this animal leaves, null when it leaves none. */
@@ -86,7 +104,7 @@ public final class MarkBlock extends HorizontalDirectionalBlock {
 		BlockPos pos = snow ? feet.above() : feet;
 		BlockState old = level.getBlockState(pos);
 		// Blood is worth more than another footprint.
-		if (!old.isAir() && !(old.is(Tracking.MARK) && (kind == Kind.BLOOD || old.getValue(KIND) != Kind.BLOOD))) {
+		if (!old.isAir() && !(old.is(Tracking.MARK) && (!kind.isPrint() || old.getValue(KIND).isPrint()))) {
 			return;
 		}
 

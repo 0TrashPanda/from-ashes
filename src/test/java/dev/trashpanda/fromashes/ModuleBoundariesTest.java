@@ -42,6 +42,7 @@ class ModuleBoundariesTest {
 		Map.entry("tally", Set.of("core")),
 		Map.entry("shadows", Set.of("core", "climate", "geology")),
 		Map.entry("animals", Set.of("core", "wounds", "corpse", "butchering", "wildlife")),
+		Map.entry("balance", Set.of("core", "animals", "wildlife")),
 		Map.entry("tracking", Set.of("core", "wounds", "butchering")),
 		Map.entry("traps", Set.of("core")),
 		Map.entry("hides", Set.of("core", "climate", "butchering")),
@@ -59,9 +60,9 @@ class ModuleBoundariesTest {
 		Map.entry("kiln", Set.of("core", "pottery", "refining")),
 		Map.entry("ruins", Set.of("core", "material", "tools", "fire", "carts", "refining", "kiln")),
 		Map.entry("vanilla", Set.of("core")),
-		Map.entry("debug", Set.of("core", "geology", "climate", "warmth", "thirst")),
+		Map.entry("debug", Set.of("core", "balance", "geology", "climate", "warmth", "thirst")),
 		// Hooks into Minecraft for any module. They only pass calls on.
-		Map.entry("mixin", Set.of("core", "animals", "baskets", "biomes", "butchering", "climate", "corpse", "fire", "geology", "growing", "harvest", "ruins", "whetstone", "wounds"))
+		Map.entry("mixin", Set.of("core", "animals", "balance", "baskets", "biomes", "butchering", "climate", "corpse", "fire", "geology", "growing", "harvest", "ruins", "whetstone", "wounds"))
 	);
 
 	@Test

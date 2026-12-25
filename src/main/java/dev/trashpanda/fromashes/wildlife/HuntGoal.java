@@ -52,7 +52,7 @@ final class HuntGoal extends Goal {
 
 		this.nextLook = this.animal.tickCount + LOOK + this.animal.getRandom().nextInt(LOOK);
 		this.prey = this.animal.level().getEntitiesOfClass(LivingEntity.class, this.animal.getBoundingBox().inflate(SMELLS, 6.0, SMELLS),
-			each -> each.isAlive() && each.is(this.animal.kind().prey())).stream().min(Comparator.comparingDouble(this.animal::distanceToSqr)).orElse(null);
+			each -> each.isAlive() && each.is(this.animal.kind().prey()) && Wildlife.MAY_HUNT.invoker().mayHunt(this.animal, each)).stream().min(Comparator.comparingDouble(this.animal::distanceToSqr)).orElse(null);
 		return this.prey != null;
 	}
 
