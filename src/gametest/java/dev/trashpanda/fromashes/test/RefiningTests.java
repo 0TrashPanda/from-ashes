@@ -181,6 +181,7 @@ public class RefiningTests {
 				double wanted = percent * Refinable.of(mineral).yield(Method.SLUICE) / 100.0;
 				helper.assertTrue(Math.abs(share - wanted) < 0.5, rock + " dust gives " + share + "% " + mineral + " instead of " + wanted);
 			});
+			helper.assertTrue(!found.containsKey(Refining.clean(Mineral.MICA)), "mica has no use yet");
 			helper.assertTrue(found.keySet().size() <= RockVariety.plain(rock).percent().size() + 1, rock + " dust gives " + found);
 		}
 

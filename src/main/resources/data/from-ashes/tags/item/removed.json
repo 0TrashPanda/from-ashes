@@ -55,6 +55,7 @@
     "#from-ashes:removed/concrete",
     "minecraft:spyglass",
     "minecraft:grindstone",
-    "#from-ashes:removed/stone"
+    "#from-ashes:removed/stone",
+    "from-ashes:mica"
   ]
 }

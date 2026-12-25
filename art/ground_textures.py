@@ -333,6 +333,21 @@ def weathered_basalt():
     return image
 
 
+def green_copper_rock():
+    """Crusts and bands of malachite, with dark basalt left between them and a glint of copper here and there."""
+    crust = field("green copper", ((32, 16, 0.3), (16, 8, 0.75), (8, 4, 0.55), (4, 2, 0.25), (2, 1, 0.15)))
+    order = sorted(CELLS, key=crust.get, reverse=True)
+    green = order[:len(order) * 57 // 100]
+    # Malachite grows in layers around a middle, so the shades follow the shape.
+    fine = noise(seeded("green copper grain"), 2, 1)
+    shades = painted({pos: math.sin(crust[pos] * 11) + 0.45 * fine(*pos) for pos in CELLS}, MINERALS["malachite"], (12, 22, 28, 24, 14))
+    image = rock("basalt", palette("353536 3f3e3d 484643 524f49 5b574f 655f56"))
+    for pos in green:
+        image.putpixel(pos, shades.getpixel(pos))
+    dots(image, "green copper glint", 7, MINERALS["native_copper"], set(CELLS) - set(green))
+    return image
+
+
 def mixed(color, other, part):
     return tuple(round(a * part + b * (1 - part)) for a, b in zip(color, other))
 
@@ -442,7 +457,7 @@ def crumbly(name):
 
 
 VARIETIES = (chalk, flinty_limestone, chert, rusty_sandstone, banded_ironstone, pyrite_vein, bubbly_basalt, copper_lode, weathered_basalt,
-             sandy_limestone, limy_sandstone, broken_rock, gneiss, baked_granite, basalt_with_granite)
+             green_copper_rock, sandy_limestone, limy_sandstone, broken_rock, gneiss, baked_granite, basalt_with_granite)
 
 
 def edges(image):

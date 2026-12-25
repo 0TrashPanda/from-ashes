@@ -77,7 +77,7 @@ public final class Geology {
 			case FLINT -> concentration < 0.2F ? RockVariety.CHALK : concentration < 0.45F ? RockVariety.FLINTY_LIMESTONE : RockVariety.CHERT;
 			case HEMATITE -> concentration < 0.13F ? RockVariety.RUSTY_SANDSTONE : RockVariety.BANDED_IRONSTONE;
 			case NATIVE_COPPER -> concentration < 0.2F ? RockVariety.BUBBLY_BASALT : RockVariety.COPPER_LODE;
-			case MALACHITE -> concentration < 0.35F ? RockVariety.WEATHERED_BASALT : RockVariety.COPPER_LODE;
+			case MALACHITE -> concentration < 0.35F ? RockVariety.WEATHERED_BASALT : RockVariety.GREEN_COPPER_ROCK;
 			case PYRITE -> concentration < 0.11F ? RockVariety.GRANITE : RockVariety.PYRITE_VEIN;
 			case QUARTZ, CALCITE, MICA, MAGNETITE -> throw new IllegalArgumentException(mineral + " has no bodies");
 		};

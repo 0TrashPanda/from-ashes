@@ -63,8 +63,9 @@ Check every idea against how the game actually behaves:
   | Pyrite vein | 40 pyrite, 20 quartz, 3 mica, 2 native copper | A pyrite body |
   | Basalt | 3 magnetite, 1 native copper | Everywhere in basalt |
   | Bubbly basalt | 14 native copper, 3 calcite, 2 magnetite, 1 malachite | Edge of a copper body, deep |
-  | Copper lode | 42 native copper, 8 malachite, 5 calcite, 3 quartz | The heart of a copper body |
-  | Weathered basalt | 20 malachite, 4 native copper, 2 hematite, 2 magnetite | Edge of a copper body, near the surface |
+  | Copper lode | 42 native copper, 8 malachite, 5 calcite, 3 quartz | Its heart |
+  | Weathered basalt | 15 malachite, 4 native copper, 2 hematite, 2 magnetite | Edge of a copper body, near the surface |
+  | Green copper rock | 55 malachite, 5 native copper | Its heart |
 
 - **No line is drawn between two rocks.** Borders are uneven, poorer and richer rock mix block by block, and where two rocks meet lies rock that holds some of both. It gives the pieces of the rocks it is made of, never a new kind:
 
@@ -339,11 +340,11 @@ The mod's name does not have to be part of the lore. It means starting with noth
 
 ## 11. Already in the mod
 
-- **Ground:** limestone, sandstone, granite and basalt in large regions with folded beds, each with its own soil. Sandstone is rusty red, so a cliff shows at a glance where it lies on pale limestone, and hematite makes dark bands in it. Flint, hematite, native copper, malachite and pyrite lie in large bodies. Each body goes over from a poor rock at the edge to a rich one in the middle, and you can tell them apart: 13 rocks in all, see section 2. Where two rocks meet there is no line but rock in between, made of both, and the picture of one kind of ground runs raggedly over the edge of the next (`blendedEdges` in the config turns that off; cut stone keeps its clean lines). Quartz, calcite, mica and magnetite only come along with others. In worlds from before this, a rock that was generated then looks and breaks like the one that would lie there now. Rust in the soil shows iron or pyrite, green crusts show copper. Every soil is loose, crumbly earth, darker and browner than its rock. In a meadow or forest grass grows over stained soil and is thin where the crust is thickest, so look for rusty or green patches in the grass. Dug up, covered or under water it is bare, and grass does not come back on it. Sheep eat that grass too, animals live on it as on any grass, and every soil can be tilled; a field on stained soil has lost its stain.
+- **Ground:** limestone, sandstone, granite and basalt in large regions with folded beds, each with its own soil. Sandstone is rusty red, so a cliff shows at a glance where it lies on pale limestone, and hematite makes dark bands in it. Flint, hematite, native copper, malachite and pyrite lie in large bodies. Each body goes over from a poor rock at the edge to a rich one in the middle, and you can tell them apart: 14 rocks in all, see section 2. Where two rocks meet there is no line but rock in between, made of both, and the picture of one kind of ground runs raggedly over the edge of the next (`blendedEdges` in the config turns that off; cut stone keeps its clean lines). Quartz, calcite, mica and magnetite only come along with others. In worlds from before this, a rock that was generated then looks and breaks like the one that would lie there now. Rust in the soil shows iron or pyrite, green crusts show copper. Every soil is loose, crumbly earth, darker and browner than its rock. In a meadow or forest grass grows over stained soil and is thin where the crust is thickest, so look for rusty or green patches in the grass. Dug up, covered or under water it is bare, and grass does not come back on it. Sheep eat that grass too, animals live on it as on any grass, and every soil can be tilled; a field on stained soil has lost its stain.
 - **Shape of the land:** hills in new terrain hint at the rock below. Basalt makes flat plateaus with steep edges, 30 blocks apart. Limestone and sandstone make steps that follow their tilted beds, with limestone on top in some areas and sandstone in others. Granite stays round, but the soil is thin and bare rock shows through, more so higher up. Everywhere, slopes too steep for soil are bare rock. Land below y 68 keeps its shape, and about a third of the land shows little or nothing. Where rocks and minerals are does not change. Next to land that was generated before, hills can end in an edge of up to 13 blocks; `rockShapesLand` in the config turns it off.
 - **Digging:** a block breaks into three pieces of rock or mineral, by the shares of that block. A piece comes in one of three sizes:
   - *Chunks* are heavy, stack to 8 and are crushed first. Most of what you dig is chunks.
-  - *Bits* are small already: crushed copper, malachite, hematite or pyrite goes straight to sorting, and flint, quartz, calcite, mica and magnetite are clean. A quarter of a mineral breaks this small, and all of it when it makes up less than a tenth of the rock.
+  - *Bits* are small already: crushed copper, malachite, hematite or pyrite goes straight to sorting, and flint, quartz, calcite and magnetite are clean. A quarter of a mineral breaks this small, and all of it when it makes up less than a tenth of the rock.
   - *Dust* is an eighth of the rock itself, and half of crumbly rock. There is one kind for each of the four rocks, it stacks to 64, and only water gets something out of it.
 
   A chunk of rock is not pure, and neither is its dust: both keep the traces that plain rock holds. So plain rock gives only its own chunks and dust, what a richer rock holds on top comes out by itself, and all dust of a rock is the same. Two bits or two pieces of dust weigh as much as a chunk, just as when you crush it, so there is nothing to gain by turning chunks into a block and digging it up again.
@@ -436,7 +437,7 @@ The mod's name does not have to be part of the lore. It means starting with noth
 - **Refining:** three steps, and each makes the load smaller. A chunk takes an eighth of a slot, crushed it takes a sixteenth, and clean at most a thirty-second. So you choose between hauling and working at the mine.
   - *Crushing:* lay chunks on a crushing stone and strike them with a hammer. Malachite falls apart at one blow, copper takes three. Plain rock falls to dust. Nothing is ever waste.
   - *Sorting:* by hand on the stone, with a washing pan at any water, or in a sluice, which works by itself while water runs in at its high end (so not when it freezes). The tooltip shows how much each way saves. What is left is grit, and four grit make gravel.
-  - *Washing dust:* in the pan or sluice, four times as fast as crushed pieces. It gives the traces: flint, calcite and pyrite from limestone, quartz, ochre and magnetite from sandstone, quartz, mica, magnetite and pyrite from granite, magnetite and copper from basalt. A stack gives a handful at best, so it is worth it for what you have no body of.
+  - *Washing dust:* in the pan or sluice, four times as fast as crushed pieces. It gives the traces: flint, calcite and pyrite from limestone, quartz, ochre and magnetite from sandstone, quartz, magnetite and pyrite from granite, magnetite and copper from basalt. A stack gives a handful at best, so it is worth it for what you have no body of. Mica has no use yet, so it never comes out as an item: it stays in the dust, and its flakes float off.
 
   | Clean pieces from 100 crushed | By hand | Pan | Sluice | Why |
   |---|---|---|---|---|
@@ -448,7 +449,6 @@ The mod's name does not have to be part of the lore. It means starting with noth
   | Quartz, in dust | | 45 | 40 | As light as the rock |
   | Flint, in dust | | 40 | 35 | The same |
   | Calcite, in dust | | 35 | 30 | The same |
-  | Mica, in dust | | 30 | 20 | Its flakes float off |
 
   - Native copper becomes nuggets. Hematite becomes red ochre: a dye now, iron in a later age. Malachite is a green dye as well as copper. Pyrite crystals strike sparks as well as a chunk does.
 - **Warmth:** you cool down and warm up with the weather, wind, wet clothes and what you wear. Walls and a roof help, a fire helps most. A small thermometer appears when something is wrong; frost creeps over the screen before the cold really hurts.

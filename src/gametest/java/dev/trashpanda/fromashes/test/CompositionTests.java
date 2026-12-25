@@ -78,6 +78,7 @@ public class CompositionTests {
 	@GameTest
 	public void everythingInTheBlockComesOut(final GameTestHelper helper) {
 		for (RockVariety variety : RockVariety.values()) {
+			helper.assertTrue(Extraction.DIGGING.of(variety).stream().noneMatch(piece -> piece.item() == Refining.bits(Mineral.MICA)), variety + " gives mica, which has no use yet");
 			Map<Item, Mineral> kinds = new HashMap<>();
 			Map<Item, Rock> rocks = new HashMap<>();
 			for (Rock rock : Rock.values()) {

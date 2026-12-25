@@ -1,0 +1,47 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:basalt_chunk",
+          "weight": 367
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:basalt_dust",
+          "weight": 50
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_native_copper",
+          "weight": 46
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:malachite_chunk",
+          "weight": 413
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_malachite",
+          "weight": 138
+        }
+      ],
+      "rolls": 3
+    }
+  ]
+}

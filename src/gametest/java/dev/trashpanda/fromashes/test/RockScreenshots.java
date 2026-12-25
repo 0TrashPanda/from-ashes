@@ -26,7 +26,7 @@ import java.util.Locale;
 public class RockScreenshots implements FabricClientGameTest {
 	/** From left to right, in three rows. */
 	private static final RockVariety[][] ROWS = {
-		{RockVariety.GRANITE, RockVariety.PYRITE_VEIN, RockVariety.BASALT, RockVariety.BUBBLY_BASALT, RockVariety.WEATHERED_BASALT, RockVariety.COPPER_LODE},
+		{RockVariety.GRANITE, RockVariety.PYRITE_VEIN, RockVariety.BASALT, RockVariety.BUBBLY_BASALT, RockVariety.COPPER_LODE, RockVariety.WEATHERED_BASALT, RockVariety.GREEN_COPPER_ROCK},
 		{RockVariety.LIMESTONE, RockVariety.CHALK, RockVariety.FLINTY_LIMESTONE, RockVariety.CHERT, RockVariety.SANDSTONE, RockVariety.RUSTY_SANDSTONE, RockVariety.BANDED_IRONSTONE},
 		{RockVariety.SANDY_LIMESTONE, RockVariety.LIMY_SANDSTONE, RockVariety.BROKEN_ROCK, RockVariety.GNEISS, RockVariety.BAKED_GRANITE, RockVariety.BASALT_WITH_GRANITE}
 	};
@@ -51,7 +51,7 @@ public class RockScreenshots implements FabricClientGameTest {
 			server.runCommand("fill -20 250 -4 20 250 20 grass_block");
 			for (int row = 0; row < ROWS.length; row++) {
 				for (int i = 0; i < ROWS[row].length; i++) {
-					int x = (row == 1 ? 8 : 7) - 3 * i;
+					int x = (row < 2 ? 8 : 7) - 3 * i;
 					server.runCommand("fill " + x + " " + (251 + 3 * row) + " 7 " + (x + 2) + " " + (253 + 3 * row) + " 7 " + BuiltInRegistries.BLOCK.getKey(GeologyBlocks.rock(ROWS[row][i])));
 				}
 			}

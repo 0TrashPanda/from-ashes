@@ -53,15 +53,24 @@ public enum Extraction {
 	public List<Piece> of(final RockVariety variety) {
 		List<Piece> found = new ArrayList<>();
 		float dust = variety.isCrumbly() ? CRUMBLED : this.dust;
+		// What nobody can sort out stays in the dust.
+		float hidden = 0.0F;
+		for (Mineral mineral : variety.percent().keySet()) {
+			float share = extra(variety, mineral);
+			if (share >= NOTHING && !Refinable.of(mineral).comesOut()) {
+				hidden += share;
+			}
+		}
+
 		for (Rock rock : variety.rocks().keySet()) {
 			float share = rock(variety, rock);
 			found.add(new Piece(GeologyBlocks.chunk(rock), 1, share * (1.0F - dust)));
-			found.add(new Piece(Refining.dust(rock), Refining.PIECES, share * dust));
+			found.add(new Piece(Refining.dust(rock), Refining.PIECES, share * dust + (rock == variety.rock() ? hidden : 0.0F)));
 		}
 
 		for (Mineral mineral : variety.percent().keySet()) {
 			float share = extra(variety, mineral);
-			if (share < NOTHING) {
+			if (share < NOTHING || !Refinable.of(mineral).comesOut()) {
 				continue;
 			}
 

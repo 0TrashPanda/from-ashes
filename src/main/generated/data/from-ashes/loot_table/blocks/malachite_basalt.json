@@ -13,7 +13,7 @@
         {
           "type": "minecraft:item",
           "name": "from-ashes:basalt_chunk",
-          "weight": 660
+          "weight": 706
         },
         {
           "type": "minecraft:item",
@@ -22,7 +22,7 @@
             "count": 2
           },
           "name": "from-ashes:basalt_dust",
-          "weight": 90
+          "weight": 96
         },
         {
           "type": "minecraft:item",
@@ -40,12 +40,12 @@
             "count": 2
           },
           "name": "from-ashes:crushed_native_copper",
-          "weight": 33
+          "weight": 32
         },
         {
           "type": "minecraft:item",
           "name": "from-ashes:malachite_chunk",
-          "weight": 150
+          "weight": 113
         },
         {
           "type": "minecraft:item",
@@ -54,7 +54,7 @@
             "count": 2
           },
           "name": "from-ashes:crushed_malachite",
-          "weight": 50
+          "weight": 38
         }
       ],
       "rolls": 3
@@ -71,7 +71,7 @@
         {
           "type": "minecraft:item",
           "name": "from-ashes:basalt_chunk",
-          "weight": 660
+          "weight": 706
         },
         {
           "type": "minecraft:item",
@@ -80,7 +80,7 @@
             "count": 2
           },
           "name": "from-ashes:basalt_dust",
-          "weight": 90
+          "weight": 96
         },
         {
           "type": "minecraft:item",
@@ -98,12 +98,12 @@
             "count": 2
           },
           "name": "from-ashes:crushed_native_copper",
-          "weight": 33
+          "weight": 32
         },
         {
           "type": "minecraft:item",
           "name": "from-ashes:malachite_chunk",
-          "weight": 150
+          "weight": 113
         },
         {
           "type": "minecraft:item",
@@ -112,7 +112,7 @@
             "count": 2
           },
           "name": "from-ashes:crushed_malachite",
-          "weight": 50
+          "weight": 38
         }
       ],
       "rolls": 3
@@ -129,7 +129,7 @@
         {
           "type": "minecraft:item",
           "name": "from-ashes:basalt_chunk",
-          "weight": 385
+          "weight": 367
         },
         {
           "type": "minecraft:item",
@@ -138,12 +138,7 @@
             "count": 2
           },
           "name": "from-ashes:basalt_dust",
-          "weight": 53
-        },
-        {
-          "type": "minecraft:item",
-          "name": "from-ashes:native_copper_chunk",
-          "weight": 312
+          "weight": 50
         },
         {
           "type": "minecraft:item",
@@ -152,7 +147,12 @@
             "count": 2
           },
           "name": "from-ashes:crushed_native_copper",
-          "weight": 104
+          "weight": 46
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:malachite_chunk",
+          "weight": 413
         },
         {
           "type": "minecraft:item",
@@ -161,25 +161,7 @@
             "count": 2
           },
           "name": "from-ashes:crushed_malachite",
-          "weight": 80
-        },
-        {
-          "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": 2
-          },
-          "name": "from-ashes:quartz",
-          "weight": 30
-        },
-        {
-          "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": 2
-          },
-          "name": "from-ashes:calcite",
-          "weight": 50
+          "weight": 138
         }
       ],
       "rolls": 3
@@ -196,7 +178,7 @@
         {
           "type": "minecraft:item",
           "name": "from-ashes:basalt_chunk",
-          "weight": 385
+          "weight": 367
         },
         {
           "type": "minecraft:item",
@@ -205,12 +187,7 @@
             "count": 2
           },
           "name": "from-ashes:basalt_dust",
-          "weight": 53
-        },
-        {
-          "type": "minecraft:item",
-          "name": "from-ashes:native_copper_chunk",
-          "weight": 312
+          "weight": 50
         },
         {
           "type": "minecraft:item",
@@ -219,7 +196,12 @@
             "count": 2
           },
           "name": "from-ashes:crushed_native_copper",
-          "weight": 104
+          "weight": 46
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:malachite_chunk",
+          "weight": 413
         },
         {
           "type": "minecraft:item",
@@ -228,25 +210,7 @@
             "count": 2
           },
           "name": "from-ashes:crushed_malachite",
-          "weight": 80
-        },
-        {
-          "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": 2
-          },
-          "name": "from-ashes:quartz",
-          "weight": 30
-        },
-        {
-          "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": 2
-          },
-          "name": "from-ashes:calcite",
-          "weight": 50
+          "weight": 138
         }
       ],
       "rolls": 3

@@ -7,7 +7,8 @@ import java.util.Arrays;
 /**
  * What a mineral does when you crush and sort it. Copper flattens instead of breaking and malachite is bright green, so both are
  * best picked by hand. Malachite is soft too: its dust washes away. Hematite looks like any red sand, but is twice as heavy, and so is magnetite.
- * Flint, quartz and calcite weigh the same as rock, so water hardly parts them from it, and flakes of mica float off.
+ * Flint, quartz and calcite weigh the same as rock, so water hardly parts them from it. Mica has no use
+ * yet, so its flakes float off and it stays in the dust.
  */
 public enum Refinable {
 	NATIVE_COPPER(Mineral.NATIVE_COPPER, 3, 90, 65, 80),
@@ -17,7 +18,7 @@ public enum Refinable {
 	FLINT(Mineral.FLINT, 0, 70, 40, 35),
 	QUARTZ(Mineral.QUARTZ, 2, 65, 45, 40),
 	CALCITE(Mineral.CALCITE, 0, 60, 35, 30),
-	MICA(Mineral.MICA, 0, 70, 30, 20),
+	MICA(Mineral.MICA, 0, 0, 0, 0),
 	MAGNETITE(Mineral.MAGNETITE, 0, 30, 75, 95);
 
 	/** Plain rock, which becomes dust. */
@@ -51,6 +52,11 @@ public enum Refinable {
 
 	public Mineral mineral() {
 		return this.mineral;
+	}
+
+	/** Whether it can be had at all. What cannot stays in the dust of its rock. */
+	public boolean comesOut() {
+		return Arrays.stream(Method.values()).anyMatch(method -> this.yield(method) > 0);
 	}
 
 	/** Blows with a hammer until a chunk falls apart. 0 for what has no chunks, or is better knapped. */
