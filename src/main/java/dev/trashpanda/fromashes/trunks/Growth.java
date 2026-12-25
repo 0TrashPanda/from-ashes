@@ -7,8 +7,10 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
@@ -82,6 +84,11 @@ public final class Growth {
 		Block log = null;
 		for (BlockPos pos : trunks) {
 			BlockState state = level.getBlockState(pos);
+			if (state.is(Blocks.CREAKING_HEART)) {
+				// It only lives between logs.
+				return;
+			}
+
 			if (state.is(BlockTags.LOGS) && state.hasProperty(RotatedPillarBlock.AXIS)) {
 				wood.put(pos, new Node(pos));
 				log = state.getBlock();
@@ -106,6 +113,19 @@ public final class Growth {
 
 		for (Node node : grown) {
 			level.setBlock(node.pos, state(node, kind), QUIETLY);
+			dropVines(level, node.pos);
+		}
+	}
+
+	/** A round trunk is too thin for vines to lie flat on it. Those on leaves stay. */
+	private static void dropVines(final WorldGenLevel level, final BlockPos wood) {
+		for (Direction side : Direction.Plane.HORIZONTAL) {
+			BlockPos pos = wood.relative(side);
+			BlockState vine = level.getBlockState(pos);
+			if (vine.is(Blocks.VINE)) {
+				BlockState left = vine.setValue(VineBlock.getPropertyForFace(side.getOpposite()), false);
+				level.setBlock(pos, VineBlock.PROPERTY_BY_DIRECTION.values().stream().anyMatch(left::getValue) ? left : Blocks.AIR.defaultBlockState(), QUIETLY);
+			}
 		}
 	}
 
@@ -228,7 +248,8 @@ public final class Growth {
 		int lowest = leaves.stream().mapToInt(BlockPos::getY).min().orElseThrow();
 		BlockState more = leaf.setValue(LeavesBlock.DISTANCE, 1);
 		for (Node node : grown) {
-			if (node.pos.getY() < lowest) {
+			// The end of a bough has leaves, however low it is.
+			if (node.carries && node.pos.getY() < lowest) {
 				continue;
 			}
 
@@ -243,7 +264,8 @@ public final class Growth {
 	}
 
 	private static void cover(final WorldGenLevel level, final BlockPos pos, final Set<BlockPos> leaves, final BlockState leaf) {
-		if (level.getBlockState(pos).isAir()) {
+		BlockState there = level.getBlockState(pos);
+		if (there.isAir() || there.is(Blocks.VINE)) {
 			leaves.add(pos);
 			level.setBlock(pos, leaf, QUIETLY);
 		}

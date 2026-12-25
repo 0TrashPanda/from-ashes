@@ -7,6 +7,7 @@ import dev.trashpanda.fromashes.trunks.Quarter;
 import dev.trashpanda.fromashes.trunks.TrunkBlock;
 import dev.trashpanda.fromashes.trunks.Trunks;
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableQuadView;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -19,10 +20,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -37,9 +41,9 @@ final class Limbs {
 	static final int ROUND = 8;
 	private static final int BOUGH = 5;
 	/** Wider at the ground. */
-	private static final float FLARE = 1.35F;
+	static final float FLARE = 1.35F;
 	private static final float GREATEST = 1.12F;
-	private static final float TIP = 0.035F;
+	static final float TIP = 0.035F;
 	/** The bark of a great trunk has so many sides in each of its quarters. */
 	private static final int QUARTER = 3;
 
@@ -103,12 +107,14 @@ final class Limbs {
 	}
 
 	/** Where it was cut. */
-	private static void cut(final QuadEmitter emitter, final TextureAtlasSprite rings, final float y, final float radius, final boolean up) {
+	static void cut(final QuadEmitter emitter, final TextureAtlasSprite rings, final float y, final float radius, final int sides, final boolean up) {
 		int color = BushyLeaves.grey(up ? 1.0F : 0.5F);
-		float edge = radius / Mth.cos(Mth.PI / ROUND);
-		for (int[] quad : new int[][]{{0, 1, 2, 3}, {0, 3, 4, 7}, {4, 5, 6, 7}}) {
+		float edge = radius / Mth.cos(Mth.PI / sides);
+		// Strips of four corners, all from the first one.
+		for (int second = 1; second < sides - 1; second += 2) {
+			int[] quad = {0, second, second + 1, second + 2};
 			for (int i = 0; i < 4; i++) {
-				float angle = Mth.TWO_PI * (quad[up ? i : 3 - i] + 0.5F) / ROUND;
+				float angle = Mth.TWO_PI * (quad[up ? i : 3 - i] + 0.5F) / sides;
 				float x = Mth.sin(angle);
 				float z = Mth.cos(angle);
 				// All the rings, however thin it is.
@@ -116,6 +122,37 @@ final class Limbs {
 			}
 
 			done(emitter);
+		}
+	}
+
+	/** Snow around it lies up to the bark, where the ground would show as a square hole. */
+	static void snow(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos) {
+		int snowy = 0;
+		int layers = SnowLayerBlock.MAX_HEIGHT;
+		for (Direction side : Direction.Plane.HORIZONTAL) {
+			BlockState beside = level.getBlockState(pos.relative(side));
+			if (beside.is(Blocks.SNOW)) {
+				snowy++;
+				layers = Math.min(layers, beside.getValue(SnowLayerBlock.LAYERS));
+			}
+		}
+
+		if (snowy < 2) {
+			return;
+		}
+
+		float height = layers / 8.0F;
+		Material.Baked snow = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(Blocks.SNOW.defaultBlockState()).particleMaterial();
+		for (Direction side : Direction.values()) {
+			if (side == Direction.DOWN || side != Direction.UP && level.getBlockState(pos.relative(side)).is(Blocks.SNOW)) {
+				continue;
+			}
+
+			emitter.square(side, 0.0F, 0.0F, 1.0F, side == Direction.UP ? 1.0F : height, side == Direction.UP ? 1.0F - height : 0.0F);
+			emitter.materialBake(snow, MutableQuadView.BAKE_LOCK_UV);
+			emitter.color(-1, -1, -1, -1);
+			emitter.cullFace(side == Direction.UP ? null : side);
+			emitter.emit();
 		}
 	}
 
@@ -197,6 +234,10 @@ final class Limbs {
 			TextureAtlasSprite bark = this.particleMaterial().sprite();
 			TextureAtlasSprite end = goesOn || inLeaves && quarter == Quarter.WHOLE ? null : rings(this.log);
 			TextureAtlasSprite under = onWood || onGround ? null : rings(this.log);
+			if (onGround) {
+				snow(emitter, level, pos);
+			}
+
 			if (quarter != Quarter.WHOLE) {
 				quarter(emitter, bark, quarter, foot, top, end, under);
 				return;
@@ -204,12 +245,20 @@ final class Limbs {
 
 			float bottom = below.getBlock() instanceof BoughBlock ? -0.5F : 0.0F;
 			limb(emitter, bark, new Vector3f(0.5F, bottom, 0.5F), new Vector3f(0.5F, 1.0F, 0.5F), foot, top, ROUND);
+			for (Direction side : Direction.Plane.HORIZONTAL) {
+				BlockState beside = level.getBlockState(pos.relative(side));
+				if (beside.is(BlockTags.BEEHIVES) || beside.is(Blocks.COCOA)) {
+					// Hangs on a stump of a bough.
+					limb(emitter, bark, new Vector3f(0.5F), new Vector3f(0.5F + 0.55F * side.getStepX(), 0.6F, 0.5F + 0.55F * side.getStepZ()), 0.1F, 0.08F, BOUGH);
+				}
+			}
+
 			if (end != null) {
-				cut(emitter, end, 1.0F, top, true);
+				cut(emitter, end, 1.0F, top, ROUND, true);
 			}
 
 			if (under != null) {
-				cut(emitter, under, 0.0F, foot, false);
+				cut(emitter, under, 0.0F, foot, ROUND, false);
 			}
 		}
 

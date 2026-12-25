@@ -170,6 +170,10 @@ public class WoodJsonProvider implements DataProvider {
 				}
 			}
 
+			rules.add(JsonParser.parseString("""
+				{"if_true": {"type": "minecraft:matching_blocks", "blocks": "from-ashes:trunk"},
+				"then": {"type": "minecraft:copy_properties", "source": {"id": "from-ashes:stripped_trunk", "properties": {}}}}
+				"""));
 			this.files.put(to, changes);
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);

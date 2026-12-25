@@ -65,7 +65,12 @@ public abstract sealed class LivingWood extends Block permits TrunkBlock, BoughB
 			return asLog * Math.max(1.0F, (float) THICK / this.pixels(state));
 		}
 
-		return isThin(state) ? Math.max(asLog, 1.0F / (held.is(CuttingTools.TAG) ? WITH_AN_EDGE : BY_HAND)) : asLog;
+		if (isThin(state)) {
+			return Math.max(asLog, 1.0F / (held.is(CuttingTools.TAG) ? WITH_AN_EDGE : BY_HAND));
+		}
+
+		// As for a log. The tag for hands is for the whole block, so the difference is made here.
+		return held.isCorrectToolForDrops(state) ? asLog : 0.0F;
 	}
 
 	@Override

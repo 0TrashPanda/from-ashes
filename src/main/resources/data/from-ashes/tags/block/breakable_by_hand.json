@@ -4,6 +4,9 @@
     "minecraft:mud",
     "#minecraft:leaves",
     "from-ashes:young_trunk",
-    "from-ashes:pole"
+    "from-ashes:pole",
+    "from-ashes:trunk",
+    "from-ashes:stripped_trunk",
+    "from-ashes:bough"
   ]
 }

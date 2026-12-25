@@ -57,7 +57,7 @@ public final class YoungTrunkBlock extends Block implements BonemealableBlock {
 		return state.is(YoungTrees.TRUNK) && state.getValue(KIND) == kind;
 	}
 
-	static boolean standsOnGround(final BlockState state) {
+	public static boolean standsOnGround(final BlockState state) {
 		return state.is(YoungTrees.TRUNK) && (state.getValue(PART) == Part.FOOT || state.getValue(PART) == Part.STUMP);
 	}
 

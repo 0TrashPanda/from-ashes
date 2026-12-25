@@ -43,6 +43,7 @@ public class TreeScreenshots implements FabricClientGameTest {
 		{"from-ashes:lime_tree", "from-ashes:maple_tree", "from-ashes:alder_tree", "from-ashes:yew_tree"}
 	};
 	private static final int APART = 10;
+	private static final int YOUNG_AT_ONCE = 21;
 	static final String[] FORESTS = {"forest", "birch_forest", "dark_forest", "taiga", "river", "swamp"};
 
 	private static boolean wants(final String name, final List<String> all) {
@@ -136,35 +137,39 @@ public class TreeScreenshots implements FabricClientGameTest {
 		world.getConnection().waitForChunksRender();
 	}
 
-	/** All kinds of young trees in three rows, and a hut of poles. */
+	/** All kinds of young trees, at most three rows at a time, and a hut of poles. */
 	private void young(final ClientGameTestContext context, final TestSingleplayerContext world, final List<String> seasons) {
 		var server = world.getServer();
 		server.runCommand("tp @a 0.5 219 -9 0 0");
 		context.waitTicks(20);
-		server.runCommand("fill -45 218 -12 45 218 14 grass_block");
-		for (int y = 219; y < 255; y += 10) {
-			server.runCommand("fill -45 " + y + " -12 45 " + (y + 9) + " 14 air");
-		}
-
-		server.runOnServer(minecraft -> {
-			ServerLevel level = minecraft.overworld();
-			YoungTree[] kinds = YoungTree.values();
-			for (int i = 0; i < kinds.length; i++) {
-				BlockPos root = new BlockPos(12 - i % 7 * 4 - i / 7 % 2 * 2, 219, i / 7 * 5);
-				if (kinds[i] == YoungTree.DATE) {
-					level.setBlockAndUpdate(root.below(), Blocks.SAND.defaultBlockState());
-				}
-
-				level.setBlock(root, kinds[i].sapling().defaultBlockState(), Block.UPDATE_CLIENTS);
-				for (int step = 0; step < 40 && level.getBlockState(root).getBlock() instanceof SaplingBlock sapling; step++) {
-					sapling.advanceTree(level, root, level.getBlockState(root), level.getRandom());
-				}
+		for (int first = 0; first < YoungTree.values().length; first += YOUNG_AT_ONCE) {
+			int from = first;
+			server.runCommand("fill -45 218 -12 45 218 14 grass_block");
+			for (int y = 219; y < 255; y += 10) {
+				server.runCommand("fill -45 " + y + " -12 45 " + (y + 9) + " 14 air");
 			}
-		});
-		for (String[] season : SEASONS) {
-			if (wants(season[0], seasons)) {
-				this.season(context, world, season);
-				shot(context, "young_" + season[0]);
+
+			server.runOnServer(minecraft -> {
+				ServerLevel level = minecraft.overworld();
+				YoungTree[] kinds = YoungTree.values();
+				for (int i = 0; i < YOUNG_AT_ONCE && from + i < kinds.length; i++) {
+					YoungTree kind = kinds[from + i];
+					BlockPos root = new BlockPos(12 - i % 7 * 4 - i / 7 % 2 * 2, 219, i / 7 * 5);
+					if (kind == YoungTree.DATE) {
+						level.setBlockAndUpdate(root.below(), Blocks.SAND.defaultBlockState());
+					}
+
+					level.setBlock(root, kind.sapling().defaultBlockState(), Block.UPDATE_CLIENTS);
+					for (int step = 0; step < 40 && level.getBlockState(root).getBlock() instanceof SaplingBlock sapling; step++) {
+						sapling.advanceTree(level, root, level.getBlockState(root), level.getRandom());
+					}
+				}
+			});
+			for (String[] season : SEASONS) {
+				if (wants(season[0], seasons)) {
+					this.season(context, world, season);
+					shot(context, "young" + (first == 0 ? "" : first / YOUNG_AT_ONCE + 1) + "_" + season[0]);
+				}
 			}
 		}
 
@@ -260,6 +265,8 @@ public class TreeScreenshots implements FabricClientGameTest {
 		return switch (forest) {
 			case "dark_forest" -> "62.5 67 35.5 270.0";
 			case "taiga" -> "862.5 127 -746.5 180.0";
+			case "forest" -> "294.5 78 -307.5 180.0";
+			case "birch_forest" -> "-2482.5 95 2177.5 270.0";
 			default -> "";
 		};
 	}

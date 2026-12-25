@@ -47,7 +47,7 @@ public enum YoungTree implements StringRepresentable {
 	DATE(Woods.DATE_PALM.log(), Plants.DATE, 1, 2, Crown.PALM),
 	HAZEL(Blocks.OAK_LOG, Plants.HAZEL, 1, 2, Crown.BUSH),
 	PINE(Woods.PINE.log(), Plants.PINE, 3, 4, Crown.CONE),
-	BEECH(Woods.BEECH.log(), Plants.BEECH, 3, 4, Crown.ROUND),
+	BEECH(Woods.BEECH.log(), Plants.BEECH, 2, 4, Crown.ROUND),
 	ASH(Woods.ASH.log(), Plants.ASH, 3, 4, Crown.SLIM),
 	WILLOW(Woods.WILLOW.log(), Plants.WILLOW, 2, 3, Crown.ROUND),
 	LIME(Woods.LIME.log(), Plants.LIME, 3, 4, Crown.ROUND),

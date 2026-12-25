@@ -19,8 +19,20 @@
                 }
               },
               "condition": {
-                "type": "minecraft:match_block",
-                "blocks": "#minecraft:birch_logs"
+                "type": "minecraft:any_of",
+                "terms": [
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "#minecraft:birch_logs"
+                  },
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "from-ashes:trunk",
+                    "state": {
+                      "kind": "birch"
+                    }
+                  }
+                ]
               }
             },
             {
@@ -35,8 +47,20 @@
                 }
               },
               "condition": {
-                "type": "minecraft:match_block",
-                "blocks": "#from-ashes:lime_logs"
+                "type": "minecraft:any_of",
+                "terms": [
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "#from-ashes:lime_logs"
+                  },
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "from-ashes:trunk",
+                    "state": {
+                      "kind": "lime"
+                    }
+                  }
+                ]
               }
             },
             {
@@ -51,8 +75,20 @@
                 }
               },
               "condition": {
-                "type": "minecraft:match_block",
-                "blocks": "#from-ashes:willow_logs"
+                "type": "minecraft:any_of",
+                "terms": [
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "#from-ashes:willow_logs"
+                  },
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "from-ashes:trunk",
+                    "state": {
+                      "kind": "willow"
+                    }
+                  }
+                ]
               }
             },
             {

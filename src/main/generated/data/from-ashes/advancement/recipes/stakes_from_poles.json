@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_pole": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:pole"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_rock_shard": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:rock_shard"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:stakes_from_poles"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_pole",
+      "has_rock_shard"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:stakes_from_poles"
+    ]
+  }
+}

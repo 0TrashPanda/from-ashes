@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.plants;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
@@ -23,7 +24,8 @@ import java.util.function.BiConsumer;
 final class BranchingTrunk extends TrunkPlacer {
 	static final MapCodec<BranchingTrunk> CODEC = RecordCodecBuilder.mapCodec(instance -> trunkPlacerParts(instance).and(instance.group(
 		IntProviders.codec(0, 4).fieldOf("boughs").forGetter(trunk -> trunk.boughs),
-		IntProviders.codec(1, 4).fieldOf("reach").forGetter(trunk -> trunk.reach)
+		IntProviders.codec(1, 4).fieldOf("reach").forGetter(trunk -> trunk.reach),
+		Codec.BOOL.optionalFieldOf("great", false).forGetter(trunk -> trunk.great)
 	)).apply(instance, BranchingTrunk::new));
 	static final TrunkPlacerType<BranchingTrunk> TYPE = new TrunkPlacerType<>(CODEC);
 	/** Below this a bough would be in the way of whoever walks there. */
@@ -31,11 +33,14 @@ final class BranchingTrunk extends TrunkPlacer {
 
 	private final IntProvider boughs;
 	private final IntProvider reach;
+	/** Two blocks wide, as four saplings that grew together. */
+	private final boolean great;
 
-	private BranchingTrunk(final int baseHeight, final int heightRandA, final int heightRandB, final IntProvider boughs, final IntProvider reach) {
+	private BranchingTrunk(final int baseHeight, final int heightRandA, final int heightRandB, final IntProvider boughs, final IntProvider reach, final boolean great) {
 		super(baseHeight, heightRandA, heightRandB);
 		this.boughs = boughs;
 		this.reach = reach;
+		this.great = great;
 	}
 
 	@Override
@@ -45,13 +50,16 @@ final class BranchingTrunk extends TrunkPlacer {
 
 	@Override
 	public List<FoliagePlacer.FoliageAttachment> placeTrunk(final WorldGenLevel level, final BiConsumer<BlockPos, BlockState> setter, final RandomSource random, final int treeHeight, final BlockPos origin, final TreeFeature tree) {
-		placeBelowTrunkBlock(level, setter, random, origin.below(), tree);
-		for (int y = 0; y < treeHeight; y++) {
-			this.placeLog(level, setter, random, origin.above(y), tree);
+		int wide = this.great ? 1 : 0;
+		for (BlockPos foot : BlockPos.betweenClosed(origin, origin.offset(wide, 0, wide))) {
+			placeBelowTrunkBlock(level, setter, random, foot.below(), tree);
+			for (int y = 0; y < treeHeight; y++) {
+				this.placeLog(level, setter, random, foot.above(y), tree);
+			}
 		}
 
 		List<FoliagePlacer.FoliageAttachment> crowns = new ArrayList<>();
-		crowns.add(new FoliagePlacer.FoliageAttachment(origin.above(treeHeight), 0, false));
+		crowns.add(new FoliagePlacer.FoliageAttachment(origin.above(treeHeight), 0, this.great));
 		int first = random.nextInt(4);
 		for (int bough = this.boughs.sample(random); bough > 0; bough--) {
 			int y = Math.max(LOWEST, treeHeight - 1 - random.nextInt(3));
@@ -61,9 +69,10 @@ final class BranchingTrunk extends TrunkPlacer {
 
 			// Each to another side.
 			Direction side = Direction.from2DDataValue(first + bough);
+			BlockPos from = origin.offset(this.great ? side.getStepX() == 0 ? random.nextInt(2) : Math.max(0, side.getStepX()) : 0, y, this.great ? side.getStepZ() == 0 ? random.nextInt(2) : Math.max(0, side.getStepZ()) : 0);
 			BlockPos end = null;
 			for (int out = this.reach.sample(random), at = 1; at <= out; at++) {
-				BlockPos pos = origin.above(y).relative(side, at);
+				BlockPos pos = from.relative(side, at);
 				if (!this.placeLog(level, setter, random, pos, tree, state -> state.trySetValue(RotatedPillarBlock.AXIS, side.getAxis()))) {
 					break;
 				}

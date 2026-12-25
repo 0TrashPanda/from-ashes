@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
@@ -23,6 +24,10 @@ public final class TrunkBlock extends LivingWood {
 	private static final int[] PIXELS = {3, 4, 6, 8, 10, 12, 14};
 	/** Of a great trunk, from its middle to the bark. */
 	private static final int[] GREAT_PIXELS = {4, 6, 8, 10, 12, 14, 16};
+	/** Thinner than this nobody sees the corners. */
+	private static final double ROUND_FROM = 4.0;
+	/** So that as much of it is cut away as is left out. */
+	private static final double EVEN_SIDE = 0.65;
 	private static final VoxelShape[][] SHAPES = shapes();
 
 	TrunkBlock(final Properties properties) {
@@ -43,16 +48,26 @@ public final class TrunkBlock extends LivingWood {
 	private static VoxelShape[][] shapes() {
 		VoxelShape[][] shapes = new VoxelShape[Quarter.values().length][PIXELS.length];
 		for (Quarter quarter : Quarter.values()) {
-			int x = 16 * quarter.cornerX();
-			int z = 16 * quarter.cornerZ();
 			for (int width = 0; width < PIXELS.length; width++) {
-				int reach = GREAT_PIXELS[width];
-				shapes[quarter.ordinal()][width] = quarter == Quarter.WHOLE ? Block.column(PIXELS[width], 0.0, 16.0)
-					: Block.box(Math.max(0, x - reach), 0.0, Math.max(0, z - reach), Math.min(16, x + reach), 16.0, Math.min(16, z + reach));
+				shapes[quarter.ordinal()][width] = quarter == Quarter.WHOLE ? round(8.0, 8.0, PIXELS[width] / 2.0) : round(16.0 * quarter.cornerX(), 16.0 * quarter.cornerZ(), GREAT_PIXELS[width]);
 			}
 		}
 
 		return shapes;
+	}
+
+	/** Without its corners, as it is drawn. */
+	private static VoxelShape round(final double x, final double z, final double radius) {
+		if (radius < ROUND_FROM) {
+			return post(x, z, radius, radius);
+		}
+
+		double side = Math.rint(radius * EVEN_SIDE);
+		return Shapes.or(post(x, z, radius, side), post(x, z, side, radius)).optimize();
+	}
+
+	private static VoxelShape post(final double x, final double z, final double wide, final double deep) {
+		return Block.box(Math.max(0.0, x - wide), 0.0, Math.max(0.0, z - deep), Math.min(16.0, x + wide), 16.0, Math.min(16.0, z + deep));
 	}
 
 	@Override
