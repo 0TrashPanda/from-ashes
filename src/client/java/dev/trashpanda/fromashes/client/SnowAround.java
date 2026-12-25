@@ -6,6 +6,7 @@ import dev.trashpanda.fromashes.climate.SnowCover.Layers;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableQuadView;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
@@ -34,6 +35,9 @@ final class SnowAround {
 	private static final Map<Long, Layers> CHUNKS = new ConcurrentHashMap<>();
 
 	private static final boolean EXACT = FabricLoader.getInstance().isModLoaded("sodium");
+
+	/** Enough to be seen as higher from far away, and too little to be noticed. */
+	private static final float CLEAR = 1.0F / 256.0F;
 
 	private SnowAround() {
 	}
@@ -109,17 +113,37 @@ final class SnowAround {
 			return EXACT ? (float) aside : SectionBufferBuilder.unpackPositionChannel(SectionBufferBuilder.packPositionChannel(inSection + (float) aside)) - inSection;
 		}
 
+		/** A flat top exactly as high as the snow would flicker with it. */
+		private static void liftOut(final MutableQuadView quad, final float top) {
+			for (int i = 0; i < 4; i++) {
+				if (Math.abs(quad.y(i) - top) > CLEAR) {
+					return;
+				}
+			}
+
+			for (int i = 0; i < 4; i++) {
+				quad.pos(i, quad.x(i), top + CLEAR, quad.z(i));
+			}
+		}
+
 		@Override
 		public void emitQuads(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random, final Predicate<@Nullable Direction> cull) {
-			super.emitQuads(emitter, level, pos, state, random, cull);
 			int layers = around(pos, state);
 			if (layers == 0) {
+				super.emitQuads(emitter, level, pos, state, random, cull);
 				return;
 			}
 
 			int hidden = hidden(level, pos, layers);
 			// Plants stand a little beside the middle of their block. The snow does not.
 			Vec3 aside = state.getOffset(pos);
+			float top = layers / (float) SnowLayerBlock.MAX_HEIGHT - drawn(pos.getY(), aside.y);
+			emitter.pushTransform(quad -> {
+				liftOut(quad, top);
+				return true;
+			});
+			super.emitQuads(emitter, level, pos, state, random, cull);
+			emitter.popTransform();
 			boolean moved = !aside.equals(Vec3.ZERO);
 			if (moved) {
 				float x = drawn(pos.getX(), aside.x);

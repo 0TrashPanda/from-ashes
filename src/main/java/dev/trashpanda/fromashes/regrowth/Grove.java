@@ -77,6 +77,10 @@ record Grove(long seen, List<Tree> wild, List<Tree> planted) {
 		}
 	}
 
+	/** What is saved with a chunk must be known before the first chunk is read, or it is thrown away. */
+	static void register() {
+	}
+
 	static @Nullable Grove known(final LevelChunk chunk) {
 		return chunk.getAttached(HERE);
 	}

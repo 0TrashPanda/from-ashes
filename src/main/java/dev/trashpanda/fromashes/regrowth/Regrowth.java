@@ -66,6 +66,9 @@ public final class Regrowth implements AshesModule {
 
 	@Override
 	public void initialize() {
+		Grove.register();
+		Pasture.register();
+		Traces.register();
 		SeasonEvents.COLUMN.register(Regrowth::visit);
 		SeasonEvents.COLUMN.register(Pasture::visit);
 		YoungTrees.SPROUTED.register(Regrowth::planted);

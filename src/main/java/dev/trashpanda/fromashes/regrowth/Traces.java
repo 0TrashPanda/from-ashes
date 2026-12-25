@@ -75,6 +75,10 @@ public final class Traces {
 		}
 	}
 
+	/** What is saved with a chunk must be known before the first chunk is read, or it is thrown away. */
+	static void register() {
+	}
+
 	private Traces() {
 	}
 

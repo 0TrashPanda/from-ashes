@@ -32,6 +32,10 @@ public final class Soil {
 		Patch.CODEC.listOf().xmap(patches -> patches.stream().collect(Collectors.toMap(Patch::pos, Patch::until, Math::max)),
 			rich -> rich.entrySet().stream().map(entry -> new Patch(entry.getKey(), entry.getValue())).toList()));
 
+	/** What is saved with a chunk must be known before the first chunk is read, or it is thrown away. */
+	static void register() {
+	}
+
 	private Soil() {
 	}
 

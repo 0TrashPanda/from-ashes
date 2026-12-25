@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
 
@@ -50,7 +51,9 @@ final class HangingTwigs extends TreeDecorator {
 		Map<BlockPos, Integer> distances = distances(context);
 		for (BlockPos leaf : List.copyOf(context.leaves())) {
 			int distance = distances.getOrDefault(leaf, LeavesBlock.DECAY_DISTANCE);
-			if (distance < 1 || !context.isAir(leaf.below()) || random.nextFloat() >= this.chance) {
+			BlockState leaves = context.level().getBlockState(leaf);
+			// At the edge of the land that is being made, a leaf may never have been placed.
+			if (distance < 1 || !leaves.hasProperty(LeavesBlock.DISTANCE) || !context.isAir(leaf.below()) || random.nextFloat() >= this.chance) {
 				continue;
 			}
 
@@ -64,7 +67,7 @@ final class HangingTwigs extends TreeDecorator {
 				}
 
 				// The tree only counts for the leaves of its crown how far they are from the wood.
-				context.setBlock(pos, context.level().getBlockState(leaf).setValue(LeavesBlock.DISTANCE, distance));
+				context.setBlock(pos, leaves.setValue(LeavesBlock.DISTANCE, distance));
 			}
 		}
 	}
