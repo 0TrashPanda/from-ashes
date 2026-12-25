@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.weather;
 
 import dev.trashpanda.fromashes.climate.Drying;
+import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.hides.Hides;
 import dev.trashpanda.fromashes.test.TestPlayers;
 import io.netty.buffer.Unpooled;
@@ -18,7 +19,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -186,6 +190,51 @@ public class WeatherTests {
 				helper.assertTrue(one.rain == other.rain && one.cover == other.cover && one.windX == other.windX, "two different skies at " + i);
 			}
 		});
+	}
+
+	/** One stands in the rain and the other far away in the dry, in the same tick. Twenty more only cost a little. */
+	@GameTest(environment = SUMMER)
+	public void everyPlayerHasAnOwnSky(final GameTestHelper helper) {
+		List<ServerPlayer> players = new ArrayList<>();
+		for (int i = 0; i < 22; i++) {
+			players.add(TestPlayers.survival(helper, PLACE));
+		}
+
+		try {
+			naturally(helper, level -> {
+				BlockPos pos = helper.absolutePos(PLACE);
+				until(helper, pos, sky -> sky.rain > 0.5F);
+				int far = 0;
+				while (LocalWeather.sky(level, pos.getX() + far, pos.getZ()).rain > 0.0F) {
+					far += 100;
+				}
+
+				ServerPlayer wet = players.get(0);
+				ServerPlayer dry = players.get(1);
+				dry.snapTo(Vec3.atBottomCenterOf(pos.east(far)));
+				helper.assertTrue(LocalWeather.isRaining(level, wet.blockPosition()), "dry in the rain");
+				helper.assertFalse(LocalWeather.isRaining(level, dry.blockPosition()), "wet in the sun");
+
+				for (int i = 2; i < players.size(); i++) {
+					players.get(i).snapTo(Vec3.atBottomCenterOf(pos.offset(i * 700, 0, i * -300)));
+				}
+
+				long before = System.nanoTime();
+				int ticks = 2_000;
+				for (int tick = 0; tick < ticks; tick++) {
+					LocalWeather.advance(level);
+					for (ServerPlayer player : players) {
+						LocalWeather.isRaining(level, player.blockPosition());
+					}
+				}
+
+				double micros = (System.nanoTime() - before) / 1_000.0 / ticks;
+				Ashes.LOGGER.info("Weather for {} players: {} microseconds a tick", players.size(), micros);
+				helper.assertTrue(micros < 1_000.0, "the weather of many players takes " + micros + " microseconds a tick");
+			});
+		} finally {
+			players.forEach(player -> player.level().getServer().getPlayerList().remove(player));
+		}
 	}
 
 	/** By day, which only works in a thunderstorm. */
