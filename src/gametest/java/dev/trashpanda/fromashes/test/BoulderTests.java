@@ -1,6 +1,10 @@
 package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.geology.GeologyBlocks;
+import dev.trashpanda.fromashes.geology.LooseRocksFeature;
+import dev.trashpanda.fromashes.geology.Rock;
+import dev.trashpanda.fromashes.geology.WorldGeology;
 import dev.trashpanda.fromashes.material.Materials;
 import dev.trashpanda.fromashes.thirst.Drinking;
 import dev.trashpanda.fromashes.thirst.WaterQuality;
@@ -14,6 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -95,6 +100,44 @@ public class BoulderTests {
 		helper.assertBlockPresent(Whetstones.FLAT_BOULDER, POS);
 		Whetstones.FLAT_BOULDER.handlePrecipitation(helper.getBlockState(POS), helper.getLevel(), pos, Biome.Precipitation.RAIN);
 		helper.assertBlockPresent(Whetstones.WHETSTONE, POS);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = DRY + 40)
+	public void waterDoesNotMakeAnotherRockOfIt(final GameTestHelper helper) {
+		boulder(helper);
+		helper.setBlock(POS, Whetstones.FLAT_BOULDER.defaultBlockState().setValue(LooseRocksFeature.ROCK, Rock.BASALT));
+		Whetstones.FLAT_BOULDER.handlePrecipitation(helper.getBlockState(POS), helper.getLevel(), helper.absolutePos(POS), Biome.Precipitation.RAIN);
+		helper.assertBlockPresent(Whetstones.WHETSTONE, POS);
+		helper.assertBlockProperty(POS, LooseRocksFeature.ROCK, Rock.BASALT);
+		helper.runAfterDelay(DRY, () -> {
+			helper.assertBlockPresent(Whetstones.FLAT_BOULDER, POS);
+			helper.assertBlockProperty(POS, LooseRocksFeature.ROCK, Rock.BASALT);
+			helper.succeed();
+		});
+	}
+
+	/** At the foot of a slope with rock below it, of that rock, and nowhere else. */
+	@GameTest(skyAccess = true)
+	public void awayFromWaterItLiesWhereRockIsNear(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos foot = POS.above();
+		BlockPos pos = helper.absolutePos(foot);
+		LooseRocksFeature feature = new LooseRocksFeature(1, 1, 0, 1, 0, 3, 1.0F, Whetstones.FLAT_BOULDER);
+		BlockPos.betweenClosed(0, 0, 0, 7, 1, 7).forEach(at -> helper.setBlock(at, Blocks.DIRT));
+		helper.setBlock(foot.east(), Blocks.DIRT);
+		helper.assertFalse(feature.place(level, level.getChunkSource().getGenerator(), level.getRandom(), pos), "there is no rock here");
+		helper.setBlock(foot.below(2), GeologyBlocks.rock(Rock.GRANITE));
+		helper.setBlock(foot.east(), Blocks.AIR);
+		helper.assertFalse(feature.place(level, level.getChunkSource().getGenerator(), level.getRandom(), pos), "there is no slope here");
+		helper.setBlock(foot.east(), Blocks.DIRT);
+		Rock below = WorldGeology.of(level).column(pos.getX(), pos.getZ()).rock(pos.getY() - 1);
+		boolean placed = feature.place(level, level.getChunkSource().getGenerator(), level.getRandom(), pos);
+		helper.assertTrue(placed == (below != Rock.LIMESTONE), "on " + below + ": " + placed);
+		if (placed) {
+			helper.assertBlockProperty(foot, LooseRocksFeature.ROCK, below);
+		}
+
 		helper.succeed();
 	}
 

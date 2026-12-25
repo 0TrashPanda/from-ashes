@@ -1,0 +1,10 @@
+{
+  "type": "from-ashes:loose_rocks",
+  "min_count": 1,
+  "max_count": 1,
+  "spread": 7,
+  "min_slope": 1,
+  "rock_depth": 3,
+  "boulder_chance": 1.0,
+  "boulder": "from-ashes:flat_boulder"
+}

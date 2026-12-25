@@ -107,7 +107,9 @@
 			"dev.trashpanda.fromashes.test.TreeScreenshots",
 			"dev.trashpanda.fromashes.test.TreeSpeed",
 			"dev.trashpanda.fromashes.test.ThoughtScreenshots",
-			"dev.trashpanda.fromashes.test.RegrowthScreenshots"
+			"dev.trashpanda.fromashes.test.RegrowthScreenshots",
+			"dev.trashpanda.fromashes.test.FirstDayScreenshots",
+			"dev.trashpanda.fromashes.test.BoulderScreenshots"
 		]
 	},
 	"depends": {

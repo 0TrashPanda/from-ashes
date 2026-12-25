@@ -1,6 +1,6 @@
 # No wiki needed: what was checked, and what is still open
 
-Everything in the mod was held against the six rules in chapter 1 of DESIGN.md, by reading the code, the recipes and the tags. Nobody has played a full first day with it yet.
+Everything in the mod was held against the six rules in chapter 1 of DESIGN.md, by reading the code, the recipes and the tags. `FirstDayScreenshots` walks through a first day in a normal world and checks that each thought comes in its moment. No person has played one yet.
 
 ## 1. A new player's first day: where they get stuck, in order
 
@@ -12,31 +12,28 @@ Everything in the mod was held against the six rules in chapter 1 of DESIGN.md, 
 | 4 | Starts on limestone or sandstone: no granite or basalt, so nothing to strike with | Stuck until they walked to other rock | Flint strikes flint. It breaks more often |
 | 5 | Tears grass by hand, gets no fibre | Silent | Thought: something sharp would cut |
 | 6 | Does not know what cord is made of, or for | Recipe book only | Thoughts for fibre and cord, bark works too |
-| 7 | Needs an axe head: must find a flat boulder beside water | Dry boulders did nothing, silently | Message and thought. **Still the hardest step:** see table 2, line 1 |
+| 7 | Needs an axe head: must find a flat boulder beside water | Dry boulders did nothing, silently | Message and thought. Any boulder within three blocks of water can be splashed by hand, others need a bowl, a waterskin or rain. Some boulders lie away from water |
 | 8 | Has a digging stick, but not why | Nothing | Thought: loose ground, clay by the water |
 | 9 | Has planks, needs a table for bigger things | Nothing | Thought |
 | 10 | Uses a fire drill on the ground or on wood | Silent | "Lay a campfire first." |
 | 11 | The drill fails a few times | Had a message | Kept |
-| 12 | First night, cold, no bed | Message for cold | Thoughts for dark, cold and pelts. **There is no simple place to sleep on day one:** line 2 |
+| 12 | First night, cold, no bed | Message for cold | Thoughts for dark, cold and a heap to sleep on. The leaf bed needs no table and no pelts |
 | 13 | Drinks from a pond, gets ill | Told afterwards | Thought as soon as they look at still water |
 | 14 | Catches an animal, does not know it can be cut up | Message on the body | Thought after the first kill |
 | 15 | Small rabbit hides do not fit the frame | Silent | Message: sew a few together |
 
 ## 2. Bigger things
 
+Done since the first version: any wet boulder grinds, a bed of leaves for the first night, no word from vanilla's advancements or about new recipes, times and distances in words, and wool on the spindle.
+
 | # | What | Rule | Proposal | Size |
 |---|---|---|---|---|
-| 1 | Grinding only works on a flat boulder that lies beside water, and it cannot be moved | 2, 5 | Any flat boulder works when you pour a bowl of water on it, for a while. Beside water it stays wet | Small to medium |
-| 2 | No sleep before three pelts | 5 | A bed of leaves, grass or needles without pelts: one night, colder, does not remember you | Medium |
-| 3 | Vanilla's advancements still pop up, and point to iron, the Nether and the End | 5 | Hide vanilla's advancements and their messages. Thoughts take their place | Small, but it is a choice |
-| 4 | Fires and lamps tell minutes, food tells days ("Keeps 8 days") | 4 | Words: "burns low", "will last the evening", "will last the night"; "keeps a few days", "keeps for weeks" | Small, but it is a choice, because these help planning |
-| 5 | Sorting shows how much each method keeps, in words now | 4 | Leave out until you have tried a method | Small |
-| 6 | Food goes off, but looks the same until it is rotten | 1 | Duller, spotted pictures for old food | Medium, many pictures |
-| 7 | A hide, pot or rack shows its stage, but not how dry it is | 1 | Colour that slowly changes from wet to dry | Medium |
-| 8 | A stew needs no fixed recipe, but nothing shows what went in | 1 | Bits of the food float in the pot | Medium |
-| 9 | Grid shapes for baskets, fish trap, sluice and kiln have to come from the recipe book | 2 | Shapeless, or built in the world like pottery | Medium |
-| 10 | A woodpile must be closed on every side in half a minute, and burns up otherwise | 3 | An open pile burns slowly, and you keep the part that was covered | Small to medium |
-| 11 | The body after death tells distance in blocks and a compass direction | 4 | "Far to the north, a long walk". Keep the direction | Small |
+| 1 | Sorting shows how much each method keeps, in words now | 4 | Leave out until you have tried a method | Small |
+| 2 | Food goes off, but looks the same until it is rotten | 1 | Duller, spotted pictures for old food | Medium, many pictures |
+| 3 | A hide, pot or rack shows its stage, but not how dry it is | 1 | Colour that slowly changes from wet to dry | Medium |
+| 4 | A stew needs no fixed recipe, but nothing shows what went in | 1 | Bits of the food float in the pot | Medium |
+| 5 | Grid shapes for baskets, fish trap, sluice and kiln have to come from the recipe book | 2 | Shapeless, or built in the world like pottery | Medium |
+| 6 | A woodpile must be closed on every side in half a minute, and burns up otherwise | 3 | An open pile burns slowly, and you keep the part that was covered | Small to medium |
 
 ## 3. Fewer than two uses
 
@@ -44,7 +41,6 @@ Fixed already: grit (gravel; now also keeps the clay of a kiln from cracking), f
 
 | Has one use | What it does now | Second use, with what we have | Size |
 |---|---|---|---|
-| Spindle | Spins flax | Spins wool into thread. String would come earlier than the second year: a choice | Small |
 | Flax comb | Combs flax | Combs a tame sheep: a little wool without shearing it | Small |
 | Blowpipe | Heats a kiln | Blows the embers of a campfire back to life without tinder | Small |
 | Bow drill | Lights fires | Drills: a needle, awl or hole in stone without losing a blade | Small |

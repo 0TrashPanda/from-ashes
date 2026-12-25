@@ -41,13 +41,15 @@ final class ThoughtClient {
 	private static final int READING = 50;
 	private static final float PER_LETTER = 1.4F;
 	/** When two arrive while you had your inventory open. */
-	private static final int PAUSE = 100;
+	private static final int PAUSE = 40;
 
 	private static final List<Identifier> MEMORIES = new ArrayList<>();
 	private static final Deque<Component> COMING = new ArrayDeque<>();
 	private static @Nullable Component shown;
 	private static int age;
 	private static int pause;
+	/** Something urgent is next. */
+	private static boolean hurry;
 
 	private ThoughtClient() {
 	}
@@ -56,7 +58,7 @@ final class ThoughtClient {
 		KeyMappingHelper.registerKeyMapping(KEY);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.OVERLAY_MESSAGE, Ashes.id("thought"), ThoughtClient::draw);
 		ClientTickEvents.END_CLIENT_TICK.register(ThoughtClient::tick);
-		ClientPlayNetworking.registerGlobalReceiver(Thoughts.Thought.TYPE, (thought, context) -> think(thought.id()));
+		ClientPlayNetworking.registerGlobalReceiver(Thoughts.Thought.TYPE, (thought, context) -> think(thought));
 		ClientPlayNetworking.registerGlobalReceiver(Thoughts.Memories.TYPE, (memories, context) -> {
 			MEMORIES.clear();
 			MEMORIES.addAll(memories.ids());
@@ -73,12 +75,25 @@ final class ThoughtClient {
 		return List.copyOf(MEMORIES);
 	}
 
-	private static void think(final Identifier thought) {
-		MEMORIES.remove(thought);
-		MEMORIES.add(thought);
+	private static void think(final Thoughts.Thought thought) {
+		MEMORIES.remove(thought.id());
+		MEMORIES.add(thought.id());
 		// Everybody can switch it off for themselves. The thought can still be read later.
-		if (AshesConfig.get().thoughts) {
-			COMING.add(Thoughts.text(thought));
+		if (!AshesConfig.get().thoughts) {
+			return;
+		}
+
+		Component words = Thoughts.text(thought.id());
+		if (!thought.urgent()) {
+			COMING.add(words);
+			return;
+		}
+
+		COMING.addFirst(words);
+		pause = 0;
+		if (shown != null) {
+			hurry = true;
+			age = Math.max(age, lasts(shown) - FADE_OUT);
 		}
 	}
 
@@ -99,7 +114,8 @@ final class ThoughtClient {
 		if (shown != null) {
 			if (++age > lasts(shown)) {
 				shown = null;
-				pause = PAUSE;
+				pause = hurry ? 0 : PAUSE;
+				hurry = false;
 			}
 		} else if (pause > 0) {
 			pause--;

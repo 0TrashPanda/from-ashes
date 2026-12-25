@@ -3146,8 +3146,9 @@ def main():
     save(pelt_bed(), "block/pelt_bed")
     save(leaf_bed(), "block/leaf_bed")
     save(leaf_bed_edge(), "block/leaf_bed_edge")
-    save(wet("loose_sandstone", False), "block/wet_boulder")
-    save(wet("sandstone", True), "block/wet_boulder_top")
+    for stone, suffix in (("sandstone", ""), ("granite", "_granite"), ("basalt", "_basalt")):
+        save(wet("loose_" + stone, False), "block/wet_boulder" + suffix)
+        save(wet(stone, True), "block/wet_boulder_top" + suffix)
     save(worn_fur(False), "entity/equipment/humanoid/fur")
     save(worn_fur(True), "entity/equipment/humanoid_leggings/fur")
     save(worn_fur(False, PALE_FUR), "entity/equipment/humanoid/fur_dyed")

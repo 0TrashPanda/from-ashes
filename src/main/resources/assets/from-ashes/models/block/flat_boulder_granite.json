@@ -1,0 +1,8 @@
+{
+  "parent": "from-ashes:block/flat_boulder",
+  "textures": {
+    "rock": "from-ashes:block/loose_granite",
+    "top": "from-ashes:block/granite",
+    "particle": "from-ashes:block/loose_granite"
+  }
+}

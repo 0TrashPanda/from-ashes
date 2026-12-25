@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.whetstone;
 
 import dev.trashpanda.fromashes.core.Hints;
+import dev.trashpanda.fromashes.geology.Rock;
 import dev.trashpanda.fromashes.thirst.Vessels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -46,7 +47,7 @@ public class WhetstoneBlock extends BaseEntityBlock {
 
 	public WhetstoneBlock(final Properties properties) {
 		super(properties);
-		this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WET, true));
+		this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(FlatBoulderBlock.ROCK, Rock.SANDSTONE).setValue(WET, true));
 	}
 
 	@Override
@@ -61,7 +62,7 @@ public class WhetstoneBlock extends BaseEntityBlock {
 
 	@Override
 	protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(FACING, WET);
+		builder.add(FACING, FlatBoulderBlock.ROCK, WET);
 	}
 
 	@Override
@@ -105,12 +106,12 @@ public class WhetstoneBlock extends BaseEntityBlock {
 	}
 
 	private static BlockState dry(final BlockState state) {
-		return Whetstones.FLAT_BOULDER.defaultBlockState().setValue(FACING, state.getValue(FACING));
+		return Whetstones.FLAT_BOULDER.withPropertiesOf(state);
 	}
 
 	/** Works on dry boulders, and keeps a wet one wet for longer. */
 	static void wet(final ServerLevel level, final BlockPos pos) {
-		BlockState wet = Whetstones.WHETSTONE.defaultBlockState().setValue(FACING, level.getBlockState(pos).getValue(FACING));
+		BlockState wet = Whetstones.WHETSTONE.withPropertiesOf(level.getBlockState(pos)).setValue(WET, true);
 		if (level.getBlockState(pos) != wet) {
 			level.setBlock(pos, wet, Block.UPDATE_ALL);
 		}
@@ -122,8 +123,12 @@ public class WhetstoneBlock extends BaseEntityBlock {
 	}
 
 	/** Somebody wets it, so it can be seen and heard. */
-	static void splash(final ServerLevel level, final BlockPos pos) {
+	static void splash(final ServerLevel level, final BlockPos pos, final Player player) {
 		wet(level, pos);
+		if (level.getBlockEntity(pos) instanceof WhetstoneBlockEntity whetstone && !whetstone.isWorking()) {
+			Hints.say(player, "whetstone.empty");
+		}
+
 		level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.6F, 1.4F);
 		level.sendParticles(ParticleTypes.SPLASH, pos.getX() + 0.5, pos.getY() + 0.55, pos.getZ() + 0.5, 14, 0.25, 0.0, 0.25, 0.0);
 	}
@@ -136,7 +141,7 @@ public class WhetstoneBlock extends BaseEntityBlock {
 
 		if (level instanceof ServerLevel server) {
 			Vessels.pourOut(player, hand, Vessels.BOWL);
-			splash(server, pos);
+			splash(server, pos, player);
 		}
 
 		return true;
@@ -172,7 +177,8 @@ public class WhetstoneBlock extends BaseEntityBlock {
 
 		var recipes = Whetstones.recipesFor(serverLevel, held);
 		if (recipes.isEmpty() || hand != InteractionHand.MAIN_HAND) {
-			if (hand == InteractionHand.MAIN_HAND) {
+			// Water beside a wet boulder is for drinking.
+			if (hand == InteractionHand.MAIN_HAND && Vessels.amount(held) == 0) {
 				Hints.sayUnfit(player, held, held.isEmpty() ? "whetstone.empty" : "whetstone.unfit");
 			}
 
@@ -214,7 +220,7 @@ public class WhetstoneBlock extends BaseEntityBlock {
 			whetstone.takeBack(player);
 			level.setBlock(pos, dry(state), Block.UPDATE_ALL);
 		} else if (FlatBoulderBlock.canSplash(level, pos)) {
-			splash(level, pos);
+			splash(level, pos, player);
 		} else {
 			Hints.say(player, "whetstone.dried");
 		}

@@ -1,6 +1,6 @@
 {
   "criteria": {
-    "noticed": {
+    "urgent": {
       "conditions": {
         "thirst": {
           "max": 10
@@ -11,7 +11,7 @@
   },
   "requirements": [
     [
-      "noticed"
+      "urgent"
     ]
   ]
 }

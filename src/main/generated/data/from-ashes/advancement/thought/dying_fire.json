@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "urgent": {
+      "conditions": {
+        "dying_fire": true
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "requirements": [
+    [
+      "urgent"
+    ]
+  ]
+}

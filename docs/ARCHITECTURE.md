@@ -16,7 +16,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `rivers` | Cutting the beds, falls and banks of the rivers into new ground, and their current | core, geology, land, climate, thirst |
 | `tools` | Tools made of a head, a handle and a binding | core, material |
 | `knapping` | Striking shards off rocks | core, material, geology, tools |
-| `whetstone` | Grinding things into shape, and metal tools sharp again | core, material, tools, thirst |
+| `whetstone` | Grinding things into shape, and metal tools sharp again | core, material, geology, tools, thirst |
 | `harvest` | What hands can break, fibre, cord and bark, honey in a bowl | core |
 | `climate` | Seasons and temperature | core |
 | `warmth` | Body temperature: weather, walls, fires, water and clothes | core, climate |
@@ -36,6 +36,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `traps` | Snares, covered pits, stakes, and bait | core |
 | `masonry` | Building with stone: every rock in every form, such as cobble, bricks and pillars | core, geology |
 | `hides` | Scraping and drying hides, pelts, leather, fur clothes and the pelt bed | core, climate, butchering |
+| `hides` | Scraping and drying hides, pelts, leather, fur clothes, the pelt bed and the leaf bed | core, climate, butchering |
 | `pottery` | Building, drying and firing clay pots; jars | core, climate, thirst |
 | `cooking` | The cooking pot: stews, dye baths, boiled water, salt; flour, dough and bread | core, thirst, food, pottery, refining |
 | `preserving` | The drying rack, smoking and salting | core, climate, thirst, food |
@@ -56,7 +57,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `kiln` | The kiln and its heat, for pots and copper | core, pottery, refining |
 | `ruins` | What is left in vanilla structures, and which of them exist | core, material, tools, fire, carts, refining, kiln |
 | `growing` | When plants grow, freeze, spread and shed their leaves; rich soil and compost | core, climate |
-| `thoughts` | What the character thinks, once per player, and waiting for a quiet moment to say it | core, climate, warmth, thirst, growing |
+| `thoughts` | What the character thinks, once per player, and waiting for a quiet moment to say it | core, climate, warmth, thirst, growing, fire |
 | `vanilla` | Vanilla things that are removed or changed | core |
 | `debug` | `/fromashes here` and `/fromashes survey` | core, geology, climate, warmth, thirst |
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, land, ruins, whetstone, wounds |
@@ -152,9 +153,9 @@ Kept in the save per animal: male or female, antlers, how tame it is and when it
 this.thought("fibre", "Tough stems. Twisted together, these could make cord.", has("from-ashes:plant_fibre")).unless(has("from-ashes:cord"));
 ```
 
-It becomes an advancement without a display in `advancement/thought`, so any trigger of vanilla works, and a data pack can add one as well: criteria whose name starts with `known` settle it silently, the others bring it up, and the text is `thought.<namespace>.<name>`. Our own trigger `from-ashes:notice` adds what vanilla does not know: what you look at, which water it is, leaves that turn, cold, thirst and the dark. Every new item, block and danger gets one, when a new player would wonder about it. An id that does not exist stops the world from loading, so run `runGameTest` after adding one.
+It becomes an advancement without a display in `advancement/thought`, so any trigger of vanilla works, and a data pack can add one as well: criteria whose name starts with `known` settle it silently, those that start with `urgent` (`.urgent()` in the provider) go first and also come while the player bleeds or freezes, the others bring it up in their turn, and the text is `thought.<namespace>.<name>`. Our own trigger `from-ashes:notice` adds what vanilla does not know: what you look at, which water it is, leaves that turn, cold, thirst, sleep, the dark and a fire that dies down. When its turn comes, `Thoughts.fits` asks once more whether it still holds: the item is still carried, the state or illness still there, the place still near. If not it is dropped, and comes up again the next time. Every new item, block and danger gets one, when a new player would wonder about it. An id that does not exist stops the world from loading, so run `runGameTest` after adding one.
 
-**A reason:** anything that can fail calls `Hints.say`. Progress goes through `Rough`, which turns it into words.
+**A reason:** anything that can fail calls `Hints.say`. Progress, amounts and how long something lasts go through `Rough`, which turns them into words.
 
 **Uses:** `TwoUsesTest` counts what every item is made into and the tags that give it a job, and fails for a new item with fewer than two. When code gives it a use, or when it is a step in between, write that down in `src/test/resources/uses.json`. The file is also the list of exceptions.
 

@@ -18,6 +18,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -29,6 +30,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /** Vanilla's campfire, but it is placed unlit, burns what you put on it, and goes out. */
 public final class Campfires {
@@ -46,6 +48,8 @@ public final class Campfires {
 	private static final int STEP = 20;
 	/** Less than a log or a few sticks: time to add wood. */
 	private static final int ALMOST_OUT = 900;
+	/** Half a minute, just enough to fetch some wood. A new fire has more. */
+	private static final int DIES_DOWN = 600;
 	/** Steps in the rain before a fire drowns, on average. */
 	private static final int RAIN_DROWNS = 45;
 
@@ -68,6 +72,16 @@ public final class Campfires {
 	/** Ticks it can still burn. */
 	public static int fuel(final CampfireBlockEntity campfire) {
 		return hearth(campfire).fuel();
+	}
+
+	/** Whether a fire this close is about to go out. */
+	public static boolean diesDownNear(final ServerLevel level, final BlockPos pos, final int distance) {
+		return ChunkPos.rangeClosed(ChunkPos.containing(pos.offset(-distance, 0, -distance)), ChunkPos.containing(pos.offset(distance, 0, distance)))
+			.map(chunk -> level.getChunkSource().getChunkNow(chunk.x(), chunk.z()))
+			.filter(Objects::nonNull)
+			.flatMap(chunk -> chunk.getBlockEntities().values().stream())
+			.anyMatch(entity -> entity instanceof CampfireBlockEntity campfire && campfire.getBlockPos().closerThan(pos, distance)
+				&& campfire.getBlockState().getValue(CampfireBlock.LIT) && AshesConfig.get().firesBurnOut && fuel(campfire) < DIES_DOWN);
 	}
 
 	public static void setFuel(final CampfireBlockEntity campfire, final int fuel) {

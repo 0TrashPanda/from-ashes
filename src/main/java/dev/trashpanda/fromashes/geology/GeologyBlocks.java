@@ -37,6 +37,8 @@ import java.util.function.Function;
 public final class GeologyBlocks implements AshesModule {
 	/** Chunks are heavy: a few of them fill a slot. */
 	public static final int CHUNKS_PER_SLOT = 8;
+	/** What the ground is made of, below the soil. */
+	public static final TagKey<Block> NATURAL_ROCK = Ashes.blockTag("natural_rock");
 	/** Natural ground that loose rocks can lie on. */
 	public static final TagKey<Block> ROCKS_LIE_ON = Ashes.blockTag("rocks_lie_on");
 
@@ -90,6 +92,7 @@ public final class GeologyBlocks implements AshesModule {
 		scatter(BiomeTags.IS_RIVER, "loose_rocks/riverbank");
 		scatter(BiomeTags.IS_OVERWORLD, "loose_rocks/ground");
 		scatter(BiomeTags.IS_OVERWORLD, "loose_rocks/slope");
+		scatter(BiomeTags.IS_OVERWORLD, "loose_rocks/boulder");
 	}
 
 	/** The ordinary form of a rock, which you can also build with. */

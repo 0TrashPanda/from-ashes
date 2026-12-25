@@ -65,6 +65,7 @@ public class ThoughtProvider implements DataProvider {
 		this.thought("bow_drill", "The bow does the turning now. Kinder to my hands.", has("from-ashes:bow_drill"));
 		this.thought("pyrite", "Struck with flint, this smells of sparks.", has("from-ashes:pyrite_chunk")).unless(has("from-ashes:flint_and_pyrite"));
 		this.thought("fire", "Warm at last. It will need more wood, and no rain.", seesLit("minecraft:campfire"));
+		this.thought("dying_fire", "The fire is dying down. It needs wood, or it goes out.", notice("'dying_fire':true")).urgent();
 		this.thought("torch", "Only a flame is missing. The campfire has one to spare.", has("from-ashes:torch")).unless(has("from-ashes:lit_torch"));
 		this.thought("lit_torch", "Light to walk by. It will not last forever.", has("from-ashes:lit_torch"));
 		this.thought("lamp", "A small flame could live on fat in this.", has("from-ashes:fat_lamp"));
@@ -72,14 +73,14 @@ public class ThoughtProvider implements DataProvider {
 		// Heat, cold and sleep
 		this.thought("first_bed", "Leaves, grass or needles in a heap. Softer than bare ground.", notice("'dark':true")).unless(has("from-ashes:leaf_bed", "from-ashes:pelt_bed"));
 		this.thought("leaf_bed", "Good for one night. It will not keep out much cold.", has("from-ashes:leaf_bed")).unless(has("from-ashes:pelt_bed"));
-		this.thought("chilly", "I am getting cold. Walls, a fire, dry clothes: anything helps.", notice("'feeling':['chilly','cold']"));
-		this.thought("hot", "Too hot. I should find shade, or water to stand in.", notice("'feeling':['hot','overheated']"));
+		this.thought("chilly", "I am getting cold. Walls, a fire, dry clothes: anything helps.", notice("'feeling':['chilly','cold','freezing']")).urgent();
+		this.thought("hot", "Too hot. I should find shade, or water to stand in.", notice("'feeling':['hot','overheated']")).urgent();
 		this.thought("pelt", "So warm and soft. Clothes, or a layer over my bed?", has("from-ashes:pelt")).unless(has("from-ashes:fur_hat", "from-ashes:fur_coat", "from-ashes:fur_trousers", "from-ashes:fur_boots", "from-ashes:pelt_bed"));
 		this.thought("fur", "The wind does not reach me in this.", has("from-ashes:fur_hat", "from-ashes:fur_coat", "from-ashes:fur_trousers", "from-ashes:fur_boots"));
-		this.thought("slept", "I feel better. My body mends best while I sleep.", trigger("minecraft:slept_in_bed", ""));
+		this.thought("slept", "I feel better. My body mends best while I sleep.", notice("'asleep':true"));
 
 		// Water
-		this.thought("thirsty", "My mouth is dry. I should follow the land down to water.", notice("'thirst':{'max':10}"));
+		this.thought("thirsty", "My mouth is dry. I should follow the land down to water.", notice("'thirst':{'max':10}")).urgent();
 		this.thought("running_water", "Clear and moving. I can drink this from my hands.", notice("'water':'fresh'"));
 		this.thought("still_water", "This water does not move. Better boil it before drinking.", notice("'water':'still'")).unless(drinksClean());
 		this.thought("salt_water", "Salt. It makes thirst worse, but salt keeps food.", notice("'water':'salt'")).unless(has("from-ashes:salt"));
@@ -140,9 +141,9 @@ public class ThoughtProvider implements DataProvider {
 
 		// The year
 		this.thought("leaves_turn", "The leaves are turning. I need food that keeps.", notice("'leaves':'turning'"));
-		this.thought("bare_trees", "Bare trees. The nights will be long and cold now.", notice("'leaves':'bare'"));
+		this.thought("bare_trees", "Bare trees. Little grows now, and the nights are cold.", notice("'leaves':'bare'"));
 		this.thought("snow", "Snow. In this cold, food will keep for a long time.", sees("minecraft:snow", "minecraft:snow_block"));
-		this.thought("bitter_cold", "My breath freezes. Without fur I will not go far.", notice("'air':{'max':-5.0}")).unless(has("from-ashes:fur_hat", "from-ashes:fur_coat", "from-ashes:fur_trousers", "from-ashes:fur_boots"));
+		this.thought("bitter_cold", "My breath freezes. Without fur I will not go far.", notice("'air':{'max':-5.0}")).urgent().unless(has("from-ashes:fur_hat", "from-ashes:fur_coat", "from-ashes:fur_trousers", "from-ashes:fur_boots"));
 
 		// Clay
 		this.thought("clay", "Soft and sticky. It keeps any shape I give it.", sees("minecraft:clay"), has("minecraft:clay_ball")).unless(has("from-ashes:unfired_bowl", "from-ashes:unfired_jug", "from-ashes:unfired_pot", "from-ashes:unfired_jar"));
@@ -153,11 +154,11 @@ public class ThoughtProvider implements DataProvider {
 		this.thought("blowpipe", "Breath makes a fire hotter.", has("from-ashes:blowpipe"));
 
 		// Wounds and illness
-		this.thought("bleeding", "That was a lot of blood. I should carry bandages.", feels("from-ashes:bleeding")).unless(has("from-ashes:bandage"));
-		this.thought("fracture", "Something is broken. Straight sticks could hold it still.", feels("from-ashes:fracture")).unless(has("from-ashes:splint"));
+		this.thought("bleeding", "I am bleeding. Something clean, tied tight, would stop it.", feels("from-ashes:bleeding")).urgent().unless(has("from-ashes:bandage"));
+		this.thought("fracture", "Something is broken. Straight sticks could hold it still.", feels("from-ashes:fracture")).urgent().unless(has("from-ashes:splint"));
 		this.thought("stomach", "My stomach turns. Clean water and rest, and better food.", feels("from-ashes:stomach_sickness"));
-		this.thought("infection", "The wound is hot and smells bad. Herbs, or honey.", feels("from-ashes:infection"));
-		this.thought("chill", "I cannot stop shivering. I need a fire, and rest.", feels("from-ashes:chill"));
+		this.thought("infection", "The wound is hot and smells bad. Herbs, or honey.", feels("from-ashes:infection")).urgent();
+		this.thought("chill", "I cannot stop shivering. I need a fire, and rest.", feels("from-ashes:chill")).urgent();
 		this.thought("scurvy", "My gums bleed. I have eaten nothing fresh for so long.", feels("from-ashes:scurvy"));
 
 		// Rock and what is in it
@@ -187,7 +188,7 @@ public class ThoughtProvider implements DataProvider {
 	}
 
 	private Thought thought(final String name, final String words, final String... moments) {
-		Thought thought = new Thought(words, moments, new ArrayList<>());
+		Thought thought = new Thought(words, moments);
 		if (this.thoughts.put(name, thought) != null) {
 			throw new IllegalStateException("two thoughts are called " + name);
 		}
@@ -281,7 +282,23 @@ public class ThoughtProvider implements DataProvider {
 	}
 
 	/** Any one moment is enough, and anything the player knows already settles it without a word. */
-	private record Thought(String words, String[] moments, List<String> known) {
+	private static final class Thought {
+		private final String words;
+		private final String[] moments;
+		private final List<String> known = new ArrayList<>();
+		private boolean urgent;
+
+		private Thought(final String words, final String... moments) {
+			this.words = words;
+			this.moments = moments;
+		}
+
+		/** Does not wait for its turn, and also comes while you bleed or freeze. */
+		private Thought urgent() {
+			this.urgent = true;
+			return this;
+		}
+
 		private void unless(final String... known) {
 			this.known.addAll(List.of(known));
 		}
@@ -289,7 +306,7 @@ public class ThoughtProvider implements DataProvider {
 		private JsonObject json() {
 			JsonObject criteria = new JsonObject();
 			JsonArray names = new JsonArray();
-			this.add(criteria, names, "noticed", List.of(this.moments));
+			this.add(criteria, names, this.urgent ? "urgent" : "noticed", List.of(this.moments));
 			this.add(criteria, names, "known", this.known);
 			JsonArray requirements = new JsonArray();
 			requirements.add(names);

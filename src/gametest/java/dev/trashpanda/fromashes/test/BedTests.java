@@ -1,7 +1,9 @@
 package dev.trashpanda.fromashes.test;
 
+import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.hides.Hides;
+import dev.trashpanda.fromashes.thoughts.Thoughts;
 import dev.trashpanda.fromashes.warmth.Warmth;
 import dev.trashpanda.fromashes.wounds.Wounds;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -74,6 +76,17 @@ public class BedTests {
 			helper.assertBlockPresent(Blocks.AIR, HEAD);
 			helper.assertItemEntityNotPresent(Hides.LEAF_BED_ITEM, FOOT, 3.0);
 		}).thenSucceed();
+	}
+
+	/** Vanilla only tells of beds that become the place to wake up after dying. */
+	@GameTest(environment = "from-ashes-test:night", maxTicks = 100)
+	public void aNightOnLeavesCountsToo(final GameTestHelper helper) {
+		ServerPlayer player = bed(helper, Hides.LEAF_BED);
+		helper.useBlock(FOOT, player);
+		helper.runAfterDelay(45, () -> {
+			helper.assertTrue(Thoughts.waiting(player).contains(Ashes.id("thought/slept")), "nothing about sleeping");
+			helper.succeed();
+		});
 	}
 
 	@GameTest
