@@ -203,6 +203,12 @@ public class RefiningTests {
 		helper.useBlock(AT, player);
 		helper.assertTrue(player.getMainHandItem().isEmpty(), "the sluice does not take dust");
 		helper.runAfterDelay(20, () -> helper.assertTrue(!sluice.heap(SluiceBlockEntity.CRUSHED).isEmpty(), "done at once"));
+		ServerLevel level = helper.getLevel();
+		long later = level.getOverworldClockTime() + 400;
+		helper.onEachTick(() -> TestWorld.at(level, helper.getTick() > 21 ? later : later - 400, () -> {
+			tick(level, sluice);
+			return null;
+		}));
 		helper.succeedWhen(() -> {
 			helper.assertTrue(sluice.heap(SluiceBlockEntity.CRUSHED).isEmpty(), "still washing");
 			hold(player, ItemStack.EMPTY);

@@ -1,7 +1,6 @@
 package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.butchering.Butchering;
-import dev.trashpanda.fromashes.climate.SeasonEvents;
 import dev.trashpanda.fromashes.climate.SeasonTime;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.cooking.Cooking;
@@ -158,7 +157,7 @@ public class PlantTests {
 		helper.setBlock(PLACE, Plants.YARROW.defaultBlockState().setValue(YearlyPlant.STAGE, Stage.PICKED));
 		ServerLevel level = helper.getLevel();
 		long year = 4L * AshesConfig.get().daysPerSeason * SeasonTime.TICKS_PER_DAY;
-		SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(PLACE)), level.getOverworldClockTime() - year);
+		TestWorld.catchUp(level, level.getChunkAt(helper.absolutePos(PLACE)), level.getOverworldClockTime() - year);
 		helper.assertBlockProperty(PLACE, YearlyPlant.STAGE, Stage.RIPE);
 		helper.succeed();
 	}
@@ -252,7 +251,7 @@ public class PlantTests {
 		BlockPos leaves = crown(helper, Plants.APPLE, Stage.PICKED);
 		ServerLevel level = helper.getLevel();
 		long year = 4L * AshesConfig.get().daysPerSeason * SeasonTime.TICKS_PER_DAY;
-		SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(leaves)), level.getOverworldClockTime() - year);
+		TestWorld.catchUp(level, level.getChunkAt(helper.absolutePos(leaves)), level.getOverworldClockTime() - year);
 		helper.assertBlockProperty(leaves, YearlyPlant.STAGE, Stage.RIPE);
 		helper.succeed();
 	}

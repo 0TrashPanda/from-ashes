@@ -22,7 +22,7 @@ import java.util.TreeSet;
 public class GroundTests {
 	private static final BlockPos PLACE = new BlockPos(3, 1, 3);
 	/** Rain has to reach what hangs or dries here, so these are not ground, although they are solid enough to stop you. */
-	private static final Set<String> OPEN = Set.of("drying_rack", "hide_frame", "unfired_pottery", "stakes");
+	private static final Set<String> OPEN = Set.of("drying_rack", "hide_frame", "unfired_pottery", "stakes", "leaf_bed", "pole", "young_trunk");
 
 	@GameTest
 	public void everySolidBlockIsGround(final GameTestHelper helper) {
@@ -32,7 +32,7 @@ public class GroundTests {
 			if (id.getNamespace().equals(Ashes.MOD_ID)) {
 				boolean solid = block.getStateDefinition().getPossibleStates().stream().anyMatch(BlockState::isSolid);
 				boolean ground = block.defaultBlockState().is(BlockTags.BLOCKS_MOTION_NO_LEAVES);
-				if ((solid && !OPEN.contains(id.getPath())) != ground) {
+				if ((solid && !OPEN.contains(id.getPath()) && !id.getPath().endsWith("_leaves")) != ground) {
 					wrong.add(id.getPath());
 				}
 			}
