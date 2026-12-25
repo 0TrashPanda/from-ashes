@@ -41,7 +41,9 @@ final class Limbs {
 	static final int ROUND = 8;
 	private static final int BOUGH = 5;
 	/** Wider at the ground. */
-	static final float FLARE = 1.35F;
+	static final float FLARE = 1.27F;
+	/** Less for a great trunk, which is wide enough. */
+	private static final float GREAT_FLARE = 1.15F;
 	private static final float GREATEST = 1.12F;
 	static final float TIP = 0.035F;
 	/** The bark of a great trunk has so many sides in each of its quarters. */
@@ -227,7 +229,7 @@ final class Limbs {
 			boolean onWood = Trunks.is(below);
 			boolean onGround = !onWood && below.isSolidRender();
 			float radius = radius(state);
-			float foot = onGround ? Math.min(GREATEST, radius * FLARE) : radius;
+			float foot = onGround ? Math.min(GREATEST, radius * (quarter == Quarter.WHOLE ? FLARE : GREAT_FLARE)) : radius;
 			// Its last piece ends in the leaves, unless somebody cut it there.
 			boolean inLeaves = above.getBlock() instanceof LeavesBlock;
 			float top = goesOn ? radius(above) : !inLeaves ? radius : quarter == Quarter.WHOLE ? TIP : 0.4F * radius;

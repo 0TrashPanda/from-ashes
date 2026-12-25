@@ -66,6 +66,9 @@ public final class BushyLeaves {
 
 	/** Boughs show between the leaves up to so many steps from the trunk. */
 	private static final int SEEN = 3;
+	/** With so many sides in the air a block of leaves is on its own. */
+	private static final int LOOSE = 4;
+	private static final float SMALLER = 0.62F;
 
 	/** What the models of leaves are made of, looked up once for each. */
 	private static final Map<BlockStateModel, Look> LOOKS = new ConcurrentHashMap<>();
@@ -282,7 +285,11 @@ public final class BushyLeaves {
 			} else {
 				tuft(emitter, pos, look, open);
 				if (state.getValue(LeavesBlock.DISTANCE) <= SEEN) {
-					branch(emitter, level, pos, state, Twigs.from(level, pos, state));
+					Direction from = Twigs.from(level, pos, state);
+					branch(emitter, level, pos, state, from);
+					if (Integer.bitCount(open) >= LOOSE) {
+						clothe(emitter, pos, look, new Vector3f(root(level, pos, from)).lerp(knot(pos), 0.55F));
+					}
 				}
 			}
 		}
@@ -337,6 +344,17 @@ public final class BushyLeaves {
 		}
 
 		hang(emitter, look, open);
+	}
+
+	/** Leaves along the twig, so that a bunch with little around it does not float beside its tree. */
+	private static void clothe(final QuadEmitter emitter, final BlockPos pos, final Look look, final Vector3f middle) {
+		int hash = hash(pos);
+		Vector3f[] tuft = TUFTS[(hash >>> 24) + 1 & VARIANTS - 1];
+		for (int spray = 0; spray < 2; spray++) {
+			for (Layer layer : look.sprays) {
+				emit(emitter, layer, middle, new Vector3f(tuft[spray * 2]).mul(SMALLER), new Vector3f(tuft[spray * 2 + 1]).mul(SMALLER), hash >>> 5 + spray * 3, grey(0.95F), grey(0.72F));
+			}
+		}
 	}
 
 	private static void hang(final QuadEmitter emitter, final Look look, final int open) {

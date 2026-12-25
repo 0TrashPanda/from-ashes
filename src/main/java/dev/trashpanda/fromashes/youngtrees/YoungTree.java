@@ -103,18 +103,18 @@ public enum YoungTree implements StringRepresentable {
 			leaves.add(new Vec3i(0, 1, 0));
 			switch (this) {
 				case ROUND -> {
-					around(leaves, 0, 0.9F, random);
-					around(leaves, trunk > 2 ? -1 : 1, 0.35F, random);
+					around(leaves, 0, 1.0F, random);
+					around(leaves, trunk > 2 ? -1 : 1, 0.7F, random);
 				}
 				case SLIM -> {
 					leaves.add(new Vec3i(0, 2, 0));
-					around(leaves, 0, 0.6F, random);
-					around(leaves, -1, 0.45F, random);
+					around(leaves, 0, 0.9F, random);
+					around(leaves, -1, 0.75F, random);
 				}
 				case CONE -> {
-					around(leaves, 0, 0.35F, random);
+					around(leaves, 0, 0.6F, random);
 					for (int layer = -1; layer > -trunk; layer--) {
-						around(leaves, layer, 0.95F, random);
+						around(leaves, layer, 1.0F, random);
 					}
 				}
 				case BUSH -> {
