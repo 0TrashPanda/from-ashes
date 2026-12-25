@@ -241,4 +241,30 @@ New chunks take about 13% longer than before (1083 chunks, four runs of each: me
 
 Making 1083 new chunks takes 21.9 s without and 22.4 s with rivers on average (six runs of each, between 18.7 and 28.4 s), so the difference is smaller than the noise. Memory is the same. The first look at a new square of 8 × 8 km takes 0.2 s.
 
-**Old worlds.** One save from before the big land was opened with the old code (four times) and with the new code (three times), each time making the same 144 new chunks. Rock and soil are the same. The runs differ only in trees, dripstone, lichen, and grass or dirt under tree trunks, and runs of the old code differ from each other in the same way.
+### Climates and their neighbours
+
+Five seeds, 20 × 40 km each (one whole round from hot to cold and back), one look every 16 blocks. Distances are walks over land from the start, to patches of at least 200 × 200 blocks.
+
+| | Share of the land | Nearest, median and furthest |
+|---|---|---|
+| Snowy plains and snowy taiga | 29% | 2,221, 2,775 |
+| Snowy mountains | 4% | 826, 1,490 |
+| Hot land of any kind | 29% | 2,123, 3,662 |
+| Jungle of any kind | 5% | 2,821, 4,017 |
+| Desert | 14% | 4,873, 6,844 |
+| Badlands | 3% | 6,531, 13,005 |
+
+So no climate is missing. The game tests set `blocksFromHotToCold` to the largest number, which turns north and south off: who measures biomes inside a game test finds no desert and hardly any snow.
+
+What does not fit are neighbours. Kilometres of border for each seed, now and with a rule that was only tried on the numbers, not built:
+
+| Border | now | with the rule |
+|---|---|---|
+| Desert or badlands beside jungle | 54 | 0 |
+| Mangroves inside a desert, far from the sea | 81 | 12 |
+| Badlands beside cool forest | 33 | 0 |
+| Desert beside forest | 12 | 0 |
+| Thick jungle beside cool forest | 133 | 14 |
+
+The rule: in the hottest land rain decides, from desert over savanna and light jungle to jungle; thick jungle always has light jungle around it; mangroves only grow by the sea. It leaves too little desert (5% instead of 14%, in patches of at most 4 km²), because the pattern of rain is too fine for that. It needs a broader pattern along with it.
+

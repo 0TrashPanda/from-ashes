@@ -88,6 +88,8 @@ public class RiverTests {
 					RiverMap.Water beside = land.water(pos.getX(), pos.getZ());
 					if (beside == null || beside.depth == 0) {
 						helper.assertTrue(chunk.getBlockState(pos).is(BlockTags.BLOCKS_MOTION), "the river runs out at " + pos);
+					} else {
+						helper.assertTrue(!chunk.getBlockState(pos).isAir(), "nothing between two levels at " + pos);
 					}
 				}
 			}

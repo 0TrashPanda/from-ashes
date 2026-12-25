@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.mixin;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -44,7 +45,8 @@ public abstract class CurrentAccumulatorMixin {
 
 		double mean = this.fromAshes$lengths / this.fromAshes$moving;
 		if (Math.abs(mean - 1.0) > 1.0E-3) {
-			info.setReturnValue(info.getReturnValue().scale(mean));
+			// Boats lose their speed quickly, so a slow river would hardly move them. Even the fastest carries them slower than one can row.
+			info.setReturnValue(info.getReturnValue().scale(entity instanceof AbstractBoat ? 0.4 + 1.1 * mean : mean));
 		}
 	}
 }

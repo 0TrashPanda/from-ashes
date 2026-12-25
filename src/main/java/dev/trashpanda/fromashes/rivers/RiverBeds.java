@@ -19,6 +19,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.EnumSet;
 
 /**
@@ -77,7 +78,7 @@ public final class RiverBeds {
 				int at = z * SIDE + x;
 				pos.set(fromX + x, 0, fromZ + z);
 				if (waters[at] != null) {
-					bed(chunk, pos, waters[at], tops[at], geology, currents);
+					bed(chunk, pos, waters[at], tops[at], lowest(waters, at), geology, currents);
 				} else if (around[at] != null) {
 					int held = Math.max(Math.max(tops[at - 1], tops[at + 1]), Math.max(tops[at - SIDE], tops[at + SIDE]));
 					bank(chunk, pos, around[at], held, geology);
@@ -112,7 +113,19 @@ public final class RiverBeds {
 		return tops;
 	}
 
-	private static void bed(final ChunkAccess chunk, final BlockPos.MutableBlockPos pos, final RiverMap.Water water, final int top, final Geology geology, final Currents.Writer currents) {
+	/** The bottom of the water beside a column, where that is lower than its own. */
+	private static int lowest(final RiverMap.@Nullable Water[] waters, final int at) {
+		int lowest = Integer.MAX_VALUE;
+		for (int beside : new int[]{at, at - 1, at + 1, at - SIDE, at + SIDE}) {
+			if (waters[beside] != null) {
+				lowest = Math.min(lowest, waters[beside].level - waters[beside].depth);
+			}
+		}
+
+		return lowest;
+	}
+
+	private static void bed(final ChunkAccess chunk, final BlockPos.MutableBlockPos pos, final RiverMap.Water water, final int top, final int lowest, final Geology geology, final Currents.Writer currents) {
 		int bottom = water.level - water.depth;
 		int ground = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, pos.getX(), pos.getZ());
 		if (water.level <= RiverMap.SEA_TOP && ground < bottom && chunk.getBlockState(pos.setY(water.level)).is(Blocks.WATER)) {
@@ -139,7 +152,8 @@ public final class RiverBeds {
 
 		Geology.Column column = geology.column(pos.getX(), pos.getZ());
 		BlockState loose = RiverGround.bed(column, water, pos.getX(), bottom, pos.getZ(), top > water.level);
-		for (int y = bottom; y > bottom - TIGHT; y--) {
+		// Where a side stream falls into a river, a cave behind the fall would let the river out.
+		for (int y = bottom; y > Math.min(bottom - TIGHT, lowest - 1); y--) {
 			pos.setY(y);
 			if (y > bottom - 2 && loose != null) {
 				chunk.setBlockState(pos, loose, 0);
@@ -208,13 +222,23 @@ public final class RiverBeds {
 
 		Land land = LandGeneration.of(random);
 		int[] floors = new int[256];
+		Arrays.fill(floors, Integer.MAX_VALUE);
 		boolean any = false;
-		for (int z = 0; z < 16; z++) {
-			for (int x = 0; x < 16; x++) {
+		for (int z = -1; z <= 16; z++) {
+			for (int x = -1; x <= 16; x++) {
 				RiverMap.Water water = land.water(chunk.getPos().getMinBlockX() + x, chunk.getPos().getMinBlockZ() + z);
-				boolean near = water != null && water.edge < CAVES_AWAY;
-				floors[z * 16 + x] = near ? water.level - CAVES_BELOW - Mth.ceil(water.half * 0.3) : Integer.MAX_VALUE;
-				any |= near;
+				if (water == null || water.edge >= CAVES_AWAY) {
+					continue;
+				}
+
+				any = true;
+				int floor = water.level - CAVES_BELOW - Mth.ceil(water.half * 0.3);
+				// Also for the columns beside it, which may belong to a stream that falls in from higher up.
+				for (int besideZ = Math.max(0, z - 1); besideZ <= Math.min(15, z + 1); besideZ++) {
+					for (int besideX = Math.max(0, x - 1); besideX <= Math.min(15, x + 1); besideX++) {
+						floors[besideZ * 16 + besideX] = Math.min(floors[besideZ * 16 + besideX], floor);
+					}
+				}
 			}
 		}
 
