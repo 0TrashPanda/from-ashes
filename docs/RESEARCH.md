@@ -228,3 +228,7 @@ Seed 42, 16,384 × 16,384 blocks, measured on the height of the ground. "Rivers"
 A mountain here is a summit that stands 60 blocks or more above the land around it, and its foot is where the walk down first stops falling, taken over 16 directions. A mountain on a range is so measured to the next pass or valley. Summits within 1500 blocks of the edge are left out. With 1.5 only eight mountains fit in the square, so its numbers say little about the size of mountains in general.
 
 New chunks take about 13% longer than before (1083 chunks, four runs of each: median 17.2 s before, 19.4 s now).
+
+**Rivers & Streams on this land.** Its planner ran over the same square without errors, also above y 320. It finds 795 km of channels on the old land and 1,561 km on the big one, but they stay short: the longest is 614 blocks before and 1,559 now. It plans regions of about 1000 blocks, and 3,822 of its streams on the big land end in a lake without a way out. So the land allows long rivers, but this planner does not make them as it is.
+
+**Old worlds.** One save from before the big land was opened with the old code (four times) and with the new code (three times), each time making the same 144 new chunks. Rock and soil are the same. The runs differ only in trees, dripstone, lichen, and grass or dirt under tree trunks, and runs of the old code differ from each other in the same way.
