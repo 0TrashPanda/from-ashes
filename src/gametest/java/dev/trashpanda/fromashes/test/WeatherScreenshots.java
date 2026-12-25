@@ -57,6 +57,13 @@ public class WeatherScreenshots implements FabricClientGameTest {
 			return;
 		}
 
+		// Before the world is there, or the server goes on sending the five chunks that these tests start with.
+		context.runOnClient(client -> {
+			client.options.renderDistance().set(12);
+			client.options.cloudStatus().set(CloudStatus.FANCY);
+		});
+		// A picture larger than the window has speckles where the chunks meet the land of Distant Horizons.
+		context.getInput().resizeWindow(1280, 720);
 		try (var world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(settings -> {
 			settings.setSeed("42");
 			settings.setAllowCommands(true);
@@ -65,10 +72,6 @@ public class WeatherScreenshots implements FabricClientGameTest {
 			server.runCommand("gamerule send_command_feedback false");
 			server.runCommand("gamerule spawn_mobs false");
 			server.runCommand("gamemode spectator @a");
-			context.runOnClient(client -> {
-				client.options.renderDistance().set(12);
-				client.options.cloudStatus().set(CloudStatus.FANCY);
-			});
 			context.waitTicks(200);
 			context.getInput().pressKey(InputConstants.KEY_F1);
 
@@ -97,6 +100,10 @@ public class WeatherScreenshots implements FabricClientGameTest {
 			this.scene(context, server, "snow_shower", 20, -3.0F, 5_000, 8_000, 3, (looks, x, z) -> looks.at(0, 0).cover > 0.6F ? -1.0 : looks.at(550 * x, 550 * z).rain - 0.45);
 			if (System.getenv("ASHES_SCENES") == null) {
 				this.mist(context, server);
+			}
+
+			if (System.getenv("ASHES_SCENES") != null && System.getenv("ASHES_SCENES").contains("loading")) {
+				this.loading(context, server);
 			}
 
 			if (System.getenv("ASHES_TIMING") != null) {
@@ -166,7 +173,7 @@ public class WeatherScreenshots implements FabricClientGameTest {
 				context.waitFor(client -> WeatherClient.flashesFarAway(), 1_200);
 			}
 
-			context.takeScreenshot(TestScreenshotOptions.of("weather_" + name + (flashes ? "_" + shot : "")).disableCounterPrefix().withSize(1280, 720));
+			context.takeScreenshot(TestScreenshotOptions.of("weather_" + name + (flashes ? "_" + shot : "")).disableCounterPrefix());
 		}
 	}
 
@@ -205,6 +212,31 @@ public class WeatherScreenshots implements FabricClientGameTest {
 		AshesConfig.get().localWeather = true;
 		server.runCommand("weather natural");
 		context.waitTicks(120);
+	}
+
+	/** The same view while the land is still loading and when it is there, with and without the weather of the mod. */
+	private void loading(final ClientGameTestContext context, final TestServerContext server) {
+		Found found = server.computeOnServer(minecraft -> {
+			var player = minecraft.getPlayerList().getPlayers().getFirst();
+			return new Found(24L * DAY + 6_000, player.getX(), player.getZ(), 60.0F);
+		});
+		String[] names = {"local", "vanilla"};
+		for (int i = 0; i < names.length; i++) {
+			AshesConfig.get().localWeather = i == 0;
+			Found place = new Found(found.time, found.x + 1_600 * (i + 1), found.z + 1_600 * (i + 1), 60.0F);
+			this.look(context, server, "loading_" + names[i], place, 60, 22.0F);
+			for (int after : new int[]{15, 90}) {
+				long until = System.nanoTime() + after * 1_000_000_000L;
+				while (System.nanoTime() < until) {
+					context.waitTick();
+				}
+
+				context.takeScreenshot(TestScreenshotOptions.of("weather_loading_" + names[i] + "_" + after).disableCounterPrefix());
+				Ashes.LOGGER.info("loading {} {}: all sections drawn: {}", names[i], after, context.computeOnClient(client -> client.levelRenderer.hasRenderedAllSections()));
+			}
+		}
+
+		AshesConfig.get().localWeather = true;
 	}
 
 	private void mist(final ClientGameTestContext context, final TestServerContext server) {
