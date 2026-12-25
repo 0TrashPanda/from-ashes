@@ -3,7 +3,7 @@ package dev.trashpanda.fromashes.climate;
 import com.mojang.serialization.Codec;
 import dev.trashpanda.fromashes.core.Ashes;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -57,7 +57,7 @@ public final class SnowCover {
 	/** All snow around things in one chunk. Never changed, only replaced, so every thread may read it. */
 	public static final AttachmentType<Layers> COVERS = AttachmentRegistry.create(Ashes.id("snow_cover"), builder -> builder
 		.persistent(Codec.INT_STREAM.xmap(cells -> new Layers(cells.toArray()), layers -> IntStream.of(layers.cells)))
-		.syncWith(StreamCodec.of(SnowCover::write, SnowCover::read), AttachmentSyncPredicate.all()));
+		.syncWith(StreamCodec.of(SnowCover::write, SnowCover::read), SnowCover::isKnown));
 
 	/** For things that stand on the ground but take up more room than a pole. */
 	private static final TagKey<Block> LIES_AROUND = Ashes.blockTag("snow_lies_around");
@@ -78,6 +78,11 @@ public final class SnowCover {
 	}
 
 	private SnowCover() {
+	}
+
+	/** A chunk that is still waiting to be sent takes its snow along. Before that the player's game cannot place it. */
+	private static boolean isKnown(final AttachmentTarget chunk, final ServerPlayer player) {
+		return !(chunk instanceof ChunkAccess access) || !player.connection.chunkSender.isPending(access.getPos().pack());
 	}
 
 	static void register() {

@@ -112,6 +112,44 @@ public class SnowTests {
 		helper.succeed();
 	}
 
+	/** Half a thaw leaves patches with few edges, not a board of squares. */
+	@GameTest(environment = SUMMER, skyAccess = true)
+	public void thawGoesInPatches(final GameTestHelper helper) {
+		helper.setBiome(Biomes.PLAINS);
+		ServerLevel level = helper.getLevel();
+		int size = 8;
+		for (int i = 0; i < size * size; i++) {
+			put(helper, new BlockPos(i % size, 1, i / size), Blocks.AIR, 2);
+		}
+
+		int left = 2 * size * size;
+		for (int i = 0; i < 20_000 && left > size * size / 2; i++) {
+			BlockPos pos = new BlockPos(level.getRandom().nextInt(size), 1, level.getRandom().nextInt(size));
+			if (helper.getBlockState(pos).is(Blocks.SNOW)) {
+				SnowAndIce.thaw(level, helper.absolutePos(pos), level.getRandom());
+			}
+
+			left = 0;
+			for (int j = 0; j < size * size; j++) {
+				left += layers(helper, new BlockPos(j % size, 1, j / size));
+			}
+		}
+
+		int edges = 0;
+		for (int x = 0; x < size - 1; x++) {
+			for (int z = 0; z < size - 1; z++) {
+				boolean white = layers(helper, new BlockPos(x, 1, z)) > 0;
+				edges += white != layers(helper, new BlockPos(x + 1, 1, z)) > 0 ? 1 : 0;
+				edges += white != layers(helper, new BlockPos(x, 1, z + 1)) > 0 ? 1 : 0;
+			}
+		}
+
+		helper.assertTrue(left > 0 && left <= size * size / 2, "the snow did not melt: " + left);
+		// Squares at random would have about 45.
+		helper.assertTrue(edges < 34, edges + " edges between snow and bare ground");
+		helper.succeed();
+	}
+
 	@GameTest
 	public void pickedThingsLeaveTheSnow(final GameTestHelper helper) {
 		put(helper, PLACE, Blocks.SHORT_GRASS, 3);
