@@ -60,6 +60,7 @@ public final class Diseases implements AshesModule {
 	public static final Item WILLOW_TEA = tea("willow_tea");
 	public static final Item YARROW_TEA = tea("yarrow_tea");
 	public static final Item MADDER_TEA = tea("madder_tea");
+	public static final Item ICELAND_MOSS_TEA = tea("iceland_moss_tea");
 	/** What a cook gives to the sick. */
 	public static final Item BARLEY_WATER = tea("barley_water");
 
@@ -69,6 +70,7 @@ public final class Diseases implements AshesModule {
 	private static final TagKey<Item> CLEANS_WOUNDS = Ashes.itemTag("cleans_wounds");
 	private static final TagKey<Item> HOT_DRINKS = Ashes.itemTag("hot_drinks");
 	private static final TagKey<Item> EASES_FEVER = Ashes.itemTag("eases_fever");
+	private static final TagKey<Item> EASES_CHILL = Ashes.itemTag("eases_chill");
 	private static final TagKey<Item> CALMS_STOMACH = Ashes.itemTag("calms_stomach");
 
 	private static final AttachmentType<Course> COURSE = AttachmentRegistry.createPersistent(Ashes.id("course_of_illness"), Course.CODEC);
@@ -91,6 +93,8 @@ public final class Diseases implements AshesModule {
 	private static final int WATER_HELPS = 450;
 	/** Half of a whole sickness. */
 	private static final int TEA_CALMS = STOMACH_TICKS / 2;
+	/** The same for a chill. */
+	private static final int TEA_SOOTHES = CHILL_TICKS / 2;
 	private static final float TEA_WARMS = 0.15F;
 
 	@Override
@@ -144,6 +148,10 @@ public final class Diseases implements AshesModule {
 
 		if (stack.is(CALMS_STOMACH)) {
 			Conditions.shorten(player, STOMACH_SICKNESS, TEA_CALMS);
+		}
+
+		if (stack.is(EASES_CHILL)) {
+			Conditions.shorten(player, CHILL, TEA_SOOTHES);
 		}
 
 		if (stack.is(HOT_DRINKS) && AshesConfig.get().bodyWarmth && Warmth.of(player) < 0.0F) {

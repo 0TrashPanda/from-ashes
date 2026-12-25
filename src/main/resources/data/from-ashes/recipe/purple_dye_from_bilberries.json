@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "from-ashes:bilberries",
+    "from-ashes:bilberries"
+  ],
+  "result": {
+    "id": "minecraft:purple_dye"
+  },
+  "group": "purple_dye"
+}

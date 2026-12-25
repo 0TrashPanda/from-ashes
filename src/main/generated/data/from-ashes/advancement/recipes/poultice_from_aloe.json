@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_aloe_leaf": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:aloe_leaf"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_bandage": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:bandage"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:poultice_from_aloe"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_aloe_leaf",
+      "has_bandage"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:poultice_from_aloe"
+    ]
+  }
+}

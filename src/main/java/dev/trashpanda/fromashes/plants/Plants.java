@@ -38,6 +38,8 @@ import static dev.trashpanda.fromashes.growing.Rhythm.from;
 public final class Plants implements AshesModule {
 	/** Each has a biome tag and a placed feature with its own name. */
 	private static final List<String> WILD = new ArrayList<>();
+	/** Sand, gravel, bare rock and snow as well as earth. */
+	private static final TagKey<Block> POOR_GROUND = Ashes.blockTag("poor_ground");
 
 	// The wild forms of crops, which give a farmer the first ones to plant.
 	public static final WildPlantBlock WILD_CARROTS = wild("wild_carrots");
@@ -74,8 +76,38 @@ public final class Plants implements AshesModule {
 	public static final Item MADDER_ROOTS = gathered("madder_roots");
 
 	/** Grows on cliffs and dunes, and is picked in the snow. */
-	public static final YearlyPlantBlock KALE = sown("kale", 12.0, Ashes.blockTag("kale_grows_on"),
+	public static final YearlyPlantBlock KALE = sown("kale", 12.0, POOR_GROUND,
 		Rhythm.of(from(0.0, Stage.RESTING), from(0.5, Stage.GREEN), from(2.3, Stage.RIPE)).between(-10.0F, 16.0F));
+
+	// The cold land. Two of these are green all winter, and the moss is there when nothing else is.
+	public static final YearlyPlantBlock BILBERRY = yearly("bilberry", 9.0,
+		Rhythm.of(from(0.2, Stage.GREEN), from(0.5, Stage.BLOOM), from(0.9, Stage.GREEN), from(1.5, Stage.RIPE), from(2.3, Stage.RESTING)).between(-20.0F, 14.0F));
+	public static final YearlyPlantBlock LINGONBERRY = yearly("lingonberry", 6.0,
+		Rhythm.of(from(0.0, Stage.GREEN), from(2.0, Stage.RIPE)).between(-20.0F, 13.0F));
+	/** Can be cut all through the year, and is purple at the end of summer. */
+	public static final YearlyPlantBlock HEATHER = yearly("heather", 11.0, POOR_GROUND,
+		Rhythm.of(from(0.0, Stage.GREEN), from(0.2, Stage.YOUNG), from(1.4, Stage.RIPE), from(2.3, Stage.YOUNG)).between(-20.0F, 13.0F));
+	public static final YearlyPlantBlock ICELAND_MOSS = yearly("iceland_moss", 5.0, POOR_GROUND,
+		Rhythm.of(from(0.0, Stage.GREEN), from(0.3, Stage.RIPE)).between(-30.0F, 11.0F));
+
+	// The hot land. The prickly pear is vanilla's cactus flower in summer.
+	public static final YearlyPlantBlock ALOE = yearly("aloe", 12.0, BlockTags.SUPPORTS_DRY_VEGETATION,
+		Rhythm.of(from(0.0, Stage.GREEN), from(0.2, Stage.RIPE)).between(10.0F, 100.0F));
+
+	/** At the water. The strength is in the roots once the leaves are dry. */
+	public static final YearlyPlantBlock CATTAIL = yearly("cattail", 16.0,
+		Rhythm.of(from(0.0, Stage.RESTING), from(0.3, Stage.GREEN), from(1.1, Stage.BLOOM), from(2.0, Stage.RIPE)).between(-5.0F, 100.0F));
+
+	public static final Item BILBERRIES = food("bilberries", 2);
+	public static final Item LINGONBERRIES = food("lingonberries", 1);
+	public static final Item HEATHER_TWIGS = gathered("heather_twigs");
+	public static final Item MOSS = gathered("moss_handful");
+	public static final Item PRICKLY_PEAR = food("prickly_pear", 3);
+	public static final Item ALOE_LEAF = food("aloe_leaf", 1);
+	public static final Item CATTAIL_ROOTS = food("cattail_roots", 2);
+	public static final Item CATTAIL_FLUFF = gathered("cattail_fluff");
+	/** Dried meat, fat and berries. The food for a long way. */
+	public static final Item PEMMICAN = Ashes.item("pemmican", Item::new, new Item.Properties().food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.9F).build()));
 
 	// On a field these are crops like wheat. The wild ones are thin, and only give a farmer the first seeds.
 	public static final Item BARLEY = crop("barley", new Item.Properties());
@@ -150,6 +182,7 @@ public final class Plants implements AshesModule {
 		Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, Ashes.id("palm_crown"), PalmCrown.TYPE);
 		Refining.crushes(BARLEY, new Strike(3, 2, Cooking.FLOUR, 3));
 		Refining.crushes(MILLET, new Strike(3, 2, Cooking.FLOUR, 3));
+		Refining.crushes(CATTAIL_ROOTS, new Strike(3, 2, Cooking.FLOUR, 2));
 		Preserving.dries("dries/peas", DRIED_PEAS, DRIED_PEAS);
 		Planting.initialize();
 		Planting.grows(ACORN, Blocks.OAK_SAPLING);

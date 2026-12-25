@@ -177,7 +177,7 @@ Inspiration: [Gneiss Name](https://www.youtube.com/@gneissname), a geologist who
 |---|---|---|
 | Stomach sickness | Dirty water, rotten or raw meat | Clean water, madder tea or barley water, rest |
 | Infection | Untreated or dirty wound | Clean the wound, honey, fresh bandage |
-| Chill | Being cold and wet too long | Warmth, dry clothes, rest |
+| Chill | Being cold and wet too long | Warmth, dry clothes, rest, Iceland moss tea |
 | Scurvy | A winter of only meat | Berries, pine needle tea |
 
 ### Suggested
@@ -348,15 +348,15 @@ The mod's name does not have to be part of the lore. It means starting with noth
   | Black | Charcoal | Crafting grid | Bark with red ochre (tannin and iron, the old black ink); ink sac |
   | Brown | Bark, walnut hulls | Cooking pot | Iron-stained soil with charcoal (umber); cocoa beans |
   | Red | Red ochre | Crafting grid | Madder roots, poppy, red tulip, rose bush, beetroot |
-  | Orange | Iron-stained soil | Crafting grid | Orange tulip; red with yellow |
+  | Orange | Iron-stained soil | Crafting grid | Orange tulip, heather; red with yellow |
   | Yellow | Leaf litter | Cooking pot | Weld, dandelion, wildflowers, sunflower |
   | Lime | Plant fibre | Cooking pot | Sea pickle; green with white |
   | Green | Malachite | Crafting grid | Conifer needles or cactus in the cooking pot |
   | Cyan | Copper nugget and salt (verdigris) | Crafting grid | Blue with green |
   | Light blue | Blue orchid | Grid or cooking pot | Blue with white |
   | Blue | Copper-stained soil (it holds azurite) | Crafting grid | Woad leaves, cornflower |
-  | Purple | Glow lichen (orchil) | Cooking pot | Blue with red |
-  | Magenta | Allium, lilac | Grid, allium also in the pot | Purple with pink |
+  | Purple | Glow lichen (orchil), bilberries | Cooking pot, bilberries also in the grid | Blue with red |
+  | Magenta | Allium, lilac, prickly pear | Grid, allium also in the pot | Purple with pink |
   | Pink | Two sweet berries | Crafting grid | Peony, pink petals, pink tulip, cactus flower; red with white |
 
   - Vanilla's flowers in the grid stay, so nobody needs a pot for a first colour. A small flower gives one dye there and two in the pot. Mixing dyes works as in vanilla.
@@ -388,6 +388,14 @@ The mod's name does not have to be part of the lore. It means starting with noth
   - *Acorns* fall from oak leaves you break in autumn. Boars love them as bait. They are too bitter to eat raw, but fine in a stew. Put one in the ground and it becomes an oak.
   - *Willow bark*, cut from willow shoots with a knife, all year. Its tea brings a fever down for half a day. You still have the infection, so clean the wound too.
   - *Woad* (blue), *weld* (yellow) and *madder* (red) give strong dyes in the cooking pot. Woad grows on cool plains and in meadows, weld on dry ground, both ripe in summer; madder grows in warm land, and its roots are ready in autumn. They also give seeds, to sow in opened ground: what is sown in spring is picked in the same year. The plants stay on the field. Where it is too cold or too hot they live but bear nothing, and an empty hand tells so.
+- **Cold land, hot land and water:** where the usual plants stop, others begin.
+  - *Bilberries*, low bushes in the taiga with dark blue fruit at the end of summer. *Lingonberries*, lower still and always green, with red fruit from autumn until spring.
+  - *Heather*, on cold hills and in high meadows, purple at the end of summer. Cut it at any time from spring on.
+  - *Iceland moss*, pale tufts in snowy land, for whoever has nothing else in winter.
+  - *Prickly pears:* a cactus flower you pick in summer is a fruit. With shears you still get the flower.
+  - *Aloe*, a star of thick leaves in the desert and the savanna.
+  - *Cattails*, tall leaves with brown clubs in swamps and along rivers. The roots are good from autumn to the end of winter.
+  - *Pemmican:* dried meat, fat and berries. It fills almost as a whole roast, counts as meat and as fruit, and never goes bad.
 - **Fruit trees:** nine kinds stand in small, rare groups in new land, in the open and in gaps of the forest. The crown blossoms, so you see one from afar. Then small green fruit hangs in some of the leaves, and later it is ripe. Pick it with an empty hand: the tree stays, and what nobody picked falls at the end of its season. Where they grow follows from the climate as well as from the biome.
 
   | Tree | Where | Ripe | Looks like |
@@ -437,6 +445,13 @@ The mod's name does not have to be part of the lore. It means starting with noth
   | Yam | very filling when baked | bait for boars |
   | Kale | the vegetable of the winter | lamp oil from its seeds |
   | Flax | linen, string, rope | lamp oil from its seeds |
+  | Bilberry | fresh and dried food | purple dye |
+  | Lingonberry | fruit that keeps through the winter | pemmican |
+  | Heather | bedding and tinder | orange dye |
+  | Iceland moss | poor winter food for the stew | tea that eases a chill |
+  | Prickly pear | food with water in it | magenta dye |
+  | Aloe | poultice | a little water in the desert |
+  | Cattail | roots to eat, or for flour | fluff for tinder and bedding |
 
   - *Tanning:* a bare hide takes fat, or three pieces of bark, acorns, hulls or willow bark. Fur still needs fat.
   - *Oil:* four olives, walnuts or hazelnuts, or six seeds of flax, weld, woad or kale, beaten into a bowl with a hammer.

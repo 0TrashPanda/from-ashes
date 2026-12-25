@@ -1,11 +1,13 @@
 package dev.trashpanda.fromashes.test;
 
+import dev.trashpanda.fromashes.butchering.Butchering;
 import dev.trashpanda.fromashes.climate.SeasonEvents;
 import dev.trashpanda.fromashes.climate.SeasonTime;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.cooking.Cooking;
 import dev.trashpanda.fromashes.cooking.DyeBath;
 import dev.trashpanda.fromashes.growing.Foliage;
+import dev.trashpanda.fromashes.fire.Campfires;
 import dev.trashpanda.fromashes.flax.Flax;
 import dev.trashpanda.fromashes.growing.Growing;
 import dev.trashpanda.fromashes.growing.Soil;
@@ -15,8 +17,10 @@ import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.plants.FieldCropBlock;
 import dev.trashpanda.fromashes.plants.FruitTree;
 import dev.trashpanda.fromashes.plants.Plants;
+import dev.trashpanda.fromashes.preserving.Preserving;
 import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.tools.ToolItems;
+import dev.trashpanda.fromashes.wounds.Wounds;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -487,6 +491,47 @@ public class PlantTests {
 		craft(helper, Plants.OIL, Items.BOWL, Plants.WALNUTS, Plants.HAZELNUTS, Plants.WALNUTS, Plants.OLIVES, ToolItems.HAMMER);
 		Item seeds = Plants.WELD.asItem();
 		craft(helper, Plants.OIL, Items.BOWL, seeds, seeds, Flax.SEEDS, seeds, seeds, seeds, ToolItems.HAMMER);
+		helper.succeed();
+	}
+
+	/** What the frost leaves over. */
+	@GameTest(environment = WINTER)
+	public void theColdLandFeedsYouInWinter(final GameTestHelper helper) {
+		Map<Block, Item> winter = Map.of(Plants.LINGONBERRY, Plants.LINGONBERRIES, Plants.ICELAND_MOSS, Plants.MOSS, Plants.CATTAIL, Plants.CATTAIL_ROOTS, Plants.HEATHER, Plants.HEATHER_TWIGS);
+		winter.forEach((plant, item) -> {
+			ServerPlayer player = visitor(helper, plant);
+			letTimePass(helper);
+			helper.useBlock(PLACE, player);
+			helper.assertItemEntityPresent(item, PLACE, 2.0);
+			helper.assertBlockProperty(PLACE, YearlyPlant.STAGE, Stage.PICKED);
+		});
+		visitor(helper, Plants.BILBERRY);
+		letTimePass(helper);
+		helper.assertBlockProperty(PLACE, YearlyPlant.STAGE, Stage.RESTING);
+		helper.succeed();
+	}
+
+	@GameTest(environment = SUMMER)
+	public void aCactusBearsInSummer(final GameTestHelper helper) {
+		helper.assertTrue(count(helper.getLevel(), Blocks.CACTUS_FLOWER.defaultBlockState(), Plants.PRICKLY_PEAR) > 0, "no fruit");
+		helper.succeed();
+	}
+
+	@GameTest(environment = SPRING)
+	public void aCactusOnlyFlowersInSpring(final GameTestHelper helper) {
+		helper.assertTrue(count(helper.getLevel(), Blocks.CACTUS_FLOWER.defaultBlockState(), Items.CACTUS_FLOWER) == 1, "no flower");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theNewPlantsAreGoodForSomething(final GameTestHelper helper) {
+		craft(helper, Plants.PEMMICAN, Preserving.DRIED_MEAT, Butchering.FAT, Plants.LINGONBERRIES);
+		craft(helper, Items.DYE.pick(DyeColor.PURPLE), Plants.BILBERRIES, Plants.BILBERRIES);
+		craft(helper, Items.DYE.pick(DyeColor.MAGENTA), Plants.PRICKLY_PEAR, Plants.PRICKLY_PEAR);
+		craft(helper, Wounds.POULTICE, Wounds.BANDAGE, Plants.ALOE_LEAF);
+		helper.assertTrue(DyeBath.color(new ItemStack(Plants.HEATHER_TWIGS)) == DyeColor.ORANGE, "heather");
+		helper.assertTrue(new ItemStack(Plants.CATTAIL_FLUFF).is(Campfires.TINDER), "fluff");
+		helper.assertTrue(Refining.strike(new ItemStack(Plants.CATTAIL_ROOTS)).result() == Cooking.FLOUR, "roots");
 		helper.succeed();
 	}
 

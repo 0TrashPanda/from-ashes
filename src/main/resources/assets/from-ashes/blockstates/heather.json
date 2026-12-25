@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=resting": {
+      "model": "from-ashes:block/heather"
+    },
+    "stage=young": {
+      "model": "from-ashes:block/heather"
+    },
+    "stage=bloom": {
+      "model": "from-ashes:block/heather_ripe"
+    },
+    "stage=green": {
+      "model": "from-ashes:block/heather"
+    },
+    "stage=ripe": {
+      "model": "from-ashes:block/heather_ripe"
+    },
+    "stage=picked": {
+      "model": "from-ashes:block/heather"
+    }
+  }
+}

@@ -49,12 +49,21 @@ final class RoundCrown extends FoliagePlacer {
 			float away = at > this.widest ? (at - this.widest) / (1.0F - this.widest) : this.widest == 0.0F ? 0.0F : (this.widest - at) / this.widest;
 			float radius = (leafRadius + 0.4F) * Mth.sqrt(1.0F - ROUNDING * away * away);
 			int reach = Mth.floor(radius);
-			for (int x = -reach; x <= reach; x++) {
-				for (int z = -reach; z <= reach; z++) {
-					float distance = Mth.sqrt(x * x + z * z);
-					// Only the outermost leaves are missing here and there, so nothing hangs in the air.
-					if (distance <= radius && (distance < radius - 0.9F || random.nextFloat() >= GAPS)) {
-						tryPlaceLeaf(level, setter, random, tree, pos.setWithOffset(attachment.pos(), x, offset - layer, z));
+			boolean[][] placed = new boolean[2 * reach + 1][2 * reach + 1];
+			// From the middle outwards, because a leaf needs one further in that holds it. Without that it would decay.
+			for (int out = 0; out <= 2 * reach; out++) {
+				for (int x = -reach; x <= reach; x++) {
+					for (int z = -reach; z <= reach; z++) {
+						float distance = Mth.sqrt(x * x + z * z);
+						if (Math.abs(x) + Math.abs(z) != out || distance > radius || distance >= radius - 0.9F && random.nextFloat() < GAPS) {
+							continue;
+						}
+
+						boolean held = out == 0 || x != 0 && placed[x - Integer.signum(x) + reach][z + reach] || z != 0 && placed[x + reach][z - Integer.signum(z) + reach];
+						if (held) {
+							placed[x + reach][z + reach] = true;
+							tryPlaceLeaf(level, setter, random, tree, pos.setWithOffset(attachment.pos(), x, offset - layer, z));
+						}
 					}
 				}
 			}

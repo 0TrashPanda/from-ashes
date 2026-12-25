@@ -507,5 +507,21 @@
   "item.from-ashes.madder_tea": "Madder Tea",
   "item.from-ashes.yarrow_tea": "Yarrow Tea",
   "item.from-ashes.barley_water": "Barley Water",
-  "message.from-ashes.hides.more_tannin": "It takes three handfuls of that."
+  "message.from-ashes.hides.more_tannin": "It takes three handfuls of that.",
+  "item.from-ashes.bilberries": "Bilberries",
+  "item.from-ashes.lingonberries": "Lingonberries",
+  "item.from-ashes.heather_twigs": "Heather Twigs",
+  "item.from-ashes.moss_handful": "Handful of Iceland Moss",
+  "item.from-ashes.prickly_pear": "Prickly Pear",
+  "item.from-ashes.aloe_leaf": "Aloe Leaf",
+  "item.from-ashes.cattail_roots": "Cattail Roots",
+  "item.from-ashes.cattail_fluff": "Cattail Fluff",
+  "item.from-ashes.pemmican": "Pemmican",
+  "item.from-ashes.iceland_moss_tea": "Iceland Moss Tea",
+  "block.from-ashes.bilberry": "Bilberry",
+  "block.from-ashes.lingonberry": "Lingonberry",
+  "block.from-ashes.heather": "Heather",
+  "block.from-ashes.iceland_moss": "Iceland Moss",
+  "block.from-ashes.aloe": "Aloe",
+  "block.from-ashes.cattail": "Cattail"
 }
