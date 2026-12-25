@@ -144,12 +144,54 @@ public final class LocalWeather implements AshesModule {
 		if (weather != null && weather.clock.runs()) {
 			weather.at(level, x, z, out);
 		} else {
-			out.cover = out.rain = out.thunder = out.mist = 0.0F;
-			out.windX = 0.15F;
-			out.windZ = 0.0F;
+			out.clear();
 		}
 
 		(isLocal(level) ? held(level) : new HeldWeather(level.getRainLevel(1.0F), level.getThunderLevel(1.0F), 0.0F)).over(out);
+	}
+
+	/** The sky of this moment, for whoever looks at a lot of it on another thread. Take it on the thread of the game. */
+	public static View view(final Level level) {
+		LevelWeather weather = weather(level);
+		boolean runs = weather != null && weather.clock.runs();
+		return new View(runs ? weather : null, held(level), runs ? weather.clock.now(level) : 0L,
+			runs ? weather.moment(level, level.getOverworldClockTime()) : new YearDay(0.0F, 0.0F, 0));
+	}
+
+	/** One moment of the weather. Safe on any thread. */
+	public static final class View {
+		private final @Nullable LevelWeather weather;
+		private final HeldWeather held;
+		private final long now;
+		private final YearDay moment;
+
+		private View(final @Nullable LevelWeather weather, final HeldWeather held, final long now, final YearDay moment) {
+			this.weather = weather;
+			this.held = held;
+			this.now = now;
+			this.moment = moment;
+		}
+
+		public void at(final double x, final double z, final Sky out) {
+			if (this.weather != null) {
+				this.weather.at(x, z, this.now, this.moment, out);
+			} else {
+				out.clear();
+			}
+
+			this.held.over(out);
+		}
+
+		/** About how high the land is there. */
+		public float ground(final double x, final double z) {
+			if (this.weather == null) {
+				return RainLand.SEA;
+			}
+
+			RainLand.Spot spot = new RainLand.Spot();
+			this.weather.land.at(x, z, spot);
+			return (float) spot.height;
+		}
 	}
 
 	/** Mist hides from far away. From 0 to 1. */

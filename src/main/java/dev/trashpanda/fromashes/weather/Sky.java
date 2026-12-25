@@ -17,6 +17,13 @@ public final class Sky {
 	public float windX;
 	public float windZ;
 
+	/** Nothing but a breeze. */
+	void clear() {
+		this.cover = this.rain = this.thunder = this.mist = 0.0F;
+		this.windX = 0.15F;
+		this.windZ = 0.0F;
+	}
+
 	public float wind() {
 		return (float) Math.sqrt(this.windX * this.windX + this.windZ * this.windZ);
 	}

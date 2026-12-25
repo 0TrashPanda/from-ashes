@@ -4,10 +4,13 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"AbstractContainerScreenAccessor",
+		"AtmosphericFogMixin",
 		"ClientLevelMixin",
 		"ClientPacketListenerMixin",
+		"CloudRendererMixin",
 		"LivingEntityRendererMixin",
-		"SkyRendererMixin"
+		"SkyRendererMixin",
+		"WeatherEffectRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

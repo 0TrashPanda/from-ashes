@@ -47,6 +47,10 @@ final class LevelWeather {
 		this.pattern.at(x, z, this.clock.now(level), this.moment(level, level.getOverworldClockTime()), this.land, out);
 	}
 
+	void at(final double x, final double z, final long now, final YearDay moment, final Sky out) {
+		this.pattern.at(x, z, now, moment, this.land, out);
+	}
+
 	/** As it was some ticks ago. */
 	void before(final Level level, final double x, final double z, final long ago, final Sky out) {
 		long clock = level.getOverworldClockTime() - ago;
