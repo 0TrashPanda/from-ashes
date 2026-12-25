@@ -46,6 +46,11 @@ public final class Growing implements AshesModule {
 	/** Dies in the frost, so it has to be in before winter. */
 	public static final TagKey<Block> TENDER = Ashes.blockTag("killed_by_frost");
 
+	/** Grows when other crops still sleep, but not in great heat. */
+	private static final TagKey<Block> HARDY = Ashes.blockTag("grows_in_cold");
+	/** Needs a warm summer to grow at all. */
+	private static final TagKey<Block> HEAT_LOVING = Ashes.blockTag("grows_in_heat");
+
 	public static final WitheredCropBlock WITHERED = Ashes.block("withered_crop", WitheredCropBlock::new,
 		BlockBehaviour.Properties.of().noCollision().instabreak().sound(BlockSoundSets.CROP).pushReaction(PushReaction.POPPED));
 
@@ -57,6 +62,7 @@ public final class Growing implements AshesModule {
 	private static final float RICH_SOIL = 1.5F;
 	private static final float FIRE = 12.0F;
 	private static final float FROST = 1.0F;
+	private static final float HOT = 20.0F;
 
 	/** While a chunk catches up, the moment that is being made up for. Only used on the server thread. */
 	private static Long pretended;
@@ -89,12 +95,16 @@ public final class Growing implements AshesModule {
 			return false;
 		}
 
-		float speed = GrowthMath.speed(celsius);
+		float speed = speed(state, celsius);
 		if (state.is(BlockTags.CROPS)) {
 			speed *= CROPS * (float) AshesConfig.get().cropSpeed * (isOnRichSoil(level, pos) ? RICH_SOIL : 1.0F);
 		}
 
 		return random.nextFloat() < speed;
+	}
+
+	private static float speed(final BlockState plant, final float celsius) {
+		return plant.is(HARDY) ? GrowthMath.speedOfHardy(celsius) : plant.is(HEAT_LOVING) ? GrowthMath.speedOfHeatLoving(celsius) : GrowthMath.speed(celsius);
 	}
 
 	private static boolean isOnRichSoil(final ServerLevel level, final BlockPos crop) {
@@ -125,8 +135,11 @@ public final class Growing implements AshesModule {
 
 	/** Tells whoever just planted something that nothing will come of it for now. */
 	public static void planted(final Level level, final BlockPos pos, final BlockState state, final Player player) {
-		if (level instanceof ServerLevel server && state.is(SEASONAL) && isTooCold(server, pos)) {
-			player.sendOverlayMessage(Component.translatable("message.from-ashes.growing.planted_cold"));
+		if (level instanceof ServerLevel server && state.is(SEASONAL) && AshesConfig.get().seasonalGrowth) {
+			float celsius = temperature(server, pos);
+			if (speed(state, celsius) <= 0.0F) {
+				player.sendOverlayMessage(Component.translatable("message.from-ashes.growing.planted_" + (celsius > HOT ? "hot" : "cold")));
+			}
 		}
 	}
 
@@ -169,8 +182,9 @@ public final class Growing implements AshesModule {
 			return "growing";
 		}
 
-		float speed = GrowthMath.speed(temperature(level, pos));
-		return speed <= 0.0F ? "cold" : speed < 0.75F ? "slow" : "growing";
+		float celsius = temperature(level, pos);
+		float speed = speed(state, celsius);
+		return celsius > HOT && speed < 0.75F ? "hot" : speed <= 0.0F ? "cold" : speed < 0.75F ? "slow" : "growing";
 	}
 
 	/** Bushes blossom in spring, bear in summer and autumn, and lose their berries in winter. */

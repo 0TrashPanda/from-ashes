@@ -5,6 +5,11 @@
     "minecraft:wheat",
     "from-ashes:acorn",
     "from-ashes:hazelnuts",
-    "from-ashes:walnuts"
+    "from-ashes:walnuts",
+    "from-ashes:barley",
+    "from-ashes:millet",
+    "from-ashes:peas",
+    "from-ashes:dried_peas",
+    "from-ashes:lentils"
   ]
 }

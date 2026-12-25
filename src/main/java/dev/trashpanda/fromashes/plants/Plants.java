@@ -1,10 +1,14 @@
 package dev.trashpanda.fromashes.plants;
 
+import dev.trashpanda.fromashes.cooking.Cooking;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesModule;
 import dev.trashpanda.fromashes.growing.Rhythm;
 import dev.trashpanda.fromashes.growing.Stage;
 import dev.trashpanda.fromashes.growing.YearlyPlantBlock;
+import dev.trashpanda.fromashes.preserving.Preserving;
+import dev.trashpanda.fromashes.refining.Refining;
+import dev.trashpanda.fromashes.refining.Strike;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.minecraft.core.Registry;
@@ -57,17 +61,44 @@ public final class Plants implements AshesModule {
 		Rhythm.of(from(0.3, Stage.GREEN), from(0.8, Stage.BLOOM), from(1.4, Stage.GREEN), from(2.2, Stage.RIPE), from(3.8, Stage.RESTING)));
 
 	// Dye plants. In the wild and on a field they are the same, so nobody has to find them twice.
-	public static final YearlyPlantBlock WOAD = dyePlant("woad", 15.0,
+	public static final YearlyPlantBlock WOAD = sown("woad", 15.0,
 		Rhythm.of(from(0.3, Stage.GREEN), from(1.0, Stage.RIPE), from(2.0, Stage.RESTING)).between(3.0F, 20.0F));
-	public static final YearlyPlantBlock WELD = dyePlant("weld", 15.0,
+	public static final YearlyPlantBlock WELD = sown("weld", 15.0,
 		Rhythm.of(from(0.4, Stage.GREEN), from(1.2, Stage.RIPE), from(2.2, Stage.RESTING)).between(5.0F, 24.0F));
 	/** The red is in its roots, once the summer is over. */
-	public static final YearlyPlantBlock MADDER = dyePlant("madder", 8.0,
+	public static final YearlyPlantBlock MADDER = sown("madder", 8.0,
 		Rhythm.of(from(0.3, Stage.GREEN), from(2.0, Stage.RIPE), from(3.0, Stage.RESTING)).between(11.0F, 32.0F));
 
 	public static final Item WOAD_LEAVES = gathered("woad_leaves");
 	public static final Item WELD_STALKS = gathered("weld_stalks");
 	public static final Item MADDER_ROOTS = gathered("madder_roots");
+
+	/** Grows on cliffs and dunes, and is picked in the snow. */
+	public static final YearlyPlantBlock KALE = sown("kale", 12.0, Ashes.blockTag("kale_grows_on"),
+		Rhythm.of(from(0.0, Stage.RESTING), from(0.5, Stage.GREEN), from(2.3, Stage.RIPE)).between(-10.0F, 16.0F));
+
+	// On a field these are crops like wheat. The wild ones are thin, and only give a farmer the first seeds.
+	public static final Item BARLEY = crop("barley", new Item.Properties());
+	public static final Item MILLET = crop("millet", new Item.Properties());
+	public static final Item PEAS = crop("peas", new Item.Properties().food(raw(1)));
+	public static final Item LENTILS = crop("lentils", new Item.Properties());
+	/** Poisonous until it is baked. */
+	public static final Item YAM = crop("yam", new Item.Properties());
+	public static final YearlyPlantBlock WILD_BARLEY = yearly("wild_barley", 12.0,
+		Rhythm.of(from(0.2, Stage.GREEN), from(1.1, Stage.RIPE), from(2.3, Stage.RESTING)).between(-2.0F, 13.0F));
+	public static final YearlyPlantBlock WILD_MILLET = yearly("wild_millet", 15.0,
+		Rhythm.of(from(0.4, Stage.GREEN), from(1.2, Stage.RIPE), from(2.4, Stage.RESTING)).between(10.0F, 100.0F));
+	public static final YearlyPlantBlock WILD_PEAS = yearly("wild_peas", 14.0,
+		Rhythm.of(from(0.1, Stage.GREEN), from(0.6, Stage.BLOOM), from(1.0, Stage.RIPE), from(1.7, Stage.RESTING)).between(3.0F, 18.0F));
+	public static final YearlyPlantBlock WILD_LENTILS = yearly("wild_lentils", 8.0,
+		Rhythm.of(from(0.1, Stage.GREEN), from(0.6, Stage.BLOOM), from(1.0, Stage.RIPE), from(1.8, Stage.RESTING)).between(10.0F, 100.0F));
+	/** Dug up, like the other wild roots. It has no season. */
+	public static final WildPlantBlock WILD_YAM = wild("wild_yam");
+
+	public static final Item KALE_LEAVES = food("kale", 2);
+	/** Hard as stone, and good for the stew in winter. */
+	public static final Item DRIED_PEAS = gathered("dried_peas");
+	public static final Item BAKED_YAM = Ashes.item("baked_yam", Item::new, new Item.Properties().food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).build()));
 
 	public static final FruitTree APPLE = FruitTree.create("apple", 3, FruitTree.year(0.3, 0.8, 2.0, 3.0).between(3.0F, 18.0F));
 	public static final FruitTree HAZEL = FruitTree.create("hazel", 3, FruitTree.year(0.1, 0.5, 2.0, 3.0).between(1.0F, 17.0F));
@@ -117,6 +148,9 @@ public final class Plants implements AshesModule {
 
 		Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, Ashes.id("round_crown"), RoundCrown.TYPE);
 		Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, Ashes.id("palm_crown"), PalmCrown.TYPE);
+		Refining.crushes(BARLEY, new Strike(3, 2, Cooking.FLOUR, 3));
+		Refining.crushes(MILLET, new Strike(3, 2, Cooking.FLOUR, 3));
+		Preserving.dries("dries/peas", DRIED_PEAS, DRIED_PEAS);
 		Planting.initialize();
 		Planting.grows(ACORN, Blocks.OAK_SAPLING);
 		Planting.grows(Items.APPLE, APPLE.sapling());
@@ -147,9 +181,13 @@ public final class Plants implements AshesModule {
 		return grown(name, properties -> new YearlyPlantBlock(properties, rhythm, soil, height), plant().randomTicks());
 	}
 
-	/** Its seeds are its item, as with vanilla's crops. */
-	private static YearlyPlantBlock dyePlant(final String name, final double height, final Rhythm rhythm) {
-		YearlyPlantBlock block = Ashes.block(name, properties -> new YearlyPlantBlock(properties, rhythm, BlockTags.SUPPORTS_VEGETATION, height), plant().randomTicks());
+	private static YearlyPlantBlock sown(final String name, final double height, final Rhythm rhythm) {
+		return sown(name, height, BlockTags.SUPPORTS_VEGETATION, rhythm);
+	}
+
+	/** The same plant in the wild and on a field. Its seeds are its item, as with vanilla's crops. */
+	private static YearlyPlantBlock sown(final String name, final double height, final TagKey<Block> soil, final Rhythm rhythm) {
+		YearlyPlantBlock block = Ashes.block(name, properties -> new YearlyPlantBlock(properties, rhythm, soil, height), plant().randomTicks());
 		Ashes.item(name + "_seeds", item -> new SeedItem(block, item), new Item.Properties().compostable(ContextIntProviders.COMPOSTABLE_LOW));
 		growsWild(name);
 		return block;
@@ -162,6 +200,12 @@ public final class Plants implements AshesModule {
 		return block;
 	}
 
+	/** What it bears is sown again, as with potatoes. Its climate is in the tags {@code grows_in_cold} and {@code grows_in_heat}. */
+	private static Item crop(final String name, final Item.Properties item) {
+		FieldCropBlock crop = Ashes.block(name + "_crop", FieldCropBlock::new, plant().randomTicks().sound(BlockSoundSets.CROP));
+		return Ashes.item(name, properties -> new BlockItem(crop, properties), item.compostable(ContextIntProviders.COMPOSTABLE_LOW));
+	}
+
 	private static BlockBehaviour.Properties plant() {
 		return BlockBehaviour.Properties.of().noCollision().instabreak().sound(BlockSoundSets.GRASS).pushReaction(PushReaction.POPPED);
 	}
@@ -172,6 +216,10 @@ public final class Plants implements AshesModule {
 
 	private static Item food(final String name, final int nutrition) {
 		return Ashes.item(name, Item::new, new Item.Properties().compostable(ContextIntProviders.COMPOSTABLE_LOW)
-			.food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(0.3F).build()));
+			.food(raw(nutrition)));
+	}
+
+	private static FoodProperties raw(final int nutrition) {
+		return new FoodProperties.Builder().nutrition(nutrition).saturationModifier(0.3F).build();
 	}
 }

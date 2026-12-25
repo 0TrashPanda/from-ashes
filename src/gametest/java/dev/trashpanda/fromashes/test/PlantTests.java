@@ -6,11 +6,14 @@ import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.cooking.Cooking;
 import dev.trashpanda.fromashes.cooking.DyeBath;
 import dev.trashpanda.fromashes.growing.Foliage;
+import dev.trashpanda.fromashes.growing.Growing;
 import dev.trashpanda.fromashes.growing.Stage;
 import dev.trashpanda.fromashes.growing.YearlyPlant;
 import dev.trashpanda.fromashes.harvest.Harvesting;
+import dev.trashpanda.fromashes.plants.FieldCropBlock;
 import dev.trashpanda.fromashes.plants.FruitTree;
 import dev.trashpanda.fromashes.plants.Plants;
+import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.tools.ToolItems;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -42,6 +45,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 
 public class PlantTests {
@@ -343,7 +347,8 @@ public class PlantTests {
 
 			helper.assertTrue(level.getBlockState(at).is(BlockTags.LOGS), tree.name() + " did not grow");
 			int leaves = 0;
-			for (BlockPos pos : BlockPos.betweenClosed(at.offset(-5, 0, -5), at.offset(5, 14, 5))) {
+			// The plot has walls, and a branch beyond them hangs on nothing.
+			for (BlockPos pos : BlockPos.betweenClosed(at.offset(-3, 0, -3), at.offset(4, 14, 4))) {
 				BlockState state = level.getBlockState(pos);
 				if (state.is(tree.leaves())) {
 					leaves++;
@@ -400,6 +405,62 @@ public class PlantTests {
 		helper.setBlock(PLACE, Blocks.AIR);
 		sow(helper, Items.WHEAT_SEEDS, Blocks.FARMLAND);
 		helper.assertBlockPresent(Blocks.WHEAT, PLACE);
+		helper.succeed();
+	}
+
+	/** The wild plant gives a little, and that is sown and gives more. */
+	@GameTest(environment = SUMMER)
+	public void wildCropsBecomeFields(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		Map<Block, Item> crops = Map.of(Plants.WILD_BARLEY, Plants.BARLEY, Plants.WILD_MILLET, Plants.MILLET, Plants.WILD_PEAS, Plants.PEAS, Plants.WILD_LENTILS, Plants.LENTILS, Plants.WILD_YAM, Plants.YAM);
+		crops.forEach((wild, item) -> {
+			BlockState ripe = wild instanceof YearlyPlant ? wild.defaultBlockState().setValue(YearlyPlant.STAGE, Stage.RIPE) : wild.defaultBlockState();
+			helper.assertTrue(count(level, ripe, item) >= 1, "nothing on wild " + item);
+			helper.setBlock(PLACE, Blocks.AIR);
+			sow(helper, item, Blocks.GRASS_BLOCK);
+			helper.assertBlockPresent(Blocks.AIR, PLACE);
+			sow(helper, item, Blocks.FARMLAND);
+			BlockState sown = helper.getBlockState(PLACE);
+			helper.assertTrue(sown.getBlock() instanceof FieldCropBlock crop && sown.is(Growing.SEASONAL) && crop.asItem() == item, item + " was not sown");
+			helper.assertTrue(count(level, sown, item) == 1, item + " is lost when it is pulled out early");
+			helper.assertTrue(count(level, ((FieldCropBlock) sown.getBlock()).getStateForAge(7), item) >= 2, "too little " + item);
+		});
+		helper.succeed();
+	}
+
+	private static int count(final ServerLevel level, final BlockState state, final Item item) {
+		return Block.getDrops(state, level, BlockPos.ZERO, null, null, ItemStack.EMPTY).stream().filter(drop -> drop.is(item)).mapToInt(ItemStack::getCount).sum();
+	}
+
+	@GameTest(environment = WINTER)
+	public void kaleIsPickedInTheSnow(final GameTestHelper helper) {
+		ServerPlayer player = visitor(helper, Plants.KALE);
+		letTimePass(helper);
+		helper.useBlock(PLACE, player);
+		helper.assertItemEntityPresent(Plants.KALE_LEAVES, PLACE, 2.0);
+		helper.assertItemEntityPresent(Plants.KALE.asItem(), PLACE, 2.0);
+		helper.succeed();
+	}
+
+	@GameTest(environment = WINTER)
+	public void frostKillsMilletButNotBarley(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		for (Item item : List.of(Plants.MILLET, Plants.BARLEY)) {
+			helper.setBlock(PLACE, Blocks.AIR);
+			sow(helper, item, Blocks.FARMLAND);
+			Growing.mayGrow(helper.getBlockState(PLACE), level, helper.absolutePos(PLACE), level.getRandom());
+			helper.assertTrue(helper.getBlockState(PLACE).is(Growing.WITHERED) == (item == Plants.MILLET), item.toString());
+		}
+
+		helper.succeed();
+	}
+
+	@GameTest
+	public void barleyAndMilletAreGroundToFlour(final GameTestHelper helper) {
+		for (Item grain : List.of(Plants.BARLEY, Plants.MILLET)) {
+			helper.assertTrue(Refining.strike(new ItemStack(grain)).result() == Cooking.FLOUR, grain.toString());
+		}
+
 		helper.succeed();
 	}
 

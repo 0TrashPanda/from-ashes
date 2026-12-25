@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=resting": {
+      "model": "from-ashes:block/resting_herb"
+    },
+    "stage=young": {
+      "model": "from-ashes:block/wild_peas"
+    },
+    "stage=bloom": {
+      "model": "from-ashes:block/wild_peas_bloom"
+    },
+    "stage=green": {
+      "model": "from-ashes:block/wild_peas"
+    },
+    "stage=ripe": {
+      "model": "from-ashes:block/wild_peas_ripe"
+    },
+    "stage=picked": {
+      "model": "from-ashes:block/wild_peas"
+    }
+  }
+}

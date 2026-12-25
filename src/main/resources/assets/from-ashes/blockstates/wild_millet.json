@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=resting": {
+      "model": "from-ashes:block/resting_herb"
+    },
+    "stage=young": {
+      "model": "from-ashes:block/wild_millet"
+    },
+    "stage=bloom": {
+      "model": "from-ashes:block/wild_millet"
+    },
+    "stage=green": {
+      "model": "from-ashes:block/wild_millet"
+    },
+    "stage=ripe": {
+      "model": "from-ashes:block/wild_millet_ripe"
+    },
+    "stage=picked": {
+      "model": "from-ashes:block/wild_millet"
+    }
+  }
+}

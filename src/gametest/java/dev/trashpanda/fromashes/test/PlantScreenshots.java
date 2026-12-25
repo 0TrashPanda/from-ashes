@@ -50,6 +50,8 @@ public class PlantScreenshots implements FabricClientGameTest {
 		new Find(Plants.WILD_WHEAT, "wild_wheat", SUMMER), new Find(Plants.NETTLES, "nettles", SPRING), new Find(Plants.WILD_GARLIC, "wild_garlic", SPRING), new Find(Plants.YARROW, "yarrow", SUMMER),
 		new Find(Plants.WILD_ROSE, "wild_rose", AUTUMN),
 		new Find(Plants.WOAD, "woad", SUMMER), new Find(Plants.WELD, "weld", LATE_SUMMER), new Find(Plants.MADDER, "madder", AUTUMN, SOUTH),
+		new Find(Plants.WILD_BARLEY, "wild_barley", SUMMER), new Find(Plants.WILD_MILLET, "wild_millet", SUMMER, SOUTH), new Find(Plants.WILD_PEAS, "wild_peas", SUMMER),
+		new Find(Plants.WILD_LENTILS, "wild_lentils", SUMMER, SOUTH), new Find(Plants.WILD_YAM, "wild_yam", SUMMER, SOUTH), new Find(Plants.KALE, "kale", WINTER),
 		new Find(Plants.APPLE.leaves(), "apple_trees", AUTUMN), new Find(Plants.HAZEL.leaves(), "hazel_trees", AUTUMN),
 		new Find(Plants.PEAR.leaves(), "pear_trees", AUTUMN), new Find(Plants.CHERRY.leaves(), "cherry_trees", SUMMER), new Find(Plants.PLUM.leaves(), "plum_trees", LATE_SUMMER),
 		new Find(Plants.WALNUT.leaves(), "walnut_trees", AUTUMN), new Find(Plants.FIG.leaves(), "fig_trees", LATE_SUMMER, SOUTH), new Find(Plants.OLIVE.leaves(), "olive_trees", LATE_AUTUMN, SOUTH),
