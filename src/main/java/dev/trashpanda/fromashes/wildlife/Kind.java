@@ -14,9 +14,11 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 /** What one of our own animals is made of. How it notices, flees and fights is in {@code animals.Species}, as for vanilla's animals. */
 public final class Kind {
@@ -34,11 +36,23 @@ public final class Kind {
 	private int family = 6;
 	private int shy = 4;
 	private int generations;
+	private Wings wings = Wings.NONE;
 	private @Nullable Supplier<? extends EntityType<? extends Animal>> tamed;
 
 	/** Vanilla sounds by their name, null for silence, and how much higher or lower they are played. */
 	public record Voice(@Nullable String ambient, @Nullable String hurt, @Nullable String death, @Nullable String angry, @Nullable String call, @Nullable String step, float pitch) {
 		private static final Voice SILENT = new Voice(null, null, null, null, null, null, 1.0F);
+	}
+
+	/**
+	 * @param speed blocks per tick
+	 * @param far   blocks it flies when it is startled
+	 * @param high  blocks above the trees or the ground
+	 * @param beat  ticks between two wingbeats that you hear
+	 * @param pitch of those, and of the noise when it takes off
+	 */
+	public record Wings(double speed, int far, int high, int beat, float pitch) {
+		private static final Wings NONE = new Wings(0.0, 0, 0, 20, 1.0F);
 	}
 
 	/**
@@ -92,6 +106,12 @@ public final class Kind {
 		return this;
 	}
 
+	/** Takes off when it is startled. */
+	Kind flies(final double blocksPerTick, final int far, final int high, final int beat, final float pitch) {
+		this.wings = new Wings(blocksPerTick, far, high, beat, pitch);
+		return this;
+	}
+
 	Kind habits(final Habit... habits) {
 		this.habits.addAll(Set.of(habits));
 		return this;
@@ -137,6 +157,14 @@ public final class Kind {
 		return this.calls;
 	}
 
+	Wings wings() {
+		return this.wings;
+	}
+
+	boolean flies() {
+		return this.wings != Wings.NONE;
+	}
+
 	int family() {
 		return this.family;
 	}
@@ -156,6 +184,13 @@ public final class Kind {
 
 	public boolean has(final Habit habit) {
 		return this.habits.contains(habit);
+	}
+
+	/** Names of sounds that the game does not know, for the tests. */
+	public static List<String> unknownSounds() {
+		return KINDS.values().stream().flatMap(kind -> Stream.of(kind.voice, kind.squeak))
+			.flatMap(voice -> Stream.of(voice.ambient, voice.hurt, voice.death, voice.angry, voice.call, voice.step))
+			.filter(name -> name != null && sound(name) == null).toList();
 	}
 
 	static @Nullable SoundEvent sound(final @Nullable String name) {

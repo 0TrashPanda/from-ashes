@@ -5,6 +5,8 @@
     "minecraft:mutton",
     "minecraft:chicken",
     "minecraft:rabbit",
-    "from-ashes:venison"
+    "from-ashes:venison",
+    "from-ashes:fowl",
+    "from-ashes:small_game"
   ]
 }

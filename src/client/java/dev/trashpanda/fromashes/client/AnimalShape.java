@@ -24,10 +24,14 @@ import java.util.Map;
  *
  * @param texture width and height
  * @param lies    pixels from the middle to the side, and from the middle to the ground, to lay it down when it is dead
+ * @param gait    "hop" for those that hop, or nothing
+ * @param scale   of the whole body, 0 for as it is
+ * @param head    of the head on top of that, 0 for as it is
+ * @param flap    how fast its wings beat
  * @param parts   by name, each with the parts that hang on it
  * @param poses   by name, and in them by part: turns in degrees and shifts in pixels on top of how the part is at rest
  */
-record AnimalShape(int[] texture, float[] lies, Map<String, Part> parts, Map<String, Map<String, float[]>> poses) {
+record AnimalShape(int[] texture, float[] lies, @Nullable String gait, float scale, float head, float flap, Map<String, Part> parts, Map<String, Map<String, float[]>> poses) {
 	private static final Gson GSON = new Gson();
 
 	record Part(float[] pivot, float @Nullable [] rotation, @Nullable List<Box> boxes, @Nullable Map<String, Part> parts) {
@@ -48,6 +52,18 @@ record AnimalShape(int[] texture, float[] lies, Map<String, Part> parts, Map<Str
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
+	}
+
+	boolean hops() {
+		return "hop".equals(this.gait);
+	}
+
+	float size() {
+		return this.scale == 0.0F ? 1.0F : this.scale;
+	}
+
+	float headSize() {
+		return this.head == 0.0F ? 1.0F : this.head;
 	}
 
 	LayerDefinition build() {

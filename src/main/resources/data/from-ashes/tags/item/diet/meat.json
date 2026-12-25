@@ -23,6 +23,12 @@
     "from-ashes:salted_meat",
     "from-ashes:salted_fish",
     "from-ashes:venison",
-    "from-ashes:cooked_venison"
+    "from-ashes:cooked_venison",
+    "from-ashes:fowl",
+    "from-ashes:small_game",
+    "from-ashes:cooked_fowl",
+    "from-ashes:cooked_small_game",
+    "from-ashes:wild_egg",
+    "from-ashes:roasted_egg"
   ]
 }

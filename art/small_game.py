@@ -95,6 +95,9 @@ SQUIRREL_POSES = {
     # Sits up and eats from its hands.
     "graze": {"body": [-50, 0, 0, 0, -0.6, 0.6], "head": [58, 0, 0], "tail": [52, 0, 0], "left_front_leg": [-58, 0, 0, 0, -2.6, 0.4], "right_front_leg": [-58, 0, 0, 0, -2.6, 0.4]},
     "alert": {"body": [-30, 0, 0, 0, -0.4, 0.4], "head": [24, 0, 0], "tail": [36, 0, 0], "left_front_leg": [-10, 0, 0, 0, -1.8, 0.4], "right_front_leg": [-10, 0, 0, 0, -1.8, 0.4]},
+    # Flat against a trunk, which is in front of it.
+    "climb": {"body": [-86, 0, 0, 0, -2.0, -0.5], "head": [50, 0, 0], "tail": [30, 0, 0], "left_front_leg": [-80, 0, 0, 0, -4.6, 0.6], "right_front_leg": [-80, 0, 0, 0, -4.6, 0.6],
+              "left_hind_leg": [-70, 0, 0, 0, 0, 0.5], "right_hind_leg": [-70, 0, 0, 0, 0, 0.5]},
     "dead": {"head": [10, -14, 0], "tail": [-50, 0, 0], "left_front_leg": [-36, 0, 0], "right_front_leg": [-10, 0, 0], "left_hind_leg": [36, 0, 0], "right_hind_leg": [14, 0, 0]},
 }
 
@@ -130,6 +133,8 @@ def bird_poses(long_neck=False, hisses=False):
         "fly": {"neck": [62 if long_neck else 26, 0, 0], "head": [-60 if long_neck else -26, 0, 0], "left_leg": [84, 0, 0, 0, -0.8, 1.0], "right_leg": [84, 0, 0, 0, -0.8, 1.0], "tail": [4, 0, 0]},
         "dead": {"neck": [30, 24, 0], "head": [20, 0, 0], "left_leg": [30, 0, 0], "right_leg": [54, 0, 0], "left_wing": [0, 0, -34]},
     }
+    # On its eggs, legs away.
+    poses["rest"] = {"body": [0, 0, 0, 0, 2.2, 0], "neck": [10, 0, 0, 0, 0.4, 0], "left_leg": [80, 0, 0, 0, -0.6, 0], "right_leg": [80, 0, 0, 0, -0.6, 0]}
     if hisses:
         poses["charge"] = {"body": [6, 0, 0], "neck": [66, 0, 0], "head": [-62, 0, 0], "left_wing": [0, -24, -56], "right_wing": [0, 24, 56]}
     return poses
@@ -276,7 +281,7 @@ def chick_coat(down, back, bill, legs):
     return bird_coat(body, bill, legs)
 
 
-CHICK_POSES = {name: {key: turn for key, turn in pose.items() if "flight" not in key} for name, pose in bird_poses().items() if name != "fly"}
+CHICK_POSES = {name: {key: turn for key, turn in pose.items() if "flight" not in key} for name, pose in bird_poses().items() if name not in ("fly", "rest")}
 
 ORANGE = palette("c56a1e dd8a35")
 YELLOW = palette("b89a2c d3b845")

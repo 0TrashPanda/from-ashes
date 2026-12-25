@@ -36,7 +36,10 @@ public final class MarkBlock extends HorizontalDirectionalBlock {
 		PAW("paws"),
 		BLOOD(null),
 		DEER("deer"),
-		BOAR("boar");
+		BOAR("boar"),
+		HARE("hares"),
+		BIRD("birds"),
+		WEBBED("webbed");
 
 		private static final Kind[] ALL = values();
 

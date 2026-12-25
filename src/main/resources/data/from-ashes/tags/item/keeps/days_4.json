@@ -16,6 +16,9 @@
     "minecraft:suspicious_stew",
     "minecraft:baked_potato",
     "from-ashes:stew",
-    "from-ashes:cooked_venison"
+    "from-ashes:cooked_venison",
+    "from-ashes:cooked_fowl",
+    "from-ashes:cooked_small_game",
+    "from-ashes:roasted_egg"
   ]
 }

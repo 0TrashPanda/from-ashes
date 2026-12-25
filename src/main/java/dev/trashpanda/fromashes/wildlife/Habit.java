@@ -5,5 +5,23 @@ public enum Habit {
 	/** The males carry antlers and drop them every winter. */
 	ANTLERS,
 	/** Turns the soil over with its nose instead of grazing. */
-	ROOTS
+	ROOTS,
+	/** Flees up a tree. */
+	CLIMBS,
+	/** Hides food in the ground in autumn. */
+	HOARDS,
+	/** Turns grey or white in a cold winter. */
+	WINTER_COAT,
+	/** Swims on the water and lands on it. */
+	SWIMS,
+	/** Leaves cold land for the winter. */
+	MIGRATES,
+	/** Lands and breeds in treetops. */
+	PERCHES,
+	/** Trusts its feathers, and only flies when somebody is almost on top of it. */
+	SITS_TIGHT,
+	/** Makes a noise at everything that hunts. */
+	GUARDS,
+	/** Eats others. */
+	HUNTS
 }

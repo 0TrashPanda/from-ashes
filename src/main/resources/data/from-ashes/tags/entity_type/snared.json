@@ -4,6 +4,12 @@
     "minecraft:chicken",
     "minecraft:fox",
     "minecraft:cat",
-    "minecraft:ocelot"
+    "minecraft:ocelot",
+    "from-ashes:hare",
+    "from-ashes:squirrel",
+    "from-ashes:partridge",
+    "from-ashes:wood_pigeon",
+    "from-ashes:duck",
+    "from-ashes:goose"
   ]
 }

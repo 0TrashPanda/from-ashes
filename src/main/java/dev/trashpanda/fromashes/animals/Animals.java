@@ -23,6 +23,7 @@ import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -43,6 +44,8 @@ public final class Animals implements AshesModule {
 	private static final float WOUNDED = 0.7F;
 	/** Blocks between a mother and her young at which she still stands up for it. */
 	private static final double WITH_YOUNG = 10.0;
+	/** Blocks from which birds see that somebody takes their eggs. */
+	private static final double EGGS_MATTER = 12.0;
 	private static final double WOLF_NOSE = 24.0;
 
 	@Override
@@ -57,6 +60,15 @@ public final class Animals implements AshesModule {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, dealt, taken, blocked) -> {
 			if (entity instanceof PathfinderMob mob && Species.of(mob.getType()) != null && source.getEntity() instanceof Player player && !player.isCreative()) {
 				hurtBy(mob, player);
+			}
+		});
+		Wildlife.ROBBED.register((level, nest, bird, player) -> {
+			for (PathfinderMob mob : level.getEntitiesOfClass(PathfinderMob.class, new AABB(nest).inflate(EGGS_MATTER), each -> each.getType() == bird && !each.isBaby() && !trusts(each))) {
+				if (Species.of(bird).defends() > 0.0F) {
+					provoke(mob, player);
+				} else {
+					frighten(mob, player);
+				}
 			}
 		});
 		Wildlife.BORN.register((mother, young) -> {

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#from-ashes:bedding",
+    "#from-ashes:bedding",
+    "#from-ashes:bedding",
+    "#from-ashes:bedding"
+  ],
+  "result": {
+    "id": "from-ashes:nest"
+  }
+}

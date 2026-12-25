@@ -28,7 +28,7 @@ final class GrazeGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
-		return this.animal.getRandom().nextInt(reducedTickDelay(SELDOM)) == 0 && this.animal.onGround() && this.ground().is(BlockTags.DIRT);
+		return this.animal.getRandom().nextInt(reducedTickDelay(SELDOM)) == 0 && this.animal.onGround() && (this.ground().is(BlockTags.DIRT) || this.animal.kind().has(Habit.SWIMS) && this.animal.isInWater());
 	}
 
 	private BlockState ground() {

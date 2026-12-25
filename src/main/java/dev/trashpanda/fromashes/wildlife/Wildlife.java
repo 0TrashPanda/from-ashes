@@ -9,28 +9,47 @@ import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.dispenser.DispenseBehaviorIds;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,6 +63,16 @@ public final class Wildlife implements AshesModule {
 		}
 	});
 
+	/** Somebody took an egg out of a nest. */
+	public static final Event<Robbed> ROBBED = EventFactory.createArrayBacked(Robbed.class, listeners -> (level, nest, bird, player) -> {
+		for (Robbed listener : listeners) {
+			listener.onRobbed(level, nest, bird, player);
+		}
+	});
+
+	/** Ticks between two looks at who may come back from the south. */
+	private static final int COMES_BACK = 100;
+	private static final int WATER_WITHIN = 15;
 	private static final List<Spawn> SPAWNS = new ArrayList<>();
 
 	public static final EntityType<WildAnimal> RED_DEER = animal("red_deer", 11, 4, 6, new Kind(
@@ -56,6 +85,47 @@ public final class Wildlife implements AshesModule {
 		new Kind.Voice("entity.pig.ambient", "entity.pig.hurt", "entity.pig.death", "entity.hoglin.angry", null, "entity.pig.step", 0.75F),
 		new Kind.Voice("entity.baby_pig.ambient", "entity.baby_pig.hurt", "entity.baby_pig.death", null, null, "entity.baby_pig.step", 1.0F)));
 
+	private static final String RABBIT = "entity.rabbit.";
+	private static final String HEN = "entity.chicken.";
+	private static final String CHICK = "entity.baby_chicken.";
+
+	public static final EntityType<WildAnimal> HARE = animal("hare", 5, 1, 2, new Kind(
+		"hare", size(0.45F, 0.6F, 0.45F), size(0.3F, 0.35F, 0.28F), size(0.6F, 0.25F, 0.15F)).speed(0.3).family(5).shy(6).habits(Habit.WINTER_COAT).voices(
+		new Kind.Voice(null, RABBIT + "hurt", RABBIT + "death", null, null, RABBIT + "jump", 0.8F),
+		new Kind.Voice(null, RABBIT + "hurt", RABBIT + "death", null, null, RABBIT + "jump", 1.3F)));
+	public static final EntityType<WildAnimal> SQUIRREL = animal("squirrel", 8, 1, 2, new Kind(
+		"squirrel", size(0.35F, 0.4F, 0.3F), size(0.25F, 0.3F, 0.2F), size(0.45F, 0.2F, 0.1F)).speed(0.28).family(5).shy(4).habits(Habit.CLIMBS, Habit.HOARDS, Habit.WINTER_COAT).voices(
+		new Kind.Voice("entity.fox.sniff", RABBIT + "hurt", RABBIT + "death", null, null, null, 1.7F),
+		new Kind.Voice(null, RABBIT + "hurt", RABBIT + "death", null, null, null, 2.0F)));
+	public static final EntityType<WildAnimal> PARTRIDGE = animal("partridge", 6, 4, 6, new Kind(
+		"partridge", size(0.4F, 0.5F, 0.42F), size(0.25F, 0.3F, 0.25F), size(0.5F, 0.25F, 0.15F)).speed(0.24).family(10).shy(4)
+		.flies(0.5, 34, 3, 2, 1.3F).habits(Habit.SITS_TIGHT).voices(
+		new Kind.Voice(HEN + "ambient", HEN + "hurt", HEN + "death", null, null, HEN + "step", 1.5F),
+		new Kind.Voice(CHICK + "ambient", CHICK + "hurt", CHICK + "death", null, null, CHICK + "step", 1.2F)));
+	public static final EntityType<WildAnimal> WOOD_PIGEON = animal("wood_pigeon", 7, 2, 5, new Kind(
+		"wood_pigeon", size(0.35F, 0.45F, 0.38F), size(0.25F, 0.3F, 0.25F), size(0.5F, 0.25F, 0.15F)).speed(0.2).family(10).shy(5)
+		.flies(0.55, 52, 6, 6, 1.1F).habits(Habit.PERCHES).voices(
+		new Kind.Voice("entity.parrot.ambient", "entity.parrot.hurt", "entity.parrot.death", null, null, HEN + "step", 0.55F),
+		new Kind.Voice(CHICK + "ambient", CHICK + "hurt", CHICK + "death", null, null, CHICK + "step", 1.1F)));
+	public static final EntityType<WildAnimal> DUCK = animal("duck", 9, 2, 5, new Kind(
+		"duck", size(0.45F, 0.6F, 0.5F), size(0.28F, 0.32F, 0.27F), size(0.6F, 0.3F, 0.15F)).speed(0.18).family(9).shy(4)
+		.flies(0.55, 62, 8, 6, 1.0F).habits(Habit.SWIMS, Habit.MIGRATES).voices(
+		new Kind.Voice(HEN + "ambient", HEN + "hurt", HEN + "death", null, null, HEN + "step", 0.75F),
+		new Kind.Voice(CHICK + "ambient", CHICK + "hurt", CHICK + "death", null, null, CHICK + "step", 1.0F)));
+	/** Loud, brave, and as good as a watchdog. */
+	public static final EntityType<WildAnimal> GOOSE = animal("goose", 5, 4, 7, new Kind(
+		"goose", size(0.6F, 0.95F, 0.85F), size(0.35F, 0.42F, 0.36F), size(0.85F, 0.4F, 0.2F)).speed(0.19).family(12).shy(5)
+		.flies(0.5, 75, 12, 10, 0.7F).habits(Habit.SWIMS, Habit.MIGRATES, Habit.GUARDS).voices(
+		new Kind.Voice(HEN + "ambient", HEN + "hurt", HEN + "death", "entity.cat.hiss", HEN + "hurt", HEN + "step", 0.5F),
+		new Kind.Voice(CHICK + "ambient", CHICK + "hurt", CHICK + "death", null, null, CHICK + "step", 0.9F)));
+
+	public static final NestBlock NEST = Ashes.block("nest", NestBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+		.noCollision().noOcclusion().randomTicks().strength(0.2F).sound(BlockSoundSets.GRASS).pushReaction(PushReaction.POPPED));
+	public static final BlockEntityType<NestBlockEntity> NEST_ENTITY = Registry.register(
+		BuiltInRegistries.BLOCK_ENTITY_TYPE, Ashes.id("nest"), FabricBlockEntityTypeBuilder.create(NestBlockEntity::new, NEST).build());
+	public static final StoreBlock STORE_BLOCK = Ashes.block("squirrel_store", StoreBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.DIRT)
+		.noCollision().noOcclusion().randomTicks().strength(0.2F).sound(BlockSoundSets.ROOTED_DIRT).pushReaction(PushReaction.POPPED));
+
 	/** Lies where a stag dropped it, and can be put down again. */
 	public static final AntlerBlock ANTLER_BLOCK = Ashes.block("antler", AntlerBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.SAND)
 		.noCollision().noOcclusion().instabreak().sound(BlockSoundSets.BONE_BLOCK).pushReaction(PushReaction.POPPED));
@@ -67,6 +137,22 @@ public final class Wildlife implements AshesModule {
 	public static final Item COOKED_VENISON = Ashes.item("cooked_venison", Item::new,
 		new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.8F).build()));
 
+	/** From a boar. Harder than bone, and pointed by itself. */
+	public static final Item BOAR_TUSK = Ashes.item("boar_tusk", Item::new, new Item.Properties());
+	/** All birds that fly. */
+	public static final Item FOWL = food("fowl", 2, 0.3F);
+	public static final Item COOKED_FOWL = food("cooked_fowl", 6, 0.6F);
+	/** Hares and squirrels. */
+	public static final Item SMALL_GAME = food("small_game", 2, 0.3F);
+	public static final Item COOKED_SMALL_GAME = food("cooked_small_game", 5, 0.6F);
+	/** Whose egg it is. */
+	public static final DataComponentType<EntityType<?>> LAID_BY = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Ashes.id("laid_by"),
+		DataComponentType.<EntityType<?>>builder().persistent(BuiltInRegistries.ENTITY_TYPE.byNameCodec()).networkSynchronized(ByteBufCodecs.registry(Registries.ENTITY_TYPE)).build());
+	public static final Item WILD_EGG = Ashes.item("wild_egg", WildEggItem::new,
+		new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.2F).build()));
+	public static final Item ROASTED_EGG = food("roasted_egg", 4, 0.5F);
+	public static final Item NEST_ITEM = Ashes.item("nest", properties -> new BlockItem(NEST, properties), new Item.Properties().useBlockDescriptionPrefix().stacksTo(16));
+
 	static {
 		SPAWNS.forEach(spawn -> Ashes.item(spawn.name + "_spawn_egg", SpawnEggItem::new, new Item.Properties().spawns(spawn.type).dispensed(DispenseBehaviorIds.SPAWN_EGG)));
 	}
@@ -74,6 +160,48 @@ public final class Wildlife implements AshesModule {
 	@FunctionalInterface
 	public interface Born {
 		void onBorn(WildAnimal mother, Animal young);
+	}
+
+	@FunctionalInterface
+	public interface Robbed {
+		void onRobbed(ServerLevel level, BlockPos nest, EntityType<?> bird, Player player);
+	}
+
+	private static Item food(final String name, final int nutrition, final float saturation) {
+		return Ashes.item(name, Item::new, new Item.Properties().food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build()));
+	}
+
+	/** What hatches from it, null when it is no egg. */
+	static @Nullable EntityType<?> birdOf(final ItemStack egg) {
+		return egg.is(WILD_EGG) ? egg.getOrDefault(LAID_BY, PARTRIDGE) : egg.is(ItemTags.EGGS) ? EntityTypes.CHICKEN : null;
+	}
+
+	static ItemStack eggOf(final EntityType<?> bird) {
+		if (bird == EntityTypes.CHICKEN) {
+			return new ItemStack(Items.EGG);
+		}
+
+		ItemStack egg = new ItemStack(WILD_EGG);
+		egg.set(LAID_BY, bird);
+		return egg;
+	}
+
+	/** Birds that swim are only found next to water. */
+	private static boolean canSpawn(final EntityType<WildAnimal> type, final Kind kind, final ServerLevelAccessor level, final EntitySpawnReason reason, final BlockPos pos, final RandomSource random) {
+		return Animal.checkAnimalSpawnRules(type, level, reason, pos, random) && (!kind.has(Habit.SWIMS) || isNearWater(level, pos));
+	}
+
+	private static boolean isNearWater(final ServerLevelAccessor level, final BlockPos pos) {
+		for (int reach = 3; reach <= WATER_WITHIN; reach += 3) {
+			for (Direction way : Direction.Plane.HORIZONTAL) {
+				BlockPos column = pos.relative(way, reach);
+				if (level.hasChunkAt(column) && level.getFluidState(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).below()).is(FluidTags.WATER)) {
+					return true;
+				}
+			}
+		}
+
+		return false;
 	}
 
 	/** Lives in the biomes of the tag with its name, in herds of this size. The weight is compared with vanilla's, sheep have 12. */
@@ -86,6 +214,12 @@ public final class Wildlife implements AshesModule {
 			BiomeModifications.addSpawn(BiomeSelectors.tag(TagKey.create(Registries.BIOME, Ashes.id(spawn.name))), MobCategory.CREATURE, spawn.type, spawn.weight, spawn.fewest, spawn.most);
 		}
 
+		ServerTickEvents.END_LEVEL_TICK.register(level -> {
+			if (level.dimension() == Level.OVERWORLD && level.getGameTime() % COMES_BACK == 0) {
+				AwayBirds.of(level).comeBack(level);
+			}
+		});
+
 		if (AshesConfig.get().boarsReplacePigs) {
 			BiomeModifications.create(Ashes.id("boars_replace_pigs")).add(ModificationPhase.REMOVALS, BiomeSelectors.all(),
 				context -> context.getMobSpawnSettings().removeSpawnsOfEntityType(EntityTypes.PIG));
@@ -97,8 +231,8 @@ public final class Wildlife implements AshesModule {
 	}
 
 	private static EntityType<WildAnimal> animal(final String name, final int weight, final int fewest, final int most, final Kind kind) {
-		EntityType<WildAnimal> type = Registry.register(BuiltInRegistries.ENTITY_TYPE, Ashes.id(name), FabricEntityType.Builder.<WildAnimal>createMob(WildAnimal::new, MobCategory.CREATURE,
-			mob -> mob.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules)
+		EntityType<WildAnimal> type = Registry.register(BuiltInRegistries.ENTITY_TYPE, Ashes.id(name), FabricEntityType.Builder.<WildAnimal>createMob(kind.flies() ? WildBird::new : WildAnimal::new, MobCategory.CREATURE,
+			mob -> mob.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (each, level, reason, pos, random) -> canSpawn(each, kind, level, reason, pos, random))
 				.defaultAttributes(() -> Animal.createAnimalAttributes().add(Attributes.MAX_HEALTH, 10.0).add(Attributes.MOVEMENT_SPEED, kind.speed())))
 			.sized(kind.adult().width(), kind.adult().height()).eyeHeight(kind.adult().eyeHeight()).clientTrackingRange(10)
 			.build(Ashes.key(Registries.ENTITY_TYPE, name)));

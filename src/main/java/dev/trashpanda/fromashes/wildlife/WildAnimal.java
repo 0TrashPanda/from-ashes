@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.wildlife;
 
+import dev.trashpanda.fromashes.climate.Climate;
 import dev.trashpanda.fromashes.climate.Season;
 import dev.trashpanda.fromashes.climate.SeasonTime;
 import dev.trashpanda.fromashes.climate.Seasons;
@@ -13,6 +14,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -22,6 +24,7 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
@@ -40,6 +43,8 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -55,6 +60,12 @@ public class WildAnimal extends Animal {
 
 	/** Generations it has lived with people. */
 	private static final EntityDataAccessor<Integer> TAMENESS = SynchedEntityData.defineId(WildAnimal.class, EntityDataSerializers.INT);
+
+	private static final EntityDataAccessor<Boolean> WINTER_COAT = SynchedEntityData.defineId(WildAnimal.class, EntityDataSerializers.BOOLEAN);
+
+	/** Average of a day, in degrees, at which snow stays and a white coat is of use. */
+	private static final float SNOW_STAYS = 3.0F;
+	private static final float HOARDS_FROM = 0.3F;
 
 	/** Ticks between two looks at the calendar. */
 	private static final int CALENDAR = 100;
@@ -82,6 +93,12 @@ public class WildAnimal extends Animal {
 	private boolean familiar;
 	/** Game time until which it does not mind people, because one of them fed it. */
 	private long atEase;
+	/** Year in which it last hid food. */
+	private int hoarded;
+	/** Moves exactly as its deltaMovement says: in the air, or up a tree. */
+	private boolean loose;
+	/** Set while the goals are made, which is before the fields get their first value. */
+	private @Nullable ClimbGoal climbing;
 	/** Only for drawing: how far it is into each posture. */
 	private final float[] poses = new float[Posture.values().length];
 	private final float[] posesBefore = new float[Posture.values().length];
@@ -108,6 +125,15 @@ public class WildAnimal extends Animal {
 		});
 		this.goalSelector.addGoal(5, new KeepTogetherGoal(this));
 		this.goalSelector.addGoal(5, new CallGoal(this));
+		if (this.kind().has(Habit.CLIMBS)) {
+			this.climbing = new ClimbGoal(this);
+			this.goalSelector.addGoal(-1, this.climbing);
+		}
+
+		if (this.kind().has(Habit.GUARDS)) {
+			this.goalSelector.addGoal(3, new GuardGoal(this));
+		}
+
 		this.goalSelector.addGoal(6, new GrazeGoal(this));
 		this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.8));
 		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -120,6 +146,7 @@ public class WildAnimal extends Animal {
 		data.define(ANTLERS, 0);
 		data.define(MALE, false);
 		data.define(TAMENESS, 0);
+		data.define(WINTER_COAT, false);
 	}
 
 	public Posture posture() {
@@ -160,6 +187,70 @@ public class WildAnimal extends Animal {
 
 	public void setTameness(final int generations) {
 		this.entityData.set(TAMENESS, generations);
+	}
+
+	public boolean hasWinterCoat() {
+		return this.entityData.get(WINTER_COAT);
+	}
+
+	public void setWinterCoat(final boolean winter) {
+		this.entityData.set(WINTER_COAT, winter);
+	}
+
+	/** Whether it has a better way out than running, and takes it. way: where the others go. */
+	public boolean escapes(final Player from, final Vec3 way) {
+		return this.climbing != null && this.climbing.flee();
+	}
+
+	final boolean isLoose() {
+		return this.loose;
+	}
+
+	final void setLoose(final boolean loose) {
+		this.loose = loose;
+	}
+
+	/** Caught in a snare or a web. */
+	final boolean isStuck() {
+		return this.stuckSpeedMultiplier.lengthSqr() > 0.0;
+	}
+
+	@Override
+	public void travel(final Vec3 input) {
+		if (this.loose && this.isAlive()) {
+			this.slip(this.getDeltaMovement());
+		} else {
+			super.travel(input);
+		}
+	}
+
+	/** Through leaves, but not through anything else. */
+	private void slip(final Vec3 way) {
+		if (this.slipsThrough(this.getBoundingBox().move(way))) {
+			this.setPos(this.position().add(way));
+			this.setOnGround(false);
+			this.horizontalCollision = false;
+			this.verticalCollision = false;
+			this.resetFallDistance();
+		} else {
+			this.move(MoverType.SELF, way);
+		}
+	}
+
+	private boolean slipsThrough(final AABB room) {
+		for (BlockPos pos : BlockPos.betweenClosed(room)) {
+			BlockState state = this.level().getBlockState(pos);
+			if (!state.is(BlockTags.LEAVES) && !state.getCollisionShape(this.level(), pos).isEmpty()) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	@Override
+	public boolean causeFallDamage(final double distance, final float modifier, final DamageSource source) {
+		return !this.kind().has(Habit.CLIMBS) && super.causeFallDamage(distance, modifier, source);
 	}
 
 	/** 1 for a wild one, less for every generation that was raised by people. */
@@ -292,10 +383,14 @@ public class WildAnimal extends Animal {
 
 		SeasonTime date = Seasons.now(level);
 		if (first) {
-			this.littered = date.year();
+			// Those that breed in nests may start in the spring in which you meet them.
+			this.littered = this.kind().flies() && date.season() == Season.SPRING ? date.year() - 1 : date.year();
+			this.hoarded = date.year() - 1;
 		}
 
 		this.growAntlers(level, date);
+		this.changeCoat(level, date);
+		this.hoard(level, date);
 		if (this.littered < date.year() && date.season() == Season.SPRING && date.progress() > 0.7F * this.late()) {
 			this.littered = date.year();
 			this.giveBirth(level);
@@ -303,7 +398,7 @@ public class WildAnimal extends Animal {
 	}
 
 	/** 0 to 1, always the same for this animal, so that a herd does not do everything on the same day. */
-	private float late() {
+	final float late() {
 		return (this.getUUID().hashCode() & 0xFF) / 255.0F;
 	}
 
@@ -319,19 +414,40 @@ public class WildAnimal extends Animal {
 		this.setAntlers(now);
 	}
 
+	private void changeCoat(final ServerLevel level, final SeasonTime date) {
+		boolean time = date.season() == Season.WINTER || date.season() == Season.AUTUMN && date.progress() > 0.7F || date.season() == Season.SPRING && date.progress() < 0.2F;
+		this.setWinterCoat(time && this.kind().has(Habit.WINTER_COAT) && !this.isBaby()
+			&& Climate.outsideAllDay(level, this.blockPosition(), level.getOverworldClockTime()) < SNOW_STAYS);
+	}
+
+	private void hoard(final ServerLevel level, final SeasonTime date) {
+		boolean time = date.season() == Season.WINTER || date.season() == Season.AUTUMN && date.progress() > HOARDS_FROM + 0.5F * this.late();
+		if (time && this.kind().has(Habit.HOARDS) && this.hoarded < date.year() && !this.isBaby() && this.onGround()) {
+			this.hoarded = date.year();
+			this.leaveBehind(level, Wildlife.STORE_BLOCK.defaultBlockState());
+		}
+	}
+
+	/** Puts a block on the ground next to it. */
+	private boolean leaveBehind(final ServerLevel level, final BlockState thing) {
+		for (BlockPos pos : BlockPos.withinManhattan(this.blockPosition(), 2)) {
+			BlockState there = level.getBlockState(pos);
+			if (there.canBeReplaced() && there.getFluidState().isEmpty() && !there.is(thing.getBlock()) && thing.canSurvive(level, pos)) {
+				level.setBlock(pos, thing, Block.UPDATE_ALL);
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	/** Lies there until somebody finds it. */
 	private void shed(final ServerLevel level) {
 		Direction way = Direction.from2DDataValue(this.random.nextInt(4));
 		BlockState antler = Wildlife.ANTLER_BLOCK.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, way);
-		for (BlockPos pos : BlockPos.withinManhattan(this.blockPosition(), 2)) {
-			BlockState there = level.getBlockState(pos);
-			if (there.canBeReplaced() && there.getFluidState().isEmpty() && !there.is(Wildlife.ANTLER_BLOCK) && antler.canSurvive(level, pos)) {
-				level.setBlock(pos, antler, Block.UPDATE_ALL);
-				return;
-			}
+		if (!this.leaveBehind(level, antler)) {
+			this.spawnAtLocation(level, new ItemStack(Wildlife.ANTLER));
 		}
-
-		this.spawnAtLocation(level, new ItemStack(Wildlife.ANTLER));
 	}
 
 	private void giveBirth(final ServerLevel level) {
@@ -345,6 +461,11 @@ public class WildAnimal extends Animal {
 			return;
 		}
 
+		this.bear(level, father);
+	}
+
+	/** The young come into the world. */
+	protected void bear(final ServerLevel level, final WildAnimal father) {
 		Animal young = (Animal) this.getBreedOffspring(level, father);
 		if (young != null) {
 			young.setBaby(true);
@@ -470,6 +591,14 @@ public class WildAnimal extends Animal {
 		this.say(this.voice().call(), 4.0F, this.getVoicePitch());
 	}
 
+	void soundTakeOff() {
+		this.playSound(SoundEvents.BAT_TAKEOFF, 0.8F, this.kind().wings().pitch() * (0.9F + 0.2F * this.random.nextFloat()));
+	}
+
+	void soundWings() {
+		this.playSound(SoundEvents.PHANTOM_FLAP, 0.25F, 1.5F * this.kind().wings().pitch());
+	}
+
 	private void say(final @Nullable String name, final float volume, final float pitch) {
 		SoundEvent sound = Kind.sound(name);
 		if (sound != null) {
@@ -484,6 +613,8 @@ public class WildAnimal extends Animal {
 		output.putLong("Seen", this.seen);
 		output.putInt("Littered", this.littered);
 		output.putInt("Tameness", this.tameness());
+		output.putInt("Hoarded", this.hoarded);
+		output.putBoolean("WinterCoat", this.hasWinterCoat());
 		output.putInt("Meals", this.meals);
 		output.putLong("LastMeal", this.lastMeal);
 		output.putBoolean("Familiar", this.familiar);
@@ -499,6 +630,8 @@ public class WildAnimal extends Animal {
 		this.setMale(input.getBooleanOr("Male", false));
 		this.seen = input.getLongOr("Seen", -1L);
 		this.littered = input.getIntOr("Littered", 0);
+		this.hoarded = input.getIntOr("Hoarded", 0);
+		this.setWinterCoat(input.getBooleanOr("WinterCoat", false));
 		this.setTameness(Math.clamp(input.getIntOr("Tameness", 0), 0, Math.max(0, this.kind().generations() - 1)));
 		this.meals = input.getIntOr("Meals", 0);
 		this.lastMeal = input.getLongOr("LastMeal", -1L);

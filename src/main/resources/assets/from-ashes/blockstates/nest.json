@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "eggs=0": {
+      "model": "from-ashes:block/nest_0"
+    },
+    "eggs=1": {
+      "model": "from-ashes:block/nest_1"
+    },
+    "eggs=2": {
+      "model": "from-ashes:block/nest_2"
+    },
+    "eggs=3": {
+      "model": "from-ashes:block/nest_3"
+    },
+    "eggs=4": {
+      "model": "from-ashes:block/nest_4"
+    }
+  }
+}

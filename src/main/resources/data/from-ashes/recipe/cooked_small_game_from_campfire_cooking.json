@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.35,
+  "ingredient": "from-ashes:small_game",
+  "result": {
+    "id": "from-ashes:cooked_small_game"
+  }
+}

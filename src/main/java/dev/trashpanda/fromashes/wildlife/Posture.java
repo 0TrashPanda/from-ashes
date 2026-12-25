@@ -8,7 +8,10 @@ public enum Posture {
 	GRAZE,
 	ALERT,
 	CHARGE,
-	CALL;
+	CALL,
+	FLY,
+	CLIMB,
+	REST;
 
 	private static final Posture[] ALL = values();
 

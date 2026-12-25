@@ -9,6 +9,12 @@
     "#minecraft:fox_food",
     "#minecraft:horse_food",
     "#from-ashes:food/red_deer",
-    "#from-ashes:food/wild_boar"
+    "#from-ashes:food/wild_boar",
+    "#from-ashes:food/hare",
+    "#from-ashes:food/squirrel",
+    "#from-ashes:food/partridge",
+    "#from-ashes:food/wood_pigeon",
+    "#from-ashes:food/duck",
+    "#from-ashes:food/goose"
   ]
 }

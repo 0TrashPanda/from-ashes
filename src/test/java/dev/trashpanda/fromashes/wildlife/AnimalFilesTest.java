@@ -47,7 +47,9 @@ class AnimalFilesTest {
 				JsonObject shape = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
 				Set<String> parts = new HashSet<>();
 				collect(shape.getAsJsonObject("parts"), parts);
-				for (String needed : List.of("body", "head", "left_front_leg", "right_front_leg", "left_hind_leg", "right_hind_leg")) {
+				List<String> legs = parts.contains("left_leg") ? List.of("body", "head", "left_leg", "right_leg")
+					: List.of("body", "head", "left_front_leg", "right_front_leg", "left_hind_leg", "right_hind_leg");
+				for (String needed : legs) {
 					assertTrue(parts.contains(needed), file + " has no " + needed);
 				}
 

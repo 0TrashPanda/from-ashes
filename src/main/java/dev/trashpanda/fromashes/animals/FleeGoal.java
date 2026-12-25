@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.animals;
 
+import dev.trashpanda.fromashes.wildlife.WildAnimal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -44,7 +45,13 @@ final class FleeGoal extends Goal {
 			this.look(false);
 		}
 
-		return Animals.fears(this.mob) != null && !this.mob.isPassenger() && !this.mob.isVehicle();
+		Player threat = Animals.fears(this.mob);
+		return threat != null && !this.mob.isPassenger() && !this.mob.isVehicle() && !this.escapes(threat);
+	}
+
+	/** Into the air or up a tree. */
+	private boolean escapes(final Player threat) {
+		return this.mob instanceof WildAnimal animal && animal.escapes(threat, Animals.wayOut(this.mob, threat));
 	}
 
 	@Override
@@ -90,7 +97,7 @@ final class FleeGoal extends Goal {
 
 	private void run() {
 		Player threat = Animals.fears(this.mob);
-		if (threat == null) {
+		if (threat == null || this.escapes(threat)) {
 			return;
 		}
 
