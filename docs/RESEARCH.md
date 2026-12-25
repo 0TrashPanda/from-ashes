@@ -207,7 +207,9 @@ The trial also found two faults of our own. They exist without the river mod too
 | How does it make far land? | It runs our own terrain and ground rules, first a fast rough surface, then real chunks. So rocks, soils and high snow are ours |
 | Threads | It makes land on many threads at once. The code of ours that it calls (rocks, landforms, climate, biomes) keeps no shared state that changes, found by reading it. Seasonal catch-up only runs for chunks that are really loaded |
 | Speed | 200 to 390 chunks a second on the big land, with 14 threads |
-| Seasons | Known gap: poplar leaves are red and yellow far away in summer too, because our client changes the leaves in a way it does not see. Its interface has an event for block colours that could fix this |
+| Seasons | Its events for block colours and for storing chunks are enough: the land is stored without a season and painted by the date (`FarSeasons`). A colour counts for a whole column, so rock faces only get a little white |
+| Cost of the seasons | Frames per second the same (about 550 to 800 with and without). The store was smaller after the same time (121 against 196 MB after 260 s, made in winter), part of which is slower building; how much is not measured yet |
+| With Sodium 0.9.4 | Works, looks the same. Shaders are not tried |
 
 ### Snow around plants and rocks
 
@@ -222,7 +224,7 @@ A bald spot appeared wherever something stood in the snow, because a block has r
 
 We chose the last one. No code of Snow! Real Magic is used. Measured on a busy PC: asking a plant for its shape takes about 30 ns, against 13 to 15 ns for stone, which is not asked; looking at one column takes 1.2 µs, and each chunk near a player gets one such look about every 16 ticks. New winter land by a flower forest had 32 covered places per chunk, which is 130 bytes.
 
-Minecraft draws plants a little beside the middle of their block and rounds that to 1/15 of a block. The snow has to undo the rounded distance, or thin dark lines appear. Sodium does not get the rounding; it is not tested yet.
+Minecraft draws plants a little beside the middle of their block and rounds that to 1/15 of a block. The snow has to undo the rounded distance, or thin dark lines appear. Sodium does not get the rounding.
 
 ## 5. The size of the land
 
