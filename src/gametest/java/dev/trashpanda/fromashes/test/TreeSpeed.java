@@ -97,7 +97,7 @@ public class TreeSpeed implements FabricClientGameTest {
 								client.levelRenderer.invalidateCompiledGeometry(client.level, client.options, client.gameRenderer.mainCamera(), client.getBlockColors());
 							});
 							context.waitTicks(20);
-							world.getConnection().waitForChunksRender();
+							world.getConnection().waitForChunksRender(true, 12000);
 							context.waitTicks(20);
 							GPU.clear();
 							CPU.clear();
@@ -185,7 +185,6 @@ public class TreeSpeed implements FabricClientGameTest {
 
 	/** Planting costs world generation time. */
 	private static void grow(final ServerLevel level) {
-		var threads = ManagementFactory.getThreadMXBean();
 		BlockPos ground = new BlockPos(0, 250, 0);
 		for (int x = -12; x <= 12; x++) {
 			for (int z = -12; z <= 12; z++) {
@@ -196,12 +195,12 @@ public class TreeSpeed implements FabricClientGameTest {
 		for (int round = 0; round < 3; round++) {
 			for (String tree : new String[]{"oak", "fancy_oak", "birch", "dark_oak", "spruce"}) {
 				var feature = level.registryAccess().lookupOrThrow(Registries.FEATURE).getOrThrow(ResourceKey.create(Registries.FEATURE, Identifier.withDefaultNamespace(tree))).value();
-				long spent = 0;
+				List<Long> spent = new ArrayList<>();
 				int grown = 0;
 				for (int i = 0; i < 300; i++) {
-					long start = threads.getCurrentThreadCpuTime();
+					long start = System.nanoTime();
 					grown += feature.place(level, level.getChunkSource().getGenerator(), level.getRandom(), ground) ? 1 : 0;
-					spent += threads.getCurrentThreadCpuTime() - start;
+					spent.add(System.nanoTime() - start);
 					for (BlockPos pos : BlockPos.betweenClosed(ground.offset(-12, 0, -12), ground.offset(12, 25, 12))) {
 						if (!level.getBlockState(pos).isAir()) {
 							level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16);
@@ -209,7 +208,7 @@ public class TreeSpeed implements FabricClientGameTest {
 					}
 				}
 
-				Ashes.LOGGER.info("timing planting {} {}: {} grown, {} us each", round, tree, grown, spent / 1000 / Math.max(1, grown));
+				Ashes.LOGGER.info("timing planting {} {}: {} grown, {} us each", round, tree, grown, Math.round(middle(spent) * 1000.0));
 			}
 		}
 	}
