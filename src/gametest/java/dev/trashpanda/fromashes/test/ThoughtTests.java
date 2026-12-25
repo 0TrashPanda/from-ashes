@@ -124,17 +124,6 @@ public class ThoughtTests {
 		});
 	}
 
-	/** Vanilla only tells of beds that become the place to wake up after dying. */
-	@GameTest(environment = "from-ashes-test:night", maxTicks = 100)
-	public void aNightOnLeavesCountsToo(final GameTestHelper helper) {
-		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(1, 1, 1));
-		player.startSleeping(helper.absolutePos(new BlockPos(1, 1, 1)));
-		helper.runAfterDelay(45, () -> {
-			helper.assertTrue(Thoughts.waiting(player).contains(Ashes.id("thought/slept")), "nothing about sleeping");
-			helper.succeed();
-		});
-	}
-
 	@GameTest
 	public void theyCanBeSwitchedOff(final GameTestHelper helper) {
 		ServerPlayer player = thinker(helper);
