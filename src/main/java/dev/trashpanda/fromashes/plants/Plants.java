@@ -117,6 +117,7 @@ public final class Plants implements AshesModule {
 
 		Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, Ashes.id("round_crown"), RoundCrown.TYPE);
 		Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, Ashes.id("palm_crown"), PalmCrown.TYPE);
+		Registry.register(BuiltInRegistries.TRUNK_PLACER_TYPE, Ashes.id("branching_trunk"), BranchingTrunk.TYPE);
 		Planting.initialize();
 		Planting.grows(ACORN, Blocks.OAK_SAPLING);
 		Planting.grows(Items.APPLE, APPLE.sapling());

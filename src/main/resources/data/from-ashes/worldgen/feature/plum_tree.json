@@ -13,13 +13,20 @@
     "radius": 2,
     "offset": 1,
     "height": 4,
-    "widest": 0.5
+    "widest": 0.4,
+    "uneven": 0.3
   },
   "trunk_placer": {
-    "type": "minecraft:straight_trunk_placer",
+    "type": "from-ashes:branching_trunk",
     "base_height": 3,
     "height_rand_a": 0,
-    "height_rand_b": 0
+    "height_rand_b": 0,
+    "boughs": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 0,
+      "max_inclusive": 1
+    },
+    "reach": 1
   },
   "foliage_provider": {
     "type": "from-ashes:of_the_year",
