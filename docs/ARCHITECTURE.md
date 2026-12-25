@@ -45,8 +45,10 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `hauling` | Taking hold of heavy things and walking them along: who holds what, and where they walk. The load itself decides how it moves, by implementing `Hauled` | core |
 | `carts` | Mine carts, trains and rails | core, geology, hauling |
 | `plants` | Wild plants to gather and to start a field with, field crops, and planting trees from their fruit | core, growing, cooking, refining, preserving |
-| `woods` | The wood of trees that vanilla does not have, and all that is made of it | core |
+| `woods` | The wood of trees that vanilla does not have, and all that is made of it | core, material |
 | `youngtrees` | Thin young trees between the sapling and the tall tree, cutting them, and the poles they give | core, plants, woods |
+| `regrowth` | A trial: forests grow back to what they were and never further, stumps and their shoots, pastures that wear out | core, climate, growing, trunks, youngtrees |
+| `trunks` | The wood of grown trees: as thick as the size of the tree, boughs, the twigs in leaves, and what of a crown can be touched | core, climate, growing, youngtrees |
 | `carts` | Mine carts, trains and rails | core, geology |
 | `refining` | Crushing chunks, sorting the mineral out, and hammering copper | core, material, geology, tools |
 | `boats` | Hollowing two logs into a boat, with an axe and with fire | core |
@@ -61,6 +63,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, ruins, whetstone, wounds, youngtrees |
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, ruins, thoughts, vanilla, whetstone, wounds |
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, land, rivers, ruins, whetstone, wounds |
+| `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, regrowth, ruins, trunks, whetstone, wounds, youngtrees |
 
 `ModuleBoundariesTest` fails when a module uses one it should not. Change the table and the test together, and on purpose.
 
@@ -118,6 +121,8 @@ Splitting is worth it once a second mod really exists. Until then one project is
 **A field crop:** one line `crop` in `Plants`, whose harvest is also its seed. It grows by warmth like wheat; the block tags `grows_in_cold` and `grows_in_heat` move that to a colder or a warmer climate, and `killed_by_frost` makes it tender. Its wild form is a wild plant of its own. `art/crop_textures.py` draws the stages.
 
 **A wood:** one line in `Woods`, one line in `art/wood_textures.py` and one in `BoatWood` with its name in `art/boat_models.py`. Run both scripts and `./gradlew runDatagen`. `WoodJsonProvider` copies every file vanilla has for birch: models, recipes, loot, names and all tags, so everything that works with wood works with it. A tree gets it through the `trunk_provider` of its feature.
+
+**A forest tree:** a wood, and one line `ForestTree.create` in `Plants` with its summer and autumn colour. Its leaves are drawn in grey in `forest()` of `art/plant_textures.py`, and the game colours them. The data is a tree feature `<name>_tree` for its shape and a placed feature `<name>` that says what it needs around it, such as water. Where it stands among others is in the features of type `from-ashes:mixed_trees` that replace vanilla's (`data/minecraft/worldgen/feature/trees_*.json`): each kind with its share of the trees and the coldest and hottest year it bears, and in `rest` what vanilla had there. A kind that finds no place leaves it to the next, so the forest stays as dense. Leaves that fall go in `sheds_leaves`.
 
 **A fruit tree:** one line `FruitTree.create` in `Plants`, with its year, and one `Planting.grows` for what it grows from. The data is a tree feature `<name>_tree` (the foliage placer `from-ashes:round_crown` gives a round crown or a bush, `from-ashes:palm_crown` a palm), a placed feature and biome tag `<name>_trees`, loot for the leaves and the sapling, and three thin textures that lie over the leaves: `<name>_blossom`, `<name>_unripe` and `<name>_fruit`. List the leaves in `leaves`, `grows_in_warmth` and, if it goes bare, `sheds_leaves`. One that does not is `FruitTree.evergreen`, with leaves in their own colour. The placed feature asks the block predicate `from-ashes:climate_suits`, so that none stands where it would never bear.
 

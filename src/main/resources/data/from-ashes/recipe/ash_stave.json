@@ -1,0 +1,12 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "misc",
+  "tool": "from-ashes:hammer",
+  "ingredients": [
+    "#from-ashes:ash_logs"
+  ],
+  "result": {
+    "id": "from-ashes:ash_stave",
+    "count": 3
+  }
+}

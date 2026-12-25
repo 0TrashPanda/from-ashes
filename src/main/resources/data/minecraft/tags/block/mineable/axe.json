@@ -4,6 +4,10 @@
     "from-ashes:woodpile",
     "from-ashes:unfinished_boat",
     "from-ashes:young_trunk",
-    "from-ashes:pole"
+    "from-ashes:pole",
+    "from-ashes:trunk",
+    "from-ashes:stripped_trunk",
+    "from-ashes:bough",
+    "from-ashes:stump"
   ]
 }

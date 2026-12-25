@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "from-ashes:block/ash_leaves",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -7160740
+      }
+    ]
+  }
+}

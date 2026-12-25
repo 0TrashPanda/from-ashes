@@ -23,8 +23,8 @@ def crown(radius, height, widest, offset=1, **more):
     return {"type": "from-ashes:round_crown", "radius": radius, "offset": offset, "height": height, "widest": widest, **more}
 
 
-def trunk(base, a, b, boughs, reach):
-    return {"type": "from-ashes:branching_trunk", "base_height": base, "height_rand_a": a, "height_rand_b": b, "boughs": boughs, "reach": reach}
+def trunk(base, a, b, boughs, reach, **more):
+    return {"type": "from-ashes:branching_trunk", "base_height": base, "height_rand_a": a, "height_rand_b": b, "boughs": boughs, "reach": reach, **more}
 
 
 # Broad, with a bough or two.
@@ -33,7 +33,7 @@ OLD_OAK = {"foliage_placer": crown(mostly((2, 2), (3, 1)), 4, 0.4, offset=3, une
 # Slim and light, high above the ground.
 BIRCH = {"foliage_placer": crown(mostly((1, 1), (2, 4)), 6, 0.3, offset=2, uneven=0.25, hollows=5)}
 # Wide and closed, on a thick trunk.
-DARK_OAK = {"foliage_placer": crown(3, 4, 0.35, uneven=0.2, side_radius=2)}
+DARK_OAK = {"foliage_placer": crown(3, 4, 0.35, uneven=0.2, side_radius=2), "trunk_placer": trunk(6, 2, 1, spread(2, 4), spread(1, 2), great=True)}
 SWAMP_OAK = {"foliage_placer": crown(3, 3, 0.4, uneven=0.3, hollows=5), "trunk_placer": trunk(5, 3, 0, spread(0, 2), spread(1, 2))}
 JUNGLE = {"foliage_placer": crown(mostly((2, 2), (3, 1)), 4, 0.4, uneven=0.3), "trunk_placer": trunk(4, 8, 0, spread(0, 1), spread(1, 2))}
 

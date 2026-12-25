@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.youngtrees;
 
+import dev.trashpanda.fromashes.plants.ForestTree;
 import dev.trashpanda.fromashes.plants.FruitTree;
 import dev.trashpanda.fromashes.plants.Plants;
 import dev.trashpanda.fromashes.woods.Woods;
@@ -44,7 +45,15 @@ public enum YoungTree implements StringRepresentable {
 	FIG(Woods.FRUITWOOD.log(), Plants.FIG, 1, 2, Crown.ROUND),
 	OLIVE(Woods.OLIVE.log(), Plants.OLIVE, 2, 3, Crown.ROUND),
 	DATE(Woods.DATE_PALM.log(), Plants.DATE, 1, 2, Crown.PALM),
-	HAZEL(Blocks.OAK_LOG, Plants.HAZEL, 1, 2, Crown.BUSH);
+	HAZEL(Blocks.OAK_LOG, Plants.HAZEL, 1, 2, Crown.BUSH),
+	PINE(Woods.PINE.log(), Plants.PINE, 3, 4, Crown.CONE),
+	BEECH(Woods.BEECH.log(), Plants.BEECH, 2, 4, Crown.ROUND),
+	ASH(Woods.ASH.log(), Plants.ASH, 3, 4, Crown.SLIM),
+	WILLOW(Woods.WILLOW.log(), Plants.WILLOW, 2, 3, Crown.ROUND),
+	LIME(Woods.LIME.log(), Plants.LIME, 3, 4, Crown.ROUND),
+	MAPLE(Woods.MAPLE.log(), Plants.MAPLE, 2, 4, Crown.ROUND),
+	ALDER(Woods.ALDER.log(), Plants.ALDER, 3, 4, Crown.SLIM),
+	YEW(Woods.YEW.log(), Plants.YEW, 1, 2, Crown.ROUND);
 
 	/** In random ticks, of which a block gets one about every 68 seconds. This is about three days. */
 	private static final int WILD_TREE_GROWS_ONE_IN = 60;
@@ -80,6 +89,10 @@ public enum YoungTree implements StringRepresentable {
 		this(log, tree.leaves(), tree.sapling(), shortest, tallest, crown, FRUIT_TREE_GROWS_ONE_IN);
 	}
 
+	YoungTree(final Block log, final ForestTree tree, final int shortest, final int tallest, final Crown crown) {
+		this(log, tree.leaves(), tree.sapling(), shortest, tallest, crown, WILD_TREE_GROWS_ONE_IN);
+	}
+
 	/** How it carries its first leaves. All of them touch the trunk or each other, so none decays. */
 	enum Crown {
 		ROUND, SLIM, CONE, PALM, BUSH;
@@ -90,18 +103,18 @@ public enum YoungTree implements StringRepresentable {
 			leaves.add(new Vec3i(0, 1, 0));
 			switch (this) {
 				case ROUND -> {
-					around(leaves, 0, 0.9F, random);
-					around(leaves, trunk > 2 ? -1 : 1, 0.35F, random);
+					around(leaves, 0, 1.0F, random);
+					around(leaves, trunk > 2 ? -1 : 1, 0.7F, random);
 				}
 				case SLIM -> {
 					leaves.add(new Vec3i(0, 2, 0));
-					around(leaves, 0, 0.6F, random);
-					around(leaves, -1, 0.45F, random);
+					around(leaves, 0, 0.9F, random);
+					around(leaves, -1, 0.75F, random);
 				}
 				case CONE -> {
-					around(leaves, 0, 0.35F, random);
+					around(leaves, 0, 0.6F, random);
 					for (int layer = -1; layer > -trunk; layer--) {
-						around(leaves, layer, 0.95F, random);
+						around(leaves, layer, 1.0F, random);
 					}
 				}
 				case BUSH -> {
@@ -125,8 +138,14 @@ public enum YoungTree implements StringRepresentable {
 	}
 
 	/** Null for leaves that belong to no such tree. */
-	static @Nullable YoungTree of(final BlockState leaves) {
+	public static @Nullable YoungTree of(final BlockState leaves) {
 		return BY_LEAVES.get(leaves.getBlock());
+	}
+
+	/** For a tree with these leaves and this wood. Some have the wood of a kind and other leaves, such as an azalea. */
+	public static @Nullable YoungTree of(final BlockState leaves, final Block log) {
+		YoungTree kind = of(leaves);
+		return kind != null && kind.log == log ? kind : Arrays.stream(values()).filter(other -> other.log == log).findFirst().orElse(null);
 	}
 
 	/** False for a sapling that is grown up at once, such as an azalea or one of another mod. */
@@ -172,9 +191,19 @@ public enum YoungTree implements StringRepresentable {
 		return this.growsOneIn;
 	}
 
+	/** A palm has nothing but its trunk and its fronds. */
+	public boolean hasTwigs() {
+		return this.crown != Crown.PALM;
+	}
+
 	/** Grows again from what is left in the ground, with many straight rods. */
 	public boolean sproutsAgain() {
 		return this.crown == Crown.BUSH;
+	}
+
+	/** A stump of these sends up new shoots. Conifers, palms and mangroves die when they are cut. */
+	public boolean sproutsFromStump() {
+		return this.crown != Crown.CONE && this.crown != Crown.PALM && this != MANGROVE;
 	}
 
 	@Override

@@ -870,6 +870,72 @@ BARK_COLORS = dict(zip("abcde", palette("2a2018 453427 5c4735 745b44 8c7258"))) 
 NEEDLE_COLORS = dict(zip("abcdef", palette("1c2b1d 263c27 335034 446843 5b8355 7da070"))) | dict(zip("ghi", WOOD[1:4][::-1]))
 
 
+BAST = """
+        ................
+        ....abca........
+        ...abdecba......
+        ...acdaadca.....
+        ..abda..acda....
+        ..acda...adca...
+        ..abdca..acda...
+        ...acdcaacdba...
+        ....abddddba....
+        .....addedca....
+        ....abdcacdba...
+        ...abdca..acda..
+        ...acda....adca.
+        ..abda......acba
+        ..aca........aca
+        ..aa..........aa"""
+BAST_COLORS = dict(zip("abcde", palette("7a5f3c a98a58 c7a873 dcc292 ecd9b2")))
+STAVES = {"ash": palette("7d6d4c b0a07a d0c39c e6dcbe"), "yew": palette("54230f 8e4426 b5643f dca26b")}
+
+
+def stave(colors):
+    """Split wood, as long as a man: straight, with the light sapwood along one side."""
+    image = Image.new("RGBA", (16, 16))
+    for step in range(14):
+        x, y = 1 + step, 14 - step
+        for dx, dy, shade in ((0, 0, 2 if step % 5 else 1), (0, -1, 3), (1, 0, 1), (1, 1, 0)):
+            if 0 <= x + dx < 16 and 0 <= y + dy < 16 and (step < 13 or dx == 0):
+                image.putpixel((x + dx, y + dy), colors[shade])
+    return image
+
+
+def bow(colors, bend, pull):
+    """Held as vanilla's: the ends at the top right and the bottom left, the arrow points to the top left."""
+    image = Image.new("RGBA", (16, 16))
+    string = palette("cfc6b4")[0]
+    back = 1.5 if pull is None else 2.2 + pull / 8
+    ends = ((14 - back + 1.5, back - 0.5), (back - 0.5, 14 - back + 1.5))
+
+    def line(start, end, color):
+        for step in range(33):
+            image.putpixel(tuple(round(a + (b - a) * step / 32) for a, b in zip(start, end)), color)
+
+    if pull is None:
+        line(*ends, string)
+    else:
+        for end in ends:
+            line(end, (pull, pull), string)
+    for step in range(65):
+        t = step / 64
+        x, y = (ends[0][i] * (1 - t) ** 2 + 2 * bend * t * (1 - t) + ends[1][i] * t ** 2 for i in (0, 1))
+        grip = abs(t - 0.5) < 0.09
+        image.putpixel((round(x), round(y)), colors[2])
+        image.putpixel((round(x + 0.7), round(y + 0.7)), colors[0] if grip else colors[1])
+        if abs(t - 0.5) < 0.38:
+            image.putpixel((round(x - 0.7), round(y - 0.7)), colors[1] if grip else colors[3])
+    if pull is not None:
+        line((pull, pull), (max(0, pull - 11), max(0, pull - 11)), WOOD[3])
+        tip = round(max(0, pull - 12))
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (2, 1), (1, 2)):
+            image.putpixel((tip + dx, tip + dy), palette("6f747a 9aa0a6")[(dx + dy) % 2])
+        for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)):
+            image.putpixel((round(pull) + dx, round(pull) + dy), palette("d8d4cb")[0])
+    return image
+
+
 def from_letters(colors, text):
     image = Image.new("RGBA", (16, 16))
     for y, row in enumerate(text.split()):
@@ -3008,6 +3074,12 @@ def main():
         save(drawn(colors, text), f"item/{name}")
     save(from_letters(NEEDLE_COLORS, NEEDLES), "item/conifer_needles")
     save(from_letters(BARK_COLORS, BARK_STRIPS), "item/bark")
+    save(from_letters(dict(zip("abcde", palette("3a3833 b9b5aa d6d2c8 e8e5dc f6f4ee"))) | dict(zip("xyz", palette("b98a5e cda277 deb890"))), BARK_STRIPS), "item/birch_bark")
+    save(from_letters(BAST_COLORS, BAST), "item/lime_bast")
+    for wood, colors in STAVES.items():
+        save(stave(colors), f"item/{wood}_stave")
+    for name, bend, pull in (("", 2.5, None), ("_pulling_0", 3.0, 8.5), ("_pulling_1", 3.5, 10.5), ("_pulling_2", 4.0, 12.5)):
+        save(bow(STAVES["yew"], bend, pull), f"item/yew_bow{name}")
     for stage, loop in SNARE_LOOPS.items():
         save(from_letters(dict(zip("klmnop", PLANT[1:] + PLANT[-1:])), loop), f"block/snare_{stage}")
     save(from_letters(dict(zip("abcde", WOOD)) | dict(zip("klmnop", PLANT)), SNARE), "item/snare")

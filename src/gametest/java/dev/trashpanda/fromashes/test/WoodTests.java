@@ -2,8 +2,10 @@ package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.boats.BoatWood;
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.fire.Campfires;
 import dev.trashpanda.fromashes.flax.Flax;
 import dev.trashpanda.fromashes.harvest.Harvesting;
+import dev.trashpanda.fromashes.material.Materials;
 import dev.trashpanda.fromashes.tools.ToolItems;
 import dev.trashpanda.fromashes.woods.Wood;
 import dev.trashpanda.fromashes.woods.Woods;
@@ -19,6 +21,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -32,6 +36,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 
 /** Whatever vanilla's birch can do, each of our woods can do too. */
@@ -157,5 +162,69 @@ public class WoodTests {
 		}
 
 		helper.succeed();
+	}
+
+	private static Item item(final String name) {
+		return BuiltInRegistries.ITEM.getValue(Ashes.id(name));
+	}
+
+	@GameTest
+	public void someTreesHaveABarkOfTheirOwn(final GameTestHelper helper) {
+		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(1, 1, 1));
+		Map<Block, Item> barks = Map.of(Blocks.BIRCH_LOG, item("birch_bark"), Woods.LIME.log(), item("lime_bast"), Woods.WILLOW.log(), item("willow_bark"), Blocks.OAK_LOG, Harvesting.BARK);
+		barks.forEach((log, bark) -> {
+			helper.setBlock(PLACE, log);
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ToolItems.AXE));
+			BlockPos at = helper.absolutePos(PLACE);
+			player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+				new BlockHitResult(Vec3.atCenterOf(at).add(0.0, 0.5, 0.0), Direction.UP, at, false));
+			var drops = helper.getEntities(EntityTypes.ITEM);
+			helper.assertTrue(!drops.isEmpty() && drops.stream().allMatch(drop -> drop.getItem().is(bark)), log + " gives " + drops);
+			drops.forEach(Entity::discard);
+		});
+		craft(helper, Harvesting.CORD, item("lime_bast"));
+		craft(helper, item("torch"), Items.STICK, item("birch_bark"));
+		craft(helper, item("willow_bark"), item("knife"), item("willow_shoots"));
+		helper.succeed();
+	}
+
+	/** Nobody has to know this, but whoever tries will notice. */
+	@GameTest
+	public void someWoodsAreBetterForSomeThings(final GameTestHelper helper) {
+		craft(helper, item("ash_stave"), item("hammer"), Woods.ASH.log().asItem());
+		craft(helper, item("yew_stave"), item("hammer"), Woods.YEW.log().asItem());
+		Item tendon = item("tendon");
+		craft(helper, Items.BOW, item("ash_stave"), tendon);
+		craft(helper, item("yew_bow"), item("yew_stave"), tendon);
+
+		ItemStack head = ToolItems.CELT_HEAD.of(helper.getLevel().registryAccess().lookupOrThrow(Materials.REGISTRY).getOrThrow(Materials.key("flint")), 1);
+		int common = axe(helper, head, Items.STICK).getMaxDamage();
+		int ash = axe(helper, head, item("ash_stave")).getMaxDamage();
+		helper.assertTrue(ash > common * 1.1, "ash " + ash + ", a stick " + common);
+
+		helper.assertTrue(Campfires.fuelOf(new ItemStack(Blocks.OAK_LOG)) > Campfires.fuelOf(new ItemStack(Woods.PINE.log())), "oak does not burn longer");
+
+		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(1, 1, 1));
+		double bow = speed(helper, player, Items.BOW);
+		double yew = speed(helper, player, item("yew_bow"));
+		helper.assertTrue(yew > bow * 1.15, "yew " + yew + ", bow " + bow);
+		helper.succeed();
+	}
+
+	private static ItemStack axe(final GameTestHelper helper, final ItemStack head, final Item handle) {
+		CraftingInput input = CraftingInput.of(3, 1, List.of(head.copy(), new ItemStack(handle), new ItemStack(item("tendon"))));
+		return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).orElseThrow(() -> helper.assertionException("no axe with " + handle)).value().assemble(input);
+	}
+
+	private static double speed(final GameTestHelper helper, final ServerPlayer player, final Item bow) {
+		ItemStack held = new ItemStack(bow);
+		player.setItemInHand(InteractionHand.MAIN_HAND, held);
+		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.ARROW));
+		held.releaseUsing(helper.getLevel(), player, held.getUseDuration(player) - 40);
+		var arrows = helper.getEntities(EntityTypes.ARROW);
+		helper.assertTrue(arrows.size() == 1, arrows.size() + " arrows from " + bow);
+		double speed = arrows.getFirst().getDeltaMovement().length();
+		arrows.getFirst().discard();
+		return speed;
 	}
 }

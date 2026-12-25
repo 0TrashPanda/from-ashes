@@ -3,7 +3,7 @@
   "tool": "from-ashes:axe",
   "head": "from-ashes:celt_head",
   "handle": {
-    "ingredient": "minecraft:stick",
+    "ingredient": "#from-ashes:handles",
     "material": "from-ashes:wood"
   },
   "binding": {

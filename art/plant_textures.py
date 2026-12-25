@@ -485,6 +485,35 @@ def foliage(seed, colors, shape, count):
     return image
 
 
+def lie(*points):
+    return list(points)
+
+
+def forest():
+    """The game colours these leaves by the season, so they are grey here. What sets them apart is their shape."""
+    grey = palette("565656 747474 929292 b0b0b0 cccccc")
+    down = lie((0, 0), (0, 1), (0, 2), (0, 3)), lie((0, 0), (0, 1), (1, 2), (1, 3)), lie((0, 0), (0, 1), (-1, 2), (-1, 3))
+    oval = lie((0, 0), (1, 0), (0, 1), (1, 1), (2, 1)), lie((0, 0), (0, 1), (1, 1), (1, 2), (0, 2)), lie((1, 0), (0, 1), (1, 1), (0, 2))
+    pairs = lie((0, 0), (1, 1), (2, 0), (3, 1), (4, 0)), lie((0, 0), (1, 1), (0, 2), (1, 3), (0, 4))
+    heart = lie((0, 0), (2, 0), (0, 1), (1, 1), (2, 1), (1, 2)), lie((0, 0), (0, 2), (1, 0), (1, 1), (1, 2), (2, 1))
+    star = lie((1, 0), (0, 1), (1, 1), (2, 1), (0, 3), (1, 2), (2, 3)), lie((0, 0), (2, 0), (1, 1), (0, 2), (2, 2), (1, 2))
+    disc = lie((0, 0), (1, 0), (0, 1), (1, 1)), lie((0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1), (1, 2))
+    needles = lie((0, 0), (1, 1), (2, 2)), lie((0, 0), (-1, 1), (-2, 2)), lie((0, 0), (0, 1), (0, 2)), lie((0, 0), (1, 0), (2, 0))
+    comb = lie((0, 0), (1, 0), (2, 0), (3, 0)), lie((0, 0), (1, 1), (2, 1), (3, 2))
+    for name, shape, count, colors, wide in (
+        ("pine", needles, 95, "2c4a2e 41633d 5a7f52 759a68 93b483", 3.5),
+        ("beech", oval, 58, "33571f 4a7530 639345 7fae5c 9cc678", 5.5),
+        ("ash", pairs, 46, "4a6a2c 65883e 82a656 9dbf6e b8d58a", 4.5),
+        ("willow", down, 60, "5c6c40 788a56 95a86f b0c189 c9d6a4", 5.0),
+        ("lime", heart, 42, "456f26 5e8f36 7bae4b 97c665 b3da84", 5.0),
+        ("maple", star, 40, "2f5a24 447a34 5f9a4a 7ab465 97cb82", 5.5),
+        ("alder", disc, 52, "24472a 38633a 50804e 6b9a66 88b281", 4.0),
+        ("yew", comb, 72, "1c3320 2c4a2c 3f623c 557a4f 6f9266", 5.0),
+    ):
+        save(foliage(name, grey, shape, count), f"block/{name}_leaves")
+        save(young_tree(name, palette(colors), wide=wide), f"block/{name}_sapling")
+
+
 def ball(image, x, y, wide, tall, colors):
     """A round fruit with the light from the top left. It stands on its middle."""
     for py in range(16):
@@ -875,6 +904,7 @@ def main():
         ((palette("8a3a10 cc6a1c f0a848 d8a83c a07a30"),), DATES, 3, 6))
     save(merge(rosette(palm, [(0, 9), (3, 4), (12, 4), (15, 9)], wide=1), rosette(palm, [(1, 13), (7, 1), (14, 13)], wide=1)), "block/date_sapling")
     fruit_items()
+    forest()
     far_land()
     flowers()
 

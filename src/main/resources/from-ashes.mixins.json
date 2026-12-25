@@ -47,7 +47,9 @@
 		"AbstractBoatMixin",
 		"CurrentAccumulatorMixin",
 		"FlowingFluidMixin",
-		"StructureMixin"
+		"StructureMixin",
+		"LeavesBlockMixin",
+		"TreeFeatureMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

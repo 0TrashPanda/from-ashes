@@ -7,11 +7,20 @@ import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.growing.Foliage;
 import dev.trashpanda.fromashes.growing.Stage;
 import dev.trashpanda.fromashes.growing.YearlyPlant;
+import dev.trashpanda.fromashes.plants.ForestTree;
 import dev.trashpanda.fromashes.plants.FruitTree;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import dev.trashpanda.fromashes.regrowth.Regrowth;
+import dev.trashpanda.fromashes.regrowth.StumpBlock;
 import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
+import dev.trashpanda.fromashes.regrowth.Regrowth;
+import dev.trashpanda.fromashes.regrowth.StumpBlock;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import dev.trashpanda.fromashes.regrowth.Regrowth;
+import dev.trashpanda.fromashes.regrowth.StumpBlock;
 import net.fabricmc.fabric.api.client.model.loading.v1.SimpleUnbakedExtraModel;
+import dev.trashpanda.fromashes.regrowth.Regrowth;
+import dev.trashpanda.fromashes.regrowth.StumpBlock;
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
@@ -32,11 +41,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 
 /**
@@ -62,6 +73,7 @@ public final class LeafSeasons {
 	private static final Map<Block, String> WOOD = new HashMap<>();
 	private static final Map<Block, ExtraModelKey<BlockStateModel>> BARE = new HashMap<>();
 	private static final ExtraModelKey<BlockStateModel> GREEN_POPLAR = ExtraModelKey.create();
+	private static final List<String> GREY_BARK = List.of("beech", "ash", "maple");
 	private static final List<Block> POPLARS = List.of(Blocks.RED_POPLAR_LEAVES, Blocks.ORANGE_POPLAR_LEAVES, Blocks.YELLOW_POPLAR_LEAVES);
 
 	/** Read by the threads that build chunks. Null outside the overworld. */
@@ -171,6 +183,29 @@ public final class LeafSeasons {
 				return BiomeColors.getAverageFoliageColor(level, pos);
 			}
 		}), FruitTree.all().stream().filter(tree -> !tree.evergreen()).map(FruitTree::leaves).toArray(Block[]::new));
+		ForestTree.all().forEach(tree -> BlockColorRegistry.register(List.of(leaves(tree.summer(), tree.autumn())), tree.leaves()));
+		BlockColorRegistry.register(List.of(new BlockTintSource() {
+			private @Nullable BlockTintSource leaves(final BlockState stump) {
+				return Minecraft.getInstance().getBlockColors().getTintSource(stump.getValue(StumpBlock.KIND).leaves().defaultBlockState(), 0);
+			}
+
+			@Override
+			public int color(final BlockState state) {
+				BlockTintSource leaves = this.leaves(state);
+				return leaves == null ? WHITE : leaves.color(state.getValue(StumpBlock.KIND).leaves().defaultBlockState());
+			}
+
+			@Override
+			public int colorInWorld(final BlockState state, final BlockAndTintGetter level, final BlockPos pos) {
+				BlockTintSource leaves = this.leaves(state);
+				return leaves == null ? WHITE : leaves.colorInWorld(state.getValue(StumpBlock.KIND).leaves().defaultBlockState(), level, pos);
+			}
+
+			@Override
+			public Set<Property<?>> relevantProperties() {
+				return Set.of(StumpBlock.KIND);
+			}
+		}), Regrowth.STUMP);
 		// Vanilla's poplars wear their autumn colours all year. Here they are green until it is autumn.
 		BlockColorRegistry.register(List.of(new BlockTintSource() {
 			@Override
@@ -223,6 +258,7 @@ public final class LeafSeasons {
 			Blocks.PALE_OAK_LEAVES, "pale", POPLARS.get(0), "pale", POPLARS.get(1), "pale", POPLARS.get(2), "pale"
 		));
 		FruitTree.all().stream().filter(tree -> !tree.evergreen()).forEach(tree -> WOOD.put(tree.leaves(), "oak"));
+		ForestTree.all().stream().filter(tree -> !tree.evergreen()).forEach(tree -> WOOD.put(tree.leaves(), GREY_BARK.contains(tree.name()) ? "pale" : "oak"));
 		Map<String, ExtraModelKey<BlockStateModel>> models = new HashMap<>();
 		WOOD.forEach((leaves, name) -> BARE.put(leaves, models.computeIfAbsent(name, key -> ExtraModelKey.create(() -> "bare " + key))));
 		ModelLoadingPlugin.register(context -> {

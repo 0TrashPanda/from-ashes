@@ -68,6 +68,13 @@ tasks.named("runGameTest") {
 	}
 }
 
+// Other mods to try the client tests with, such as Distant Horizons: -PwithMods=path/to/mod.jar
+tasks.named("runClientGameTest") {
+	if (project.hasProperty("withMods")) {
+		jvmArgs "-Dfabric.addMods=${project.property("withMods")}"
+	}
+}
+
 processResources {
 	def version = project.version
 	inputs.property "version", version

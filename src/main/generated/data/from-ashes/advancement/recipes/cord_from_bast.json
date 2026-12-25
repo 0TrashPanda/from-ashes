@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_lime_bast": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:lime_bast"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:cord_from_bast"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_lime_bast"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:cord_from_bast"
+    ]
+  }
+}

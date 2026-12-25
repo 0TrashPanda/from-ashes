@@ -1,0 +1,36 @@
+{
+  "type": "from-ashes:mixed_trees",
+  "trees": [
+    {
+      "tree": "from-ashes:pine",
+      "share": 0.2,
+      "coldest": -20,
+      "hottest": 18
+    }
+  ],
+  "rest": {
+    "feature": {
+      "type": "minecraft:random_selector",
+      "default": "minecraft:spruce_checked",
+      "features": [
+        {
+          "chance": 0.025641026,
+          "feature": "minecraft:mega_spruce_checked"
+        },
+        {
+          "chance": 0.30769232,
+          "feature": "minecraft:mega_pine_checked"
+        },
+        {
+          "chance": 0.33333334,
+          "feature": "minecraft:pine_checked"
+        },
+        {
+          "chance": 0.0125,
+          "feature": "minecraft:fallen_spruce_tree"
+        }
+      ]
+    },
+    "placement": []
+  }
+}

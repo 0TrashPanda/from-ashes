@@ -28,6 +28,8 @@ import org.jspecify.annotations.Nullable;
 public final class FireStarterItem extends Item {
 	private static final AttachmentType<Integer> FAILURES = AttachmentRegistry.create(Ashes.id("failed_fires"));
 	private static final int STROKE = 5;
+	/** Tinder that catches quickly is worth this many failed attempts. */
+	private static final int HEAD_START = 2;
 
 	private final int ticks;
 	private final float chance;
@@ -77,13 +79,19 @@ public final class FireStarterItem extends Item {
 	}
 
 	private static ItemStack tinder(final Player player) {
+		ItemStack found = ItemStack.EMPTY;
 		for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-			if (player.getInventory().getItem(slot).is(Campfires.TINDER)) {
-				return player.getInventory().getItem(slot);
+			ItemStack stack = player.getInventory().getItem(slot);
+			if (stack.is(Campfires.QUICK_TINDER)) {
+				return stack;
+			}
+
+			if (found.isEmpty() && stack.is(Campfires.TINDER)) {
+				found = stack;
 			}
 		}
 
-		return ItemStack.EMPTY;
+		return found;
 	}
 
 	private static @Nullable BlockPos target(final Level level, final Player player) {
@@ -139,7 +147,7 @@ public final class FireStarterItem extends Item {
 		}
 
 		int failures = player.getAttachedOrElse(FAILURES, 0);
-		if (server.getRandom().nextFloat() < Hearth.chanceToLight(this.chance, failures)) {
+		if (server.getRandom().nextFloat() < Hearth.chanceToLight(this.chance, failures + (tinder(player).is(Campfires.QUICK_TINDER) ? HEAD_START : 0))) {
 			player.removeAttached(FAILURES);
 			tinder(player).consume(1, player);
 			Kindling.light(server, pos, player);

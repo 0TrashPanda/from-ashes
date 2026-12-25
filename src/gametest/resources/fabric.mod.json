@@ -52,14 +52,16 @@
 			"dev.trashpanda.fromashes.test.RiverTests",
 			"dev.trashpanda.fromashes.test.GrowingTests",
 			"dev.trashpanda.fromashes.test.RefiningTests",
-      "dev.trashpanda.fromashes.test.CopperTests",
-      "dev.trashpanda.fromashes.test.RuinsTests",
+			"dev.trashpanda.fromashes.test.CopperTests",
+			"dev.trashpanda.fromashes.test.RuinsTests",
 			"dev.trashpanda.fromashes.test.BoatTests",
 			"dev.trashpanda.fromashes.test.CartTests",
 			"dev.trashpanda.fromashes.test.ShadowTests",
 			"dev.trashpanda.fromashes.test.ThoughtTests",
 			"dev.trashpanda.fromashes.test.BoulderTests",
-			"dev.trashpanda.fromashes.test.AdvancementTests"
+			"dev.trashpanda.fromashes.test.AdvancementTests",
+			"dev.trashpanda.fromashes.test.RegrowthTests",
+			"dev.trashpanda.fromashes.test.TrunkTests"
 		],
 		"fabric-client-gametest": [
 			"dev.trashpanda.fromashes.test.WorldScreenshots",
@@ -96,15 +98,16 @@
 			"dev.trashpanda.fromashes.test.GrowingScreenshots",
 			"dev.trashpanda.fromashes.test.RefiningScreenshots",
 			"dev.trashpanda.fromashes.test.CraftScreenshots",
-      "dev.trashpanda.fromashes.test.CopperScreenshots",
-      "dev.trashpanda.fromashes.test.RuinsScreenshots",
+			"dev.trashpanda.fromashes.test.CopperScreenshots",
+			"dev.trashpanda.fromashes.test.RuinsScreenshots",
 			"dev.trashpanda.fromashes.test.CartScreenshots",
 			"dev.trashpanda.fromashes.test.HaulingScreenshots",
 			"dev.trashpanda.fromashes.test.RailScreenshots",
 			"dev.trashpanda.fromashes.test.ShadowScreenshots",
 			"dev.trashpanda.fromashes.test.TreeScreenshots",
 			"dev.trashpanda.fromashes.test.TreeSpeed",
-			"dev.trashpanda.fromashes.test.ThoughtScreenshots"
+			"dev.trashpanda.fromashes.test.ThoughtScreenshots",
+			"dev.trashpanda.fromashes.test.RegrowthScreenshots"
 		]
 	},
 	"depends": {

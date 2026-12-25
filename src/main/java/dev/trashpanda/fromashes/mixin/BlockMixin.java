@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.mixin;
 
 import dev.trashpanda.fromashes.growing.Growing;
+import dev.trashpanda.fromashes.regrowth.Traces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -19,6 +20,7 @@ public abstract class BlockMixin {
 	private void fromAshes$planted(final Level level, final BlockPos pos, final BlockState state, final LivingEntity by, final ItemStack stack, final CallbackInfo info) {
 		if (by instanceof Player player) {
 			Growing.planted(level, pos, state, player);
+			Traces.placed(level, pos, state);
 		}
 	}
 }

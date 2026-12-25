@@ -3,6 +3,12 @@ package dev.trashpanda.fromashes.client;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.plants.Plants;
+import dev.trashpanda.fromashes.trunks.Quarter;
+import dev.trashpanda.fromashes.trunks.TrunkBlock;
+import dev.trashpanda.fromashes.trunks.Trunks;
+import dev.trashpanda.fromashes.trunks.Twigs;
+import dev.trashpanda.fromashes.youngtrees.YoungTree;
+import dev.trashpanda.fromashes.regrowth.Regrowth;
 import dev.trashpanda.fromashes.youngtrees.YoungTrees;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier;
@@ -25,10 +31,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
@@ -59,8 +65,15 @@ public final class BushyLeaves {
 	/** Fruit hangs outside the leaves, where it is seen. */
 	private static final float HANGS_OUT = 0.24F;
 
+	/** Boughs show between the leaves up to so many steps from the trunk. */
+	private static final int SEEN = 2;
+	/** With so many sides in the air a block of leaves is on its own. */
+	private static final int LOOSE = 4;
+	private static final float SMALLER = 0.62F;
+
 	/** What the models of leaves are made of, looked up once for each. */
 	private static final Map<BlockStateModel, Look> LOOKS = new ConcurrentHashMap<>();
+	private static final Map<Block, TextureAtlasSprite> BARK = new ConcurrentHashMap<>();
 
 	/**
 	 * @param sprays leaves, and what lies over them such as blossom
@@ -79,13 +92,22 @@ public final class BushyLeaves {
 		Registry.register(BuiltInClientRegistries.SPRITE_SOURCE_TYPE, Ashes.id("leaf_sprays"), LeafSprays.CODEC);
 		ModelLoadingPlugin.register(context -> {
 			LOOKS.clear();
+			BARK.clear();
 			context.modifyBlockModelAfterBake().register(ModelModifier.WRAP_LAST_PHASE, (model, baking) -> {
 				if (baking.state().getBlock() instanceof LeavesBlock) {
 					return new Leaves(model);
 				}
 
+				if (Trunks.is(baking.state())) {
+					return Limbs.model(model, baking.state());
+				}
+
 				if (baking.state().is(YoungTrees.TRUNK)) {
 					return new YoungTrunkModel(model, baking.state());
+				}
+
+				if (baking.state().is(Regrowth.STUMP)) {
+					return new StumpModel(model, baking.state());
 				}
 
 				return baking.state().is(Blocks.SNOW) && baking.state().getValue(SnowLayerBlock.LAYERS) == 1 ? new SnowOnLeaves(model) : model;
@@ -135,12 +157,12 @@ public final class BushyLeaves {
 	}
 
 	static int hash(final BlockPos pos) {
-		return Mth.murmurHash3Mixer(pos.getX() * 73_428_767 ^ pos.getZ() * 91_227_153 ^ pos.getY() * 43_112_609);
+		return Twigs.hash(pos);
 	}
 
 	/** Behind these there is nothing to see. */
 	private static boolean closes(final BlockState neighbour) {
-		return neighbour.getBlock() instanceof LeavesBlock || neighbour.isSolidRender();
+		return neighbour.getBlock() instanceof LeavesBlock || neighbour.isSolidRender() || Trunks.is(neighbour);
 	}
 
 	/** One bit for each side that looks into the air. */
@@ -239,6 +261,10 @@ public final class BushyLeaves {
 			super(leaves);
 		}
 
+		private BlockStateModel now(final BlockState state, final BlockPos pos) {
+			return this.wrapped instanceof LeafSeasons.Leaves seasonal ? seasonal.now(state, pos) : this.wrapped;
+		}
+
 		@Override
 		public void emitQuads(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random, final Predicate<@Nullable Direction> cull) {
 			String wood = LeafSeasons.bareWood(state, pos);
@@ -247,7 +273,7 @@ public final class BushyLeaves {
 				return;
 			}
 
-			BlockStateModel leaves = this.wrapped instanceof LeafSeasons.Leaves seasonal ? seasonal.now(state, pos) : this.wrapped;
+			BlockStateModel leaves = this.now(state, pos);
 			Look look = isOn() ? look(leaves) : null;
 			if (look == null || look.sprays.isEmpty()) {
 				this.wrapped.emitQuads(emitter, level, pos, state, random, cull);
@@ -267,6 +293,13 @@ public final class BushyLeaves {
 				inside(emitter, level, pos, state, random, leaves, cull);
 			} else {
 				tuft(emitter, pos, look, open);
+				if (state.getValue(LeavesBlock.DISTANCE) <= SEEN) {
+					Direction from = Twigs.from(level, pos, state);
+					branch(emitter, level, pos, state, from);
+					if (state.getValue(LeavesBlock.DISTANCE) == 1 && Integer.bitCount(open) >= LOOSE) {
+						clothe(emitter, pos, look, new Vector3f(root(level, pos, from)).lerp(knot(pos), 0.55F));
+					}
+				}
 			}
 		}
 
@@ -322,6 +355,35 @@ public final class BushyLeaves {
 		hang(emitter, look, open);
 	}
 
+	/** Leaves along the twig, so that a bunch with little around it does not float beside its tree. */
+	private static void clothe(final QuadEmitter emitter, final BlockPos pos, final Look look, final Vector3f middle) {
+		int hash = hash(pos);
+		Vector3f[] tuft = TUFTS[(hash >>> 24) + 1 & VARIANTS - 1];
+		for (int spray = 0; spray < 2; spray++) {
+			for (Layer layer : look.sprays) {
+				emit(emitter, layer, middle, new Vector3f(tuft[spray * 2]).mul(SMALLER), new Vector3f(tuft[spray * 2 + 1]).mul(SMALLER), hash >>> 5 + spray * 3, grey(0.95F), grey(0.72F));
+			}
+		}
+	}
+
+	/** Small tufts of the leaves of some tree, for what has leaves and is no leaf block. */
+	static void sprigs(final QuadEmitter emitter, final BlockPos pos, final BlockState leaves, final List<Vector3f> middles, final float size) {
+		if (LeafSeasons.bareWood(leaves, pos) != null || !(Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(leaves) instanceof Leaves model)) {
+			return;
+		}
+
+		Look look = look(model.now(leaves, pos));
+		int hash = hash(pos);
+		for (int i = 0; i < middles.size(); i++) {
+			Vector3f[] tuft = TUFTS[hash + i * 17 & VARIANTS - 1];
+			for (int spray = 0; spray < 2; spray++) {
+				for (Layer layer : look.sprays) {
+					emit(emitter, layer, middles.get(i), new Vector3f(tuft[spray * 2]).mul(size), new Vector3f(tuft[spray * 2 + 1]).mul(size), hash >>> i, grey(1.0F), grey(0.8F));
+				}
+			}
+		}
+	}
+
 	private static void hang(final QuadEmitter emitter, final Look look, final int open) {
 		for (Layer layer : look.hung) {
 			for (Direction side : SIDES) {
@@ -336,38 +398,43 @@ public final class BushyLeaves {
 		}
 	}
 
-	/** Where the bough in this block has its middle. Wood stands still. */
-	private static Vector3f knot(final BlockPos pos, final boolean wood) {
-		int hash = hash(pos);
-		return wood ? new Vector3f(0.5F) : new Vector3f(0.5F + part(hash, 0) * 0.5F, 0.5F + part(hash, 8) * 0.5F, 0.5F + part(hash, 16) * 0.5F);
+	private static Vector3f knot(final BlockPos pos) {
+		return new Vector3f(Twigs.knot(pos, Direction.Axis.X), Twigs.knot(pos, Direction.Axis.Y), Twigs.knot(pos, Direction.Axis.Z));
+	}
+
+	/** Where a bough comes from, seen from this block. */
+	private static Vector3f root(final BlockAndTintGetter level, final BlockPos pos, final Direction from) {
+		BlockPos next = pos.relative(from);
+		BlockState there = level.getBlockState(next);
+		Vector3f root = new Vector3f(from.getStepX(), from.getStepY(), from.getStepZ());
+		if (there.getBlock() instanceof LeavesBlock) {
+			return root.add(knot(next));
+		}
+
+		// Out of the wood it goes up a little.
+		Quarter quarter = there.getValueOrElse(TrunkBlock.QUARTER, Quarter.WHOLE);
+		return quarter == Quarter.WHOLE ? root.add(0.5F, 0.35F, 0.5F) : root.add(0.25F + 0.5F * quarter.cornerX(), 0.35F, 0.25F + 0.5F * quarter.cornerZ());
+	}
+
+	private static void branch(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState leaves, final Direction from) {
+		int steps = leaves.getValue(LeavesBlock.DISTANCE);
+		if (steps >= LeavesBlock.DECAY_DISTANCE) {
+			return;
+		}
+
+		TextureAtlasSprite bark = BARK.computeIfAbsent(leaves.getBlock(), block -> {
+			YoungTree kind = YoungTree.of(block.defaultBlockState());
+			return bark((kind == null ? Blocks.OAK_LOG : kind.log()).defaultBlockState());
+		});
+		Limbs.limb(emitter, bark, root(level, pos, from), knot(pos), Twigs.thick(steps - 1), Twigs.thick(steps), steps == 1 ? 4 : 3);
 	}
 
 	private static void bough(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final String wood) {
 		int hash = hash(pos);
-		int distance = state.getValue(LeavesBlock.DISTANCE);
-		// Leaves count their steps to the trunk. The next one down is what this grows on.
-		Direction from = Direction.DOWN;
-		boolean onWood = false;
-		BlockPos.MutableBlockPos next = new BlockPos.MutableBlockPos();
-		for (int i = 0; i < SIDES.length; i++) {
-			Direction side = SIDES[(i + (hash >>> 24 & 3)) % SIDES.length];
-			BlockState neighbour = level.getBlockState(next.setWithOffset(pos, side));
-			if (neighbour.is(BlockTags.PREVENTS_NEARBY_LEAF_DECAY)) {
-				from = side;
-				onWood = true;
-				break;
-			}
-
-			if (neighbour.getBlock() instanceof LeavesBlock && neighbour.getValue(LeavesBlock.DISTANCE) < distance) {
-				from = side;
-			}
-		}
-
-		Vector3f here = knot(pos, false);
-		Vector3f root = knot(pos.relative(from), onWood).add(from.getStepX(), from.getStepY(), from.getStepZ());
-		Vector3f along = new Vector3f(here).sub(root);
-		float length = along.length();
-		along.div(length);
+		Direction from = Twigs.from(level, pos, state);
+		Vector3f here = knot(pos);
+		Vector3f root = root(level, pos, from);
+		Vector3f along = new Vector3f(here).sub(root).normalize();
 		// The picture begins at the root, has its knot in the middle and goes on for a block.
 		Vector3f tip = new Vector3f(along).add(0.0F, 0.25F, 0.0F).normalize().add(here);
 		Vector3f up = tip.sub(root, new Vector3f()).mul(0.5F);
@@ -379,13 +446,7 @@ public final class BushyLeaves {
 		int lit = grey(1.0F);
 		int dim = grey(0.85F);
 		emit(emitter, twigs, middle, across, up, hash & 4, lit, dim);
-		if (onWood) {
-			BlockState trunk = level.getBlockState(next);
-			boolean young = trunk.is(YoungTrees.TRUNK);
-			root.add(new Vector3f(along).mul(young && from != Direction.DOWN ? 0.1F : 0.45F));
-			taper(emitter, bark(trunk), root, here, young ? 0.09F : from == Direction.DOWN ? 0.4F : 0.17F);
-		}
-
+		branch(emitter, level, pos, state, from);
 		if ((hash >>> 9 & 1) == 0) {
 			emit(emitter, twigs, middle, upright, up, hash >>> 1 & 4, lit, dim);
 		}
@@ -393,35 +454,6 @@ public final class BushyLeaves {
 
 	static TextureAtlasSprite bark(final BlockState wood) {
 		return Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(wood).particleMaterial().sprite();
-	}
-
-	/** Where a bough comes out of the wood it is as thick as an arm, and at its knot it is a twig. */
-	private static void taper(final QuadEmitter emitter, final TextureAtlasSprite bark, final Vector3f root, final Vector3f knot, final float thick) {
-		Vector3f along = new Vector3f(knot).sub(root);
-		boolean stands = Math.abs(along.y) > Math.max(Math.abs(along.x), Math.abs(along.z));
-		Vector3f right = stands ? new Vector3f(1.0F, 0.0F, 0.0F) : new Vector3f(along.z, 0.0F, -along.x).normalize();
-		Vector3f up = stands ? new Vector3f(0.0F, 0.0F, -1.0F) : new Vector3f(0.0F, 1.0F, 0.0F);
-		if (stands && along.y < 0.0F) {
-			up.negate();
-		}
-
-		for (int side = 0; side < 4; side++) {
-			for (int corner = 0; corner < 4; corner++) {
-				boolean end = corner == 1 || corner == 2;
-				float width = end ? 0.05F : thick;
-				float across = corner < 2 ? -width : width;
-				Vector3f end1 = end ? knot : root;
-				emitter.pos(corner, end1.x + right.x * across + up.x * width, end1.y + right.y * across + up.y * width, end1.z + right.z * across + up.z * width);
-				emitter.uv(corner, bark.getU(0.5F + across), bark.getV(end ? 0.0F : 1.0F));
-				emitter.color(corner, grey(stands ? 0.8F : 0.7F + 0.3F * up.y));
-			}
-
-			finish(emitter, -1);
-			emitter.emit();
-			Vector3f turned = new Vector3f(right).negate();
-			right = up;
-			up = turned;
-		}
 	}
 
 	/** Snow on a crown lies in patches that follow the leaves, not in slabs. */

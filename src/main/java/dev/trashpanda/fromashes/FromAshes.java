@@ -34,6 +34,7 @@ import dev.trashpanda.fromashes.pottery.Pottery;
 import dev.trashpanda.fromashes.preserving.Preserving;
 import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.rivers.Currents;
+import dev.trashpanda.fromashes.regrowth.Regrowth;
 import dev.trashpanda.fromashes.ruins.Ruins;
 import dev.trashpanda.fromashes.shadows.Shadows;
 import dev.trashpanda.fromashes.tally.TallyBones;
@@ -42,6 +43,7 @@ import dev.trashpanda.fromashes.thoughts.Thoughts;
 import dev.trashpanda.fromashes.tools.ToolItems;
 import dev.trashpanda.fromashes.tracking.Tracking;
 import dev.trashpanda.fromashes.traps.Traps;
+import dev.trashpanda.fromashes.trunks.Trunks;
 import dev.trashpanda.fromashes.vanilla.VanillaChanges;
 import dev.trashpanda.fromashes.warmth.Warmth;
 import dev.trashpanda.fromashes.whetstone.Whetstones;
@@ -90,8 +92,10 @@ public class FromAshes implements ModInitializer {
 		new Woods(),
 		new Plants(),
 		new YoungTrees(),
+		new Trunks(),
 		new Growing(),
 		new Hauling(),
+		new Regrowth(),
 		new Carts(),
 		new Refining(),
 		new Charcoal(),
