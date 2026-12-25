@@ -50,13 +50,13 @@ public class CampfireScreenshots implements FabricClientGameTest {
 			row(world, true, new Fire().embers(7000, 20000), laid().light(2), burning().wood("minecraft:birch_log", 2).light(3), burning().logs(5, 0, 0).light(3));
 			shot(context, world, "campfire_night", false);
 			row(world, true, burning().logs(4, 0, 0).light(3));
-			server.runCommand("setblock -2 -59 3 from-ashes:cooking_pot[hanging=true,content=stew,boiling=true]");
+			server.runCommand("setblock 4 -59 3 from-ashes:cooking_pot[hanging=true,content=stew,boiling=true]");
 			shot(context, world, "campfire_pot", true);
-			server.runCommand("setblock -2 -59 3 air");
+			server.runCommand("setblock 4 -59 3 air");
 			server.runCommand("time set 3000");
 			row(world, true, burning().logs(5, 0, 0).light(3), laid().light(2), burning().logs(2, 0, 0).light(3), burning().wood("from-ashes:pole", 4).light(3));
 			for (int i = 0; i < 4; i++) {
-				server.runCommand("data merge block %d -60 3 {Items:[{Slot:0b,id:\"beef\"},{Slot:1b,id:\"cod\"},{Slot:2b,id:\"beef\"}]}".formatted(2 * i - 2));
+				server.runCommand("data merge block %d -60 3 {Items:[{Slot:0b,id:\"beef\"},{Slot:1b,id:\"cod\"},{Slot:2b,id:\"beef\"}],CookingTotalTimes:[I;600,600,600,600]}".formatted(2 * i - 2));
 			}
 
 			shot(context, world, "campfire_food", false);
@@ -77,17 +77,20 @@ public class CampfireScreenshots implements FabricClientGameTest {
 		for (int i = 0; i < fires.length; i++) {
 			Pile pile = fires[i].pile(now);
 			String saved = Pile.CODEC.encodeStart(NbtOps.INSTANCE, pile).getOrThrow().toString();
-			world.getServer().runCommand("setblock %d -60 3 campfire[lit=%s]{\"fabric:attachments\":{\"from-ashes:fire_pile\":%s}}".formatted(2 * i - 2, lit && pile.isLit(), saved));
+			world.getServer().runCommand("setblock %d -60 3 campfire[lit=%s]{\"fabric:attachments\":{\"from-ashes:fire_pile\":%s}}".formatted(4 - 2 * i, lit && pile.isLit(), saved));
 		}
 	}
 
 	private static void shot(final ClientGameTestContext context, final TestSingleplayerContext world, final String name, final boolean close) {
 		world.getServer().runCommand("gamemode spectator @a");
-		world.getServer().runCommand(close ? "tp @a -1.5 -60.2 0.2 0 23" : "tp @a 1.5 -58.4 -1.9 0 33");
-		context.runOnClient(client -> client.options.fov().set(close ? 40 : 30));
+		world.getServer().runCommand(close ? "tp @a 5.2 -59.9 0.3 24 23" : "tp @a 1.5 -58.4 -1.9 0 29");
+		context.runOnClient(client -> {
+			client.options.fov().set(close ? 60 : 30);
+			client.options.vignette().set(false);
+		});
 		context.waitTicks(45);
 		world.getConnection().waitForChunksRender();
-		context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix().withSize(close ? 1200 : 1800, close ? 900 : 760));
+		context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix().withSize(close ? 1200 : 1800, close ? 900 : 620));
 	}
 
 	/** Writes down what lies in a fire. */

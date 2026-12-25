@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.butchering.Butchering;
+import dev.trashpanda.fromashes.fire.Fires;
 import dev.trashpanda.fromashes.hides.FrameBlock;
 import dev.trashpanda.fromashes.hides.HideBlockEntity;
 import dev.trashpanda.fromashes.harvest.Harvesting;
@@ -57,6 +58,22 @@ public class HideTests {
 			})
 			.thenIdle(45)
 			.thenExecute(() -> takeDown(helper, player, HideStage.LEATHER, Items.LEATHER))
+			.thenSucceed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void ashLoosensTheHair(final GameTestHelper helper) {
+		ServerPlayer player = start(helper);
+		helper.setBlock(FRAME, Hides.FRAME.defaultBlockState().setValue(FrameBlock.STAGE, HideStage.FLESHED));
+		helper.startSequence()
+			.thenExecute(() -> {
+				use(helper, player, Fires.WOOD_ASH);
+				helper.assertTrue(player.getMainHandItem().isEmpty(), "the ash was not used");
+				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ToolItems.KNIFE));
+			})
+			// Far less than scraping takes without it.
+			.thenExecuteFor(45, () -> helper.useBlock(FRAME, player))
+			.thenExecute(() -> stage(helper, HideStage.BARE))
 			.thenSucceed();
 	}
 

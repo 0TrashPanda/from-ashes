@@ -18,7 +18,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `harvest` | What hands can break, fibre, cord and bark, honey in a bowl | core |
 | `climate` | Seasons and temperature | core |
 | `warmth` | Body temperature: weather, walls, fires, water and clothes | core, climate |
-| `fire` | Campfires with fuel, fire tools and torches that burn down | core |
+| `fire` | Campfires that are laid piece by piece (`Pile` holds the rules without the game, `Campfires` puts them in the world, `Look` is what clients see), fire tools and torches that burn down | core |
 | `lamp` | The fat lamp: filling, burning by the clock, and light | core |
 | `thirst` | Drinking, water quality and boiling | core, warmth |
 | `food` | Spoiling and a varied diet | core, climate |
@@ -100,7 +100,7 @@ Splitting is worth it once a second mod really exists. Until then one project is
 
 ## Textures
 
-`art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), `art/plant_textures.py` puts wild plants together from stalks, leaves and flowers, `art/crop_textures.py` redraws vanilla's crops in the same hand, and `art/vanilla_textures.py` redraws other vanilla ones that clash. They explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
+`art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), `art/plant_textures.py` puts wild plants together from stalks, leaves and flowers, `art/crop_textures.py` redraws vanilla's crops in the same hand, `art/fire_textures.py` draws tinder, embers and ash, and `art/vanilla_textures.py` redraws other vanilla ones that clash. They explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
 
 ## Checks
 

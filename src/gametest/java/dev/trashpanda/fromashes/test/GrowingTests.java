@@ -180,20 +180,19 @@ public class GrowingTests {
 		helper.succeed();
 	}
 
-	/** Not next to the tests that let days pass in their whole chunk, because then the wheat grows here too. */
-	@GameTest(environment = "from-ashes-test:midsummer_alone", maxTicks = 40)
+	@GameTest(environment = SUMMER)
 	public void aDispenserFeedsAField(final GameTestHelper helper) {
 		plant(helper, PLACE, Blocks.WHEAT.defaultBlockState());
 		helper.setBlock(PLACE.west(), Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.EAST));
 		DispenserBlockEntity dispenser = helper.getBlockEntity(PLACE.west(), DispenserBlockEntity.class);
 		dispenser.setItem(0, new ItemStack(Growing.COMPOST, 2));
-		helper.setBlock(PLACE.west(2), Blocks.REDSTONE_BLOCK);
-		helper.runAfterDelay(15, () -> {
-			ServerLevel level = helper.getLevel();
-			helper.assertTrue(Soil.isRich(level, helper.absolutePos(PLACE.below()), level.getOverworldClockTime()), "the soil was not fed");
-			helper.assertTrue(dispenser.getItem(0).getCount() == 1 && age(helper, PLACE) == 0, "it did something else");
-			helper.succeed();
-		});
+		// All in one tick, without redstone: a test next to this one may let the whole chunk catch up at any moment, and this plant with it.
+		ServerLevel level = helper.getLevel();
+		helper.getBlockState(PLACE.west()).tick(level, helper.absolutePos(PLACE.west()), level.getRandom());
+		helper.assertTrue(Soil.isRich(level, helper.absolutePos(PLACE.below()), level.getOverworldClockTime()), "the soil was not fed");
+		helper.assertTrue(dispenser.getItem(0).getCount() == 1 && age(helper, PLACE) == 0,
+			"compost left " + dispenser.getItem(0).getCount() + ", age " + age(helper, PLACE));
+		helper.succeed();
 	}
 
 	@GameTest(maxTicks = 60)

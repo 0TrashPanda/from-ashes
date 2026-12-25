@@ -39,7 +39,7 @@ def ash():
     """Light grey in the middle, thinner and darker at the edge, with a few black crumbs."""
     rng = random.Random(3)
     image = Image.new("RGBA", (16, 16))
-    inside = blob(rng, 6.6, 1.6)
+    inside = blob(rng, 6.7, 0.9)
     lumps = [(rng.uniform(3, 13), rng.uniform(3, 13), rng.uniform(-1.2, 1.2)) for _ in range(14)]
     for x in range(16):
         for y in range(16):
@@ -60,7 +60,7 @@ def embers():
     """Lumps that glow in the cracks and are grey on top."""
     rng = random.Random(8)
     image = Image.new("RGBA", (16, 16))
-    inside = blob(rng, 5.8, 1.8)
+    inside = blob(rng, 6.2, 1.1)
     seeds = [(rng.uniform(1, 15), rng.uniform(1, 15), rng.randrange(1, 5)) for _ in range(34)]
     for x in range(16):
         for y in range(16):
@@ -109,9 +109,9 @@ def glow():
             if a < 0.25:
                 continue
             if dark.getpixel((x, y)) == COAL[0]:
-                image.putpixel((x, y), GLOW[min(5, 1 + int(a * 4))])
-            elif a > 0.6 and rng.random() < 0.45:
-                image.putpixel((x, y), GLOW[int(a * 3) - 1])
+                image.putpixel((x, y), GLOW[min(4, int(a * 4.6))])
+            elif a > 0.6 and rng.random() < 0.22:
+                image.putpixel((x, y), GLOW[int(a * 2.4) - 1])
     return image
 
 
