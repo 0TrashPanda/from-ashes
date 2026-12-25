@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "from-ashes:block/ash_planks",
+    "side": "from-ashes:block/ash_planks",
+    "top": "from-ashes:block/ash_planks"
+  }
+}

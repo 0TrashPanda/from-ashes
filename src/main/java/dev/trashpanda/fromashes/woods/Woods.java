@@ -18,6 +18,15 @@ public final class Woods implements AshesModule {
 	public static final Wood SWEET_CHERRY = wood("sweet_cherry", MapColor.TERRACOTTA_RED, MapColor.TERRACOTTA_PURPLE);
 	public static final Wood DATE_PALM = add(new Wood("date_palm", MapColor.DIRT, MapColor.PODZOL, true));
 
+	public static final Wood PINE = wood("pine", MapColor.TERRACOTTA_YELLOW, MapColor.TERRACOTTA_BROWN);
+	public static final Wood BEECH = wood("beech", MapColor.TERRACOTTA_WHITE, MapColor.STONE);
+	public static final Wood ASH = wood("ash", MapColor.SAND, MapColor.TERRACOTTA_LIGHT_GREEN);
+	public static final Wood WILLOW = wood("willow", MapColor.TERRACOTTA_LIGHT_GRAY, MapColor.COLOR_BROWN);
+	public static final Wood LIME = wood("lime", MapColor.QUARTZ, MapColor.TERRACOTTA_CYAN);
+	public static final Wood MAPLE = wood("maple", MapColor.SAND, MapColor.COLOR_GRAY);
+	public static final Wood ALDER = wood("alder", MapColor.COLOR_ORANGE, MapColor.COLOR_BLACK);
+	public static final Wood YEW = wood("yew", MapColor.TERRACOTTA_ORANGE, MapColor.TERRACOTTA_RED);
+
 	private static Wood wood(final String name, final MapColor color, final MapColor bark) {
 		return add(new Wood(name, color, bark, false));
 	}

@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.plants.ForestTree;
 import dev.trashpanda.fromashes.plants.FruitTree;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -36,6 +37,7 @@ public class TreeTests {
 	public void noLeafHangsLoose(final GameTestHelper helper) {
 		List<Identifier> trees = new ArrayList<>(SHAPED.stream().map(Identifier::withDefaultNamespace).toList());
 		FruitTree.all().forEach(tree -> trees.add(Ashes.id(tree.name() + "_tree")));
+		ForestTree.all().forEach(tree -> trees.add(Ashes.id(tree.name() + "_tree")));
 		ServerLevel level = helper.getLevel();
 		// High above the other tests.
 		BlockPos root = helper.absolutePos(BlockPos.ZERO).atY(200);

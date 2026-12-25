@@ -1,0 +1,13 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#from-ashes:yew_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "from-ashes:yew_planks"
+  },
+  "tool": "#from-ashes:splits_wood"
+}

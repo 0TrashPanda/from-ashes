@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "from-ashes:block/beech_planks",
+    "side": "from-ashes:block/beech_planks",
+    "top": "from-ashes:block/beech_planks"
+  }
+}

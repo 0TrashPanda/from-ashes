@@ -1,0 +1,36 @@
+{
+  "type": "from-ashes:mixed_trees",
+  "trees": [
+    {
+      "tree": "from-ashes:maple",
+      "share": 0.3,
+      "coldest": 3,
+      "hottest": 15
+    },
+    {
+      "tree": "from-ashes:ash",
+      "share": 0.15,
+      "coldest": 3,
+      "hottest": 16
+    },
+    {
+      "tree": "from-ashes:lime",
+      "share": 0.15,
+      "coldest": 4,
+      "hottest": 16
+    }
+  ],
+  "rest": {
+    "feature": {
+      "type": "minecraft:random_selector",
+      "default": "minecraft:super_birch_bees",
+      "features": [
+        {
+          "chance": 0.5,
+          "feature": "minecraft:fancy_oak_bees"
+        }
+      ]
+    },
+    "placement": []
+  }
+}

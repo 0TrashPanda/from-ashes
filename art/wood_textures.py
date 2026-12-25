@@ -21,6 +21,14 @@ WOODS = {
     "fruitwood": (palette("70452f 8c5c40 a57253 b58162 c18f6e cd9d7b"), palette("41362d 574a3e 6e5f50 857564 9c8b78"), "scales", "plain", "window"),
     "sweet_cherry": (palette("5b2a1c 743a27 8a4932 9b583d a96749 b67757"), palette("35261f 48362d 5c473c 725b4d 8c7463"), "bands", "plain", "panels"),
     "date_palm": (palette("5c4426 775a34 8f7043 a08152 ae9061 bb9f70"), palette("3b2c1c 54402a 6e573b 88704f a08865"), "palm", "fibres", "boards"),
+    "pine": (palette("82562a a5733a c18f50 cf9f5e daae6c e6bf80"), palette("4a3226 684a3a 886250 a57c62 bc967a"), "scales", "knots", "boards"),
+    "beech": (palette("8a6248 ab8262 c39a7a cfa787 dab495 e5c3a7"), palette("6d716c 838883 999d97 a9aea6 bcc0b8"), "smooth", "flecks", "panels"),
+    "ash": (palette("8a7b5c aa9c78 c6b994 d3c7a3 ddd2b0 e8dfc1"), palette("55564a 6e6f60 878877 9d9e8c b3b4a2"), "ridges", "lines", "window"),
+    "willow": (palette("615a45 7e7760 979076 a59e84 b3ac92 c2bba2"), palette("3c372d 524b3e 6a6252 817968 979080"), "ridges", "plain", "boards"),
+    "lime": (palette("a89276 c6b294 dccaad e5d5ba ecdec6 f4ead6"), palette("4d4842 645e56 7c756b 91897e a69e92"), "ridges", "plain", "panels"),
+    "maple": (palette("93704f b59069 cda980 d9b791 e3c4a1 edd5b6"), palette("565049 6d665e 867e74 9b9388 b1a99d"), "scales", "swirls", "window"),
+    "alder": (palette("7c371c 9c4e2b b7633a c37145 ce8053 da9165"), palette("2f2d28 45423b 5b574e 706c61 858074"), "gnarled", "plain", "boards"),
+    "yew": (palette("4f1f14 72321f 91462c a0533a af6245 d39a63"), palette("3a211b 56342a 72473a 8c5d4c a47663"), "scales", "lines", "panels"),
 }
 
 # Their logs are thinner than a block, so the bark of the ends lies further in.
@@ -77,6 +85,17 @@ def grain(rng, grid, kind):
             x, y = rng.randrange(width), rng.randrange(height)
             for step in range(rng.randint(1, 3)):
                 grid[y][(x + step) % width] = 1
+    elif kind == "lines":
+        # The year rings, long and dark.
+        for y in range(1, height, 2):
+            x = rng.randrange(width)
+            for step in range(width * 5 // 8):
+                grid[(y + (step > width // 3)) % height][(x + step) % width] = 2
+    elif kind == "knots":
+        for x, y in ((4, 1), (12, 9), (3, 13)):
+            if y < height:
+                for dx, dy, shade in ((-1, 0, 2), (0, 0, 0), (1, 0, 1), (0, -1, 2), (0, 1, 2), (2, 0, 2)):
+                    grid[(y + dy) % height][(x + dx) % width] = shade
     elif kind == "flecks":
         for _ in range(width * height // 18):
             x, y = rng.randrange(width), rng.randrange(height)

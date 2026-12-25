@@ -32,7 +32,9 @@ public class TreeScreenshots implements FabricClientGameTest {
 		{"oak", "fancy_oak", "birch", "dark_oak", "spruce", "pine"},
 		{"jungle_tree", "acacia", "cherry", "red_poplar", "swamp_oak", "azalea_tree"},
 		{"from-ashes:apple_tree", "from-ashes:pear_tree", "from-ashes:plum_tree", "from-ashes:walnut_tree", "from-ashes:fig_tree", "from-ashes:hazel_tree"},
-		{"from-ashes:cherry_tree", "from-ashes:olive_tree", "from-ashes:date_tree", "super_birch_bees", "mega_spruce", "mega_jungle_tree"}
+		{"from-ashes:cherry_tree", "from-ashes:olive_tree", "from-ashes:date_tree", "super_birch_bees", "mega_spruce", "mega_jungle_tree"},
+		{"from-ashes:pine_tree", "from-ashes:beech_tree", "from-ashes:ash_tree", "from-ashes:willow_tree"},
+		{"from-ashes:lime_tree", "from-ashes:maple_tree", "from-ashes:alder_tree", "from-ashes:yew_tree"}
 	};
 	private static final int APART = 10;
 	static final String[] FORESTS = {"forest", "birch_forest", "dark_forest", "taiga"};

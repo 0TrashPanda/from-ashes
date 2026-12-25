@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_unpowered",
+  "textures": {
+    "all": "from-ashes:block/ash_shelf",
+    "particle": "from-ashes:block/stripped_ash_log"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:maple_planks"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/maple_planks"
+}

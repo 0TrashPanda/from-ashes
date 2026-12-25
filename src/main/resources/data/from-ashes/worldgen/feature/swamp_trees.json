@@ -1,0 +1,21 @@
+{
+  "type": "from-ashes:mixed_trees",
+  "trees": [
+    {
+      "tree": "from-ashes:alder",
+      "share": 0.35,
+      "coldest": -3,
+      "hottest": 17
+    },
+    {
+      "tree": "from-ashes:willow",
+      "share": 0.3,
+      "coldest": 0,
+      "hottest": 24
+    }
+  ],
+  "rest": {
+    "feature": "minecraft:swamp_oak",
+    "placement": []
+  }
+}

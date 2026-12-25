@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/leaves",
+  "textures": {
+    "all": "from-ashes:block/pine_leaves"
+  }
+}

@@ -24,6 +24,18 @@
     },
     {
       "type": "from-ashes:leaf_sprays",
+      "textures": "pine_leaves",
+      "shape": "from-ashes:needles",
+      "light": 1.1
+    },
+    {
+      "type": "from-ashes:leaf_sprays",
+      "textures": "yew_leaves",
+      "shape": "from-ashes:needles",
+      "light": 1.1
+    },
+    {
+      "type": "from-ashes:leaf_sprays",
       "textures": "/snow",
       "shape": "from-ashes:snow"
     }
