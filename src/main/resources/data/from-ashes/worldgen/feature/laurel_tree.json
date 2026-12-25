@@ -1,0 +1,60 @@
+{
+  "type": "minecraft:tree",
+  "below_trunk_provider": "minecraft:soil_beneath_tree",
+  "decorators": [
+    {
+      "type": "from-ashes:leafy_wood"
+    }
+  ],
+  "ignore_vines": true,
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size"
+  },
+  "trunk_placer": {
+    "type": "from-ashes:branching_trunk",
+    "base_height": 3,
+    "height_rand_a": 1,
+    "height_rand_b": 1,
+    "boughs": {
+      "type": "minecraft:weighted_list",
+      "distribution": [
+        {
+          "data": 0,
+          "weight": 1
+        },
+        {
+          "data": 1,
+          "weight": 1
+        }
+      ]
+    },
+    "reach": 1
+  },
+  "foliage_placer": {
+    "type": "from-ashes:round_crown",
+    "radius": 2,
+    "offset": 3,
+    "height": 7,
+    "widest": 0.2,
+    "uneven": 0.12,
+    "hollows": 1
+  },
+  "foliage_provider": {
+    "type": "from-ashes:of_the_year",
+    "state": {
+      "id": "from-ashes:laurel_leaves",
+      "properties": {
+        "distance": "7",
+        "persistent": "false",
+        "waterlogged": "false",
+        "stage": "resting"
+      }
+    }
+  },
+  "trunk_provider": {
+    "id": "from-ashes:laurel_log",
+    "properties": {
+      "axis": "y"
+    }
+  }
+}

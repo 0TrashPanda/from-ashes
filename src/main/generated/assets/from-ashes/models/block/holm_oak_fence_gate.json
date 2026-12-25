@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_fence_gate",
+  "textures": {
+    "texture": "from-ashes:block/holm_oak_planks"
+  }
+}

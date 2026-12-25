@@ -100,6 +100,12 @@ WALNUT = """
     yzyx
     yywx
     .xx."""
+ACORNS = """
+    .ww.
+    wwww
+    yzyx
+    yyyx
+    .yx."""
 FIG = """
     ..w.
     .yy.
@@ -797,6 +803,106 @@ def flowers():
     save(tea(palette("a85a86 d284ae efb4d0")), "item/peony_tea")
 
 
+def reed(stem, blade, plume, short=0):
+    """Two blocks high: straight stems, long blades that hang to one side, and a plume that nods in the same wind. Upper half first."""
+    rng = random.Random("reed")
+    tall = Image.new("RGBA", (16, 32))
+
+    def at(x, y, color):
+        if 0 <= x < 16 and 0 <= y < 32:
+            tall.putpixel((x, y), color)
+
+    for number, (x, high) in enumerate(((2, 25), (5, 30), (8, 27), (11, 31), (14, 24))):
+        high -= short
+        for step in range(high):
+            at(x, 31 - step, stem[1 if step % 7 else 0] if step < high * 0.7 else stem[2])
+        for start in range(4 + number % 3, high - 4, 5):
+            side = 1 if (start // 5 + number) % 2 else -1
+            long = rng.randint(5, 7)
+            for step in range(long):
+                drop = -step if step < 3 else step - 5
+                at(x + side * (step + 1) // 1, 31 - start + drop, blade[1 + (step > 1) + (step > 4)])
+                if step < 3:
+                    at(x + side * (step + 1), 32 - start + drop, blade[0])
+        if plume:
+            for step in range(8):
+                for wide in range(-1 if 1 < step < 6 else 0, 2 if step < 7 else 1):
+                    at(x + 1 + step // 4 + wide - (step < 2), 31 - high + 2 + step - 3, plume[rng.choice((0, 1, 1, 2))])
+    return tall.crop((0, 0, 16, 16)), tall.crop((0, 16, 16, 32))
+
+
+def warm_land(holm, bay):
+    """What the warm trees give, and the reed that takes the place of sugar cane in the cold."""
+    green = palette("41592c 55743a 6d8d4a 8fae66")
+    dry = palette("7d6840 a08a58 bca672 d6c495")
+    for name, stem, blade, plume, short in (
+        ("green", green, green, None, 4),
+        ("bloom", green, green, palette("5e3f55 7f5a72 a58197"), 0),
+        ("ripe", dry, dry, palette("97886f c1b398 e2d8c2"), 0),
+    ):
+        upper, lower = reed(stem, blade, plume, short)
+        save(upper, f"block/common_reed_{name}_top")
+        save(lower, f"block/common_reed_{name}")
+    image = blank()
+    rng = random.Random("stubble")
+    for x in range(1, 16, 2):
+        for step in range(rng.randint(3, 6)):
+            dot(image, x, 15 - step, dry[1 + (step % 3 == 0)])
+    save(image, "block/common_reed_cut")
+
+    image = blank()
+    for lean in (-4, -2, 0, 2, 4):
+        for step in range(15):
+            x = round(7.5 + lean * (step - 5) / 9)
+            dot(image, x, 15 - step, dry[1 + (step + lean) % 5 // 3])
+            dot(image, x + 1, 15 - step, dry[0 if step < 10 else 2])
+    for x in range(5, 12):
+        dot(image, x, 10, palette("6e5a34")[0])
+        dot(image, x, 9, palette("cdb98a")[0])
+    save(image, "item/reeds")
+
+    # Bundles from the top of the roof down, each layer over the next.
+    rng = random.Random("thatch")
+    image = blank()
+    for y in range(16):
+        for x in range(16):
+            layer = (y + (x // 4 % 2)) % 8
+            image.putpixel((x, y), dry[0] if layer == 7 else dry[max(0, min(3, rng.choice((1, 2, 2, 3)) - (layer == 6)))])
+    for x in range(16):
+        shade = rng.choice((0, 1, 1, 2))
+        for y in range(16):
+            if rng.random() < 0.5:
+                image.putpixel((x, y), dry[shade + (y % 8 < 2)])
+    save(image, "block/thatch")
+
+    image = blank()
+    nut = palette("4f2f16 7f5228 a8743c c99a5c e6c792")
+    for x, y in ((5, 8.5), (10.5, 10)):
+        ball(image, x, y + 1.5, 2.3, 3.6, nut)
+        for px in range(-3, 4):
+            for py in range(0, 3):
+                if abs(px) < 3 - (py == 0):
+                    dot(image, int(x + px), int(y - 3 + py), palette("4c5339 6b7350 8b9370")[(px + py) % 3])
+        dot(image, int(x), int(y - 4), WOODY[1])
+    save(image, "item/sweet_acorns")
+
+    image = blank()
+    for x, y, side in ((7, 14, 1), (7, 11, -1), (7, 8, 1), (7, 6, -1)):
+        for step in range(6):
+            for wide in range(-(1 < step < 5), 1 + (0 < step < 4)):
+                dot(image, x + side * step, y - step + wide, bay[4 if wide == 0 and step % 2 else 3 if wide < 0 else 1])
+    for step in range(13):
+        dot(image, 7, 15 - step, WOODY[2])
+    save(image, "item/laurel_sprig")
+
+    image = blank()
+    for x, y in ((5, 9), (9.5, 7.5), (8, 12)):
+        ball(image, x, y, 2.5, 2.7, palette("0e0c14 1c1826 322b43 574e6e 9a91b3"))
+    stalk(image, ((5, 6), (6, 5), (7, 4), (8, 4), (9, 5), (7, 3), (8, 2), (8, 6), (8, 7), (8, 8)), GREEN[1])
+    leaf(image, 9, 3, bay)
+    save(image, "item/laurel_berries")
+
+
 def bunch(colors):
     """Cut twigs, tied in the middle."""
     image = blank()
@@ -897,6 +1003,17 @@ def main():
     save(foliage("olive", silver, along, 85), "block/olive_leaves")
     fruit_tree("olive", silver, ((palette("cfcba0 ebe8c6 f8f6e2"),), SMALL, 14, 3), ((palette("6f8a3c 93ab52 c4d48a"),), SMALL, 6, 4),
         ((palette("170f1e 2c1c38 6d5a86"), palette("231530 45305a 8a78a0")), SMALL, 11, 3))
+    # Dark, small and stiff, with a pale side underneath.
+    holm = palette("26331f 3a4a2c 4e6139 64774a 8b9a72")
+    save(foliage("holm_oak", holm, [[(0, 0), (1, 0), (0, 1)], [(0, 0), (0, 1), (1, 1)], [(0, 0), (1, 0), (1, 1), (2, 1)]], 78), "block/holm_oak_leaves")
+    fruit_tree("holm_oak", holm, ((palette("8a7a34 b8a54e d9cb7c"),), CATKIN, 16, 2), ((palette("5d7031 7d9041 a3b563"),), SMALL, 5, 4),
+        ((palette("4f2f16 7f5228 a8743c 5e6a45"),), ACORNS, 5, 4))
+    # Long and shining, all of them pointing up.
+    bay = palette("23401f 33592a 4a7638 66944c 93b872")
+    save(foliage("laurel", bay, [[(1, 0), (1, 1), (0, 2), (0, 3)], [(0, 0), (0, 1), (1, 2), (1, 3)], [(0, 0), (0, 1), (0, 2), (1, 1), (1, 2)]], 50), "block/laurel_leaves")
+    fruit_tree("laurel", bay, ((palette("cdbf5c e8de8e f7f2c4"),), SMALL, 18, 2), ((palette("4a6a2a 6f9038 93b254"),), SMALL, 6, 4),
+        ((palette("12101a 292338 5e5676"), palette("1c1826 383048 746b8c")), SMALL, 12, 3))
+    warm_land(holm, bay)
     palm = palette("3a4a22 52662e 6e853c 8ea250 b4c270")
     fronds = [[(0, 0), (1, 1), (2, 2), (3, 3), (4, 4)], [(0, 0), (-1, 1), (-2, 2), (-3, 3), (-4, 4)], [(0, 0), (0, 1), (0, 2), (0, 3), (0, 4)]]
     save(foliage("date", palm, fronds, 42), "block/date_leaves")

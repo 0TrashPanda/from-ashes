@@ -553,5 +553,17 @@
   "item.from-ashes.yew_stave": "Yew Stave",
   "item.from-ashes.yew_bow": "Yew Bow",
   "material.from-ashes.ash": "Ash",
-  "material.from-ashes.yew": "Yew"
+  "material.from-ashes.yew": "Yew",
+  "block.from-ashes.holm_oak_leaves": "Holm Oak Leaves",
+  "block.from-ashes.holm_oak_sapling": "Holm Oak Sapling",
+  "block.from-ashes.laurel_leaves": "Laurel Leaves",
+  "block.from-ashes.laurel_sapling": "Laurel Sapling",
+  "block.from-ashes.common_reed": "Common Reed",
+  "item.from-ashes.reeds": "Reeds",
+  "block.from-ashes.thatch": "Thatch",
+  "block.from-ashes.thatch_stairs": "Thatch Stairs",
+  "block.from-ashes.thatch_slab": "Thatch Slab",
+  "item.from-ashes.sweet_acorns": "Sweet Acorns",
+  "item.from-ashes.laurel_berries": "Laurel Berries",
+  "item.from-ashes.laurel_sprig": "Laurel Sprig"
 }

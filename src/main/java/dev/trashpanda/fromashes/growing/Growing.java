@@ -72,6 +72,7 @@ public final class Growing implements AshesModule {
 	public void initialize() {
 		Registry.register(BuiltInRegistries.BLOCK_STATE_PROVIDER_TYPE, Ashes.id("of_the_year"), OfTheYearProvider.CODEC);
 		Registry.register(BuiltInRegistries.BLOCK_PREDICATE_TYPE, Ashes.id("climate_suits"), ClimateSuitsPredicate.TYPE);
+		Registry.register(BuiltInRegistries.BLOCK_PREDICATE_TYPE, Ashes.id("year_average"), YearAveragePredicate.TYPE);
 		SnowAndIce.fallsThrough(Foliage::isBare);
 		SeasonEvents.RETURN.register(CatchUp::grow);
 		SeasonEvents.COLUMN.register(WildPlants::tick);

@@ -1,0 +1,9 @@
+{
+ "parent": "from-ashes:block/boat/hollow",
+ "textures": {
+  "bark": "from-ashes:block/laurel_log",
+  "end": "from-ashes:block/laurel_log_top",
+  "cut": "from-ashes:block/stripped_laurel_log",
+  "inside": "from-ashes:block/stripped_laurel_log"
+ }
+}

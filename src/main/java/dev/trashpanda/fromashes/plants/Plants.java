@@ -11,9 +11,13 @@ import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.refining.Strike;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.food.FoodProperties;
@@ -22,9 +26,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 
@@ -40,6 +47,8 @@ public final class Plants implements AshesModule {
 	private static final List<String> WILD = new ArrayList<>();
 	/** Sand, gravel, bare rock and snow as well as earth. */
 	private static final TagKey<Block> POOR_GROUND = Ashes.blockTag("poor_ground");
+	private static final List<String> OUT_OF_PLACE = List.of("patch_pumpkin", "patch_melon", "patch_melon_sparse",
+		"patch_sugar_cane", "patch_sugar_cane_swamp", "patch_sugar_cane_desert", "patch_sugar_cane_badlands");
 
 	// The wild forms of crops, which give a farmer the first ones to plant.
 	public static final WildPlantBlock WILD_CARROTS = wild("wild_carrots");
@@ -98,6 +107,14 @@ public final class Plants implements AshesModule {
 	public static final YearlyPlantBlock CATTAIL = yearly("cattail", 16.0,
 		Rhythm.of(from(0.0, Stage.RESTING), from(0.3, Stage.GREEN), from(1.1, Stage.BLOOM), from(2.0, Stage.RIPE)).between(-5.0F, 100.0F));
 
+	/** Where it is too cold for sugar cane. It is cut when it is dry, in autumn and winter, and comes up again from its roots. */
+	public static final ReedBlock COMMON_REED = grown("common_reed", properties -> new ReedBlock(properties,
+		Rhythm.of(from(0.0, Stage.RIPE), from(0.35, Stage.GREEN), from(1.6, Stage.BLOOM), from(2.2, Stage.RIPE)).between(-12.0F, 17.0F)), plant().randomTicks());
+	public static final Item REEDS = gathered("reeds");
+	public static final Block THATCH = thatch("thatch", Block::new);
+	public static final Block THATCH_STAIRS = thatch("thatch_stairs", properties -> new StairBlock(THATCH.defaultBlockState(), properties));
+	public static final Block THATCH_SLAB = thatch("thatch_slab", SlabBlock::new);
+
 	public static final Item BILBERRIES = food("bilberries", 2);
 	public static final Item LINGONBERRIES = food("lingonberries", 1);
 	public static final Item HEATHER_TWIGS = gathered("heather_twigs");
@@ -149,6 +166,11 @@ public final class Plants implements AshesModule {
 	public static final FruitTree OLIVE = FruitTree.evergreen("olive", 3, FruitTree.year(0.7, 1.2, 2.6, 3.7).between(13.0F, 32.0F), BlockTags.SUPPORTS_VEGETATION);
 	public static final FruitTree DATE = FruitTree.evergreen("date", 3, FruitTree.year(0.3, 0.9, 2.0, 2.9).between(17.0F, 100.0F), BlockTags.SUPPORTS_DRY_VEGETATION);
 
+	/** The oak of warm land. Its acorns are sweet, and need no water to draw the bitterness out. */
+	public static final FruitTree HOLM_OAK = FruitTree.evergreen("holm_oak", 5, FruitTree.year(0.5, 1.0, 2.1, 3.1).between(11.0F, 28.0F), BlockTags.SUPPORTS_VEGETATION);
+	/** Its leaves smell so strongly that moths and beetles keep away. */
+	public static final FruitTree LAUREL = FruitTree.evergreen("laurel", 3, FruitTree.year(0.2, 0.7, 2.0, 3.3).between(12.0F, 28.0F), BlockTags.SUPPORTS_VEGETATION);
+
 	// The trees of the forest. They bear nothing worth picking, but each has its own wood.
 	/** Where nothing else will grow: on sand and gravel, and far in the north. */
 	public static final ForestTree PINE = ForestTree.evergreen("pine", 0xFF7FA56E, POOR_GROUND);
@@ -176,6 +198,10 @@ public final class Plants implements AshesModule {
 	/** Beaten out of olives, nuts or seeds. For a lamp. */
 	public static final Item OIL = Ashes.item("oil", Item::new, new Item.Properties().craftRemainder(Items.BOWL).stacksTo(16));
 	public static final Item DATES = food("dates", 4);
+	public static final Item SWEET_ACORNS = food("sweet_acorns", 2);
+	public static final Item LAUREL_SPRIG = gathered("laurel_sprig");
+	/** Bitter, but full of oil. */
+	public static final Item LAUREL_BERRIES = gathered("laurel_berries");
 
 	/** They sting until they are cooked. */
 	public static final Item NETTLE_TOPS = gathered("nettle_tops");
@@ -189,6 +215,11 @@ public final class Plants implements AshesModule {
 	@Override
 	public void initialize() {
 		growsWild("shore_pines");
+		// Vanilla's are in every climate. Ours stand where they could live.
+		List.of("pumpkins", "melons", "sugar_canes").forEach(Plants::growsWild);
+		BiomeModifications.create(Ashes.id("plants_where_they_belong")).add(ModificationPhase.REMOVALS, BiomeSelectors.all(), context ->
+			OUT_OF_PLACE.forEach(name -> context.getGenerationSettings().removeFeature(ResourceKey.create(Registries.PLACED_FEATURE, Identifier.withDefaultNamespace(name)))));
+		List.of(THATCH, THATCH_STAIRS, THATCH_SLAB).forEach(thatch -> FlammableBlockRegistry.getDefaultInstance().add(thatch, 60, 60));
 		for (String name : WILD) {
 			BiomeModifications.addFeature(BiomeSelectors.tag(TagKey.create(Registries.BIOME, Ashes.id(name))), GenerationStep.Decoration.VEGETAL_DECORATION,
 				Ashes.key(Registries.PLACED_FEATURE, name));
@@ -202,6 +233,7 @@ public final class Plants implements AshesModule {
 		Registry.register(BuiltInRegistries.TREE_DECORATOR_TYPE, Ashes.id("leafy_wood"), LeafyWood.TYPE);
 		Refining.crushes(BARLEY, new Strike(3, 2, Cooking.FLOUR, 3));
 		Refining.crushes(MILLET, new Strike(3, 2, Cooking.FLOUR, 3));
+		Refining.crushes(SWEET_ACORNS, new Strike(3, 2, Cooking.FLOUR, 3));
 		Refining.crushes(CATTAIL_ROOTS, new Strike(3, 2, Cooking.FLOUR, 2));
 		Preserving.dries("dries/peas", DRIED_PEAS, DRIED_PEAS);
 		Planting.initialize();
@@ -215,6 +247,8 @@ public final class Plants implements AshesModule {
 		Planting.grows(FIGS, FIG.sapling());
 		Planting.grows(OLIVES, OLIVE.sapling());
 		Planting.grows(DATES, DATE.sapling());
+		Planting.grows(SWEET_ACORNS, HOLM_OAK.sapling());
+		Planting.grows(LAUREL_BERRIES, LAUREL.sapling());
 	}
 
 	/** @param name of its biome tag and its placed feature */
@@ -257,6 +291,13 @@ public final class Plants implements AshesModule {
 	private static Item crop(final String name, final Item.Properties item) {
 		FieldCropBlock crop = Ashes.block(name + "_crop", FieldCropBlock::new, plant().randomTicks().sound(BlockSoundSets.CROP));
 		return Ashes.item(name, properties -> new BlockItem(crop, properties), item.compostable(ContextIntProviders.COMPOSTABLE_LOW));
+	}
+
+	/** Reeds in bundles, on a roof. */
+	private static Block thatch(final String name, final Function<BlockBehaviour.Properties, Block> factory) {
+		Block block = Ashes.block(name, factory, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.6F).sound(BlockSoundSets.GRASS).ignitedByLava());
+		Ashes.item(name, item -> new BlockItem(block, item), new Item.Properties().useBlockDescriptionPrefix());
+		return block;
 	}
 
 	private static BlockBehaviour.Properties plant() {

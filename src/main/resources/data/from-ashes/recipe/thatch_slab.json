@@ -1,0 +1,14 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "from-ashes:knife",
+  "ingredients": [
+    "from-ashes:thatch",
+    "from-ashes:thatch",
+    "from-ashes:thatch"
+  ],
+  "result": {
+    "id": "from-ashes:thatch_slab",
+    "count": 6
+  }
+}

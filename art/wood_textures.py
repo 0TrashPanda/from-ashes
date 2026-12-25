@@ -29,6 +29,8 @@ WOODS = {
     "maple": (palette("93704f b59069 cda980 d9b791 e3c4a1 edd5b6"), palette("565049 6d665e 867e74 9b9388 b1a99d"), "ridges", "swirls", "window"),
     "alder": (palette("7c371c 9c4e2b b7633a c37145 ce8053 da9165"), palette("2f2d28 45423b 5b574e 706c61 858074"), "gnarled", "plain", "boards"),
     "yew": (palette("4f1f14 72321f 91462c a0533a af6245 d39a63"), palette("3a211b 56342a 72473a 8c5d4c a47663"), "plates", "lines", "panels"),
+    "holm_oak": (palette("4a3020 68472f 835d40 936c4c a17a58 b88f6a"), palette("33302c 4a4640 5f5a52 736d63 8a8377"), "scales", "flecks", "panels"),
+    "laurel": (palette("5a5a34 7c7c4c 97965f a6a46c b3b07a c8c491"), palette("3b3f3a 515650 656b62 767c71 8b9184"), "smooth", "swirls", "window"),
 }
 
 # Their logs are thinner than a block, so the bark of the ends lies further in.

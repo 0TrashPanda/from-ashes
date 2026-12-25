@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "from-ashes:block/stripped_holm_oak_log_top",
+    "side": "from-ashes:block/stripped_holm_oak_log"
+  }
+}

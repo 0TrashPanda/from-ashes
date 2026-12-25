@@ -40,7 +40,7 @@ public class TreeScreenshots implements FabricClientGameTest {
 		{"from-ashes:apple_tree", "from-ashes:pear_tree", "from-ashes:plum_tree", "from-ashes:walnut_tree", "from-ashes:fig_tree", "from-ashes:hazel_tree"},
 		{"from-ashes:cherry_tree", "from-ashes:olive_tree", "from-ashes:date_tree", "super_birch_bees", "mega_spruce", "mega_jungle_tree"},
 		{"from-ashes:pine_tree", "from-ashes:beech_tree", "from-ashes:ash_tree", "from-ashes:willow_tree"},
-		{"from-ashes:lime_tree", "from-ashes:maple_tree", "from-ashes:alder_tree", "from-ashes:yew_tree"}
+		{"from-ashes:lime_tree", "from-ashes:maple_tree", "from-ashes:alder_tree", "from-ashes:yew_tree", "from-ashes:holm_oak_tree", "from-ashes:laurel_tree"}
 	};
 	private static final int APART = 10;
 	private static final int YOUNG_AT_ONCE = 21;
@@ -216,7 +216,7 @@ public class TreeScreenshots implements FabricClientGameTest {
 			return;
 		}
 
-		BlockPos middle = Objects.requireNonNull(level.findClosestBiome3d(biome -> biome.is(ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(forest))), new BlockPos(forest.equals("birch_forest") ? -2500 : 0, 64, forest.equals("birch_forest") ? 2500 : 0), 6400, 32, 64), "no " + forest).getFirst();
+		BlockPos middle = Objects.requireNonNull(level.findClosestBiome3d(biome -> biome.is(ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(forest))), near(forest), 6400, 32, 64), "no " + forest).getFirst();
 		int best = 0;
 		BlockPos place = middle;
 		Direction view = Direction.NORTH;
@@ -258,6 +258,12 @@ public class TreeScreenshots implements FabricClientGameTest {
 		Ashes.LOGGER.info("Stand in {}: {} young trees in 36 chunks", forest, young);
 		Ashes.LOGGER.info("Stand in {}: {} {} {} {}", forest, place.getX() + 0.5, place.getY(), place.getZ() + 0.5, view.toYRot());
 		player.connection.teleport(place.getX() + 0.5, place.getY(), place.getZ() + 0.5, view.toYRot(), -8.0F);
+	}
+
+	/** Where to begin to look for it. ASHES_NEAR says another place, such as "-4200 2424". */
+	private static BlockPos near(final String forest) {
+		String[] near = Objects.requireNonNullElse(System.getenv("ASHES_NEAR"), forest.equals("birch_forest") ? "-2500 2500" : "0 0").split(" ");
+		return new BlockPos(Integer.parseInt(near[0]), 64, Integer.parseInt(near[1]));
 	}
 
 	/** Found once, so that pictures from before and after a change are from the same spot. */

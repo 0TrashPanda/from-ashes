@@ -1,0 +1,81 @@
+{
+  "type": "minecraft:tree",
+  "below_trunk_provider": "minecraft:soil_beneath_tree",
+  "decorators": [
+    {
+      "type": "from-ashes:leafy_wood"
+    }
+  ],
+  "ignore_vines": true,
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size"
+  },
+  "trunk_placer": {
+    "type": "from-ashes:branching_trunk",
+    "base_height": 3,
+    "height_rand_a": 1,
+    "height_rand_b": 1,
+    "boughs": {
+      "type": "minecraft:weighted_list",
+      "distribution": [
+        {
+          "data": 2,
+          "weight": 2
+        },
+        {
+          "data": 3,
+          "weight": 2
+        },
+        {
+          "data": 4,
+          "weight": 1
+        }
+      ]
+    },
+    "reach": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 1,
+      "max_inclusive": 2
+    }
+  },
+  "foliage_placer": {
+    "type": "from-ashes:round_crown",
+    "radius": {
+      "type": "minecraft:weighted_list",
+      "distribution": [
+        {
+          "data": 3,
+          "weight": 3
+        },
+        {
+          "data": 4,
+          "weight": 1
+        }
+      ]
+    },
+    "offset": 1,
+    "height": 5,
+    "widest": 0.35,
+    "uneven": 0.12,
+    "hollows": 1,
+    "side_radius": 3
+  },
+  "foliage_provider": {
+    "type": "from-ashes:of_the_year",
+    "state": {
+      "id": "from-ashes:holm_oak_leaves",
+      "properties": {
+        "distance": "7",
+        "persistent": "false",
+        "waterlogged": "false",
+        "stage": "resting"
+      }
+    }
+  },
+  "trunk_provider": {
+    "id": "from-ashes:holm_oak_log",
+    "properties": {
+      "axis": "y"
+    }
+  }
+}

@@ -30,6 +30,9 @@ public final class Woods implements AshesModule {
 	public static final Wood ALDER = wood("alder", MapColor.COLOR_ORANGE, MapColor.COLOR_BLACK);
 	public static final Wood YEW = wood("yew", MapColor.TERRACOTTA_ORANGE, MapColor.TERRACOTTA_RED);
 
+	public static final Wood HOLM_OAK = wood("holm_oak", MapColor.TERRACOTTA_BROWN, MapColor.COLOR_GRAY);
+	public static final Wood LAUREL = wood("laurel", MapColor.TERRACOTTA_LIGHT_GREEN, MapColor.TERRACOTTA_GRAY);
+
 	/** Lights at once, even when nothing else will. */
 	public static final Item BIRCH_BARK = Ashes.item("birch_bark", Item::new, new Item.Properties());
 	/** The inner bark of the lime: long and soft, so it needs no spinning. */

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_reeds": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:reeds"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:thatch"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_reeds"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:thatch"
+    ]
+  }
+}
