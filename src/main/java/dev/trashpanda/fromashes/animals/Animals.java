@@ -19,12 +19,14 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.animal.fish.AbstractFish;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
@@ -37,6 +39,10 @@ public final class Animals implements AshesModule {
 	private static final AttachmentType<Boolean> TRUSTS = AttachmentRegistry.createPersistent(Ashes.id("trusts_players"), Codec.BOOL);
 	private static final AttachmentType<Alarm> FRIGHT = AttachmentRegistry.create(Ashes.id("fright"));
 	private static final AttachmentType<Alarm> ANGER = AttachmentRegistry.create(Ashes.id("anger"));
+
+	/** Game time until which a hunter of vanilla has eaten enough. */
+	private static final AttachmentType<Long> FULL = AttachmentRegistry.createPersistent(Ashes.id("full"), Codec.LONG);
+	private static final int FULL_TICKS = 24_000;
 
 	private static final int FRIGHT_TICKS = 100;
 	/** Ticks after which it warns the others again. */
@@ -55,6 +61,7 @@ public final class Animals implements AshesModule {
 	/** Blocks around a dead animal within which a hunter calls it its own. */
 	private static final double ITS_MEAL = 6.0;
 	private static final TagKey<EntityType<?>> WOLF_PREY = TagKey.create(Registries.ENTITY_TYPE, Ashes.id("prey/wolf"));
+	private static final TagKey<EntityType<?>> FOX_PREY = TagKey.create(Registries.ENTITY_TYPE, Ashes.id("prey/fox"));
 	/** Wolves only try these when they are young or wounded. */
 	private static final TagKey<EntityType<?>> WOLF_WEAK_PREY = TagKey.create(Registries.ENTITY_TYPE, Ashes.id("prey/wolf_weak"));
 
@@ -72,6 +79,11 @@ public final class Animals implements AshesModule {
 				hurtBy(mob, player);
 			}
 		});
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (source.getEntity() instanceof Mob hunter && isGame(entity)) {
+				hunter.setAttached(FULL, hunter.level().getGameTime() + FULL_TICKS);
+			}
+		});
 		Wildlife.ROBBED.register((level, nest, bird, player) -> {
 			for (PathfinderMob mob : level.getEntitiesOfClass(PathfinderMob.class, new AABB(nest).inflate(EGGS_MATTER), each -> each.getType() == bird && !each.isBaby() && !trusts(each))) {
 				if (Species.of(bird).defends() > 0.0F) {
@@ -86,6 +98,20 @@ public final class Animals implements AshesModule {
 				befriend(young);
 			}
 		});
+	}
+
+	private static boolean isGame(final LivingEntity entity) {
+		return entity instanceof Animal || entity instanceof AbstractFish;
+	}
+
+	/** A hunter that is not hungry, or a kind that has become rare. Pets do what they are told, and everybody may defend itself. */
+	public static boolean leavesAlone(final Mob hunter, final LivingEntity prey) {
+		if (hunter.level().isClientSide() || !AshesConfig.get().wildAnimals || !isGame(prey) || !(hunter instanceof Animal) || hunter instanceof TamableAnimal pet && pet.isTame()
+			|| hunter.getLastHurtByMob() == prey) {
+			return false;
+		}
+
+		return hunter.level().getGameTime() < hunter.getAttachedOrElse(FULL, 0L) || !Wildlife.MAY_HUNT.invoker().mayHunt(hunter, prey);
 	}
 
 	/** From now on it trusts people. For vanilla's animals one meal is enough, ours decide for themselves. */
@@ -127,6 +153,10 @@ public final class Animals implements AshesModule {
 				(player, level) -> !wolf.isTame() && player.hasEffect(Wounds.BLEEDING)));
 			mob.getGoalSelector().addGoal(5, new NearestAttackableTargetGoal<>(wolf, WildAnimal.class, 10, false, false,
 				(other, level) -> !wolf.isTame() && isWolfPrey(other)));
+		}
+
+		if (mob instanceof Fox fox) {
+			mob.getGoalSelector().addGoal(5, new NearestAttackableTargetGoal<>(fox, WildAnimal.class, 10, false, false, (other, level) -> other.is(FOX_PREY)));
 		}
 
 		if (mob instanceof Wolf || mob instanceof Fox || mob instanceof WildAnimal hunter && hunter.kind().has(Habit.HUNTS)) {
@@ -240,7 +270,7 @@ public final class Animals implements AshesModule {
 		double herd = species.herd();
 		Alarm alarm = new Alarm(player.getId(), mob.level().getGameTime() + FRIGHT_TICKS, wayOut(mob, player));
 		for (PathfinderMob other : mob.level().getEntitiesOfClass(PathfinderMob.class, mob.getBoundingBox().inflate(herd, 0.4 * herd, herd),
-			each -> each != mob && each.getType() == mob.getType() && !trusts(each) && !each.hasAttached(ANGER))) {
+			each -> each != mob && each.getType() == mob.getType() && !trusts(each) && !each.hasAttached(ANGER) && !(each instanceof WildAnimal wild && wild.isAsleep()))) {
 			if (mob.isBaby() && mob.getLastHurtByMob() == player && species.defends() > 0.0F && !other.isBaby()) {
 				provoke(other, player);
 			} else if (!guards(other)) {

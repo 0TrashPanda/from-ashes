@@ -21,6 +21,8 @@ final class HuntGoal extends Goal {
 	private static final int PATIENCE = 500;
 	private static final int OUT_OF_BREATH = 70;
 	private static final int TRIES_AGAIN = 1_200;
+	/** So many of the nearest it thinks about. */
+	private static final int CHOICES = 3;
 	private static final double WALK = 1.0;
 	private static final double CREEP = 0.7;
 	private static final double SPRINT = 2.3;
@@ -46,13 +48,14 @@ final class HuntGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
-		if (this.animal.tickCount < this.nextLook || this.animal.isBaby() || !this.animal.isHungry()) {
+		if (this.animal.tickCount < this.nextLook || this.animal.isBaby() || !this.animal.isHungry() || !this.animal.onGround() && !this.animal.isInWater()) {
 			return false;
 		}
 
 		this.nextLook = this.animal.tickCount + LOOK + this.animal.getRandom().nextInt(LOOK);
 		this.prey = this.animal.level().getEntitiesOfClass(LivingEntity.class, this.animal.getBoundingBox().inflate(SMELLS, 6.0, SMELLS),
-			each -> each.isAlive() && each.is(this.animal.kind().prey())).stream().min(Comparator.comparingDouble(this.animal::distanceToSqr)).orElse(null);
+			each -> each.isAlive() && each.is(this.animal.kind().prey()) && Wildlife.MAY_HUNT.invoker().mayHunt(this.animal, each)).stream()
+			.sorted(Comparator.comparingDouble(this.animal::distanceToSqr)).limit(CHOICES).filter(each -> Ways.canGetTo(this.animal, each)).findFirst().orElse(null);
 		return this.prey != null;
 	}
 
@@ -133,7 +136,9 @@ final class HuntGoal extends Goal {
 
 	@Override
 	public void stop() {
-		this.nextLook = this.animal.tickCount + TRIES_AGAIN;
+		// Something came between before it even ran.
+		boolean disturbed = this.ran == 0 && this.prey != null && this.prey.isAlive() && this.animal.tickCount - this.began < PATIENCE;
+		this.nextLook = this.animal.tickCount + (disturbed ? LOOK : TRIES_AGAIN);
 		this.prey = null;
 		this.animal.getNavigation().stop();
 		this.animal.leave(Posture.CHARGE);

@@ -66,6 +66,10 @@ public final class AshesConfig {
 	public boolean wildAnimals = true;
 	/** Wild boars live in new land instead of pigs. Pigs that are there already stay. */
 	public boolean boarsReplacePigs = true;
+	/** Kinds that are hunted get rare in that place and come back slowly, and hunters follow their prey. */
+	public boolean animalsInBalance = true;
+	/** Sheep, cattle and fowl only live where their wild ancestors would, and in smaller numbers than in vanilla. */
+	public boolean fewerFarmAnimals = true;
 	/** Animals leave footprints and blood. */
 	public boolean tracks = true;
 	/** Dead animals have to be cut up instead of dropping their loot. */

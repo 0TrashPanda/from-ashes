@@ -24,10 +24,13 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -44,6 +47,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
@@ -53,6 +57,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** Animals of our own: what they are, where they live, and what only they give. */
 public final class Wildlife implements AshesModule {
@@ -68,6 +73,17 @@ public final class Wildlife implements AshesModule {
 		for (Robbed listener : listeners) {
 			listener.onRobbed(level, nest, bird, player);
 		}
+	});
+
+	/** Whether a hunter may go for this one. Any listener can say no. */
+	public static final Event<MayHunt> MAY_HUNT = EventFactory.createArrayBacked(MayHunt.class, listeners -> (hunter, prey) -> {
+		for (MayHunt listener : listeners) {
+			if (!listener.mayHunt(hunter, prey)) {
+				return false;
+			}
+		}
+
+		return true;
 	});
 
 	/** Ticks between two looks at who may come back from the south. */
@@ -192,6 +208,17 @@ public final class Wildlife implements AshesModule {
 		void onRobbed(ServerLevel level, BlockPos nest, EntityType<?> bird, Player player);
 	}
 
+	@FunctionalInterface
+	public interface MayHunt {
+		boolean mayHunt(Mob hunter, LivingEntity prey);
+	}
+
+	/** Whether this kind is in the south at this time of the year. */
+	public static boolean isAwayForWinter(final ServerLevel level, final BlockPos pos, final EntityType<?> type) {
+		Kind kind = Kind.of(type);
+		return kind != null && kind.has(Habit.MIGRATES) && WildBird.isAway(level, pos, 0.0F);
+	}
+
 	private static Item food(final String name, final int nutrition, final float saturation) {
 		return Ashes.item(name, Item::new, new Item.Properties().food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build()));
 	}
@@ -247,11 +274,32 @@ public final class Wildlife implements AshesModule {
 			}
 		});
 
+		if (AshesConfig.get().fewerFarmAnimals) {
+			FARM_ANIMALS.forEach((type, herd) -> {
+				BiomeModifications.create(Ashes.id("fewer_" + EntityType.getKey(type).getPath())).add(ModificationPhase.REPLACEMENTS, BiomeSelectors.all(), (biome, context) -> {
+					boolean lived = context.getMobSpawnSettings().removeSpawnsOfEntityType(type);
+					if (lived && biome.hasTag(TagKey.create(Registries.BIOME, Ashes.id(EntityType.getKey(type).getPath())))) {
+						context.getMobSpawnSettings().addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(type, new UniformInt(herd.fewest, herd.most)), herd.weight);
+					}
+				});
+			});
+		}
+
 		if (AshesConfig.get().boarsReplacePigs) {
 			BiomeModifications.create(Ashes.id("boars_replace_pigs")).add(ModificationPhase.REMOVALS, BiomeSelectors.all(),
 				context -> context.getMobSpawnSettings().removeSpawnsOfEntityType(EntityTypes.PIG));
 		}
 	}
+
+	private record Herd(int weight, int fewest, int most) {
+	}
+
+	/** Vanilla's animals that look like those of a farm. Each lives in the biomes of the tag with its name, in place of vanilla's numbers. */
+	private static final Map<EntityType<?>, Herd> FARM_ANIMALS = Map.of(
+		EntityTypes.SHEEP, new Herd(6, 3, 5),
+		EntityTypes.COW, new Herd(5, 2, 4),
+		EntityTypes.CHICKEN, new Herd(6, 2, 4)
+	);
 
 	private static EntityDimensions size(final float width, final float height, final float eyes) {
 		return EntityDimensions.scalable(width, height).withEyeHeight(eyes);

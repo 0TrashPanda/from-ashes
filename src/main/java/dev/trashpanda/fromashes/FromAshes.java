@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes;
 
 import dev.trashpanda.fromashes.animals.Animals;
+import dev.trashpanda.fromashes.balance.Balance;
 import dev.trashpanda.fromashes.baskets.Baskets;
 import dev.trashpanda.fromashes.biomes.BiomeChanges;
 import dev.trashpanda.fromashes.boats.Boats;
@@ -82,6 +83,7 @@ public class FromAshes implements ModInitializer {
 		new TallyBones(),
 		new Shadows(),
 		new Animals(),
+		new Balance(),
 		new Tracking(),
 		new Traps(),
 		new Hides(),

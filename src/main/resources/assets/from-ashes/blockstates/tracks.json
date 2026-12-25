@@ -539,6 +539,186 @@
     "facing=west,faded=true,kind=bear,on_snow=true": {
       "model": "from-ashes:block/tracks_bear_faded_on_snow",
       "y": 270
+    },
+    "facing=north,faded=false,kind=pellets,on_snow=false": {
+      "model": "from-ashes:block/tracks_pellets"
+    },
+    "facing=east,faded=false,kind=pellets,on_snow=false": {
+      "model": "from-ashes:block/tracks_pellets",
+      "y": 90
+    },
+    "facing=south,faded=false,kind=pellets,on_snow=false": {
+      "model": "from-ashes:block/tracks_pellets",
+      "y": 180
+    },
+    "facing=west,faded=false,kind=pellets,on_snow=false": {
+      "model": "from-ashes:block/tracks_pellets",
+      "y": 270
+    },
+    "facing=north,faded=true,kind=pellets,on_snow=false": {
+      "model": "from-ashes:block/tracks_pellets_faded"
+    },
+    "facing=east,faded=true,kind=pellets,on_snow=false": {
+      "model": "from-ashes:block/tracks_pellets_faded",
+      "y": 90
+    },
+    "facing=south,faded=true,kind=pellets,on_snow=false": {
+      "model": "from-ashes:block/tracks_pellets_faded",
+      "y": 180
+    },
+    "facing=west,faded=true,kind=pellets,on_snow=false": {
+      "model": "from-ashes:block/tracks_pellets_faded",
+      "y": 270
+    },
+    "facing=north,faded=false,kind=pellets,on_snow=true": {
+      "model": "from-ashes:block/tracks_pellets_on_snow"
+    },
+    "facing=east,faded=false,kind=pellets,on_snow=true": {
+      "model": "from-ashes:block/tracks_pellets_on_snow",
+      "y": 90
+    },
+    "facing=south,faded=false,kind=pellets,on_snow=true": {
+      "model": "from-ashes:block/tracks_pellets_on_snow",
+      "y": 180
+    },
+    "facing=west,faded=false,kind=pellets,on_snow=true": {
+      "model": "from-ashes:block/tracks_pellets_on_snow",
+      "y": 270
+    },
+    "facing=north,faded=true,kind=pellets,on_snow=true": {
+      "model": "from-ashes:block/tracks_pellets_faded_on_snow"
+    },
+    "facing=east,faded=true,kind=pellets,on_snow=true": {
+      "model": "from-ashes:block/tracks_pellets_faded_on_snow",
+      "y": 90
+    },
+    "facing=south,faded=true,kind=pellets,on_snow=true": {
+      "model": "from-ashes:block/tracks_pellets_faded_on_snow",
+      "y": 180
+    },
+    "facing=west,faded=true,kind=pellets,on_snow=true": {
+      "model": "from-ashes:block/tracks_pellets_faded_on_snow",
+      "y": 270
+    },
+    "facing=north,faded=false,kind=dung,on_snow=false": {
+      "model": "from-ashes:block/tracks_dung"
+    },
+    "facing=east,faded=false,kind=dung,on_snow=false": {
+      "model": "from-ashes:block/tracks_dung",
+      "y": 90
+    },
+    "facing=south,faded=false,kind=dung,on_snow=false": {
+      "model": "from-ashes:block/tracks_dung",
+      "y": 180
+    },
+    "facing=west,faded=false,kind=dung,on_snow=false": {
+      "model": "from-ashes:block/tracks_dung",
+      "y": 270
+    },
+    "facing=north,faded=true,kind=dung,on_snow=false": {
+      "model": "from-ashes:block/tracks_dung_faded"
+    },
+    "facing=east,faded=true,kind=dung,on_snow=false": {
+      "model": "from-ashes:block/tracks_dung_faded",
+      "y": 90
+    },
+    "facing=south,faded=true,kind=dung,on_snow=false": {
+      "model": "from-ashes:block/tracks_dung_faded",
+      "y": 180
+    },
+    "facing=west,faded=true,kind=dung,on_snow=false": {
+      "model": "from-ashes:block/tracks_dung_faded",
+      "y": 270
+    },
+    "facing=north,faded=false,kind=dung,on_snow=true": {
+      "model": "from-ashes:block/tracks_dung_on_snow"
+    },
+    "facing=east,faded=false,kind=dung,on_snow=true": {
+      "model": "from-ashes:block/tracks_dung_on_snow",
+      "y": 90
+    },
+    "facing=south,faded=false,kind=dung,on_snow=true": {
+      "model": "from-ashes:block/tracks_dung_on_snow",
+      "y": 180
+    },
+    "facing=west,faded=false,kind=dung,on_snow=true": {
+      "model": "from-ashes:block/tracks_dung_on_snow",
+      "y": 270
+    },
+    "facing=north,faded=true,kind=dung,on_snow=true": {
+      "model": "from-ashes:block/tracks_dung_faded_on_snow"
+    },
+    "facing=east,faded=true,kind=dung,on_snow=true": {
+      "model": "from-ashes:block/tracks_dung_faded_on_snow",
+      "y": 90
+    },
+    "facing=south,faded=true,kind=dung,on_snow=true": {
+      "model": "from-ashes:block/tracks_dung_faded_on_snow",
+      "y": 180
+    },
+    "facing=west,faded=true,kind=dung,on_snow=true": {
+      "model": "from-ashes:block/tracks_dung_faded_on_snow",
+      "y": 270
+    },
+    "facing=north,faded=false,kind=scat,on_snow=false": {
+      "model": "from-ashes:block/tracks_scat"
+    },
+    "facing=east,faded=false,kind=scat,on_snow=false": {
+      "model": "from-ashes:block/tracks_scat",
+      "y": 90
+    },
+    "facing=south,faded=false,kind=scat,on_snow=false": {
+      "model": "from-ashes:block/tracks_scat",
+      "y": 180
+    },
+    "facing=west,faded=false,kind=scat,on_snow=false": {
+      "model": "from-ashes:block/tracks_scat",
+      "y": 270
+    },
+    "facing=north,faded=true,kind=scat,on_snow=false": {
+      "model": "from-ashes:block/tracks_scat_faded"
+    },
+    "facing=east,faded=true,kind=scat,on_snow=false": {
+      "model": "from-ashes:block/tracks_scat_faded",
+      "y": 90
+    },
+    "facing=south,faded=true,kind=scat,on_snow=false": {
+      "model": "from-ashes:block/tracks_scat_faded",
+      "y": 180
+    },
+    "facing=west,faded=true,kind=scat,on_snow=false": {
+      "model": "from-ashes:block/tracks_scat_faded",
+      "y": 270
+    },
+    "facing=north,faded=false,kind=scat,on_snow=true": {
+      "model": "from-ashes:block/tracks_scat_on_snow"
+    },
+    "facing=east,faded=false,kind=scat,on_snow=true": {
+      "model": "from-ashes:block/tracks_scat_on_snow",
+      "y": 90
+    },
+    "facing=south,faded=false,kind=scat,on_snow=true": {
+      "model": "from-ashes:block/tracks_scat_on_snow",
+      "y": 180
+    },
+    "facing=west,faded=false,kind=scat,on_snow=true": {
+      "model": "from-ashes:block/tracks_scat_on_snow",
+      "y": 270
+    },
+    "facing=north,faded=true,kind=scat,on_snow=true": {
+      "model": "from-ashes:block/tracks_scat_faded_on_snow"
+    },
+    "facing=east,faded=true,kind=scat,on_snow=true": {
+      "model": "from-ashes:block/tracks_scat_faded_on_snow",
+      "y": 90
+    },
+    "facing=south,faded=true,kind=scat,on_snow=true": {
+      "model": "from-ashes:block/tracks_scat_faded_on_snow",
+      "y": 180
+    },
+    "facing=west,faded=true,kind=scat,on_snow=true": {
+      "model": "from-ashes:block/tracks_scat_faded_on_snow",
+      "y": 270
     }
   }
 }

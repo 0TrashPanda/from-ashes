@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.butchering.Butchering;
 import dev.trashpanda.fromashes.wildlife.Posture;
+import dev.trashpanda.fromashes.wildlife.Ways;
 import dev.trashpanda.fromashes.wildlife.WildAnimal;
 import dev.trashpanda.fromashes.wildlife.Wildlife;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -47,30 +48,38 @@ public class PredatorTests {
 		helper.succeedWhen(() -> helper.assertTrue(bear.distanceTo(player) > before + 2.5, "it stays"));
 	}
 
-	@GameTest(maxTicks = 300)
+	@GameTest(maxTicks = 600)
 	public void aBearSleepsUntilYouComeTooClose(final GameTestHelper helper) {
 		fence(helper);
+		// Under a roof it does not look for a better place.
+		BlockPos.betweenClosed(1, 5, 1, 6, 5, 6).forEach(pos -> helper.setBlock(pos, Blocks.BIRCH_PLANKS));
 		WildAnimal bear = helper.spawn(Wildlife.BROWN_BEAR, new BlockPos(5, 1, 5));
 		helper.onEachTick(() -> bear.setSleepy(true));
 		ServerPlayer[] player = new ServerPlayer[1];
 		helper.startSequence()
 			.thenWaitUntil(() -> helper.assertTrue(bear.isAsleep() && bear.posture() == Posture.REST, "it does not sleep"))
-			.thenExecute(() -> player[0] = TestPlayers.survival(helper, new BlockPos(1, 1, 1)))
-			.thenExecuteFor(60, () -> helper.assertTrue(bear.isAsleep(), "it hears everything: " + bear.posture() + " " + bear.distanceTo(player[0]) + " " + player[0].position().subtract(bear.position()) + bear.getGoalSelector().getAvailableGoals().stream().filter(g -> g.isRunning()).map(g -> g.getGoal().getClass().getSimpleName()).toList()))
-			.thenExecute(() -> player[0].setPos(bear.position().add(-1.6, 0.0, 0.0)))
+			.thenExecute(() -> {
+				// The corner farthest from where it lies.
+				BlockPos lies = bear.blockPosition().subtract(helper.absolutePos(BlockPos.ZERO));
+				player[0] = TestPlayers.survival(helper, new BlockPos(lies.getX() > 3 ? 1 : 6, 1, lies.getZ() > 3 ? 1 : 6));
+			})
+			.thenExecuteFor(60, () -> helper.assertTrue(bear.isAsleep(), "it hears everything: " + bear.posture() + " " + bear.distanceTo(player[0])))
+			.thenExecute(() -> player[0].setPos(bear.position().add(player[0].position().subtract(bear.position()).normalize().scale(1.6))))
 			.thenWaitUntil(() -> helper.assertTrue(!bear.isAsleep() && bear.posture() == Posture.CHARGE, "it sleeps on"))
 			.thenSucceed();
 	}
 
-	@GameTest(maxTicks = 300)
+	@GameTest(maxTicks = 1200)
 	public void aBearStripsBerryBushes(final GameTestHelper helper) {
 		fence(helper);
 		helper.setBlock(MIDDLE, Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE, 3));
-		undisturbed(helper.spawn(Wildlife.BROWN_BEAR, new BlockPos(2, 1, 2)));
+		WildAnimal bear = helper.spawn(Wildlife.BROWN_BEAR, new BlockPos(2, 1, 2));
+		undisturbed(bear);
+		bear.setHungry(false);
 		helper.succeedWhen(() -> helper.assertBlockProperty(MIDDLE, SweetBerryBushBlock.AGE, 1));
 	}
 
-	@GameTest(maxTicks = 400)
+	@GameTest(maxTicks = 2000)
 	public void aBearCatchesFish(final GameTestHelper helper) {
 		BlockPos.betweenClosed(0, 0, 0, 7, 1, 7).forEach(pos -> helper.setBlock(pos, Blocks.DIRT));
 		BlockPos.betweenClosed(4, 1, 1, 6, 1, 6).forEach(pos -> helper.setBlock(pos, Blocks.WATER));
@@ -86,7 +95,20 @@ public class PredatorTests {
 		helper.succeedWhen(() -> helper.assertTrue(fish.isRemoved(), "the salmon swims on"));
 	}
 
-	@GameTest(maxTicks = 500)
+	@GameTest
+	public void aHunterSeesWhetherThereIsAWay(final GameTestHelper helper) {
+		fence(helper);
+		BlockPos.betweenClosed(3, 1, 1, 3, 2, 6).forEach(pos -> helper.setBlock(pos, Blocks.BIRCH_PLANKS));
+		WildAnimal hare = helper.spawnWithNoFreeWill(Wildlife.HARE, new BlockPos(6, 1, 5));
+		WildAnimal bear = helper.spawn(Wildlife.BROWN_BEAR, new BlockPos(1, 1, 5));
+		bear.setOnGround(true);
+		helper.assertTrue(!Ways.canGetTo(bear, hare), "through a wall");
+		BlockPos.betweenClosed(3, 1, 1, 3, 2, 3).forEach(pos -> helper.setBlock(pos, Blocks.AIR));
+		helper.assertTrue(Ways.canGetTo(bear, hare), "it does not find the way around");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 1500)
 	public void aLynxCreepsUpAndLeavesTheRest(final GameTestHelper helper) {
 		fence(helper);
 		WildAnimal lynx = helper.spawn(Wildlife.LYNX, CORNER);

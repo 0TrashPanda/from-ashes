@@ -46,13 +46,13 @@ final class ScavengeGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
-		if (this.mob.tickCount < this.nextLook || this.mob.getTarget() != null || this.mob instanceof TamableAnimal pet && pet.isTame()) {
+		if (this.mob.tickCount < this.nextLook || !this.mob.onGround() && !this.mob.isInWater() || this.mob.getTarget() != null || this.mob instanceof TamableAnimal pet && pet.isTame()) {
 			return false;
 		}
 
 		this.nextLook = this.mob.tickCount + LOOK;
 		double smells = this.mob instanceof WildAnimal animal && animal.kind().has(Habit.SCAVENGES) ? SMELLS_FAR : SMELLS;
-		this.body = Butchering.nearestWithMeat(this.mob, smells);
+		this.body = Butchering.nearestToEat(this.mob, smells);
 		if (this.body == null) {
 			this.body = Corpses.nearestWithFood(this.mob, smells);
 		}

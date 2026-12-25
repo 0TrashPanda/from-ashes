@@ -6,6 +6,7 @@ import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.core.AshesModule;
 import dev.trashpanda.fromashes.core.CuttingTools;
 import dev.trashpanda.fromashes.food.Spoiling;
+import dev.trashpanda.fromashes.wildlife.Ways;
 import dev.trashpanda.fromashes.wildlife.Wildlife;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -38,6 +39,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** Dead animals stay where they fell until somebody takes them apart, piece by piece, or drags them home. */
 public final class Butchering implements AshesModule {
@@ -100,8 +102,17 @@ public final class Butchering implements AshesModule {
 
 	/** The nearest dead animal with meat on it, for those that like it raw. */
 	public static @Nullable Mob nearestWithMeat(final Entity to, final double range) {
+		return withMeat(to, range).findFirst().orElse(null);
+	}
+
+	/** The same, without those that lie behind a fence. */
+	public static @Nullable Mob nearestToEat(final Mob eater, final double range) {
+		return withMeat(eater, range).limit(3).filter(mob -> Ways.canGetTo(eater, mob)).findFirst().orElse(null);
+	}
+
+	private static Stream<Mob> withMeat(final Entity to, final double range) {
 		return LOADED.stream().filter(mob -> mob != to && mob.level() == to.level() && mob.distanceToSqr(to) < range * range && meat(mob) >= 0)
-			.min(Comparator.comparingDouble(mob -> mob.distanceToSqr(to))).orElse(null);
+			.sorted(Comparator.comparingDouble(mob -> mob.distanceToSqr(to)));
 	}
 
 	public static boolean hasMeat(final Mob mob) {

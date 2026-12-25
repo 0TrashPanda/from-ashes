@@ -153,13 +153,20 @@ public class WildlifeTests {
 	public void aStagLosesItsAntlers(final GameTestHelper helper) {
 		field(helper, new BlockPos(1, 1, 1));
 		WildAnimal stag = stag(helper, new BlockPos(4, 1, 4));
-		stag.liveByCalendar(helper.getLevel());
+		newYear(helper, stag);
 		helper.assertTrue(stag.antlers() == Antlers.NONE, "still there: " + stag.antlers());
 		long lying = BlockPos.betweenClosedStream(0, 1, 0, 7, 1, 7).filter(pos -> helper.getBlockState(pos).is(Wildlife.ANTLER_BLOCK)).count();
 		helper.assertTrue(lying == 2, "there are " + lying + " on the ground");
-		stag.liveByCalendar(helper.getLevel());
+		newYear(helper, stag);
 		helper.assertTrue(BlockPos.betweenClosedStream(0, 1, 0, 7, 1, 7).filter(pos -> helper.getBlockState(pos).is(Wildlife.ANTLER_BLOCK)).count() == 2, "it loses more than it had");
 		helper.succeed();
+	}
+
+	private static void newYear(final GameTestHelper helper, final WildAnimal animal) {
+		TestWorld.at(helper.getLevel(), 0L, () -> {
+			animal.liveByCalendar(helper.getLevel());
+			return animal;
+		});
 	}
 
 	@GameTest
@@ -228,8 +235,11 @@ public class WildlifeTests {
 		helper.assertTrue(lives(helper, Biomes.PLAINS, Wildlife.RED_DEER) && !lives(helper, Biomes.PLAINS, Wildlife.WILD_BOAR), "wrong in the plains");
 		helper.assertTrue(!lives(helper, Biomes.DESERT, Wildlife.RED_DEER), "deer in the desert");
 		for (ResourceKey<Biome> biome : List.of(Biomes.FOREST, Biomes.PLAINS, Biomes.SAVANNA, Biomes.TAIGA)) {
-			helper.assertTrue(!lives(helper, biome, EntityTypes.PIG) && lives(helper, biome, EntityTypes.SHEEP), "pigs, or no sheep, in " + biome.identifier());
+			helper.assertTrue(!lives(helper, biome, EntityTypes.PIG) && lives(helper, biome, EntityTypes.COW) == (biome != Biomes.TAIGA), "pigs, or no cattle, in " + biome.identifier());
 		}
+
+		helper.assertTrue(lives(helper, Biomes.MEADOW, EntityTypes.SHEEP) && !lives(helper, Biomes.FOREST, EntityTypes.SHEEP), "sheep belong on open hills");
+		helper.assertTrue(lives(helper, Biomes.JUNGLE, EntityTypes.CHICKEN) && !lives(helper, Biomes.PLAINS, EntityTypes.CHICKEN), "fowl belong in warm forests");
 
 		helper.succeed();
 	}

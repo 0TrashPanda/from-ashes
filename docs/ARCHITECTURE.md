@@ -35,6 +35,8 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `shadows` | The shadow post and the rocks that mark its tip, and the hanging lodestone. It draws no conclusion from the shadow: no text, no number | core, climate, geology |
 | `animals` | Fleeing, charging and scavenging animals, winning their trust, and shearing | core, wounds, corpse, butchering |
 | `tracking` | Footprints and blood trails | core, wounds, butchering |
+| `balance` | How many of each kind live in every area: hunting makes them rare, time brings them back | core, animals, wildlife |
+| `tracking` | Footprints, droppings and blood trails | core, wounds, butchering |
 | `traps` | Snares, covered pits, stakes, and bait | core |
 | `masonry` | Building with stone: every rock in every form, such as cobble, bricks and pillars | core, geology |
 | `hides` | Scraping and drying hides, pelts, leather, fur clothes and the pelt bed | core, climate, butchering |
@@ -69,6 +71,8 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, ruins, thoughts, vanilla, whetstone, wounds |
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, land, rivers, ruins, whetstone, wounds |
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, regrowth, ruins, trunks, whetstone, wounds, youngtrees |
+| `debug` | `/fromashes here`, `/fromashes animals` and `/fromashes survey` | core, balance, geology, climate, warmth, thirst |
+| `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, balance, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, ruins, whetstone, wounds |
 
 `ModuleBoundariesTest` fails when a module uses one it should not. Change the table and the test together, and on purpose.
 
@@ -150,7 +154,9 @@ How rare an animal is, is the one weight in `Wildlife`. Something that only bird
 
 Measured in one world: 240 of our animals close to the player cost the server 2 ms per tick, and 3 ms while all of them flee.
 
-**A hunter** has `Habit.HUNTS`, and the entity tag `prey/<name>` says what it is after. `HuntGoal` kills, `animals.ScavengeGoal` eats the carcass like any other, `RestGoal` does naps and the winter sleep. Being near its young or a carcass makes it stand its ground (`Animals.guards`), and `ChargeGoal` lets hunters warn before they run. `prey/wolf` and `prey/wolf_weak` are for vanilla's wolves. `Habit.LONER` makes a group one mother and her young.
+**A hunter** has `Habit.HUNTS`, and the entity tag `prey/<name>` says what it is after. `HuntGoal` kills, `animals.ScavengeGoal` eats the carcass like any other, `RestGoal` does naps and the winter sleep. Being near its young or a carcass makes it stand its ground (`Animals.guards`), and `ChargeGoal` lets hunters warn before they run. `prey/wolf` and `prey/wolf_weak` are for vanilla's wolves. Hunters and scavengers only go for what `Ways.canGetTo` finds a way to, so nothing behind a fence keeps them busy. `Habit.LONER` makes a group one mother and her young.
+
+**Balance** holds for every animal in every biome of the overworld, also those of other mods, without a list. `Nature` works out what an area of 8 by 8 chunks should have from the spawn list of its biomes. `Stocks` keeps in the save how far a kind is from that, only for areas where something is unusual. `FoodWeb` is plain maths with unit tests: it lets days pass in one go when somebody comes near, so nothing ticks in unloaded land. `Balance` counts the kills, and every two seconds looks at one loaded area near a player, where a herd may walk in or a hunter leave. Vanilla no longer adds land animals to existing land by itself (`NaturalSpawnerMixin`); fish and bats come less often where they are rare. Who eats whom is only in the `prey/` tags, for vanilla's hunters too. A new way of taking animals that does not kill them calls `Balance.taken`. `/fromashes animals` shows the numbers of the area to an operator. Game tests switch the balance off, because they kill too many in one place. `BalanceCensus` lets days pass in real land and logs who lives there.
 
 `WildlifeCensus` travels to every kind of land and writes in the log what lives there. Run it when you change a weight or a biome tag.
 

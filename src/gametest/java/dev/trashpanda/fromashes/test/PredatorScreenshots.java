@@ -70,7 +70,7 @@ public class PredatorScreenshots implements FabricClientGameTest {
 	private void ground(final ClientGameTestContext context, final TestServerContext server) {
 		this.put(server, new String[0][], 0);
 		server.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 38");
-		server.runCommand("execute at @p run fill ~-6 ~-1 ~2 ~0 ~-1 ~9 sand");
+		server.runCommand("execute at @p run fill ~-6 ~-1 ~2 ~1 ~-1 ~9 sand");
 		int x = -3;
 		for (String kind : new String[] {"bear", "paw"}) {
 			for (int step = 0; step < 3; step++) {
@@ -78,6 +78,12 @@ public class PredatorScreenshots implements FabricClientGameTest {
 			}
 
 			x += 2;
+		}
+
+		for (String kind : new String[] {"pellets", "dung", "scat"}) {
+			server.runCommand("execute at @p run setblock ~%d ~ ~2 from-ashes:tracks[kind=%s]".formatted(x, kind));
+			server.runCommand("execute at @p run setblock ~%d ~ ~4 from-ashes:tracks[kind=%s,faded=true]".formatted(x, kind));
+			x++;
 		}
 
 		context.waitTicks(20);

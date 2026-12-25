@@ -39,6 +39,11 @@ public final class Tracking implements AshesModule {
 	/** Blocks per tick. */
 	private static final double HURRY = 0.16;
 	private static final int MINUTE = 1_200;
+	/** Every animal leaves droppings about four times a day. They lie there for longer than a day, so they tell who lives here. */
+	private static final int DROPPINGS = 6_000;
+	private static final int DROPPINGS_LAST = 30 * MINUTE;
+
+	private static final TagKey<Block> NATURAL = Ashes.blockTag("droppings_on");
 
 	/** Where each animal left its last mark. */
 	private final Map<LivingEntity, Step> walkers = new HashMap<>();
@@ -57,6 +62,10 @@ public final class Tracking implements AshesModule {
 				for (Iterator<Map.Entry<LivingEntity, Step>> all = this.walkers.entrySet().iterator(); all.hasNext(); ) {
 					Map.Entry<LivingEntity, Step> walker = all.next();
 					if (walker.getKey().level() == level) {
+						if (level.getRandom().nextInt(DROPPINGS / INTERVAL) == 0) {
+							drop(level, walker.getKey());
+						}
+
 						walker.setValue(walk(level, walker.getKey(), walker.getValue()));
 					}
 				}
@@ -66,7 +75,20 @@ public final class Tracking implements AshesModule {
 
 	/** Ticks until a mark is gone. */
 	static int life(final MarkBlock.Kind kind, final BlockState ground, final boolean snow) {
+		if (!kind.isPrint() && kind != MarkBlock.Kind.BLOOD) {
+			return DROPPINGS_LAST;
+		}
+
 		return MINUTE * (kind == MarkBlock.Kind.BLOOD ? 8 : snow || ground.is(Blocks.SNOW_BLOCK) ? 15 : ground.is(SOFT) ? 6 : 3);
+	}
+
+	/** Public for the tests. */
+	public static void drop(final ServerLevel level, final LivingEntity animal) {
+		MarkBlock.Kind kind = MarkBlock.Kind.droppingsOf(animal);
+		// Not on floors somebody made.
+		if (kind != null && level.getBlockState(animal.getOnPos()).is(NATURAL) && animal.isAlive() && animal.onGround() && !animal.isBaby()) {
+			MarkBlock.leave(level, BlockPos.containing(animal.position().add(0.0, 0.2, 0.0)), kind, Direction.Plane.HORIZONTAL.getRandomDirection(level.getRandom()), DROPPINGS_LAST);
+		}
 	}
 
 	private static Step walk(final ServerLevel level, final LivingEntity animal, final Step last) {

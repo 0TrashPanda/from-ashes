@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.wildlife.WildAnimal;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -19,7 +20,8 @@ import java.util.TreeMap;
 /** No pictures: travels to many places of every kind of land, and writes in the log which animals new land comes with. */
 public class WildlifeCensus implements FabricClientGameTest {
 	private static final String[] LANDS = {
-		"plains", "sunflower_plains", "meadow", "savanna", "forest", "birch_forest", "dark_forest", "taiga", "old_growth_spruce_taiga", "snowy_taiga", "windswept_hills", "snowy_plains", "river", "swamp"
+		"plains", "sunflower_plains", "meadow", "savanna", "forest", "birch_forest", "dark_forest", "taiga", "old_growth_spruce_taiga", "snowy_taiga", "windswept_hills", "snowy_plains", "river", "swamp",
+		"flower_forest", "jungle", "sparse_jungle", "desert", "badlands", "mangrove_swamp", "cherry_grove", "grove", "beach", "stony_shore"
 	};
 	private static final int[][] AROUND = {{0, 0}, {4000, 1000}, {-3000, 3500}};
 	/** Blocks around the player that surely are loaded. */
@@ -31,6 +33,7 @@ public class WildlifeCensus implements FabricClientGameTest {
 			return;
 		}
 
+		AshesConfig.get().animalsInBalance = true;
 		try (var world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(settings -> {
 			settings.setSeed("42");
 			settings.setAllowCommands(true);

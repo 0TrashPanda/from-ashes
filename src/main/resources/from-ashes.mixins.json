@@ -52,7 +52,10 @@
 		"FlowingFluidMixin",
 		"StructureMixin",
 		"LeavesBlockMixin",
-		"TreeFeatureMixin"
+		"TreeFeatureMixin",
+		"MobMixin",
+		"NaturalSpawnerMixin",
+		"WildGrazingMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

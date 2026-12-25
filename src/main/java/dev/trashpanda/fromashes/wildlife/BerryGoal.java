@@ -16,6 +16,8 @@ import java.util.EnumSet;
 /** Goes to a bush with ripe berries and strips it. Where bushes are bare, somebody was faster than you. */
 final class BerryGoal extends Goal {
 	private static final int LOOK = 300;
+	/** Something came between. It has not forgotten the bush. */
+	private static final int LOOK_AGAIN = 40;
 	private static final int NEAR = 9;
 	private static final int PATIENCE = 300;
 	private static final int TAKES = 60;
@@ -92,6 +94,10 @@ final class BerryGoal extends Goal {
 
 	@Override
 	public void stop() {
+		if (this.bush != null && this.animal.tickCount - this.began < PATIENCE && this.isRipe(this.bush)) {
+			this.nextLook = this.animal.tickCount + LOOK_AGAIN;
+		}
+
 		this.bush = null;
 		this.animal.getNavigation().stop();
 		this.animal.leave(Posture.GRAZE);
