@@ -89,12 +89,12 @@ Check every idea against how the game actually behaves:
 - Vanilla items without a place, such as iron ore, are removed. Vanilla things that stay but clash, such as flint, amethyst and clay, get a new texture.
 - The surface can show what is below, such as orange ground where there is a lot of iron.
 - The first version uses a **small set of about 10 materials**: a few soils, clay, flint, basalt, sandstone, limestone, granite, native copper, malachite and an iron mineral.
+- **Minerals of later ages may be in the ground already.** A realistic mineral is never left out, hidden or locked because its big use comes later: the player only lacks the real tools and resources for it. It has two honest uses in the stone age like everything else, and what it will be good for later is planned here, not built.
 
 ### Suggested
 
 - Large geological regions, each with its own rocks and minerals.
 - Minerals follow geology, not climate, so the best copper might be somewhere freezing.
-- A mineral that is nearly useless early on can become valuable with better technology. Keeping it until then costs storage space.
 - Surface signs can be ambiguous: orange ground means iron, but not always iron worth mining.
 - The land hints at the rock, climate decides what grows on it. Built so far: plateaus, steps and bare rock (see section 11). Still to come: granite domes and tors, sinkholes and more caves in limestone, basalt columns, lusher growth on basalt.
 
