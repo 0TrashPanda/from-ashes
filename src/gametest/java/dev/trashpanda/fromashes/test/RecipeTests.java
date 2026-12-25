@@ -172,7 +172,7 @@ public class RecipeTests {
 		ItemStack rope = new ItemStack(Flax.ROPE);
 		for (var entry : BuiltInRegistries.ITEM.entrySet()) {
 			String name = entry.getKey().identifier().getPath();
-			if (!name.endsWith("_hanging_sign")) {
+			if (!name.endsWith("_hanging_sign") || !entry.getKey().identifier().getNamespace().equals(Identifier.DEFAULT_NAMESPACE)) {
 				continue;
 			}
 

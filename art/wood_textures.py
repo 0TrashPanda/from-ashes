@@ -10,7 +10,7 @@ from PIL import Image
 
 from generate_textures import TEXTURES, from_letters, palette, save
 
-GUI = TEXTURES.parents[1] / "minecraft/textures/gui/signs"
+GUI = TEXTURES.parents[1] / "minecraft/textures/gui"
 IRON = palette("2a211b 4a3a2e")
 INK = palette("2a1f16 3d2d20")
 
@@ -22,6 +22,10 @@ WOODS = {
     "sweet_cherry": (palette("5b2a1c 743a27 8a4932 9b583d a96749 b67757"), palette("35261f 48362d 5c473c 725b4d 8c7463"), "bands", "plain", "panels"),
     "date_palm": (palette("5c4426 775a34 8f7043 a08152 ae9061 bb9f70"), palette("3b2c1c 54402a 6e573b 88704f a08865"), "palm", "fibres", "boards"),
 }
+
+# Their logs are thinner than a block, so the bark of the ends lies further in.
+SLIM = ("date_palm",)
+ROPE = palette("5a4a2c 8a7448 b39a66")
 
 
 def blank(width=16, height=16):
@@ -163,7 +167,7 @@ def bark(name, colors, kind):
     return paint(grid, colors)
 
 
-def rings(name, colors, edge, kind):
+def rings(name, colors, edge, kind, slim=0):
     """The end of a log: rings that are not quite square, with bark around them."""
     rng = random.Random(name + "rings")
     image = blank()
@@ -175,8 +179,8 @@ def rings(name, colors, edge, kind):
             if kind == "fibres":
                 shade = 1 if rng.random() < 0.3 else 3 + (rng.random() < 0.4)
             image.putpixel((x, y), colors[shade])
-    for step in range(16):
-        for x, y in ((step, 0), (step, 15), (0, step), (15, step)):
+    for step in range(slim, 16 - slim):
+        for x, y in ((step, slim), (step, 15 - slim), (slim, step), (15 - slim, step)):
             image.putpixel((x, y), edge[(step * 5 + x + y) % 3 + 1])
     if kind != "fibres":
         for x, y in ((7, 7), (8, 8)):
@@ -279,6 +283,42 @@ def sign(name, colors, trunk, kind):
     return image, large, small
 
 
+def rope(image, points):
+    for step, (x, y) in enumerate(points):
+        image.putpixel((x, y), ROPE[2 - step % 2])
+        image.putpixel((x + 1, y), ROPE[step % 2])
+
+
+def hanging_sign(name, colors, wood, kind):
+    """It hangs on ropes, not on chains: the recipe asks for them."""
+    image = sheet(wood, 32, 32)
+    for y in range(14):
+        for x in range(20, 32):
+            image.putpixel((x, y), (0, 0, 0, 0))
+    image.paste(boards(name + "beam", colors, kind, 32, 16).crop((0, 0, 20, 14)), (0, 0))
+    frame(image, (2, 16, 15, 25), colors[5], colors[1])
+    frame(image, (18, 16, 31, 25), colors[5], colors[1])
+    # From one point above to both corners, and the two ends that hang down straight.
+    rope(image, [(25 - step, step) for step in range(6)])
+    rope(image, [(25 + step, step) for step in range(6)])
+    rope(image, [(23, y) for y in range(7, 13)])
+    rope(image, [(29, y) for y in range(8, 12)])
+    large = blank()
+    large.paste(wood.crop((1, 0, 15, 10)), (1, 6))
+    frame(large, (1, 6, 14, 15), colors[5], colors[1])
+    small = blank()
+    small.paste(wood.crop((0, 0, 14, 2)), (1, 1))
+    small.paste(wood.crop((0, 0, 12, 9)), (2, 6))
+    frame(small, (2, 6, 13, 14), colors[5], colors[1])
+    for x in (3, 11):
+        rope(large, [(x, y) for y in range(6)])
+        rope(small, [(x, y) for y in range(3, 6)])
+    for y, words in ((8, (4, 5, 7, 8, 9, 11)), (11, (4, 6, 7, 9, 10, 11))):
+        for x in words:
+            small.putpixel((x, y), INK[x % 2])
+    return image, large, small
+
+
 def shelf(name, colors, wood):
     """Front, back and the insides, where vanilla's model looks for them."""
     image = sheet(wood, 32, 32)
@@ -355,10 +395,11 @@ def main():
     for name, (colors, skin, broken, kind, style) in WOODS.items():
         trunk = bark(name, skin, broken)
         save(trunk, f"block/{name}_log")
-        save(rings(name, colors, skin, kind), f"block/{name}_log_top")
+        slim = 3 if name in SLIM else 0
+        save(rings(name, colors, skin, kind, slim), f"block/{name}_log_top")
         bare = stripped(name, colors, kind)
         save(bare, f"block/stripped_{name}_log")
-        save(rings(name, colors, [colors[1]] * 2 + [colors[2]] * 3, kind), f"block/stripped_{name}_log_top")
+        save(rings(name, colors, [colors[1]] * 2 + [colors[2]] * 3, kind, slim), f"block/stripped_{name}_log_top")
         save(boards(name, colors, kind), f"block/{name}_planks")
         for image, part in zip(door(name, colors, kind, style), ("block/{}_door_top", "block/{}_door_bottom", "item/{}_door")):
             save(image, part.format(name))
@@ -366,8 +407,12 @@ def main():
         flat, large, small = sign(name, colors, trunk, kind)
         save(flat, f"block/{name}_sign")
         save(small, f"item/{name}_sign")
-        GUI.mkdir(parents=True, exist_ok=True)
-        large.save(GUI / f"from_ashes_{name}.png")
+        hanging, large_hanging, small_hanging = hanging_sign(name, colors, bare, kind)
+        save(hanging, f"block/{name}_hanging_sign")
+        save(small_hanging, f"item/{name}_hanging_sign")
+        for folder, image in (("signs", large), ("hanging_signs", large_hanging)):
+            (GUI / folder).mkdir(parents=True, exist_ok=True)
+            image.save(GUI / folder / f"from_ashes_{name}.png")
         save(shelf(name, colors, bare), f"block/{name}_shelf")
         for chest in (False, True):
             save(boat(name, colors, kind, chest), f"entity/{'chest_boat' if chest else 'boat'}/{name}")

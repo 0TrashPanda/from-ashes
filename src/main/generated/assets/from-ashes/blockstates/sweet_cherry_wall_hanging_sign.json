@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "from-ashes:block/sweet_cherry_wall_hanging_sign",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "from-ashes:block/sweet_cherry_wall_hanging_sign",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "from-ashes:block/sweet_cherry_wall_hanging_sign"
+    },
+    "facing=west": {
+      "model": "from-ashes:block/sweet_cherry_wall_hanging_sign",
+      "y": 90
+    }
+  }
+}

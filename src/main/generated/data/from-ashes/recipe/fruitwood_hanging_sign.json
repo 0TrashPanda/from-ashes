@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "wooden_hanging_sign",
+  "key": {
+    "#": "from-ashes:stripped_fruitwood_log",
+    "X": "from-ashes:rope"
+  },
+  "pattern": [
+    "X X",
+    "###",
+    "###"
+  ],
+  "result": {
+    "count": 6,
+    "id": "from-ashes:fruitwood_hanging_sign"
+  }
+}

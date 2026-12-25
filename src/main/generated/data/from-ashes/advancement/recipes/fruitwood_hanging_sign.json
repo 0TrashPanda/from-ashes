@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_rope": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:rope"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_stripped_fruitwood_log": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:stripped_fruitwood_log"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:fruitwood_hanging_sign"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_rope",
+      "has_stripped_fruitwood_log"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:fruitwood_hanging_sign"
+    ]
+  }
+}

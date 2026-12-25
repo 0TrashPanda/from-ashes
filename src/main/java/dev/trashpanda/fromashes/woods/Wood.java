@@ -16,12 +16,15 @@ import net.minecraft.world.entity.vehicle.boat.ChestBoat;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.DoubleHighBlockItem;
+import net.minecraft.world.item.HangingSignItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.CeilingHangingSignBlock;
+import net.minecraft.world.level.block.WallHangingSignBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -48,21 +51,23 @@ import java.util.function.Supplier;
 public final class Wood {
 	private final String name;
 	private final MapColor color;
+	private final boolean slim;
 	private final Block log;
 	private final Block planks;
 	private final EntityType<Boat> boat;
 	private final EntityType<ChestBoat> chestBoat;
 
-	Wood(final String name, final MapColor color, final MapColor bark) {
+	Wood(final String name, final MapColor color, final MapColor bark, final boolean slim) {
 		this.name = name;
+		this.slim = slim;
 		this.color = color;
 		// Only the sign's edit screen looks for a file with this name, always among vanilla's.
 		WoodType type = new WoodType("from_ashes_" + name, BlockSetType.DEFAULT_WOOD);
 
-		this.log = this.solid(name + "_log", RotatedPillarBlock::new, like(Blocks.BIRCH_LOG)
-			.mapColor(state -> state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? color : bark), 5, 5);
+		this.log = this.log(name + "_log", like(Blocks.BIRCH_LOG)
+			.mapColor(state -> state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? color : bark));
 		this.solid(name + "_wood", RotatedPillarBlock::new, like(Blocks.BIRCH_WOOD).mapColor(bark), 5, 5);
-		this.solid("stripped_" + name + "_log", RotatedPillarBlock::new, this.colored(Blocks.STRIPPED_BIRCH_LOG), 5, 5);
+		this.log("stripped_" + name + "_log", this.colored(Blocks.STRIPPED_BIRCH_LOG));
 		this.solid("stripped_" + name + "_wood", RotatedPillarBlock::new, this.colored(Blocks.STRIPPED_BIRCH_WOOD), 5, 5);
 		this.planks = this.solid(name + "_planks", Block::new, this.colored(Blocks.BIRCH_PLANKS), 5, 20);
 		this.solid(name + "_slab", SlabBlock::new, this.colored(Blocks.BIRCH_SLAB), 5, 20);
@@ -86,12 +91,24 @@ public final class Wood {
 		BlockEntityTypes.SIGN.addValidBlock(sign);
 		BlockEntityTypes.SIGN.addValidBlock(wallSign);
 
+		Block hangingSign = Ashes.block(name + "_hanging_sign", properties -> new CeilingHangingSignBlock(type, properties), this.colored(Blocks.BIRCH_HANGING_SIGN));
+		Block wallHangingSign = Ashes.block(name + "_wall_hanging_sign", properties -> new WallHangingSignBlock(type, properties),
+			this.colored(Blocks.BIRCH_WALL_HANGING_SIGN).overrideLootTable(hangingSign.getLootTable()).overrideDescription(hangingSign.getDescriptionId()));
+		item(name + "_hanging_sign", properties -> new HangingSignItem(hangingSign, wallHangingSign, properties.stacksTo(16)), ContextIntProviders.COOKING_TIME_HANGING_SIGNS);
+		BlockEntityTypes.HANGING_SIGN.addValidBlock(hangingSign);
+		BlockEntityTypes.HANGING_SIGN.addValidBlock(wallHangingSign);
+
 		this.boat = this.boat("_boat", Boat::new);
 		this.chestBoat = this.boat("_chest_boat", ChestBoat::new);
 	}
 
 	public String name() {
 		return this.name;
+	}
+
+	/** Whether its trunk is thinner than a block. */
+	public boolean slim() {
+		return this.slim;
 	}
 
 	public Block log() {
@@ -108,6 +125,10 @@ public final class Wood {
 
 	public EntityType<ChestBoat> chestBoat() {
 		return this.chestBoat;
+	}
+
+	private Block log(final String name, final BlockBehaviour.Properties properties) {
+		return this.slim ? this.solid(name, SlimLogBlock::new, properties.noOcclusion(), 5, 5) : this.solid(name, RotatedPillarBlock::new, properties, 5, 5);
 	}
 
 	/** A block with an item. The numbers are how easily it catches fire and burns away, as in vanilla. */

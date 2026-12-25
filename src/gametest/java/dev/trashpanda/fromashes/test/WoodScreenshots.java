@@ -56,6 +56,7 @@ public class WoodScreenshots implements FabricClientGameTest {
 				server.runCommand("fill 0 200 8 2 200 8 " + id + "_fence[east=true,west=true]");
 				server.runCommand("setblock 3 200 8 " + id + "_fence_gate[facing=north]");
 				server.runCommand("setblock -8 200 6 " + id + "_sign[rotation=8]");
+				server.runCommand("setblock 0 202 8 " + id + "_wall_hanging_sign[facing=north]");
 				server.runCommand("setblock -4 200 7 " + id + "_pressure_plate");
 				server.runCommand("setblock 0 200 5 " + id + "_log[axis=x]");
 				server.runCommand("setblock 1 200 5 " + id + "_log[axis=x]");
