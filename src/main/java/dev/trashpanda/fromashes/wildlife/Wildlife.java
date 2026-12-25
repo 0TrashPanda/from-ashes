@@ -107,13 +107,13 @@ public final class Wildlife implements AshesModule {
 		.flies(0.55, 52, 6, 6, 1.1F).habits(Habit.PERCHES).voices(
 		new Kind.Voice("entity.parrot.ambient", "entity.parrot.hurt", "entity.parrot.death", null, null, HEN + "step", 0.55F),
 		new Kind.Voice(CHICK + "ambient", CHICK + "hurt", CHICK + "death", null, null, CHICK + "step", 1.1F)));
-	public static final EntityType<WildAnimal> DUCK = animal("duck", 9, 2, 5, new Kind(
+	public static final EntityType<WildAnimal> DUCK = animal("duck", 12, 2, 5, new Kind(
 		"duck", size(0.45F, 0.6F, 0.5F), size(0.28F, 0.32F, 0.27F), size(0.6F, 0.3F, 0.15F)).speed(0.18).family(9).shy(4)
 		.flies(0.55, 62, 8, 6, 1.0F).habits(Habit.SWIMS, Habit.MIGRATES).voices(
 		new Kind.Voice(HEN + "ambient", HEN + "hurt", HEN + "death", null, null, HEN + "step", 0.75F),
 		new Kind.Voice(CHICK + "ambient", CHICK + "hurt", CHICK + "death", null, null, CHICK + "step", 1.0F)));
 	/** Loud, brave, and as good as a watchdog. */
-	public static final EntityType<WildAnimal> GOOSE = animal("goose", 5, 4, 7, new Kind(
+	public static final EntityType<WildAnimal> GOOSE = animal("goose", 9, 4, 7, new Kind(
 		"goose", size(0.6F, 0.95F, 0.85F), size(0.35F, 0.42F, 0.36F), size(0.85F, 0.4F, 0.2F)).speed(0.19).family(12).shy(5)
 		.flies(0.5, 75, 12, 10, 0.7F).habits(Habit.SWIMS, Habit.MIGRATES, Habit.GUARDS).voices(
 		new Kind.Voice(HEN + "ambient", HEN + "hurt", HEN + "death", "entity.cat.hiss", HEN + "hurt", HEN + "step", 0.5F),
@@ -127,7 +127,7 @@ public final class Wildlife implements AshesModule {
 		.habits(Habit.HUNTS, Habit.SCAVENGES, Habit.PICKS_BERRIES, Habit.LONER, Habit.WINTER_SLEEP).voices(
 		new Kind.Voice(BEAR + "ambient", BEAR + "hurt", BEAR + "death", BEAR + "warning", null, BEAR + "step", 0.8F),
 		new Kind.Voice(BEAR + "ambient_baby", BEAR + "hurt", BEAR + "death", null, null, BEAR + "step", 1.2F)));
-	public static final EntityType<WildAnimal> LYNX = animal("lynx", 2, 1, 2, new Kind(
+	public static final EntityType<WildAnimal> LYNX = animal("lynx", 3, 1, 2, new Kind(
 		"lynx", size(0.6F, 0.85F, 0.72F), size(0.35F, 0.45F, 0.38F), size(1.0F, 0.4F, 0.2F)).speed(0.27).family(4).shy(12).calls(Season.WINTER)
 		.habits(Habit.HUNTS, Habit.STALKS, Habit.CLIMBS, Habit.WINTER_COAT, Habit.LONER).voices(
 		new Kind.Voice(null, "entity.ocelot.hurt", "entity.ocelot.death", "entity.cat.hiss", "entity.fox.screech", null, 0.65F),

@@ -183,7 +183,14 @@ public class WildlifeNatureScreenshots implements FabricClientGameTest {
 		this.put(world, glade, "brown_bear", "Male:0b", 5, 0, 100, Posture.REST);
 		this.put(world, glade, "brown_bear", "Age:-20000", 3, 1, 120, Posture.REST);
 		this.shot(context, world, "nature_winter_sleep");
-		server.runCommand("execute at @p run fill ~-30 ~-6 ~-30 ~30 ~10 ~30 air replace snow");
+		server.runOnServer(minecraft -> {
+			ServerLevel level = minecraft.overworld();
+			for (BlockPos pos : BlockPos.betweenClosed(glade.pos.offset(-50, -6, -50), glade.pos.offset(50, 30, 50))) {
+				if (level.getBlockState(pos).is(Blocks.SNOW) || level.getBlockState(pos).is(Wildlife.NEST)) {
+					level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+				}
+			}
+		});
 		server.runCommand("time set " + SPRING);
 		context.waitTicks(100);
 		this.put(world, glade, "brown_bear", "Male:0b", 6, 0, 115, Posture.CALM);

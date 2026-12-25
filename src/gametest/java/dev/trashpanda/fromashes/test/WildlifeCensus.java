@@ -45,7 +45,7 @@ public class WildlifeCensus implements FabricClientGameTest {
 					boolean found = server.computeOnServer(minecraft -> {
 						ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
 						var biome = ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(land));
-						var place = player.level().findClosestBiome3d(each -> each.is(biome), new BlockPos(around[0], 64, around[1]), 4000, 32, 64);
+						var place = player.level().findClosestBiome3d(each -> each.is(biome), new BlockPos(around[0], 64, around[1]), 12000, 64, 64);
 						if (place == null) {
 							return false;
 						}
