@@ -13,13 +13,13 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
-/** A fruit tree takes a whole warm season to grow up, about fifteen times as long as an oak. */
+/** A fruit tree takes a whole warm season to grow up. For half of it this is a sapling, for the other half a young tree. */
 public final class FruitSaplingBlock extends SaplingBlock {
 	/** In steps, so that neighbours do not differ by weeks. */
 	private static final IntegerProperty AGE = BlockStateProperties.AGE_5;
 	private static final int OLDEST = 5;
-	/** A block gets a random tick about every 68 seconds. Six of these steps are twelve days. */
-	private static final int STEP_ONE_IN = 35;
+	/** A block gets a random tick about every 68 seconds. Six of these steps are six days. */
+	private static final int STEP_ONE_IN = 18;
 
 	private final TagKey<Block> soil;
 

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "from-ashes:pole",
+    "from-ashes:pole",
+    "from-ashes:pole",
+    "from-ashes:cord",
+    "from-ashes:cord"
+  ],
+  "result": {
+    "id": "from-ashes:drying_rack"
+  }
+}

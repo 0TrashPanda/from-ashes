@@ -22,6 +22,7 @@ import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.tools.ToolItems;
 import dev.trashpanda.fromashes.wounds.Wounds;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import dev.trashpanda.fromashes.youngtrees.YoungTrees;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -349,6 +350,10 @@ public class PlantTests {
 			helper.setBlock(PLACE, tree.sapling());
 			for (int step = 0; step < 40 && level.getBlockState(at).is(tree.sapling()); step++) {
 				tree.sapling().advanceTree(level, at, level.getBlockState(at), level.getRandom());
+			}
+
+			for (int step = 0; step < 20 && level.getBlockState(at).is(YoungTrees.TRUNK); step++) {
+				YoungTrees.growUp(level, at, level.getRandom());
 			}
 
 			helper.assertTrue(level.getBlockState(at).is(BlockTags.LOGS), tree.name() + " did not grow");

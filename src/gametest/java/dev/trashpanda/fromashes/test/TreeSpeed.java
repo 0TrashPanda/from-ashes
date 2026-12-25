@@ -96,8 +96,8 @@ public class TreeSpeed implements FabricClientGameTest {
 								client.options.cutoutLeaves().set(look.cutout);
 								client.levelRenderer.invalidateCompiledGeometry(client.level, client.options, client.gameRenderer.mainCamera(), client.getBlockColors());
 							});
-							context.waitTicks(20);
-							world.getConnection().waitForChunksRender(true, 12000);
+							context.waitTicks(60);
+							context.waitFor(client -> client.levelRenderer.sectionRenderDispatcher().isQueueEmpty(), 12000);
 							context.waitTicks(20);
 							GPU.clear();
 							CPU.clear();
