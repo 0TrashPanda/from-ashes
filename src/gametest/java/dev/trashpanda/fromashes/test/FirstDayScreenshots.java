@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
@@ -252,6 +253,8 @@ public class FirstDayScreenshots implements FabricClientGameTest {
 				player.level().setBlockAndUpdate(pos, Blocks.GRASS_BLOCK.defaultBlockState());
 			}
 
+			// The cow from before may lie where the bed goes.
+			player.level().getEntities(player, player.getBoundingBox().inflate(6.0)).forEach(Entity::discard);
 			this.face(player, Vec3.atBottomCenterOf(player.blockPosition().relative(player.getDirection(), 2)));
 		});
 		this.context.waitTicks(10);
@@ -426,6 +429,11 @@ public class FirstDayScreenshots implements FabricClientGameTest {
 			Vec3 eyes = Vec3.atBottomCenterOf(stand).add(0.0, Player.DEFAULT_EYE_HEIGHT, 0.0);
 			if (Math.abs(stand.getY() - target.getY()) > 5 || !level.getFluidState(stand.below()).isEmpty() || !level.getFluidState(stand).isEmpty()
 				|| !level.getBlockState(stand).getCollisionShape(level, stand).isEmpty() || !level.getBlockState(stand.above()).getCollisionShape(level, stand.above()).isEmpty()) {
+				continue;
+			}
+
+			// Two steps away is for things to use, and a ledge above them is out of reach.
+			if (away <= 2 && eyes.distanceTo(at) > 4.0) {
 				continue;
 			}
 

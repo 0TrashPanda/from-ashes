@@ -46,6 +46,8 @@ public final class Campfires {
 	private static final int STEP = 20;
 	/** Less than a log or a few sticks: time to add wood. */
 	private static final int ALMOST_OUT = 900;
+	/** Half a minute, just enough to fetch some wood. A new fire has more. */
+	private static final int DIES_DOWN = 600;
 	/** Steps in the rain before a fire drowns, on average. */
 	private static final int RAIN_DROWNS = 45;
 
@@ -75,7 +77,7 @@ public final class Campfires {
 			.filter(Objects::nonNull)
 			.flatMap(chunk -> chunk.getBlockEntities().values().stream())
 			.anyMatch(entity -> entity instanceof CampfireBlockEntity campfire && campfire.getBlockPos().closerThan(pos, distance)
-				&& campfire.getBlockState().getValue(CampfireBlock.LIT) && AshesConfig.get().firesBurnOut && fuel(campfire) < ALMOST_OUT);
+				&& campfire.getBlockState().getValue(CampfireBlock.LIT) && AshesConfig.get().firesBurnOut && fuel(campfire) < DIES_DOWN);
 	}
 
 	public static void setFuel(final CampfireBlockEntity campfire, final int fuel) {

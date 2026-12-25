@@ -207,7 +207,7 @@ public class ThoughtTests {
 		Campfires.setFuel(campfire, 6_000);
 		helper.runAfterDelay(40, () -> {
 			helper.assertTrue(!Thoughts.waiting(player).contains(FIRE), "this fire has enough wood");
-			Campfires.setFuel(campfire, 600);
+			Campfires.setFuel(campfire, 500);
 		});
 		helper.runAfterDelay(40 + A_WHILE, () -> {
 			helper.assertTrue(memories(player).contains(FIRE), "nobody sees that the fire dies down");
