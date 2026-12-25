@@ -126,8 +126,8 @@ public final class Plants implements AshesModule {
 	/** Bitter until salt has drawn that out. */
 	public static final Item OLIVES = gathered("olives");
 	public static final Item SALTED_OLIVES = food("salted_olives", 3);
-	/** For a lamp. */
-	public static final Item OLIVE_OIL = Ashes.item("olive_oil", Item::new, new Item.Properties().craftRemainder(Items.BOWL).stacksTo(16));
+	/** Beaten out of olives, nuts or seeds. For a lamp. */
+	public static final Item OIL = Ashes.item("oil", Item::new, new Item.Properties().craftRemainder(Items.BOWL).stacksTo(16));
 	public static final Item DATES = food("dates", 4);
 
 	/** They sting until they are cooked. */

@@ -62,7 +62,7 @@ public class LampTests {
 	public void oilLeavesItsBowl(final GameTestHelper helper) {
 		ServerPlayer player = player(helper);
 		place(helper, player, new ItemStack(Lamps.LAMP_ITEM));
-		use(helper, player, new ItemStack(Plants.OLIVE_OIL));
+		use(helper, player, new ItemStack(Plants.OIL));
 		state(helper, false, 1);
 		helper.assertTrue(player.getInventory().contains(new ItemStack(Items.BOWL)), "the bowl is gone");
 		helper.succeed();

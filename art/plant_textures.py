@@ -588,7 +588,7 @@ def fruit_items():
     for x, y in ((7, 4), (1, 8), (14, 7), (6, 13), (9, 13), (11, 14), (4, 14)):
         dot(image, x, y, salt[1])
     save(image, "item/salted_olives")
-    save(bowl_of(palette("7d7a20 a9a22e cfc548 ece58c")), "item/olive_oil")
+    save(bowl_of(palette("7d7a20 a9a22e cfc548 ece58c")), "item/oil")
 
     image = blank()
     date = palette("3d1c0c 6a3214 93501f ba7534 e0ab68")
@@ -631,6 +631,9 @@ def main():
     save(from_letters(dict(zip("01234", palette("3f3420 5f5132 7f7047 a0915f bfb17e"))), WILLOW_BARK), "item/willow_bark")
     save(tea(palette("7c1d15 b5301f d9654a")), "item/rose_hip_tea")
     save(tea(palette("5f5132 8a7a4d b3a470")), "item/willow_tea")
+    save(tea(palette("8f8a5a c9c08c f0e8c0")), "item/yarrow_tea")
+    save(tea(palette("6e1f14 9c3420 c25a38")), "item/madder_tea")
+    save(bowl_of(palette("a8946a c4b188 d8c9a2 eadfc0")), "item/barley_water")
 
 
     yellow = palette("b89a22 dcc23a f3e173")

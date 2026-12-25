@@ -11,11 +11,11 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
-    "has_olives": {
+    "has_oily_seeds": {
       "conditions": {
         "items": [
           {
-            "items": "from-ashes:olives"
+            "items": "#from-ashes:oily_seeds"
           }
         ]
       },
@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "from-ashes:olive_oil"
+        "recipes": "from-ashes:oil_from_seeds"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -31,13 +31,13 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_olives",
+      "has_oily_seeds",
       "has_bowl"
     ]
   ],
   "rewards": {
     "recipes": [
-      "from-ashes:olive_oil"
+      "from-ashes:oil_from_seeds"
     ]
   }
 }

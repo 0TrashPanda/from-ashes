@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "from-ashes:item/olive_oil"
+    "layer0": "from-ashes:item/madder_tea"
   }
 }

@@ -191,7 +191,7 @@
   "message.from-ashes.hides.raw": "Hold use with something sharp to scrape off the flesh.",
   "message.from-ashes.hides.scraping": "Scraping: %s%%",
   "message.from-ashes.hides.fleshed": "Rub it with fat to keep the hair, or scrape on for leather.",
-  "message.from-ashes.hides.bare": "The hair is off. Rub it with fat.",
+  "message.from-ashes.hides.bare": "The hair is off. Rub it with fat, or with bark or something else that is bitter.",
   "message.from-ashes.hides.greased": "Now it has to dry. A fire helps, rain does not.",
   "message.from-ashes.hides.drying": "Drying: %s%%",
   "block.from-ashes.clay_work": "Clay",
@@ -480,7 +480,6 @@
   "item.from-ashes.fig": "Fig",
   "item.from-ashes.olives": "Olives",
   "item.from-ashes.salted_olives": "Salted Olives",
-  "item.from-ashes.olive_oil": "Olive Oil",
   "item.from-ashes.dates": "Dates",
   "item.from-ashes.barley": "Barley",
   "block.from-ashes.barley_crop": "Barley",
@@ -503,5 +502,10 @@
   "item.from-ashes.baked_yam": "Baked Yam",
   "block.from-ashes.kale": "Kale",
   "message.from-ashes.growing.hot": "It suffers in this heat.",
-  "message.from-ashes.growing.planted_hot": "Planted, but it is too hot to sprout for now."
+  "message.from-ashes.growing.planted_hot": "Planted, but it is too hot to sprout for now.",
+  "item.from-ashes.oil": "Bowl of Oil",
+  "item.from-ashes.madder_tea": "Madder Tea",
+  "item.from-ashes.yarrow_tea": "Yarrow Tea",
+  "item.from-ashes.barley_water": "Barley Water",
+  "message.from-ashes.hides.more_tannin": "It takes three handfuls of that."
 }

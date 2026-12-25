@@ -52,12 +52,16 @@ public final class Diseases implements AshesModule {
 	/** From a season without anything fresh. */
 	public static final Holder<MobEffect> SCURVY = illness("scurvy", 0xA8903F, new Weakens(Attributes.MAX_HEALTH, -0.15), new Weakens(Attributes.BLOCK_BREAK_SPEED, -0.1));
 
-	/** From willow bark. A fever does no harm for a while, but the infection stays. */
+	/** From willow bark or yarrow. A fever does no harm for a while, but the infection stays. */
 	public static final Holder<MobEffect> FEVER_DOWN = Conditions.register("fever_down", new Conditions.Condition(MobEffectCategory.BENEFICIAL, 0xB9A06A));
 
 	public static final Item NEEDLE_TEA = tea("needle_tea");
 	public static final Item ROSE_HIP_TEA = tea("rose_hip_tea");
 	public static final Item WILLOW_TEA = tea("willow_tea");
+	public static final Item YARROW_TEA = tea("yarrow_tea");
+	public static final Item MADDER_TEA = tea("madder_tea");
+	/** What a cook gives to the sick. */
+	public static final Item BARLEY_WATER = tea("barley_water");
 
 	private static final TagKey<Item> SICKENS_OFTEN = Ashes.itemTag("sickens/often");
 	private static final TagKey<Item> SICKENS_SOMETIMES = Ashes.itemTag("sickens/sometimes");
@@ -65,6 +69,7 @@ public final class Diseases implements AshesModule {
 	private static final TagKey<Item> CLEANS_WOUNDS = Ashes.itemTag("cleans_wounds");
 	private static final TagKey<Item> HOT_DRINKS = Ashes.itemTag("hot_drinks");
 	private static final TagKey<Item> EASES_FEVER = Ashes.itemTag("eases_fever");
+	private static final TagKey<Item> CALMS_STOMACH = Ashes.itemTag("calms_stomach");
 
 	private static final AttachmentType<Course> COURSE = AttachmentRegistry.createPersistent(Ashes.id("course_of_illness"), Course.CODEC);
 
@@ -84,6 +89,8 @@ public final class Diseases implements AshesModule {
 	private static final float STAYS_OPEN = 1.0F / 600.0F;
 	/** Ticks that one drop of clean water takes off a stomach sickness. A bowl is worth more than two minutes. */
 	private static final int WATER_HELPS = 450;
+	/** Half of a whole sickness. */
+	private static final int TEA_CALMS = STOMACH_TICKS / 2;
 	private static final float TEA_WARMS = 0.15F;
 
 	@Override
@@ -133,6 +140,10 @@ public final class Diseases implements AshesModule {
 
 		if (stack.is(EASES_FEVER) && player.hasEffect(INFECTION)) {
 			Conditions.replace(player, FEVER_DOWN, FEVER_DOWN_TICKS, 0);
+		}
+
+		if (stack.is(CALMS_STOMACH)) {
+			Conditions.shorten(player, STOMACH_SICKNESS, TEA_CALMS);
 		}
 
 		if (stack.is(HOT_DRINKS) && AshesConfig.get().bodyWarmth && Warmth.of(player) < 0.0F) {

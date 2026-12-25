@@ -63,8 +63,10 @@ public final class HideBlockEntity extends BlockEntity {
 			player.sendOverlayMessage(Component.translatable("message.from-ashes.hides.drying", (int) (100.0F * this.dried / DRY)));
 		} else if (held.is(CuttingTools.TAG) && stage.scraped() != null) {
 			this.scrape(level, player, held);
-		} else if (held.is(Butchering.FAT) && stage.greased() != null) {
-			held.consume(1, player);
+		} else if (stage == HideStage.BARE && Hides.isTannin(held) && held.getCount() < Hides.needed(held)) {
+			say(player, "more_tannin");
+		} else if (held.is(Butchering.FAT) && stage.greased() != null || stage == HideStage.BARE && Hides.isTannin(held)) {
+			held.consume(Hides.needed(held), player);
 			this.dried = 0.0F;
 			this.clock = level.getOverworldClockTime();
 			this.become(level, stage.greased());

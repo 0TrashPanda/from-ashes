@@ -6,7 +6,9 @@ import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.cooking.Cooking;
 import dev.trashpanda.fromashes.cooking.DyeBath;
 import dev.trashpanda.fromashes.growing.Foliage;
+import dev.trashpanda.fromashes.flax.Flax;
 import dev.trashpanda.fromashes.growing.Growing;
+import dev.trashpanda.fromashes.growing.Soil;
 import dev.trashpanda.fromashes.growing.Stage;
 import dev.trashpanda.fromashes.growing.YearlyPlant;
 import dev.trashpanda.fromashes.harvest.Harvesting;
@@ -313,13 +315,13 @@ public class PlantTests {
 	public void olivesNeedSaltOrAHammer(final GameTestHelper helper) {
 		helper.assertTrue(!new ItemStack(Plants.OLIVES).has(DataComponents.FOOD), "raw olives are bitter");
 		craft(helper, Plants.SALTED_OLIVES, Plants.OLIVES, Cooking.SALT);
-		craft(helper, Plants.OLIVE_OIL, Items.BOWL, Plants.OLIVES, Plants.OLIVES, Plants.OLIVES, Plants.OLIVES, ToolItems.HAMMER);
+		craft(helper, Plants.OIL, Items.BOWL, Plants.OLIVES, Plants.OLIVES, Plants.OLIVES, Plants.OLIVES, ToolItems.HAMMER);
 		helper.succeed();
 	}
 
 	private static void craft(final GameTestHelper helper, final Item result, final Item... items) {
 		ServerLevel level = helper.getLevel();
-		CraftingInput input = CraftingInput.of(3, 2, IntStream.range(0, 6).mapToObj(slot -> slot < items.length ? new ItemStack(items[slot]) : ItemStack.EMPTY).toList());
+		CraftingInput input = CraftingInput.of(3, 3, IntStream.range(0, 9).mapToObj(slot -> slot < items.length ? new ItemStack(items[slot]) : ItemStack.EMPTY).toList());
 		ItemStack made = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level).orElseThrow(() -> helper.assertionException("no recipe for " + result)).value().assemble(input);
 		helper.assertTrue(made.is(result), "made " + made);
 	}
@@ -461,6 +463,30 @@ public class PlantTests {
 			helper.assertTrue(Refining.strike(new ItemStack(grain)).result() == Cooking.FLOUR, grain.toString());
 		}
 
+		helper.succeed();
+	}
+
+	/** One field of peas, and the next crop there grows faster. */
+	@GameTest(environment = SUMMER)
+	public void peasFeedTheSoil(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos soil = helper.absolutePos(PLACE.below());
+		for (Item item : List.of(Plants.BARLEY, Plants.PEAS)) {
+			helper.setBlock(PLACE, Blocks.AIR);
+			ServerPlayer player = sow(helper, item, Blocks.FARMLAND);
+			helper.setBlock(PLACE, ((FieldCropBlock) helper.getBlockState(PLACE).getBlock()).getStateForAge(7));
+			player.gameMode.destroyBlock(helper.absolutePos(PLACE));
+			helper.assertTrue(Soil.isRich(level, soil, level.getOverworldClockTime()) == (item == Plants.PEAS), item.toString());
+		}
+
+		helper.succeed();
+	}
+
+	@GameTest
+	public void seedsAndNutsGiveOil(final GameTestHelper helper) {
+		craft(helper, Plants.OIL, Items.BOWL, Plants.WALNUTS, Plants.HAZELNUTS, Plants.WALNUTS, Plants.OLIVES, ToolItems.HAMMER);
+		Item seeds = Plants.WELD.asItem();
+		craft(helper, Plants.OIL, Items.BOWL, seeds, seeds, Flax.SEEDS, seeds, seeds, seeds, ToolItems.HAMMER);
 		helper.succeed();
 	}
 

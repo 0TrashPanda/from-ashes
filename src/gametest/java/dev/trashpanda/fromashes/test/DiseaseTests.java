@@ -44,6 +44,9 @@ public class DiseaseTests {
 		helper.assertTrue(before > 0, "rotten food is fine");
 		Thirst.drink(player, WaterQuality.CLEAN, 6);
 		helper.assertTrue(left(player, Diseases.STOMACH_SICKNESS) < before - 2_000, "clean water does not help");
+		before = left(player, Diseases.STOMACH_SICKNESS);
+		new ItemStack(Diseases.MADDER_TEA).finishUsingItem(helper.getLevel(), player);
+		helper.assertTrue(left(player, Diseases.STOMACH_SICKNESS) < before - 5_000, "madder tea does not help");
 		player.removeEffect(Diseases.STOMACH_SICKNESS);
 		for (int i = 0; i < 40; i++) {
 			Thirst.drink(player, WaterQuality.STILL, 6);

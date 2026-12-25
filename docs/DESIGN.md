@@ -175,7 +175,7 @@ Inspiration: [Gneiss Name](https://www.youtube.com/@gneissname), a geologist who
 
 | Illness | Cause | Help |
 |---|---|---|
-| Stomach sickness | Dirty water, rotten or raw meat | Clean water, rest |
+| Stomach sickness | Dirty water, rotten or raw meat | Clean water, madder tea or barley water, rest |
 | Infection | Untreated or dirty wound | Clean the wound, honey, fresh bandage |
 | Chill | Being cold and wet too long | Warmth, dry clothes, rest |
 | Scurvy | A winter of only meat | Berries, pine needle tea |
@@ -332,7 +332,7 @@ The mod's name does not have to be part of the lore. It means starting with noth
 - **Butchering:** a dead animal stays where it fell. Hold use with a knife or shard to cut it up: first the wool of a sheep that was not shorn, two pieces in its own colour, then the hide, meat, fat, tendons and bones, one part every one and a half seconds. A cow gives seven parts. Sneak and use to drag it home; a pig makes you a third slower, a cow half. The meat ages from the moment of death, wolves and foxes eat from it, and after six days only bones are left.
 - **Tracking:** animals leave prints on snow, sand, mud and bare soil, and on grass only when they run. Hoofs and paws look different and point the way the animal went. A bleeding animal, or one that is dragged home, leaves blood on any ground. Marks get lighter halfway and then disappear: 3 minutes on grass, 6 on soft ground, 15 in snow, 8 for blood, and much faster in rain or falling snow.
 - **Traps:** a snare (three sticks and a cord) holds rabbits, chickens, foxes and cats. The animal lives for three more minutes, so you can kill it, feed it to win its trust, or let it go. Foxes and cats sometimes tear loose, and one snare in four breaks after a catch. Pit covers lie level with the ground over a hole up to three wide. Rabbits and chickens cross them, anything bigger falls in, and so do you unless you sneak. Stakes at the bottom wound badly, more so in a deeper pit. Food laid on a snare or cover draws animals that like it from 20 blocks, but only when nobody is within 9 blocks.
-- **Hides:** stretch a raw hide in a frame of sticks and hold use with something sharp to scrape off the flesh. Then choose: rub it with fat to keep the hair, or scrape on until it is bare. It dries in about a third of a day, two and a half times as fast near a campfire, slower in the cold and not at all in rain. With hair it is a pelt, without it leather. Seven pelts make a full set of fur clothes, the warmest there is; leather clothes cost the same, keep you half as warm and protect better. Four rabbit hides sewn together count as one hide.
+- **Hides:** stretch a raw hide in a frame of sticks and hold use with something sharp to scrape off the flesh. Then choose: rub it with fat to keep the hair, or scrape on until it is bare. It dries in about a third of a day, two and a half times as fast near a campfire, slower in the cold and not at all in rain. Without hair it also takes bark, acorns or walnut hulls instead of fat. With hair it is a pelt, without it leather. Seven pelts make a full set of fur clothes, the warmest there is; leather clothes cost the same, keep you half as warm and protect better. Four rabbit hides sewn together count as one hide.
 - **Bed:** three pelts on six handfuls of dry grass, leaf litter, conifer needles or plant fibre. One cow, or three smaller animals, so it competes with a fur coat in the first weeks. It works like vanilla's beds: you sleep through the night, heal most while you do, and wake up there after dying. Nobody sleeps while bleeding. Vanilla's beds need three wool and planks, and its straw bed, from three bales of hay, lasts one night and does not remember you.
 - **Waterskin:** two pieces of leather, thread, and fat or honeycomb. It holds four bowls. Fill it at the water, or click bowls onto it in the inventory to carry boiled water. The worst water in it counts for all of it.
 - **Pottery:** lay clay on the ground and keep adding. Three pieces make a bowl, five a jug, six a cooking pot, eight a jar. Smooth it with an empty hand and let it dry for a third of a day; rain makes it soft again. Then put it in a hole, lay two logs on it and light it. After a quarter of a day it is hard. Pots next to each other in a trench catch fire from one another. All bowls are made of clay. A jug holds three bowls and can be boiled on a campfire, a jar stores nine stacks.
@@ -408,7 +408,39 @@ The mod's name does not have to be part of the lore. It means starting with noth
   - The wood is that of an oak, and of the vanilla cherry and jungle tree for cherries and palms. Oaks themselves no longer drop apples, they have acorns.
   - Hazelnuts and walnuts count with the grain, so they do not stop scurvy, and they keep for as long as you like. Of the fruit, dates keep longest, then pears, then plums; cherries and figs are soon bad, but dry well.
   - Walnuts come with their hulls, which dye brown in the cooking pot.
-  - Raw olives are too bitter to eat. With salt they become food that keeps 32 warm days. Four olives, a bowl and a hammer give a bowl of oil, which works wherever fat or wax does: in a lamp, or to make a waterskin. The lamp gives the bowl back.
+  - Raw olives are too bitter to eat. With salt they become food that keeps 32 warm days. They also give oil. A bowl of oil works wherever fat or wax does: in a lamp, or to make a waterskin. The lamp gives the bowl back.
+- **Two uses:** everything that grows is good for at least two really different things. Compost, fire and feeding animals do not count.
+
+  | Thing | Use 1 | Use 2 |
+  |---|---|---|
+  | Woad | blue dye | leaves on a bandage: a poultice (seeds give oil) |
+  | Weld | yellow dye | lamp oil from its seeds |
+  | Madder | red dye | tea that calms a sick stomach |
+  | Yarrow | poultice | tea that eases a fever |
+  | Wild garlic | first vegetable of the year | poultice |
+  | Nettle | greens for the stew | fibre for cord and bandages |
+  | Wild rose | hips to eat | tea against scurvy |
+  | Willow bark | tea that eases a fever | tanning |
+  | Bark | brown dye | tanning |
+  | Acorn | food in a stew | tanning, bait for boars |
+  | Walnut | food that keeps | oil; its hulls dye brown and tan |
+  | Hazelnut | food that keeps | oil |
+  | Olive | food, once salted | oil |
+  | Apple, pear, plum, fig | fresh and dried food | bait for boars |
+  | Date | food that keeps very long | bait for boars |
+  | Cherry | fresh and dried food | bait for foxes |
+  | Wheat, wild wheat | flour, stew | straw: fibre for cord, bedding and tinder |
+  | Barley | flour, stew | straw; barley water for a sick stomach |
+  | Millet | flour, stew | straw; bait for birds |
+  | Peas | fresh, or dried for winter | leave the field rich for the next crop |
+  | Lentils | stew | leave the field rich for the next crop |
+  | Yam | very filling when baked | bait for boars |
+  | Kale | the vegetable of the winter | lamp oil from its seeds |
+  | Flax | linen, string, rope | lamp oil from its seeds |
+
+  - *Tanning:* a bare hide takes fat, or three pieces of bark, acorns, hulls or willow bark. Fur still needs fat.
+  - *Oil:* four olives, walnuts or hazelnuts, or six seeds of flax, weld, woad or kale, beaten into a bowl with a hammer.
+  - *Teas:* two yarrow flowers, one madder root or two barley in a bowl of clean water. Yarrow does what willow bark does; madder and barley take a quarter of a day off a stomach sickness, which is half of it.
 - **Boats:** no longer made of planks. Lay two logs of the same wood end to end on the ground, and hold use with an axe on top of them: five strokes, and the axe gets no deeper. Light the hollow with any fire tool or a torch. It burns for a quarter of a day and goes out by itself; rain puts it out earlier, but then it can be lit again and goes on where it was. Five more strokes scrape out the charred wood, and the boat is done. Breaking it halfway leaves only sticks. A raft needs no fire, because bamboo is hollow already: three blocks of bamboo and two ropes. A chest still fits in both; it holds less than a mine cart and goes only where there is water.
 - **Rope:** tie it to the top of a wall and use more rope on it to let it down as far as you like. Sneak and use it with an empty hand to pull it up again. It can be made of rough cord or of string.
 - **More tools:** a shard on the whetstone can now also become a spear head; the stone asks which. A spear takes two sticks, reaches further than anything else and hits harder the faster you run. Tools can be bound with cord, string or tendon: string lasts longer than cord, tendon longest. Bows are strung with tendon or string, and arrows tipped with a shard or flint. A knife makes a needle or an awl from bone. Fur is sewn with the needle, leather and waterskins need the awl. Logs are split into planks with an axe in the crafting grid. The tool wears and stays in the grid. An axe also strips the bark off a log, as in vanilla.
