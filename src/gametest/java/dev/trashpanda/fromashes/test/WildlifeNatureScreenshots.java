@@ -2,6 +2,8 @@ package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.climate.Climate;
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.tracking.MarkBlock;
+import dev.trashpanda.fromashes.tracking.Tracking;
 import dev.trashpanda.fromashes.wildlife.NestBlock;
 import dev.trashpanda.fromashes.wildlife.Posture;
 import dev.trashpanda.fromashes.wildlife.WildAnimal;
@@ -70,6 +72,10 @@ public class WildlifeNatureScreenshots implements FabricClientGameTest {
 			this.put(world, glade, "red_deer", "Age:-20000", 4, 1, 110, Posture.CALM);
 			this.put(world, glade, "red_deer", "Male:0b", 8, 3, 250, Posture.ALERT);
 			this.shot(context, world, "nature_spring_fawn");
+			this.put(world, glade, "red_deer", "Male:0b", 9, 2, 105, Posture.GRAZE);
+			this.droppings(world, glade, true);
+			this.shot(context, world, "nature_droppings");
+			this.droppings(world, glade, false);
 			this.put(world, glade, "wild_boar", "Male:0b", 4, -1, 105, Posture.GRAZE);
 			this.put(world, glade, "wild_boar", "Male:1b", 6, 2, 120, Posture.CALM);
 			this.put(world, glade, "wild_boar", "Age:-20000", 3, 1, 100, Posture.CALM);
@@ -115,6 +121,16 @@ public class WildlifeNatureScreenshots implements FabricClientGameTest {
 			this.water(context, world);
 			this.load(context, world);
 		}
+	}
+
+	private void droppings(final TestSingleplayerContext world, final Glade glade, final boolean lie) {
+		world.getServer().runOnServer(minecraft -> {
+			ServerLevel level = minecraft.overworld();
+			MarkBlock.Kind[] kinds = {MarkBlock.Kind.SCAT, MarkBlock.Kind.PELLETS, MarkBlock.Kind.DUNG, MarkBlock.Kind.PELLETS};
+			for (int each = 0; each < kinds.length; each++) {
+				level.setBlockAndUpdate(at(level, glade, each == 3 ? 5 : 3, each - 1), lie ? Tracking.MARK.defaultBlockState().setValue(MarkBlock.KIND, kinds[each]) : Blocks.AIR.defaultBlockState());
+			}
+		});
 	}
 
 	private void smallGame(final ClientGameTestContext context, final TestSingleplayerContext world, final Glade glade) {
