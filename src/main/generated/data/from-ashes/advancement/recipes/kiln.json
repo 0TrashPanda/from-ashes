@@ -11,11 +11,11 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
-    "has_plant_fibre": {
+    "has_tempers_clay": {
       "conditions": {
         "items": [
           {
-            "items": "from-ashes:plant_fibre"
+            "items": "#from-ashes:tempers_clay"
           }
         ]
       },
@@ -31,7 +31,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_plant_fibre",
+      "has_tempers_clay",
       "has_clay"
     ]
   ],

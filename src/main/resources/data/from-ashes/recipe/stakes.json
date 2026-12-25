@@ -1,12 +1,12 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "from-ashes:tool_crafting",
   "category": "misc",
+  "tool": "#from-ashes:cutting_tools",
   "ingredients": [
     "minecraft:stick",
     "minecraft:stick",
     "minecraft:stick",
-    "minecraft:stick",
-    "from-ashes:rock_shard"
+    "minecraft:stick"
   ],
   "result": {
     "id": "from-ashes:stakes",

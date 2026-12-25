@@ -1,16 +1,6 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_cord": {
-      "conditions": {
-        "items": [
-          {
-            "items": "from-ashes:cord"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
     "has_hand_drill": {
       "conditions": {
         "items": [
@@ -36,12 +26,22 @@
         "recipes": "from-ashes:bow_drill"
       },
       "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_thread": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#from-ashes:thread"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
     }
   },
   "requirements": [
     [
       "has_the_recipe",
-      "has_cord",
+      "has_thread",
       "has_hand_drill",
       "has_stick"
     ]

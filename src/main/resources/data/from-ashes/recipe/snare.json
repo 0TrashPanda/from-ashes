@@ -5,7 +5,7 @@
     "minecraft:stick",
     "minecraft:stick",
     "minecraft:stick",
-    "from-ashes:cord"
+    "#from-ashes:thread"
   ],
   "result": {
     "id": "from-ashes:snare"

@@ -2,6 +2,7 @@
   "values": [
     "minecraft:bread",
     "minecraft:cookie",
-    "minecraft:wheat"
+    "minecraft:wheat",
+    "from-ashes:flour"
   ]
 }

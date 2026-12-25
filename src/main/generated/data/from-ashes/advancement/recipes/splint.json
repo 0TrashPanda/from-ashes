@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_cord": {
+    "has_holds_splints": {
       "conditions": {
         "items": [
           {
-            "items": "from-ashes:cord"
+            "items": "#from-ashes:holds_splints"
           }
         ]
       },
@@ -31,7 +31,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_cord",
+      "has_holds_splints",
       "has_stick"
     ]
   ],

@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "minecraft:bowl",
-    "from-ashes:plant_fibre"
+    "#from-ashes:wicks"
   ],
   "result": {
     "id": "from-ashes:fat_lamp"
