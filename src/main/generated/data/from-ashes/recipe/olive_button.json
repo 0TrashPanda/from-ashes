@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    "from-ashes:olive_planks"
+  ],
+  "result": {
+    "id": "from-ashes:olive_button"
+  }
+}

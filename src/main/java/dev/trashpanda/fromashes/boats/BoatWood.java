@@ -1,11 +1,12 @@
 package dev.trashpanda.fromashes.boats;
 
+import dev.trashpanda.fromashes.core.Ashes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
@@ -15,26 +16,33 @@ import java.util.Locale;
 
 /** The trees that a boat can be made of. */
 public enum BoatWood implements StringRepresentable {
-	OAK(Items.OAK_BOAT),
-	SPRUCE(Items.SPRUCE_BOAT),
-	BIRCH(Items.BIRCH_BOAT),
-	JUNGLE(Items.JUNGLE_BOAT),
-	ACACIA(Items.ACACIA_BOAT),
-	CHERRY(Items.CHERRY_BOAT),
-	DARK_OAK(Items.DARK_OAK_BOAT),
-	PALE_OAK(Items.PALE_OAK_BOAT),
-	MANGROVE(Items.MANGROVE_BOAT),
-	POPLAR(Items.POPLAR_BOAT);
+	OAK(Identifier.DEFAULT_NAMESPACE),
+	SPRUCE(Identifier.DEFAULT_NAMESPACE),
+	BIRCH(Identifier.DEFAULT_NAMESPACE),
+	JUNGLE(Identifier.DEFAULT_NAMESPACE),
+	ACACIA(Identifier.DEFAULT_NAMESPACE),
+	CHERRY(Identifier.DEFAULT_NAMESPACE),
+	DARK_OAK(Identifier.DEFAULT_NAMESPACE),
+	PALE_OAK(Identifier.DEFAULT_NAMESPACE),
+	MANGROVE(Identifier.DEFAULT_NAMESPACE),
+	POPLAR(Identifier.DEFAULT_NAMESPACE),
+	WALNUT(Ashes.MOD_ID),
+	OLIVE(Ashes.MOD_ID),
+	FRUITWOOD(Ashes.MOD_ID),
+	SWEET_CHERRY(Ashes.MOD_ID),
+	DATE_PALM(Ashes.MOD_ID);
 
-	private final Item boat;
-	private final TagKey<Block> logs = TagKey.create(Registries.BLOCK, Identifier.withDefaultNamespace(this.getSerializedName() + "_logs"));
+	private final Identifier boat;
+	private final TagKey<Block> logs;
 
-	BoatWood(final Item boat) {
-		this.boat = boat;
+	/** The boat and the tag with the logs have the name of the wood. */
+	BoatWood(final String namespace) {
+		this.boat = Identifier.fromNamespaceAndPath(namespace, this.getSerializedName() + "_boat");
+		this.logs = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(namespace, this.getSerializedName() + "_logs"));
 	}
 
 	public Item boat() {
-		return this.boat;
+		return BuiltInRegistries.ITEM.getValue(this.boat);
 	}
 
 	static @Nullable BoatWood of(final BlockState log) {

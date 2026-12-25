@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_sign_rot_3",
+  "textures": {
+    "all": "from-ashes:block/walnut_sign",
+    "particle": "from-ashes:block/walnut_planks"
+  }
+}

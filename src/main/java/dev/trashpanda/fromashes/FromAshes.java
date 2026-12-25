@@ -40,6 +40,7 @@ import dev.trashpanda.fromashes.traps.Traps;
 import dev.trashpanda.fromashes.vanilla.VanillaChanges;
 import dev.trashpanda.fromashes.warmth.Warmth;
 import dev.trashpanda.fromashes.whetstone.Whetstones;
+import dev.trashpanda.fromashes.woods.Woods;
 import dev.trashpanda.fromashes.wounds.Wounds;
 import net.fabricmc.api.ModInitializer;
 
@@ -76,6 +77,7 @@ public class FromAshes implements ModInitializer {
 		new Preserving(),
 		new Baskets(),
 		new Flax(),
+		new Woods(),
 		new Plants(),
 		new Growing(),
 		new Carts(),
