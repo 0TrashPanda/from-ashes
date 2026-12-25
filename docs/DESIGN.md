@@ -363,7 +363,7 @@ The mod's name does not have to be part of the lore. It means starting with noth
   - *Bark* comes off when you strip a log with an axe, one or two pieces, and the log is still good for planks. A knife or shard scrapes glow lichen off the rock.
   - Dyes colour wool, beds, carpets, leather and also fur clothes. Six pieces of linen and a stick make a white banner, to paint on a loom.
 - **Preserving:** a drying rack of sticks and cord holds four pieces of meat, fish, fruit or kelp. In mild, dry weather they are ready in half a day; cold slows it down, rain stops it and a fire nearby helps. Hang the rack over a burning campfire and meat and fish are smoked instead: rain does not matter, and it takes a fifth of a day, about one log. Dried and smoked food lasts 32 warm days, and longer in the cold. Salt works at once and anywhere, but salted food lasts 16 days and makes you thirsty. Old food stays as old as it was.
-- **Baskets:** willow grows by the water. Cut with a knife it gives three shoots and grows back in about a day and a half, except in winter; a shoot put in wet ground becomes a new willow. Shoots and reeds (sugar cane) are woven into three things. A basket stores 18 stacks. A gathering basket is a bundle for plants, and what you pick up goes straight into it while you hold it. A fish trap stands under water and catches about two fish a day without bait, up to three before you empty it. It needs open water, catches less in winter, and shares the fish with other traps nearby.
+- **Baskets:** willow grows by the water. Cut with a knife it gives three shoots and grows back in about a day and a half, except in winter; a shoot put in wet ground becomes a new willow. Shoots and reeds (common reed, or sugar cane in warm land) are woven into three things. A basket stores 18 stacks. A gathering basket is a bundle for plants, and what you pick up goes straight into it while you hold it. A fish trap stands under water and catches about two fish a day without bait, up to three before you empty it. It needs open water, catches less in winter, and shares the fish with other traps nearby.
 - **Flax:** wild flax with blue flowers grows on plains and meadows and gives the first seeds. A digging stick opens the ground for them, like a hoe. Ripe flax is laid under water, up to four sheaves in a block, and soaks for two days, longer when it is cold. Then it dries on the rack, is combed with a bone comb and spun on a spindle. The thread is vanilla's string, which had no source without spiders, so fishing rods, leads and bundles are possible from the second year. Six strings make a piece of linen, good for four bandages. String no longer turns into wool.
 - **Wild crops:** carrots, potatoes and beetroot grow wild in rare patches, for whoever finds them. Carrots, with white flower heads, on plains and in light forests; potatoes, with purple flowers, in cool hills, meadows and taiga; beetroot, with red stalks, along rivers, rocky coasts and in savanna. Dig them up by hand for one or two carrots or potatoes, or a beetroot and its seeds, and plant those in opened ground. They spread in spring as long as some are left. Only land that is generated from now on has them.
 - **Wild wheat:** the only way to the first wheat, because grass and ferns no longer hide seeds. It grows in patches on open, sunny land: plains and savanna. From a distance its thin golden ears stand out in summer, when it is ripe. One plant gives one to three seeds and sometimes a single ear of grain, so it starts a field but feeds nobody. From a cold forest or a swamp it is a walk. Like all wild plants it stays when you pick it and bears again the next summer.
@@ -432,6 +432,10 @@ The mod's name does not have to be part of the lore. It means starting with noth
   | Bark | brown dye | tanning |
   | Birch bark | torches and tinder that catches quickly | tanning |
   | Lime bast | cord | baskets |
+  | Common reed | baskets and bedding | thatch, arrow shafts, blowpipe |
+  | Sweet acorn | food without soaking | flour |
+  | Laurel leaves | keep food in the same basket or chest longer | poultice |
+  | Laurel berries | oil for a lamp | oil to make a waterskin |
   | Ash stave | handles | bow |
   | Yew stave | the best bow | handles |
   | Acorn | food in a stew | tanning, bait for boars |
@@ -465,11 +469,11 @@ The mod's name does not have to be part of the lore. It means starting with noth
   Lilac, azure bluet and blue orchid are only pretty. They give no dye.
 
   - *Tanning:* a bare hide takes fat, or three pieces of bark, acorns, hulls or willow bark. Fur still needs fat.
-  - *Oil:* four olives, walnuts, hazelnuts or sunflowers, or six seeds of flax, weld, woad or kale, or poppies, beaten into a bowl with a hammer.
+  - *Oil:* four olives, laurel berries, walnuts, hazelnuts or sunflowers, or six seeds of flax, weld, woad or kale, or poppies, beaten into a bowl with a hammer.
   - *Teas:* two yarrow flowers, one madder root or two barley in a bowl of clean water. Yarrow does what willow bark does; madder and barley take a quarter of a day off a stomach sickness, which is half of it. Two poppies make a tea against the pain of a fracture, and one peony a tea against fever.
   - *Poisoned arrows:* a lily of the valley and four arrows. It weakens an animal for a few seconds, so it cannot run as long, but it never kills by itself.
-- **Woods:** trees that vanilla does not have give their own wood, with everything that vanilla makes of wood: *walnut* (dark brown), *olive* (yellow with dark lines), *fruitwood* from apple, pear, plum and fig (light reddish), *sweet cherry* (red-brown; vanilla's pink cherry is a garden tree) and *date palm* (fibres instead of rings). Every recipe, fire, woodpile and boat takes them.
-- **Forest trees:** eight more kinds stand among the trees of vanilla, with as many trees as before. Each has its own wood, bark, leaves, crown and autumn colour. They stand in groups, so one part of a forest is mostly beech and the next has more oak. High up and far north only the conifers and vanilla's trees are left. Each is a thin young tree before it is tall, and young ones stand near their parents; a young willow or alder only by the water.
+- **Woods:** trees that vanilla does not have give their own wood, with everything that vanilla makes of wood: *walnut* (dark brown), *olive* (yellow with dark lines), *fruitwood* from apple, pear, plum and fig (light reddish), *sweet cherry* (red-brown; vanilla's pink cherry is a garden tree), *holm oak* (dark brown), *laurel* (olive green) and *date palm* (fibres instead of rings). Every recipe, fire, woodpile and boat takes them.
+- **Forest trees:** ten more kinds stand among the trees of vanilla, with as many trees as before. Each has its own wood, bark, leaves, crown and autumn colour. They stand in groups, so one part of a forest is mostly beech and the next has more oak. High up and far north only the conifers and vanilla's trees are left. Each is a thin young tree before it is tall, and young ones stand near their parents; a young willow or alder only by the water.
 
   | Tree | Where | Looks like |
   |---|---|---|
@@ -481,13 +485,19 @@ The mod's name does not have to be part of the lore. It means starting with noth
   | Maple | forests, hills, meadows | round crown, red in autumn, cream wood |
   | Alder | only within four blocks of water, also in swamps and in the north | narrow, dark bark, orange wood |
   | Yew | rare, in forests and on hills | low, broad and dark, green all year, red wood with light streaks |
+  | Holm oak | warm forests, plains and hills | round, dark and grey-green, never bare; sweet acorns in autumn |
+  | Laurel | warm forests | a narrow dark cone, never bare; black berries in autumn |
+
+  A forest in warm land is another forest: from a year of about 14 degrees the birches, beeches and ashes make way for holm oak, laurel, olive and fig. There is no line on the ground, the kinds change over a few hundred blocks.
 
   Every wood does for everything. A few are better for something, which nobody has to know and anyone can notice:
   - *Bark* taken off with a stone axe: birch bark catches fire quickly (like cattail fluff, it is worth two failed attempts), makes a torch and tans hides. The bast of a lime is a cord by itself, and is woven like willow. A willow gives willow bark. All others give plain bark.
   - *Staves*, split from an ash or yew log with a hammer. As a handle they last longer than a stick, if the binding is as good: tendon, not cord. With one bowstring an ash stave is a bow that lasts longer, and a yew stave a yew bow, whose arrows fly a quarter faster.
-  - *Fire:* a log of oak, beech, ash, yew, olive or fruitwood burns for eight minutes, other logs for five.
+  - *Fire:* a log of oak, holm oak, beech, ash, yew, olive or fruitwood burns for eight minutes, other logs for five.
   - *Willow leaves* drop shoots now and then, next to the low willows that can be cut every year.
 
+- **Common reed:** stands in shallow water of rivers, lakes and swamps, from the far north to where the year gets warm. Green in summer, brown with plumes in autumn and winter, and then it rustles. Only the brown stems are good to cut; the root shoots again in spring. Reeds are woven like willow, make bedding, catch fire like dry grass, and are straight enough for arrows and hollow enough for a blowpipe. Bundled they are *thatch*, a roof with stairs and slabs.
+- **Plants of vanilla:** they grow in new land only where they could live. Pumpkins need a mild year (12 degrees), melons and sugar cane a warm one (16 degrees): savanna, warm plains, warm water. From the start of the world the nearest pumpkin is at most some 2200 blocks away, melons and cane some 3700.
 - **Boats:** no longer made of planks. Lay two logs of the same wood end to end on the ground, and hold use with an axe on top of them: five strokes, and the axe gets no deeper. Light the hollow with any fire tool or a torch. It burns for a quarter of a day and goes out by itself; rain puts it out earlier, but then it can be lit again and goes on where it was. Five more strokes scrape out the charred wood, and the boat is done. Breaking it halfway leaves only sticks. A raft needs no fire, because bamboo is hollow already: three blocks of bamboo and two ropes. A chest still fits in both; it holds less than a mine cart and goes only where there is water.
 - **Rope:** tie it to the top of a wall and use more rope on it to let it down as far as you like. Sneak and use it with an empty hand to pull it up again. It can be made of rough cord or of string.
 - **More tools:** a shard on the whetstone can now also become a spear head; the stone asks which. A spear takes two sticks, reaches further than anything else and hits harder the faster you run. Tools can be bound with cord, string or tendon: string lasts longer than cord, tendon longest. Bows are strung with tendon or string, and arrows tipped with a shard or flint. A knife makes a needle or an awl from bone. Fur is sewn with the needle, leather and waterskins need the awl. Logs are split into planks with an axe in the crafting grid. The tool wears and stays in the grid. An axe also strips the bark off a log, as in vanilla.
@@ -535,7 +545,7 @@ The mod's name does not have to be part of the lore. It means starting with noth
 - **Honeycomb:** cut from a full hive with a knife or a shard. The bees get angry unless a campfire smokes below it. Wax burns in a lamp and makes a waterskin tight, just like fat.
 - **Honey:** taken from a full hive with an empty bowl, by the same smoke rule. It cleans wounds, never goes off, and leaves the bowl. Glass bottles still work, once there is glass.
 - **Vanilla:** no candles, no monsters, buckets do not move water, no wooden or stone vanilla tools, no ender chests, no ores, no grindstone, no spyglass and no concrete. Hanging signs hang from rope, and an armour stand has a foot of plain stone slab.
-- **Paper:** not until a later age, and neither are books, bookshelves, name tags and cartography tables. Sugar cane is for weaving and for blowpipes. Signs still work.
+- **Paper:** not until a later age, and neither are books, bookshelves, name tags and cartography tables. Sugar cane and reed are for weaving and for blowpipes. Signs still work.
 
 How the code is organised is in [ARCHITECTURE.md](ARCHITECTURE.md), and the research behind it in [RESEARCH.md](RESEARCH.md).
 
