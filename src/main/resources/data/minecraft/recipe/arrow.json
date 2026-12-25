@@ -7,7 +7,7 @@
     "Y"
   ],
   "key": {
-    "#": "minecraft:stick",
+    "#": "#from-ashes:arrow_shafts",
     "X": "#from-ashes:arrow_points",
     "Y": "minecraft:feather"
   },

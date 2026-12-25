@@ -4,24 +4,12 @@
   "decorators": [],
   "foliage_placer": {
     "type": "from-ashes:round_crown",
-    "radius": {
-      "type": "minecraft:weighted_list",
-      "distribution": [
-        {
-          "data": 2,
-          "weight": 1
-        },
-        {
-          "data": 3,
-          "weight": 1
-        }
-      ]
-    },
-    "offset": 2,
-    "height": 4,
-    "widest": 0.15,
-    "uneven": 0.4,
-    "hollows": 4
+    "radius": 2,
+    "offset": 0,
+    "height": 3,
+    "widest": 0.4,
+    "uneven": 0.25,
+    "hollows": 2
   },
   "foliage_provider": {
     "id": "from-ashes:yew_leaves",
@@ -36,27 +24,46 @@
     "type": "minecraft:two_layers_feature_size"
   },
   "trunk_placer": {
-    "type": "from-ashes:branching_trunk",
-    "base_height": 3,
+    "type": "from-ashes:limbed_trunk",
+    "base_height": 4,
     "height_rand_a": 1,
-    "height_rand_b": 0,
-    "boughs": {
+    "height_rand_b": 1,
+    "limbs": {
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 6,
+        "max_inclusive": 8
+      },
+      "lengths": [
+        3.6,
+        3.2,
+        1.6
+      ],
+      "rise": [
+        0.5,
+        0.0
+      ],
+      "crooked": 0.7
+    },
+    "taller_among_trees": 1,
+    "bare": 0.3,
+    "bare_among_trees": 0.4,
+    "feet": {
       "type": "minecraft:weighted_list",
       "distribution": [
         {
+          "data": 1,
+          "weight": 2
+        },
+        {
           "data": 2,
-          "weight": 1
+          "weight": 2
         },
         {
           "data": 3,
           "weight": 1
         }
       ]
-    },
-    "reach": {
-      "type": "minecraft:uniform",
-      "min_inclusive": 1,
-      "max_inclusive": 2
     }
   },
   "trunk_provider": {

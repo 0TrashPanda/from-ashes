@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_thatching": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#from-ashes:thatching"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:thatch"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_thatching"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:thatch"
+    ]
+  }
+}

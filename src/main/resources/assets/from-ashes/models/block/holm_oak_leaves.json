@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/leaves",
+  "textures": {
+    "all": "from-ashes:block/holm_oak_leaves"
+  }
+}

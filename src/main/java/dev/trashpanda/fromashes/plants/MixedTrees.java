@@ -29,9 +29,11 @@ record MixedTrees(List<Kind> trees, Holder<PlacedFeature> rest) implements Featu
 	).apply(instance, MixedTrees::new));
 	/** How many times as wide as a tree a group is. */
 	private static final int GROUP = 4;
+	/** Where one climate goes over into the next, both stand together. In degrees to each side. */
+	private static final float BETWEEN = 1.0F;
 
 	/**
-	 * @param share   how many of all trees are of this kind, from 0 to 1
+	 * @param share   how many of all trees are of this kind, from 0 to 1. With 1 it stands everywhere and not in groups
 	 * @param coldest and {@code hottest}: the average of the year where it still grows
 	 */
 	record Kind(Holder<PlacedFeature> tree, float share, float coldest, float hottest) {
@@ -43,8 +45,13 @@ record MixedTrees(List<Kind> trees, Holder<PlacedFeature> rest) implements Featu
 		).apply(instance, Kind::new));
 
 		private boolean isHere(final RandomSource random, final BlockPos pos, final float yearAverage) {
-			if (yearAverage < this.coldest || yearAverage > this.hottest) {
+			float average = yearAverage + BETWEEN * (2.0F * random.nextFloat() - 1.0F);
+			if (average < this.coldest || average > this.hottest) {
 				return false;
+			}
+
+			if (this.share >= 1.0F) {
+				return true;
 			}
 
 			// Each kind has its groups in other places, and the same ones in every forest.

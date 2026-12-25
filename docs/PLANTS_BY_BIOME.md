@@ -38,7 +38,7 @@ Biomes that new land leaves out (pale garden, ice spikes, mushroom fields, lush 
 | Badlands | aloe | dead bush, cactus | – | nothing | poor |
 | Eroded badlands | – | dead bush, cactus | – | nothing | empty |
 | Wooded badlands | lentils | dead bush, cactus | oak; olive | olives in winter | enough |
-| Jungle and bamboo jungle | yam | bamboo, melon, cocoa, vines | jungle tree, oak | nothing, which is right | very poor for people: one root |
+| Jungle and bamboo jungle | yam | bamboo, melon, cocoa, vines | jungle tree, oak | nothing, which is right | **done** in step 2: banana, taro, rattan, ebony |
 | Sparse jungle | yam, beetroot, madder | melon | jungle tree, oak; fig | figs in summer | enough |
 
 ## Water and caves
@@ -76,9 +76,9 @@ The cheapest cure is in the trees and not in the map: *a forest in a warm climat
 
 | Plant | Now | Proposal |
 |---|---|---|
-| Pumpkin | everywhere, even in deserts, on beaches and snowy slopes | only sparse jungle, savanna and warm river banks |
-| Melon | jungle | savanna and edge of the desert, where its wild form comes from |
-| Sugar cane | at all water, even frozen rivers | only where the year is warm. In the north *common reed* takes its place |
+| Pumpkin | everywhere, even in deserts, on beaches and snowy slopes | **done:** plains, savanna, sparse jungle and river banks, from 12° in the year |
+| Melon | jungle | **done:** savanna, wooded badlands and plains, from 16° |
+| Sugar cane | at all water, even frozen rivers | **done:** from 16°. In the north *common reed* takes its place |
 | Oak | savanna, badlands, jungle, warm swamps | leave for now. It is the wood that keeps a player going there |
 
 ## New plants
@@ -147,8 +147,8 @@ Every product has two uses that are not compost, fire or fodder. "Eaten by" is a
 
 | Step | What | Why here | Work |
 |---|---|---|---|
-| 1 | **Right plant, right place:** pumpkin, melon and sugar cane only where they belong, common reed in the north, warm trees (holm oak, laurel) in warm forests | seen in the first minute, everywhere; also cures most wrong borders | small; two trees |
-| 2 | **Jungle** (approved): banana, taro, rattan, ebony | the richest land on earth gives one root now | medium |
+| 1, **done** | **Right plant, right place:** pumpkin, melon and sugar cane only where they belong, common reed in the north, warm trees (holm oak, laurel) in warm forests | seen in the first minute, everywhere; also cures most wrong borders | small; two trees |
+| 2, **done** | **Jungle**: banana, taro, rattan, ebony | the richest land on earth gave one root | medium |
 | 3 | **Desert and dry land** (approved): tamarisk, esparto grass, baobab, wild melon; a green floor under date palms. Saltbush can be left out | the emptiest land; tamarisk shows the way to water | medium, one big tree |
 | 4 | **Forest floor:** tinder fungus, chanterelle, elder, bracken, juniper | where most players live; tinder fungus lets you carry your fire along | medium |
 | 5 | **Wet land and coast:** sphagnum moss, cranberry, water chestnut, samphire, red seaweed, beach grass | gives swamps and beaches a reason to go there | medium |

@@ -1,7 +1,10 @@
 package dev.trashpanda.fromashes.test;
 
+import com.mojang.serialization.JsonOps;
+import dev.trashpanda.fromashes.baskets.Baskets;
 import dev.trashpanda.fromashes.butchering.Butchering;
 import dev.trashpanda.fromashes.climate.SeasonTime;
+import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.cooking.Cooking;
 import dev.trashpanda.fromashes.cooking.DyeBath;
@@ -12,9 +15,11 @@ import dev.trashpanda.fromashes.growing.Growing;
 import dev.trashpanda.fromashes.growing.Soil;
 import dev.trashpanda.fromashes.growing.Stage;
 import dev.trashpanda.fromashes.growing.YearlyPlant;
+import dev.trashpanda.fromashes.kiln.Kilns;
 import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.plants.FieldCropBlock;
 import dev.trashpanda.fromashes.plants.FruitTree;
+import dev.trashpanda.fromashes.plants.Planting;
 import dev.trashpanda.fromashes.plants.Plants;
 import dev.trashpanda.fromashes.preserving.Preserving;
 import dev.trashpanda.fromashes.refining.Refining;
@@ -25,6 +30,7 @@ import dev.trashpanda.fromashes.youngtrees.YoungTrees;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -46,7 +52,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
+import net.minecraft.world.level.levelgen.placement.BlockPredicateFilter;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -103,6 +112,103 @@ public class PlantTests {
 		helper.assertTrue(grows(helper, "wild_carrots", Biomes.PLAINS) && !grows(helper, "wild_carrots", Biomes.DESERT), "carrots");
 		helper.assertTrue(grows(helper, "wild_potatoes", Biomes.MEADOW) && !grows(helper, "wild_potatoes", Biomes.JUNGLE), "potatoes");
 		helper.assertTrue(grows(helper, "wild_beetroot", Biomes.SAVANNA) && !grows(helper, "wild_beetroot", Biomes.SNOWY_PLAINS), "beetroot");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void plantsOfVanillaKeepToTheirClimate(final GameTestHelper helper) {
+		for (Holder<Biome> biome : helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).listElements().toList()) {
+			ResourceKey<Biome> key = biome.unwrapKey().orElseThrow();
+			for (String patch : List.of("patch_pumpkin", "patch_melon", "patch_melon_sparse", "patch_sugar_cane", "patch_sugar_cane_swamp", "patch_sugar_cane_desert", "patch_sugar_cane_badlands")) {
+				helper.assertTrue(!grows(helper, patch, key), patch + " in " + key);
+			}
+		}
+
+		helper.assertTrue(grows(helper, "pumpkins", Biomes.SAVANNA) && !grows(helper, "pumpkins", Biomes.DESERT) && !grows(helper, "pumpkins", Biomes.SNOWY_SLOPES), "pumpkins");
+		helper.assertTrue(grows(helper, "melons", Biomes.SAVANNA) && !grows(helper, "melons", Biomes.JUNGLE), "melons");
+		helper.assertTrue(grows(helper, "sugar_canes", Biomes.RIVER) && !grows(helper, "sugar_canes", Biomes.FROZEN_RIVER) && grows(helper, "common_reed", Biomes.FROZEN_RIVER), "sugar cane and reed");
+		// Rivers run through every climate. The test world is as warm as the middle.
+		BlockPos bank = helper.absolutePos(PLACE);
+		helper.setBlock(PLACE.below(), Blocks.GRASS_BLOCK);
+		for (Direction side : Direction.Plane.HORIZONTAL) {
+			helper.setBlock(PLACE.below().relative(side), Blocks.WATER);
+		}
+
+		var placed = helper.getLevel().registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
+		for (String name : List.of("sugar_canes", "common_reed")) {
+			BlockPredicate here = placed.getValueOrThrow(Ashes.key(Registries.PLACED_FEATURE, name)).placement().stream().filter(BlockPredicateFilter.class::isInstance)
+				.map(filter -> BlockPredicateFilter.CODEC.codec().encodeStart(helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE), (BlockPredicateFilter) filter).getOrThrow().getAsJsonObject().get("predicate"))
+				.map(json -> BlockPredicate.CODEC.parse(helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE), json).getOrThrow()).findFirst().orElseThrow();
+			helper.assertTrue(here.test(helper.getLevel(), bank) == name.equals("common_reed"), name + " at ten degrees");
+		}
+
+		helper.succeed();
+	}
+
+	/** It stands in the water, is cut when it is dry, and comes again. */
+	@GameTest(environment = WINTER)
+	public void reedIsCutInWinter(final GameTestHelper helper) {
+		helper.setBlock(PLACE.below(), Blocks.CLAY);
+		helper.setBlock(PLACE, Plants.COMMON_REED.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true));
+		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(1, 1, 1));
+		letTimePass(helper);
+		helper.assertBlockProperty(PLACE, YearlyPlant.STAGE, Stage.RIPE);
+		helper.useBlock(PLACE, player);
+		helper.assertItemEntityPresent(Plants.REEDS, PLACE, 2.0);
+		letTimePass(helper);
+		helper.assertBlockProperty(PLACE, YearlyPlant.STAGE, Stage.PICKED);
+		helper.assertTrue(helper.getLevel().getFluidState(helper.absolutePos(PLACE)).isSource(), "the water is gone");
+		BlockState reed = Plants.COMMON_REED.defaultBlockState();
+		helper.setBlock(PLACE, Blocks.AIR);
+		helper.assertTrue(!reed.canSurvive(helper.getLevel(), helper.absolutePos(PLACE)), "reed on dry land");
+		helper.setBlock(PLACE.below().north(), Blocks.ICE);
+		helper.assertTrue(reed.canSurvive(helper.getLevel(), helper.absolutePos(PLACE)), "no reed at a frozen river");
+		craft(helper, Plants.THATCH.asItem(), Plants.REEDS, Plants.REEDS, Items.AIR, Plants.REEDS, Plants.REEDS);
+		craft(helper, Items.ARROW, Items.FLINT, Items.AIR, Items.AIR, Plants.REEDS, Items.AIR, Items.AIR, Items.FEATHER);
+		craft(helper, Kilns.BLOWPIPE, Plants.REEDS, Items.AIR, Items.AIR, Plants.REEDS, Items.AIR, Items.AIR, Items.CLAY_BALL);
+		Item reeds = Plants.REEDS;
+		craft(helper, Baskets.BASKET_ITEM, reeds, Items.AIR, reeds, reeds, Items.AIR, reeds, reeds, reeds, reeds);
+		helper.succeed();
+	}
+
+	/** It holds on to a tree and goes up along it, but never into the open air. */
+	@GameTest(maxTicks = 200)
+	public void rattanClimbsTrees(final GameTestHelper helper) {
+		helper.setBlock(PLACE.below(), Blocks.GRASS_BLOCK);
+		helper.setBlock(PLACE, Plants.RATTAN);
+		for (int y = 0; y < 3; y++) {
+			helper.setBlock(PLACE.above(y).east(), Blocks.JUNGLE_LOG);
+		}
+
+		ServerLevel level = helper.getLevel();
+		for (int tick = 0; tick < 400; tick++) {
+			for (int y = 0; y < 6; y++) {
+				BlockPos pos = helper.absolutePos(PLACE.above(y));
+				level.getBlockState(pos).randomTick(level, pos, level.getRandom());
+			}
+		}
+
+		helper.assertBlockPresent(Plants.RATTAN, PLACE.above(2));
+		helper.assertBlockNotPresent(Plants.RATTAN, PLACE.above(3));
+		craft(helper, Baskets.BASKET_ITEM, Plants.RATTAN.asItem(), Items.AIR, Plants.RATTAN.asItem(), Plants.RATTAN.asItem(), Items.AIR, Plants.RATTAN.asItem(), Plants.RATTAN.asItem(), Plants.RATTAN.asItem(), Plants.RATTAN.asItem());
+		level.destroyBlock(helper.absolutePos(PLACE), true);
+		helper.succeedWhen(() -> helper.assertBlockNotPresent(Plants.RATTAN, PLACE.above(2)));
+	}
+
+	/** A bunch of bananas, and leaves that make a roof. */
+	@GameTest
+	public void bananasRipenMoreThanOnceAYear(final GameTestHelper helper) {
+		int ripe = 0;
+		Stage last = Plants.BANANA_PLANT.rhythm().at(3.99F, 26.0F);
+		for (float moment = 0.0F; moment < 4.0F; moment += 0.05F) {
+			Stage now = Plants.BANANA_PLANT.rhythm().at(moment, 26.0F);
+			ripe += now == Stage.RIPE && last != Stage.RIPE ? 1 : 0;
+			last = now;
+		}
+
+		helper.assertTrue(ripe == 2, "ripe " + ripe + " times");
+		craft(helper, Plants.THATCH.asItem(), Plants.BANANA_LEAVES, Plants.BANANA_LEAVES, Items.AIR, Plants.BANANA_LEAVES, Plants.BANANA_LEAVES);
+		helper.assertTrue(Planting.sapling(new ItemStack(Plants.TARO_ROOT)) == Plants.TARO, "a taro root does not grow");
 		helper.succeed();
 	}
 

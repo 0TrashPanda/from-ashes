@@ -125,7 +125,9 @@
 			"dev.trashpanda.fromashes.test.WeatherScreenshots",
 			"dev.trashpanda.fromashes.test.SnowScreenshots",
 			"dev.trashpanda.fromashes.test.ThawScreenshots",
-			"dev.trashpanda.fromashes.test.FarScreenshots"
+			"dev.trashpanda.fromashes.test.FarScreenshots",
+			"dev.trashpanda.fromashes.test.CloseUpScreenshots",
+			"dev.trashpanda.fromashes.test.PlantCounts"
 		]
 	},
 	"depends": {

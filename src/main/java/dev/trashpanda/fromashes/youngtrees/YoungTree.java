@@ -53,7 +53,10 @@ public enum YoungTree implements StringRepresentable {
 	LIME(Woods.LIME.log(), Plants.LIME, 3, 4, Crown.ROUND),
 	MAPLE(Woods.MAPLE.log(), Plants.MAPLE, 2, 4, Crown.ROUND),
 	ALDER(Woods.ALDER.log(), Plants.ALDER, 3, 4, Crown.SLIM),
-	YEW(Woods.YEW.log(), Plants.YEW, 1, 2, Crown.ROUND);
+	YEW(Woods.YEW.log(), Plants.YEW, 1, 2, Crown.ROUND),
+	HOLM_OAK(Woods.HOLM_OAK.log(), Plants.HOLM_OAK, 1, 3, Crown.ROUND),
+	LAUREL(Woods.LAUREL.log(), Plants.LAUREL, 1, 2, Crown.CONE),
+	EBONY(Woods.EBONY.log(), Plants.EBONY, 2, 4, Crown.SLIM);
 
 	/** In random ticks, of which a block gets one about every 68 seconds. This is about three days. */
 	private static final int WILD_TREE_GROWS_ONE_IN = 60;

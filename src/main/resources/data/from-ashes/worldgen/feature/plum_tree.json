@@ -10,23 +10,38 @@
   },
   "foliage_placer": {
     "type": "from-ashes:round_crown",
-    "radius": 2,
-    "offset": 1,
-    "height": 4,
+    "radius": 1,
+    "offset": 0,
+    "height": 3,
     "widest": 0.4,
-    "uneven": 0.3
+    "uneven": 0.25,
+    "hollows": 1
   },
   "trunk_placer": {
-    "type": "from-ashes:branching_trunk",
-    "base_height": 3,
-    "height_rand_a": 0,
+    "type": "from-ashes:limbed_trunk",
+    "base_height": 4,
+    "height_rand_a": 1,
     "height_rand_b": 0,
-    "boughs": {
-      "type": "minecraft:uniform",
-      "min_inclusive": 0,
-      "max_inclusive": 1
+    "limbs": {
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 4,
+        "max_inclusive": 6
+      },
+      "lengths": [
+        2.2,
+        1.8,
+        1.0
+      ],
+      "rise": [
+        0.9,
+        0.3
+      ],
+      "crooked": 0.8
     },
-    "reach": 1
+    "taller_among_trees": 1,
+    "bare": 0.5,
+    "bare_among_trees": 0.6
   },
   "foliage_provider": {
     "type": "from-ashes:of_the_year",

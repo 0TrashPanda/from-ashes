@@ -1,0 +1,7 @@
+{
+  "parent": "from-ashes:block/two_high",
+  "textures": {
+    "lower": "from-ashes:block/common_reed_bloom",
+    "upper": "from-ashes:block/common_reed_bloom_top"
+  }
+}

@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.plants.ForestTree;
 import dev.trashpanda.fromashes.plants.FruitTree;
 import dev.trashpanda.fromashes.trunks.BoughBlock;
@@ -34,7 +35,7 @@ import java.util.Set;
 
 public class TreeTests {
 	private static final List<String> SHAPED = List.of("oak", "fancy_oak", "birch", "super_birch_bees", "dark_oak", "pale_oak", "swamp_oak", "jungle_tree", "spruce", "pine", "mega_spruce", "mega_jungle_tree");
-	private static final int TIMES = 25;
+	private static final int TIMES = 60;
 	private static final int REACH = 11;
 	private static final int TALLEST = 45;
 
@@ -102,7 +103,7 @@ public class TreeTests {
 					}
 				}
 
-				helper.assertTrue(loose.isEmpty() || SHAPED.contains(tree.getPath()) && !tree.getPath().equals("oak"), tree + " has loose wood");
+				helper.assertTrue(loose.isEmpty() || SHAPED.contains(tree.getPath()) && !tree.getPath().equals("oak"), tree + " has loose wood: " + loose.stream().map(pos -> pos.subtract(root).toShortString() + " " + level.getBlockState(pos)).toList());
 				for (BlockPos pos : BlockPos.betweenClosed(root.offset(-REACH, -1, -REACH), root.offset(REACH, TALLEST, REACH))) {
 					if (!level.getBlockState(pos).isAir()) {
 						level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
@@ -130,6 +131,24 @@ public class TreeTests {
 		helper.succeed();
 	}
 
+	/** Where a year is as warm as by the Mediterranean, no birch or common oak stands in a forest. */
+	@GameTest(maxTicks = 400)
+	public void warmForestsHaveWarmTrees(final GameTestHelper helper) {
+		int before = AshesConfig.get().blocksFromHotToCold;
+		// So short that the south begins next door.
+		AshesConfig.get().blocksFromHotToCold = 1_000;
+		try {
+			Set<Block> warm = this.trees(helper, 80, false, 180, 8);
+			helper.assertTrue(warm.contains(log("holm_oak")) && warm.contains(log("laurel")), "no warm trees: " + warm);
+			helper.assertTrue(!warm.contains(Blocks.BIRCH_LOG) && !warm.contains(Blocks.OAK_LOG) && !warm.contains(log("beech")), "northern trees in the south: " + warm);
+		} finally {
+			AshesConfig.get().blocksFromHotToCold = before;
+		}
+
+		helper.assertTrue(!this.trees(helper, 80, false).contains(log("holm_oak")), "a holm oak in the north");
+		helper.succeed();
+	}
+
 	/** Where the end of the wood can be seen, because no wood and no leaves are in front of it. */
 	private static Optional<Direction> openEnd(final ServerLevel level, final BlockPos log, final BlockState wood) {
 		if (wood.is(Trunks.TRUNK)) {
@@ -154,13 +173,17 @@ public class TreeTests {
 	}
 
 	private Set<Block> trees(final GameTestHelper helper, final int y, final boolean wet) {
+		return this.trees(helper, y, wet, -240, 40);
+	}
+
+	private Set<Block> trees(final GameTestHelper helper, final int y, final boolean wet, final int north, final int apart) {
 		ServerLevel level = helper.getLevel();
 		Feature forest = level.registryAccess().lookupOrThrow(Registries.FEATURE).getValueOrThrow(ResourceKey.create(Registries.FEATURE, Identifier.withDefaultNamespace("trees_birch_and_oak_leaf_litter")));
 		RandomSource random = RandomSource.create(27);
 		Set<Block> logs = new HashSet<>();
 		// Far apart, because each kind stands in groups.
 		for (int i = 0; i < 150; i++) {
-			BlockPos pos = new BlockPos(helper.absolutePos(BlockPos.ZERO).getX() + 40 * (i % 12), y, 40 * (i / 12) - 240);
+			BlockPos pos = new BlockPos(helper.absolutePos(BlockPos.ZERO).getX() + 40 * (i % 12), y, north + apart * (i / 12));
 			for (BlockPos near : BlockPos.betweenClosed(pos.offset(-3, 0, -3), pos.offset(3, 14, 3))) {
 				level.setBlock(near, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 			}

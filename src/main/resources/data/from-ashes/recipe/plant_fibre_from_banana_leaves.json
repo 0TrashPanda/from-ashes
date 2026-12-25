@@ -1,0 +1,13 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "misc",
+  "tool": "from-ashes:knife",
+  "ingredients": [
+    "from-ashes:banana_leaves",
+    "from-ashes:banana_leaves"
+  ],
+  "result": {
+    "id": "from-ashes:plant_fibre",
+    "count": 3
+  }
+}

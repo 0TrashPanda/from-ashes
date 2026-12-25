@@ -1,0 +1,13 @@
+{
+  "type": "from-ashes:tool_assembly",
+  "tool": "from-ashes:knife",
+  "head": "from-ashes:knife_blade",
+  "handle": {
+    "ingredient": "#from-ashes:handles",
+    "material": "from-ashes:wood"
+  },
+  "binding": {
+    "ingredient": "from-ashes:rattan",
+    "material": "from-ashes:rattan"
+  }
+}

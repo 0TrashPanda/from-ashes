@@ -16,15 +16,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 
-/** The long twigs of a willow, which hang from the edge of its crown almost down to the ground. */
+/** Thin twigs with leaves that hang from the edge of a crown, as on a birch. */
 final class HangingTwigs extends TreeDecorator {
 	static final MapCodec<HangingTwigs> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 		Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(twigs -> twigs.chance),
 		Codec.intRange(1, LeavesBlock.DECAY_DISTANCE).fieldOf("longest").forGetter(twigs -> twigs.longest)
 	).apply(instance, HangingTwigs::new));
 	static final TreeDecoratorType<HangingTwigs> TYPE = new TreeDecoratorType<>(CODEC);
-	/** Whoever walks there does not have to duck. */
-	private static final int LOWEST = 2;
+	/** Between the lowest leaves and the ground. */
+	private static final int LOWEST = 1;
 
 	private final float chance;
 	private final int longest;
@@ -50,14 +50,16 @@ final class HangingTwigs extends TreeDecorator {
 		Map<BlockPos, Integer> distances = distances(context);
 		for (BlockPos leaf : List.copyOf(context.leaves())) {
 			int distance = distances.getOrDefault(leaf, LeavesBlock.DECAY_DISTANCE);
-			if (distance < 2 || !context.isAir(leaf.below()) || random.nextFloat() >= this.chance) {
+			if (distance < 1 || !context.isAir(leaf.below()) || random.nextFloat() >= this.chance) {
 				continue;
 			}
 
+			// Uneven, with gaps to walk through.
+			int lowest = LOWEST + random.nextInt(3);
 			BlockPos pos = leaf;
-			for (int left = 1 + random.nextInt(this.longest); left > 0 && ++distance < LeavesBlock.DECAY_DISTANCE; left--) {
+			for (int left = this.longest - random.nextInt(this.longest / 2 + 1); left > 0 && ++distance < LeavesBlock.DECAY_DISTANCE; left--) {
 				pos = pos.below();
-				if (pos.getY() < ground + LOWEST || !context.isAir(pos)) {
+				if (pos.getY() < ground + lowest || !context.isAir(pos)) {
 					break;
 				}
 

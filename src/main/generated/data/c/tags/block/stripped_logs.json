@@ -12,6 +12,9 @@
     "from-ashes:stripped_lime_log",
     "from-ashes:stripped_maple_log",
     "from-ashes:stripped_alder_log",
-    "from-ashes:stripped_yew_log"
+    "from-ashes:stripped_yew_log",
+    "from-ashes:stripped_holm_oak_log",
+    "from-ashes:stripped_laurel_log",
+    "from-ashes:stripped_ebony_log"
   ]
 }

@@ -71,16 +71,20 @@ public final class BushyLeaves {
 	/** With so many sides in the air a block of leaves is on its own. */
 	private static final int LOOSE = 4;
 	private static final float SMALLER = 0.62F;
+	/** Twigs that hang are drawn a little longer than their block, so that they go on in the next one. */
+	private static final float STRAND = 1.12F;
+	private static final float SWAYS = 0.16F;
 
 	/** What the models of leaves are made of, looked up once for each. */
 	private static final Map<BlockStateModel, Look> LOOKS = new ConcurrentHashMap<>();
 	private static final Map<Block, TextureAtlasSprite> BARK = new ConcurrentHashMap<>();
 
 	/**
-	 * @param sprays leaves, and what lies over them such as blossom
-	 * @param hung   what has no spray, such as fruit
+	 * @param sprays  leaves, and what lies over them such as blossom
+	 * @param hung    what has no spray, such as fruit
+	 * @param strands leaves on long twigs, for the trees that have them
 	 */
-	private record Look(List<Layer> sprays, List<Layer> hung) {
+	private record Look(List<Layer> sprays, List<Layer> hung, List<Layer> strands) {
 	}
 
 	private record Layer(TextureAtlasSprite sprite, int tint) {
@@ -97,6 +101,10 @@ public final class BushyLeaves {
 			context.modifyBlockModelAfterBake().register(ModelModifier.WRAP_LAST_PHASE, (model, baking) -> {
 				if (baking.state().getBlock() instanceof LeavesBlock) {
 					return new Leaves(model);
+				}
+
+				if (baking.state().is(Plants.WEEPING_TWIGS)) {
+					return new WillowTwigs(model);
 				}
 
 				if (Trunks.is(baking.state())) {
@@ -135,7 +143,11 @@ public final class BushyLeaves {
 	}
 
 	private static @Nullable TextureAtlasSprite spray(final Identifier texture) {
-		Identifier id = LeafSprays.of(texture);
+		return spray(texture, "spray");
+	}
+
+	private static @Nullable TextureAtlasSprite spray(final Identifier texture, final String kind) {
+		Identifier id = LeafSprays.of(texture, kind);
 		TextureAtlasSprite sprite = sprite(id);
 		return sprite.contents().name().equals(id) ? sprite : null;
 	}
@@ -148,11 +160,16 @@ public final class BushyLeaves {
 
 		List<BlockStateModelPart> parts = new ArrayList<>();
 		model.collectParts(RandomSource.create(0L), parts);
-		Look look = new Look(new ArrayList<>(), new ArrayList<>());
+		Look look = new Look(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
 		for (BlockStateModelPart part : parts) {
 			for (BakedQuad quad : part.getQuads(Direction.NORTH)) {
 				TextureAtlasSprite plain = quad.materialInfo().sprite();
 				TextureAtlasSprite spray = spray(plain.contents().name());
+				TextureAtlasSprite strand = spray(plain.contents().name(), "strand");
+				if (strand != null) {
+					look.strands.add(new Layer(strand, quad.materialInfo().tintIndex()));
+				}
+
 				(spray == null ? look.hung : look.sprays).add(new Layer(spray == null ? plain : spray, quad.materialInfo().tintIndex()));
 			}
 		}
@@ -273,6 +290,16 @@ public final class BushyLeaves {
 		@Override
 		public void emitQuads(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random, final Predicate<@Nullable Direction> cull) {
 			String wood = LeafSeasons.bareWood(state, pos);
+			if (state.is(Plants.WILLOW.leaves()) && AshesConfig.get().bushyLeaves && (wood != null || isOn())) {
+				int open = openSides(level, pos, new BlockPos.MutableBlockPos());
+				if (open != 0) {
+					WillowTwigs.crown(emitter, pos, knot(pos), open, wood != null);
+				}
+
+				branch(emitter, level, pos, state, Twigs.from(level, pos, state), 2);
+				return;
+			}
+
 			if (wood != null && AshesConfig.get().bushyLeaves) {
 				bough(emitter, level, pos, state, wood);
 				return;
@@ -294,10 +321,17 @@ public final class BushyLeaves {
 				}
 			}
 
-			if (open == 0) {
+			boolean hangs = !look.strands.isEmpty() && (open & 1 << Direction.DOWN.ordinal()) != 0;
+			if (!look.strands.isEmpty() && state.getValue(LeavesBlock.DISTANCE) > 1 && Twigs.from(level, pos, state) == Direction.UP) {
+				strands(emitter, pos, look, 0.5F);
+			} else if (open == 0) {
 				inside(emitter, level, pos, state, random, leaves, cull);
 			} else {
 				tuft(emitter, pos, look, open);
+				if (hangs) {
+					strands(emitter, pos, look, 0.1F);
+				}
+
 				if (state.getValue(LeavesBlock.DISTANCE) <= SEEN) {
 					Direction from = Twigs.from(level, pos, state);
 					branch(emitter, level, pos, state, from);
@@ -389,6 +423,22 @@ public final class BushyLeaves {
 		}
 	}
 
+	/** Twigs that hang straight down, with their leaves along them. */
+	private static void strands(final QuadEmitter emitter, final BlockPos pos, final Look look, final float height) {
+		// The same all the way down, so that they are long twigs and not a pile of short ones.
+		int column = hash(pos.atY(0));
+		int hash = hash(pos);
+		for (int strand = 0; strand < 2; strand++) {
+			float turn = Mth.PI * (part(column, strand * 8) + 0.5F + 0.5F * strand);
+			Vector3f middle = new Vector3f(0.5F + part(column, 4 + strand * 6) * 2.0F * SWAYS, height, 0.5F + part(column, 10 + strand * 6) * 2.0F * SWAYS);
+			Vector3f right = new Vector3f(Mth.cos(turn), 0.0F, Mth.sin(turn));
+			Vector3f up = new Vector3f(part(hash, strand * 5) * 0.12F, STRAND * 0.5F, part(hash, 7 + strand * 5) * 0.12F);
+			for (Layer layer : look.strands) {
+				emit(emitter, layer, middle, right, up, hash >>> strand & 4, grey(1.0F), grey(0.88F));
+			}
+		}
+	}
+
 	private static void hang(final QuadEmitter emitter, final Look look, final int open) {
 		for (Layer layer : look.hung) {
 			for (Direction side : SIDES) {
@@ -422,6 +472,11 @@ public final class BushyLeaves {
 	}
 
 	private static void branch(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState leaves, final Direction from) {
+		branch(emitter, level, pos, leaves, from, 0);
+	}
+
+	/** @param thinner by so many steps from the trunk */
+	private static void branch(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState leaves, final Direction from, final int thinner) {
 		int steps = leaves.getValue(LeavesBlock.DISTANCE);
 		if (steps >= LeavesBlock.DECAY_DISTANCE) {
 			return;
@@ -431,7 +486,7 @@ public final class BushyLeaves {
 			YoungTree kind = YoungTree.of(block.defaultBlockState());
 			return bark((kind == null ? Blocks.OAK_LOG : kind.log()).defaultBlockState());
 		});
-		Limbs.limb(emitter, bark, root(level, pos, from), knot(pos), Twigs.thick(steps - 1), Twigs.thick(steps), steps == 1 ? 4 : 3);
+		Limbs.limb(emitter, bark, root(level, pos, from), knot(pos), Twigs.thick(steps - 1 + thinner), Twigs.thick(steps + thinner), steps == 1 ? 4 : 3);
 	}
 
 	private static void bough(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final String wood) {

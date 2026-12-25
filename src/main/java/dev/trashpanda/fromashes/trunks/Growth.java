@@ -38,6 +38,9 @@ public final class Growth {
 	private static final float THICKEST_FOOT = 14.0F;
 	/** For each block of height. */
 	private static final float GETS_THICKER = 0.55F;
+	/** A willow is short and stout. */
+	private static final float STOUT = 1.45F;
+	private static final float STOUTEST_FOOT = 16.0F;
 	/** Under 1 it stays thick for longer and gets thin near its top. */
 	private static final float TAPER = 0.85F;
 	private static final float PALM = 8.0F;
@@ -138,6 +141,7 @@ public final class Growth {
 		}
 
 		float foot = Math.clamp(SMALLEST_FOOT + GETS_THICKER * (node.height - 2.0F), SMALLEST_FOOT, THICKEST_FOOT);
+		foot = kind == YoungTree.WILLOW ? Math.min(STOUTEST_FOOT, foot * STOUT) : foot;
 		float pixels = LAST_TWIG + (foot - LAST_TWIG) * share;
 		if (node.isUpright()) {
 			return trunk.setValue(TrunkBlock.WIDTH, TrunkBlock.width(kind.hasTwigs() ? pixels : PALM, Quarter.WHOLE));

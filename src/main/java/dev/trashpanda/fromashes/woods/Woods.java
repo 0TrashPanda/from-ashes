@@ -30,6 +30,11 @@ public final class Woods implements AshesModule {
 	public static final Wood ALDER = wood("alder", MapColor.COLOR_ORANGE, MapColor.COLOR_BLACK);
 	public static final Wood YEW = wood("yew", MapColor.TERRACOTTA_ORANGE, MapColor.TERRACOTTA_RED);
 
+	public static final Wood HOLM_OAK = wood("holm_oak", MapColor.TERRACOTTA_BROWN, MapColor.COLOR_GRAY);
+	public static final Wood LAUREL = wood("laurel", MapColor.TERRACOTTA_LIGHT_GREEN, MapColor.TERRACOTTA_GRAY);
+	/** Black, and so heavy that it sinks. */
+	public static final Wood EBONY = wood("ebony", MapColor.COLOR_BLACK, MapColor.TERRACOTTA_BLACK);
+
 	/** Lights at once, even when nothing else will. */
 	public static final Item BIRCH_BARK = Ashes.item("birch_bark", Item::new, new Item.Properties());
 	/** The inner bark of the lime: long and soft, so it needs no spinning. */
@@ -37,6 +42,7 @@ public final class Woods implements AshesModule {
 	// Split from the trunk along the grain. They make a better handle than a stick from the ground, and a bow in one piece.
 	public static final Item ASH_STAVE = stave("ash");
 	public static final Item YEW_STAVE = stave("yew");
+	public static final Item EBONY_STAVE = stave("ebony");
 	public static final Item YEW_BOW = Ashes.item("yew_bow", YewBowItem::new, new Item.Properties().durability(512));
 
 	private static Item stave(final String wood) {

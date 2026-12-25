@@ -4,12 +4,12 @@
   "decorators": [],
   "foliage_placer": {
     "type": "from-ashes:round_crown",
-    "radius": 3,
-    "offset": 2,
-    "height": 5,
-    "widest": 0.45,
+    "radius": 2,
+    "offset": 1,
+    "height": 4,
+    "widest": 0.35,
     "uneven": 0.2,
-    "hollows": 4
+    "hollows": 1
   },
   "foliage_provider": {
     "id": "from-ashes:maple_leaves",
@@ -24,28 +24,31 @@
     "type": "minecraft:two_layers_feature_size"
   },
   "trunk_placer": {
-    "type": "from-ashes:branching_trunk",
-    "base_height": 5,
-    "height_rand_a": 2,
-    "height_rand_b": 0,
-    "boughs": {
-      "type": "minecraft:weighted_list",
-      "distribution": [
-        {
-          "data": 1,
-          "weight": 2
-        },
-        {
-          "data": 2,
-          "weight": 2
-        }
-      ]
+    "type": "from-ashes:limbed_trunk",
+    "base_height": 7,
+    "height_rand_a": 1,
+    "height_rand_b": 1,
+    "limbs": {
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 8,
+        "max_inclusive": 10
+      },
+      "lengths": [
+        2.0,
+        3.0,
+        2.6,
+        1.4
+      ],
+      "rise": [
+        0.9,
+        0.5
+      ],
+      "crooked": 0.3
     },
-    "reach": {
-      "type": "minecraft:uniform",
-      "min_inclusive": 1,
-      "max_inclusive": 2
-    }
+    "taller_among_trees": 3,
+    "bare": 0.33,
+    "bare_among_trees": 0.52
   },
   "trunk_provider": {
     "id": "from-ashes:maple_log",

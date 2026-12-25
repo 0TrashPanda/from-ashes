@@ -7,6 +7,7 @@ import dev.trashpanda.fromashes.geology.Rock;
 import dev.trashpanda.fromashes.masonry.Form;
 import dev.trashpanda.fromashes.masonry.Masonry;
 import dev.trashpanda.fromashes.masonry.Shape;
+import dev.trashpanda.fromashes.plants.Plants;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
@@ -154,7 +155,9 @@ final class MasonryFiles {
 		this.out.tag("from-ashes/tags/item/plain_rock", Stream.of(Rock.values()).map(rock -> id(GeologyBlocks.rock(rock))).toList());
 		this.out.tag("from-ashes/tags/item/polished_slabs", Stream.of(Rock.values()).map(rock -> id(Masonry.block(rock, Form.POLISHED, Shape.SLAB))).toList());
 		for (Shape shape : Shape.values()) {
-			List<String> blocks = Masonry.blocks().stream().map(MasonryFiles::id).filter(id -> id.endsWith("_" + shape.id())).toList();
+			// A tag is one file, so the thatch is written here too.
+			List<String> blocks = Stream.concat(Masonry.blocks().stream(), Stream.of(Plants.THATCH_SLAB, Plants.THATCH_STAIRS))
+				.map(MasonryFiles::id).filter(id -> id.endsWith("_" + shape.id())).toList();
 			String tag = "minecraft/tags/%s/" + shape.id() + (shape == Shape.STAIRS ? "" : "s");
 			this.out.tag(tag.formatted("block"), blocks);
 			this.out.tag(tag.formatted("item"), blocks);

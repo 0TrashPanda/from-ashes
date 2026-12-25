@@ -10,6 +10,7 @@ import dev.trashpanda.fromashes.growing.Stage;
 import dev.trashpanda.fromashes.growing.YearlyPlant;
 import dev.trashpanda.fromashes.plants.ForestTree;
 import dev.trashpanda.fromashes.plants.FruitTree;
+import dev.trashpanda.fromashes.plants.Plants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import dev.trashpanda.fromashes.regrowth.Regrowth;
 import dev.trashpanda.fromashes.regrowth.StumpBlock;
@@ -199,6 +200,7 @@ public final class LeafSeasons {
 			}
 		}, FruitTree.all().stream().filter(tree -> !tree.evergreen()).map(FruitTree::leaves).toArray(Block[]::new));
 		ForestTree.all().forEach(tree -> color(leaves(tree.summer(), tree.autumn()), tree.leaves()));
+		color(leaves(Plants.WILLOW.summer(), Plants.WILLOW.autumn()), Plants.WEEPING_TWIGS);
 		BlockColorRegistry.register(List.of(new BlockTintSource() {
 			private @Nullable BlockTintSource leaves(final BlockState stump) {
 				return Minecraft.getInstance().getBlockColors().getTintSource(stump.getValue(StumpBlock.KIND).leaves().defaultBlockState(), 0);
@@ -324,6 +326,12 @@ public final class LeafSeasons {
 		SeasonTime time = shown;
 		String wood = WOOD.get(state.getBlock());
 		return wood != null && time != null && Foliage.at(time, pos).bare() && !isLaden(state) ? wood : null;
+	}
+
+	/** Whether trees that shed their leaves have none here now. */
+	static boolean isBare(final BlockPos pos) {
+		SeasonTime time = shown;
+		return time != null && Foliage.at(time, pos).bare();
 	}
 
 	private static void registerModels() {

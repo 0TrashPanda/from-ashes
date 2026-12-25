@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "from-ashes:block/ebony_planks",
+    "side": "from-ashes:block/ebony_planks",
+    "top": "from-ashes:block/ebony_planks"
+  }
+}

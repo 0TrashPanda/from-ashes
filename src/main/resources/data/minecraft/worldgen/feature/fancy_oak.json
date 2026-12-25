@@ -4,23 +4,12 @@
   "decorators": [],
   "foliage_placer": {
     "type": "from-ashes:round_crown",
-    "radius": {
-      "type": "minecraft:weighted_list",
-      "distribution": [
-        {
-          "data": 2,
-          "weight": 2
-        },
-        {
-          "data": 3,
-          "weight": 1
-        }
-      ]
-    },
-    "offset": 3,
-    "height": 4,
+    "radius": 2,
+    "offset": 0,
+    "height": 3,
     "widest": 0.4,
-    "uneven": 0.3
+    "uneven": 0.25,
+    "hollows": 2
   },
   "foliage_provider": {
     "id": "minecraft:oak_leaves",
@@ -38,10 +27,33 @@
     "upper_size": 0
   },
   "trunk_placer": {
-    "type": "minecraft:fancy_trunk_placer",
-    "base_height": 3,
-    "height_rand_a": 11,
-    "height_rand_b": 0
+    "type": "from-ashes:limbed_trunk",
+    "base_height": 7,
+    "height_rand_a": 2,
+    "height_rand_b": 2,
+    "limbs": {
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 6,
+        "max_inclusive": 9
+      },
+      "lengths": [
+        5.0,
+        4.6,
+        3.2,
+        1.5
+      ],
+      "rise": [
+        0.7,
+        0.1,
+        0.3
+      ],
+      "crooked": 1.0
+    },
+    "taller_among_trees": 3,
+    "bare": 0.3,
+    "bare_among_trees": 0.55,
+    "forks": 0.35
   },
   "trunk_provider": {
     "id": "minecraft:oak_log",
