@@ -243,28 +243,27 @@ Making 1083 new chunks takes 21.9 s without and 22.4 s with rivers on average (s
 
 ### Climates and their neighbours
 
-Five seeds, 20 × 40 km each (one whole round from hot to cold and back), one look every 16 blocks. Distances are walks over land from the start, to patches of at least 200 × 200 blocks.
+Five seeds, 20 × 40 km each (one whole round from hot to cold and back), one look every 16 blocks. Distances are walks over land from the start to patches of at least 200 × 200 blocks, median and furthest.
 
-| | Share of the land | Nearest, median and furthest |
+| | Share with vanilla's table | Share now | Walk before | Walk now |
+|---|---|---|---|---|
+| Snowy plains and taiga | 29% | 30% | 2,221, 2,775 | 2,221, 2,775 |
+| Desert | 14.3% | 12.8% | 4,873, 6,844 | 4,619, 6,274 |
+| Badlands | 3.4% | 3.1% | 6,531, 13,005 | 5,581, 7,540 |
+| Savanna | 6.1% | 10.4% | | |
+| Jungle of any kind | 5.1% | 7.4% | 2,821, 4,017 | 3,135, 11,805 |
+
+Kilometres of border for each seed:
+
+| Border | Vanilla's table | Now |
 |---|---|---|
-| Snowy plains and snowy taiga | 29% | 2,221, 2,775 |
-| Snowy mountains | 4% | 826, 1,490 |
-| Hot land of any kind | 29% | 2,123, 3,662 |
-| Jungle of any kind | 5% | 2,821, 4,017 |
-| Desert | 14% | 4,873, 6,844 |
-| Badlands | 3% | 6,531, 13,005 |
-
-So no climate is missing. The game tests set `blocksFromHotToCold` to the largest number, which turns north and south off: who measures biomes inside a game test finds no desert and hardly any snow.
-
-What does not fit are neighbours. Kilometres of border for each seed, now and with a rule that was only tried on the numbers, not built:
-
-| Border | now | with the rule |
-|---|---|---|
+| Thick jungle beside cool forest | 133 | 0 |
+| Mangroves beside desert | 81 | 22 (by the sea) |
 | Desert or badlands beside jungle | 54 | 0 |
-| Mangroves inside a desert, far from the sea | 81 | 12 |
 | Badlands beside cool forest | 33 | 0 |
-| Desert beside forest | 12 | 0 |
-| Thick jungle beside cool forest | 133 | 14 |
+| Desert beside forest | 12 | 0.3 |
+| Cherry grove beside savanna | 9 | 0 |
 
-The rule: in the hottest land rain decides, from desert over savanna and light jungle to jungle; thick jungle always has light jungle around it; mangroves only grow by the sea. It leaves too little desert (5% instead of 14%, in patches of at most 4 km²), because the pattern of rain is too fine for that. It needs a broader pattern along with it.
+With the same fine pattern of rain as in cool land, desert would shrink to 5% in patches of at most 4 km². The largest deserts are now 17 to 46 km². The price: one of the five seeds has its nearest jungle 11.8 km away.
 
+The game tests set `blocksFromHotToCold` to the largest number, which turns north and south off: who measures biomes inside a game test finds no desert and hardly any snow.

@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/** Leaves out vanilla biomes that could not exist, and puts something in their place that could. */
+/** Leaves out vanilla biomes that could not exist, and puts something in their place that could. {@link Neighbours} has the borders. */
 public final class BiomeChanges implements AshesModule {
 	/** What grows there instead. A cave biome needs nothing: without it, the biome above reaches down and it is an ordinary cave. */
 	private static final Map<ResourceKey<Biome>, ResourceKey<Biome>> INSTEAD = Map.of(
@@ -49,11 +49,11 @@ public final class BiomeChanges implements AshesModule {
 		return place -> {
 			ResourceKey<Biome> biome = place.getSecond();
 			if (!isLeftOut(biome)) {
-				places.accept(place);
+				Neighbours.place(place.getFirst(), biome, places);
 			} else if (biome.equals(Biomes.MUSHROOM_FIELDS)) {
-				ISLANDS.forEach(island -> places.accept(Pair.of(at(place.getFirst(), island.getFirst()), island.getSecond())));
+				ISLANDS.forEach(island -> Neighbours.place(at(place.getFirst(), island.getFirst()), island.getSecond(), places));
 			} else if (INSTEAD.containsKey(biome)) {
-				places.accept(Pair.of(place.getFirst(), INSTEAD.get(biome)));
+				Neighbours.place(place.getFirst(), INSTEAD.get(biome), places);
 			}
 		};
 	}

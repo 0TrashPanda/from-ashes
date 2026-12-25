@@ -17,6 +17,9 @@ OURS = "from-ashes:big_land/"
 VANILLA = "minecraft:overworld/"
 # Made by the land itself instead of vanilla's noises.
 FIELDS = ["continents", "erosion", "ridges", "factor"]
+# From this temperature on it gets drier, and from the other one on it is as dry as it gets.
+HOT_FROM, HOT_TO, DRY, CONTRAST = 0.2, 0.6, 0.4, 1.6
+BROAD = 0.06
 COPIED = ["depth", "preliminary_surface_level", "chunk_surface_level", "sloped_cheese", "final_density"]
 
 
@@ -40,6 +43,18 @@ def land(field):
     return {"type": "from-ashes:land", "field": field}
 
 
+def plus(left, right):
+    return {"type": "minecraft:add", "left": left, "right": right}
+
+
+def times(left, right):
+    return {"type": "minecraft:mul", "left": left, "right": right}
+
+
+def rain(scale):
+    return read("worldgen/density_function/overworld/vegetation.json") | {"xz_scale": scale}
+
+
 def ours(data):
     """Points a vanilla function to our land and to the higher world."""
     if isinstance(data, list):
@@ -48,7 +63,7 @@ def ours(data):
         name = data.removeprefix(VANILLA)
         if name == "jaggedness":
             return 0.0
-        return OURS + name if data.startswith(VANILLA) and name in FIELDS + COPIED + ["offset", "temperature"] else data
+        return OURS + name if data.startswith(VANILLA) and name in FIELDS + COPIED + ["offset", "temperature", "vegetation"] else data
     if not isinstance(data, dict):
         return data
     if data.get("type") == "minecraft:gradient" and data.get("axis") == "y":
@@ -74,6 +89,13 @@ write("from-ashes", "worldgen/density_function/big_land/offset.json", {
 write("from-ashes", "worldgen/density_function/big_land/temperature.json", {
     "type": "minecraft:sub", "left": "minecraft:overworld/temperature", "right": land("cooling"),
 })
+# How much it rains. In cool land the pattern is fine, so woods and meadows take turns. In hot land it is broad and mostly dry, so that
+# deserts are wide, with savanna around them and jungle where the rain falls.
+hot = {"type": "minecraft:clamp", "min": 0.0, "max": 1.0, "input": times(plus("minecraft:overworld/temperature", -HOT_FROM), 1 / (HOT_TO - HOT_FROM))}
+write("from-ashes", "worldgen/density_function/big_land/vegetation.json", {"type": "minecraft:cache", "input": plus(
+    plus(times(rain(BROAD), plus(times(hot, CONTRAST), 0.75)), times(rain(0.25), plus(times(hot, -0.3), 0.5))),
+    times(hot, -DRY),
+)})
 for name in COPIED:
     data = read(f"worldgen/density_function/overworld/{name}.json")
     if name == "depth":
