@@ -95,7 +95,8 @@ final class WeatherSheets {
 			this.camera = camera;
 			this.time = level.getGameTime() + partialTicks;
 			this.cloudHeight = probe.getValue(EnvironmentAttributes.CLOUD_HEIGHT, partialTicks);
-			this.light = 0.3F * clouds.x() + 0.55F * clouds.y() + 0.15F * clouds.z();
+			// The game makes all clouds darker when it rains on the player. The sheets are dark by themselves, and twice is night at noon.
+			this.light = (0.3F * clouds.x() + 0.55F * clouds.y() + 0.15F * clouds.z()) * (1.0F + 0.35F * WeatherClient.here().rain + 0.9F * WeatherClient.here().thunder);
 			this.haze = probe.getValue(EnvironmentAttributes.FOG_COLOR, partialTicks);
 			this.snow = level.getPrecipitationAt(BlockPos.containing(camera)) == Biome.Precipitation.SNOW;
 			this.real = minecraft.options.getEffectiveRenderDistance() * 16.0F;

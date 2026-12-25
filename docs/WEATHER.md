@@ -49,13 +49,40 @@ A share of the year with rain at one place, over 40 places and four seasons: des
 
 **Commands.** `/weather clear`, `rain` and `thunder` work as in vanilla, everywhere and for their time. After that the natural weather returns; `/weather natural` calls it back at once. `gamerule advance_weather false` stops the sky as it is. A world where it was off from the start has a clear sky.
 
-**Old worlds.** They need nothing. Rain that was falling in the save ends when vanilla would have ended it. With `localWeather: false` in the config everything is vanilla again.
+**Config.** With `localWeather: false` everything is vanilla again.
 
 **Speed.** A look at the sky takes about 0.6 µs, and rules reuse one for a chunk for a second. A new part of the land takes some milliseconds for each 4,096 blocks and is worked out beside the game.
 
-## 4. Known limits
+Measured in December 2026, one player, 12 chunks to see, compared with the vanilla sky (the game drawing as fast as it can):
+
+| | Front in the sky | Thunderstorm overhead |
+|---|---|---|
+| Extra time for a picture | 0.23 ms (1,835 instead of 3,190 pictures a second) | 0.36 ms (1,236 instead of 2,206) |
+| The same with Distant Horizons, Sodium and Iris | 0.19 ms (740 instead of 865) | 0.63 ms (489 instead of 706) |
+
+The time of a server tick changes less than it does from one run to the next. The rules for 22 players at different places take 0.01 ms a tick, once the land around them is known.
+
+## 4. The sky a player sees
+
+There is no text and no sign on the screen. Looking is enough.
+
+| What | How |
+|---|---|
+| `FarSky`, `SkyMap` | A map of the sky, 3,200 blocks to each side, worked out once a second on a thread of its own. Every tick a mix of the last two maps is drawn, so nothing jumps |
+| `CloudCells` | Vanilla's clouds, but only where the map has clouds. Their number tells what kind of day it is |
+| `WeatherSheets` | The grey sheet over rain, the curtain that hangs from it, mist in valleys, far lightning. Soft sheets around the camera, drawn from far to near |
+| `FarThunder` | Flashes in storms too far away for real bolts. They follow from the time, so all players see the same ones. The sound comes later, 17 blocks for each tick |
+| `Wind` | The sound of wind, and leaves torn off. Falling rain leans with it |
+
+**Other mods.** Distant Horizons draws its own clouds and takes away the fog of the game. So its clouds are switched off while ours are there, and mist is made of walls. Sheets keep behind far hills by the heights the weather knows. Sodium builds clouds its own way, so we only change the picture both read the clouds from.
+
+**Checking it.** `ASHES_SCREENSHOTS=WeatherScreenshots` with `gradlew runClientGameTest` takes the pictures. `ASHES_SCENES` picks some of them, `ASHES_TIMING=3` measures, and `-PwithMods=a.jar;b.jar` adds other mods.
+
+## 5. Known limits
 
 - Only the overworld has weather of its own.
 - Rivers and lakes do not count as damp by themselves, only by the biome.
 - A player whose own config has another length of the seasons sees a slightly different sky than the server works with.
 - Sleeping through a storm no longer ends it. The hours of the night do.
+- The heights known to the weather are smooth. With Distant Horizons a cloud far away can lie as a pale band before a hill that is as high as the clouds.
+- No shader pack was tried yet, only Iris without one.
