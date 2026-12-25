@@ -152,7 +152,7 @@ public class TreeScreenshots implements FabricClientGameTest {
 			return;
 		}
 
-		BlockPos middle = Objects.requireNonNull(level.findClosestBiome3d(biome -> biome.is(ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(forest))), new BlockPos(0, 64, 0), 6400, 32, 64), "no " + forest).getFirst();
+		BlockPos middle = Objects.requireNonNull(level.findClosestBiome3d(biome -> biome.is(ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(forest))), new BlockPos(-2500, 64, 2500), 6400, 32, 64), "no " + forest).getFirst();
 		int best = 0;
 		BlockPos place = middle;
 		Direction view = Direction.NORTH;
@@ -164,7 +164,7 @@ public class TreeScreenshots implements FabricClientGameTest {
 				}
 
 				for (Direction side : Direction.Plane.HORIZONTAL) {
-					int trees = level.getBlockState(ground).liquid() ? -99 : 0;
+					int trees = 0;
 					for (int along = 1; along <= 30; along++) {
 						for (int across = -along / 2; across <= along / 2; across += 2) {
 							BlockPos column = ground.relative(side, along).relative(side.getClockWise(), across);
@@ -189,7 +189,12 @@ public class TreeScreenshots implements FabricClientGameTest {
 
 	/** Found once, so that pictures from before and after a change are from the same spot. */
 	private static String known(final String forest) {
-		return "";
+		return switch (forest) {
+			case "forest" -> "294.5 78 -307.5 180.0";
+			case "dark_forest" -> "62.5 67 35.5 270.0";
+			case "taiga" -> "862.5 127 -746.5 180.0";
+			default -> "";
+		};
 	}
 
 	private static BlockPos ground(final ServerLevel level, final BlockPos column) {
