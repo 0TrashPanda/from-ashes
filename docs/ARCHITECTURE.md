@@ -39,6 +39,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `flax` | Growing flax, soaking, combing and spinning it; rope and linen | core, climate, harvest, preserving |
 | `plants` | Wild plants to gather and to start a field with, field crops, and planting trees from their fruit | core, growing, cooking, refining, preserving |
 | `woods` | The wood of trees that vanilla does not have, and all that is made of it | core, material |
+| `youngtrees` | Thin young trees between the sapling and the tall tree, cutting them, and the poles they give | core, plants, woods |
 | `carts` | Mine carts, trains and rails | core, geology |
 | `refining` | Crushing chunks, sorting the mineral out, and hammering copper | core, material, geology, tools |
 | `boats` | Hollowing two logs into a boat, with an axe and with fire | core |
@@ -48,7 +49,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `growing` | When plants grow, freeze, spread and shed their leaves; rich soil and compost | core, climate |
 | `vanilla` | Vanilla things that are removed or changed | core |
 | `debug` | `/fromashes here` and `/fromashes survey` | core, geology, climate, warmth, thirst |
-| `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, ruins, whetstone, wounds |
+| `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, ruins, whetstone, wounds, youngtrees |
 
 `ModuleBoundariesTest` fails when a module uses one it should not. Change the table and the test together, and on purpose.
 

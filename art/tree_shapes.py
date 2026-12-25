@@ -46,6 +46,8 @@ SHAPES = {
         (("dark_oak", "dark_oak_leaf_litter", "pale_oak", "pale_oak_bonemeal", "pale_oak_creaking"), DARK_OAK),
         (("swamp_oak",), SWAMP_OAK),
         (("jungle_tree", "jungle_tree_no_vine"), JUNGLE),
+        # Vanilla's shapes, but without bare tops.
+        (("spruce", "mega_spruce", "mega_pine", "mega_jungle_tree"), {}),
     )
     for kind in kinds
 }
@@ -54,4 +56,6 @@ if __name__ == "__main__":
     source = Path(sys.argv[1]) / "worldgen/feature"
     for name, shape in SHAPES.items():
         tree = json.loads((source / f"{name}.json").read_text())
+        # First, because bees and vines need to know where the leaves are.
+        tree["decorators"] = [{"type": "from-ashes:leafy_wood"}] + tree["decorators"]
         (TARGET / f"{name}.json").write_text(json.dumps({**tree, **shape}, indent=2) + "\n", newline="\n")

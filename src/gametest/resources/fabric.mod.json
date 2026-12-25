@@ -33,6 +33,7 @@
 			"dev.trashpanda.fromashes.test.PlantTests",
 			"dev.trashpanda.fromashes.test.WoodTests",
 			"dev.trashpanda.fromashes.test.TreeTests",
+			"dev.trashpanda.fromashes.test.YoungTreeTests",
 			"dev.trashpanda.fromashes.test.ToolTests",
 			"dev.trashpanda.fromashes.test.TallyTests",
 			"dev.trashpanda.fromashes.test.BiomeTests",

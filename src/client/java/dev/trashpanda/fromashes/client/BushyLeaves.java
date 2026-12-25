@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes.client;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.plants.Plants;
+import dev.trashpanda.fromashes.youngtrees.YoungTrees;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier;
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
@@ -81,6 +82,10 @@ public final class BushyLeaves {
 			context.modifyBlockModelAfterBake().register(ModelModifier.WRAP_LAST_PHASE, (model, baking) -> {
 				if (baking.state().getBlock() instanceof LeavesBlock) {
 					return new Leaves(model);
+				}
+
+				if (baking.state().is(YoungTrees.TRUNK)) {
+					return new YoungTrunkModel(model, baking.state());
 				}
 
 				return baking.state().is(Blocks.SNOW) && baking.state().getValue(SnowLayerBlock.LAYERS) == 1 ? new SnowOnLeaves(model) : model;
@@ -347,7 +352,7 @@ public final class BushyLeaves {
 		for (int i = 0; i < SIDES.length; i++) {
 			Direction side = SIDES[(i + (hash >>> 24 & 3)) % SIDES.length];
 			BlockState neighbour = level.getBlockState(next.setWithOffset(pos, side));
-			if (neighbour.is(BlockTags.LOGS)) {
+			if (neighbour.is(BlockTags.PREVENTS_NEARBY_LEAF_DECAY)) {
 				from = side;
 				onWood = true;
 				break;
@@ -375,13 +380,19 @@ public final class BushyLeaves {
 		int dim = grey(0.85F);
 		emit(emitter, twigs, middle, across, up, hash & 4, lit, dim);
 		if (onWood) {
-			TextureAtlasSprite bark = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(level.getBlockState(next)).particleMaterial().sprite();
-			taper(emitter, bark, root.add(new Vector3f(along).mul(0.45F)), here, from == Direction.DOWN ? 0.4F : 0.17F);
+			BlockState trunk = level.getBlockState(next);
+			boolean young = trunk.is(YoungTrees.TRUNK);
+			root.add(new Vector3f(along).mul(young && from != Direction.DOWN ? 0.1F : 0.45F));
+			taper(emitter, bark(trunk), root, here, young ? 0.09F : from == Direction.DOWN ? 0.4F : 0.17F);
 		}
 
 		if ((hash >>> 9 & 1) == 0) {
 			emit(emitter, twigs, middle, upright, up, hash >>> 1 & 4, lit, dim);
 		}
+	}
+
+	static TextureAtlasSprite bark(final BlockState wood) {
+		return Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(wood).particleMaterial().sprite();
 	}
 
 	/** Where a bough comes out of the wood it is as thick as an arm, and at its knot it is a twig. */

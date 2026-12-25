@@ -61,7 +61,7 @@ final class PalmFronds {
 			for (Direction side : SIDES) {
 				BlockPos next = at.relative(side);
 				BlockState neighbour = level.getBlockState(next);
-				if (neighbour.is(BlockTags.LOGS)) {
+				if (neighbour.is(BlockTags.PREVENTS_NEARBY_LEAF_DECAY)) {
 					return next;
 				}
 

@@ -1,14 +1,14 @@
 package dev.trashpanda.fromashes.test;
 
-import com.mojang.blaze3d.systems.TimerQuery;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexSorting;
+import com.mojang.renderpearl.api.commands.GpuFence;
 import dev.trashpanda.fromashes.climate.SnowAndIce;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SectionBufferBuilderPack;
 import net.minecraft.client.renderer.chunk.RenderRegionCache;
@@ -33,14 +33,11 @@ import java.util.Locale;
  * Building is measured in processor time, so other programs on the computer hardly matter.
  */
 public class TreeSpeed implements FabricClientGameTest {
-	private static final int ROUNDS = 4;
+	private static final int ROUNDS = 2;
 	private static final int SECTIONS = 6;
 	private static final int VIEW = 12;
-	private static final List<Long> GPU = new ArrayList<>();
-	private static final List<Long> CPU = new ArrayList<>();
-	private static boolean measuring;
-	private TimerQuery query;
-	private boolean started;
+	private static final int FRAMES = 20;
+	private static final int BATCHES = 40;
 
 	private enum Look {
 		BUSHY(true, true), CUBES(false, true), FAST(true, false);
@@ -60,8 +57,6 @@ public class TreeSpeed implements FabricClientGameTest {
 			return;
 		}
 
-		LevelRenderEvents.BEFORE_RENDER_PASS.register(_ -> this.begin());
-		LevelRenderEvents.AFTER_RENDER_PASS.register(_ -> this.end());
 		AshesConfig.get().blocksFromHotToCold = new AshesConfig().blocksFromHotToCold;
 		context.runOnClient(client -> client.options.renderDistance().set(VIEW));
 		try (var world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(settings -> {
@@ -73,6 +68,7 @@ public class TreeSpeed implements FabricClientGameTest {
 			server.runCommand("gamerule random_tick_speed 0");
 			server.runCommand("gamemode spectator @a");
 			context.runOnClient(client -> client.options.renderDistance().set(VIEW));
+			context.getInput().resizeWindow(1920, 1080);
 			server.runOnServer(minecraft -> grow(minecraft.overworld()));
 			for (String forest : new String[]{"forest", "dark_forest"}) {
 				server.runCommand("time set " + TreeScreenshots.SEASONS[1][1]);
@@ -89,55 +85,74 @@ public class TreeSpeed implements FabricClientGameTest {
 						}
 					});
 					context.waitTicks(200);
-					for (int round = 0; round < ROUNDS; round++) {
-						for (Look look : Look.values()) {
-							context.runOnClient(client -> {
-								AshesConfig.get().bushyLeaves = look.bushy;
-								client.options.cutoutLeaves().set(look.cutout);
-								client.levelRenderer.invalidateCompiledGeometry(client.level, client.options, client.gameRenderer.mainCamera(), client.getBlockColors());
-							});
-							context.waitTicks(20);
-							world.getConnection().waitForChunksRender();
-							context.waitTicks(20);
-							GPU.clear();
-							CPU.clear();
-							measuring = true;
-							context.waitTicks(150);
-							measuring = false;
-							String frames = String.format(Locale.ROOT, "gpu %.2f ms, cpu %.2f ms", middle(GPU), middle(CPU));
-							String built = context.computeOnClient(TreeSpeed::build);
-							Ashes.LOGGER.info("timing {} {} {} {}: {}; {}", forest, season[0], look, round, frames, built);
+					// Between the trunks, and over the crowns, where all of them are seen at once.
+					for (int height : new int[]{0, 45}) {
+						server.runCommand("execute as @a at @s run tp @s ~ ~" + height + " ~ ~ " + height / 3);
+						context.waitTicks(20);
+						for (int round = 0; round < ROUNDS; round++) {
+							for (Look look : Look.values()) {
+								context.runOnClient(client -> {
+									AshesConfig.get().bushyLeaves = look.bushy;
+									client.options.cutoutLeaves().set(look.cutout);
+									client.levelExtractor.allChanged();
+								});
+								settle(context);
+								String frames = context.computeOnClient(TreeSpeed::draw);
+								String built = height > 0 ? "" : context.computeOnClient(TreeSpeed::build);
+								Ashes.LOGGER.info("timing {} {} from {} {} {}: {}; {}", forest, season[0], height, look, round, frames, built);
+								if (round == 0) {
+									context.takeScreenshot(forest + "_" + season[0] + "_" + height + "_" + look);
+								}
+							}
 						}
+
+						server.runCommand("execute as @a at @s run tp @s ~ ~-" + height + " ~ ~ 0");
 					}
 				}
 			}
 		}
 	}
 
-	private void begin() {
-		if (measuring) {
-			CPU.add(Minecraft.getInstance().getFrameTimeNs());
-			if (this.query == null) {
-				this.query = new TimerQuery();
-			}
-
-			if (this.query.getStatus() == TimerQuery.Status.NOT_RECORDING) {
-				this.query.beginProfile();
-				this.started = true;
-			}
+	/** Until everything in view is built and no more comes into view. */
+	private static void settle(final ClientGameTestContext context) {
+		int before = -1;
+		for (int calm = 0; calm < 5; ) {
+			context.waitTicks(20);
+			int now = context.computeOnClient(client -> client.levelRenderer.sectionRenderDispatcher().isQueueEmpty() ? client.levelRenderer.visibleSections().size() : -1);
+			calm = now >= 0 && now == before ? calm + 1 : 0;
+			before = now;
 		}
 	}
 
-	private void end() {
-		if (this.started) {
-			this.query.endProfile();
-			this.started = false;
-		} else if (this.query != null && this.query.getStatus() == TimerQuery.Status.AWAITING_VALUES) {
-			long time = this.query.get();
-			if (measuring && this.query.getStatus() == TimerQuery.Status.NOT_RECORDING) {
-				GPU.add(time);
+	/** Frames as fast as they go, without waiting for the screen, until the graphics card has finished them all. */
+	private static String draw(final Minecraft client) {
+		List<Long> whole = new ArrayList<>();
+		List<Long> given = new ArrayList<>();
+		var device = RenderSystem.getDevice();
+		for (int batch = 0; batch <= BATCHES; batch++) {
+			long start = System.nanoTime();
+			for (int frame = 0; frame < FRAMES; frame++) {
+				client.gameRenderer.update(client.getDeltaTracker());
+				client.gameRenderer.extract(client.getDeltaTracker(), true);
+				client.gameRenderer.render();
+				device.createCommandEncoder().submit();
+				RenderSystem.getDynamicUniforms().reset();
+				client.levelRenderer.endFrame();
+			}
+
+			long sent = System.nanoTime();
+			try (var fence = device.createCommandEncoder().createFence()) {
+				device.createCommandEncoder().submit();
+				fence.awaitCompletion(GpuFence.NO_TIMEOUT);
+			}
+
+			if (batch > 0) {
+				given.add((sent - start) / FRAMES);
+				whole.add((System.nanoTime() - start) / FRAMES);
 			}
 		}
+
+		return String.format(Locale.ROOT, "%d sections in view, frame %.3f ms (best %.3f), sending %.3f ms", client.levelRenderer.visibleSections().size(), middle(whole), whole.getFirst() / 1e6, middle(given));
 	}
 
 	private static double middle(final List<Long> times) {
@@ -185,7 +200,6 @@ public class TreeSpeed implements FabricClientGameTest {
 
 	/** Planting costs world generation time. */
 	private static void grow(final ServerLevel level) {
-		var threads = ManagementFactory.getThreadMXBean();
 		BlockPos ground = new BlockPos(0, 250, 0);
 		for (int x = -12; x <= 12; x++) {
 			for (int z = -12; z <= 12; z++) {
@@ -196,12 +210,12 @@ public class TreeSpeed implements FabricClientGameTest {
 		for (int round = 0; round < 3; round++) {
 			for (String tree : new String[]{"oak", "fancy_oak", "birch", "dark_oak", "spruce"}) {
 				var feature = level.registryAccess().lookupOrThrow(Registries.FEATURE).getOrThrow(ResourceKey.create(Registries.FEATURE, Identifier.withDefaultNamespace(tree))).value();
-				long spent = 0;
+				List<Long> spent = new ArrayList<>();
 				int grown = 0;
 				for (int i = 0; i < 300; i++) {
-					long start = threads.getCurrentThreadCpuTime();
+					long start = System.nanoTime();
 					grown += feature.place(level, level.getChunkSource().getGenerator(), level.getRandom(), ground) ? 1 : 0;
-					spent += threads.getCurrentThreadCpuTime() - start;
+					spent.add(System.nanoTime() - start);
 					for (BlockPos pos : BlockPos.betweenClosed(ground.offset(-12, 0, -12), ground.offset(12, 25, 12))) {
 						if (!level.getBlockState(pos).isAir()) {
 							level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16);
@@ -209,7 +223,7 @@ public class TreeSpeed implements FabricClientGameTest {
 					}
 				}
 
-				Ashes.LOGGER.info("timing planting {} {}: {} grown, {} us each", round, tree, grown, spent / 1000 / Math.max(1, grown));
+				Ashes.LOGGER.info("timing planting {} {}: {} grown, {} us each", round, tree, grown, Math.round(middle(spent) * 1000.0));
 			}
 		}
 	}

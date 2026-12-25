@@ -28,10 +28,10 @@ import java.util.Queue;
 import java.util.Set;
 
 public class TreeTests {
-	private static final List<String> SHAPED = List.of("oak", "fancy_oak", "birch", "super_birch_bees", "dark_oak", "pale_oak", "swamp_oak", "jungle_tree");
+	private static final List<String> SHAPED = List.of("oak", "fancy_oak", "birch", "super_birch_bees", "dark_oak", "pale_oak", "swamp_oak", "jungle_tree", "spruce", "pine", "mega_spruce", "mega_jungle_tree");
 	private static final int TIMES = 25;
 	private static final int REACH = 11;
-	private static final int TALLEST = 32;
+	private static final int TALLEST = 45;
 
 	/** Leaves that hang loose fall off a day later, and logs that hang loose look silly. */
 	@GameTest(maxTicks = 400)
@@ -64,6 +64,11 @@ public class TreeTests {
 						crown.add(pos.immutable());
 						helper.assertTrue(state.getValue(LeavesBlock.DISTANCE) < LeavesBlock.DECAY_DISTANCE, tree + " has a leaf that will decay");
 					}
+				}
+
+				int lowest = crown.stream().mapToInt(BlockPos::getY).min().orElseThrow();
+				for (BlockPos log : wood) {
+					helper.assertTrue(log.getY() < lowest || !level.getBlockState(log.above()).isAir() || tree.getPath().startsWith("hazel"), tree + " has a bare top");
 				}
 
 				logs += wood.size();

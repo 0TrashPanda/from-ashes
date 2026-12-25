@@ -8,6 +8,7 @@ import dev.trashpanda.fromashes.growing.YearlyPlantBlock;
 import dev.trashpanda.fromashes.plants.FruitLeavesBlock;
 import dev.trashpanda.fromashes.plants.FruitTree;
 import dev.trashpanda.fromashes.plants.Plants;
+import dev.trashpanda.fromashes.youngtrees.YoungTrees;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -179,6 +180,9 @@ public class PlantScreenshots implements FabricClientGameTest {
 					for (int tries = 0; tries < 20 && !level.getBlockState(root).is(BlockTags.LOGS); tries++) {
 						level.setBlock(root, tree.sapling().defaultBlockState().setValue(BlockStateProperties.AGE_5, 5), Block.UPDATE_CLIENTS);
 						tree.sapling().advanceTree(level, root, level.getBlockState(root), level.getRandom());
+						if (level.getBlockState(root).is(YoungTrees.TRUNK)) {
+							YoungTrees.growUp(level, root, level.getRandom());
+						}
 					}
 
 					for (BlockPos pos : BlockPos.betweenClosed(root.offset(-5, 0, -5), root.offset(5, 14, 5))) {

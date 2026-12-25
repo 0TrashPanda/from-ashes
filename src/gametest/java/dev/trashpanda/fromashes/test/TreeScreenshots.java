@@ -3,6 +3,8 @@ package dev.trashpanda.fromashes.test;
 import dev.trashpanda.fromashes.climate.SnowAndIce;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
+import dev.trashpanda.fromashes.youngtrees.YoungTree;
+import dev.trashpanda.fromashes.youngtrees.YoungTrees;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -15,6 +17,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.Arrays;
@@ -52,7 +58,7 @@ public class TreeScreenshots implements FabricClientGameTest {
 		AshesConfig.get().blocksFromHotToCold = new AshesConfig().blocksFromHotToCold;
 		AshesConfig.get().bushyLeaves = !"true".equals(System.getenv("ASHES_PLAIN"));
 		List<String> seasons = Arrays.stream(SEASONS).map(season -> season[0]).toList();
-		List<String> scenes = List.of("row", "forest", "birch_forest", "dark_forest", "taiga", "river", "swamp");
+		List<String> scenes = List.of("row", "young", "forest", "birch_forest", "dark_forest", "taiga", "river", "swamp");
 		try (var world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(settings -> {
 			settings.setSeed("42");
 			settings.setAllowCommands(true);
@@ -83,6 +89,10 @@ public class TreeScreenshots implements FabricClientGameTest {
 				}
 
 				server.runCommand("fill -45 219 -12 45 219 14 air");
+			}
+
+			if (wants("young", scenes)) {
+				this.young(context, world, seasons);
 			}
 
 			for (String forest : FORESTS) {
@@ -126,6 +136,53 @@ public class TreeScreenshots implements FabricClientGameTest {
 		world.getConnection().waitForChunksRender();
 	}
 
+	/** All kinds of young trees in three rows, and a hut of poles. */
+	private void young(final ClientGameTestContext context, final TestSingleplayerContext world, final List<String> seasons) {
+		var server = world.getServer();
+		server.runCommand("tp @a 0.5 219 -9 0 0");
+		context.waitTicks(20);
+		server.runCommand("fill -45 218 -12 45 218 14 grass_block");
+		for (int y = 219; y < 255; y += 10) {
+			server.runCommand("fill -45 " + y + " -12 45 " + (y + 9) + " 14 air");
+		}
+
+		server.runOnServer(minecraft -> {
+			ServerLevel level = minecraft.overworld();
+			YoungTree[] kinds = YoungTree.values();
+			for (int i = 0; i < kinds.length; i++) {
+				BlockPos root = new BlockPos(12 - i % 7 * 4 - i / 7 % 2 * 2, 219, i / 7 * 5);
+				if (kinds[i] == YoungTree.DATE) {
+					level.setBlockAndUpdate(root.below(), Blocks.SAND.defaultBlockState());
+				}
+
+				level.setBlock(root, kinds[i].sapling().defaultBlockState(), Block.UPDATE_CLIENTS);
+				for (int step = 0; step < 40 && level.getBlockState(root).getBlock() instanceof SaplingBlock sapling; step++) {
+					sapling.advanceTree(level, root, level.getBlockState(root), level.getRandom());
+				}
+			}
+		});
+		for (String[] season : SEASONS) {
+			if (wants(season[0], seasons)) {
+				this.season(context, world, season);
+				shot(context, "young_" + season[0]);
+			}
+		}
+
+		server.runCommand("fill -45 219 -12 45 229 14 air");
+		server.runCommand("time set " + SEASONS[1][1]);
+		server.runCommand("fill -2 219 0 2 221 4 from-ashes:pole[two=true,east=true] hollow");
+		server.runCommand("fill -2 219 1 -2 221 3 from-ashes:pole[two=true,east=false]");
+		server.runCommand("fill 2 219 1 2 221 3 from-ashes:pole[two=true,east=false]");
+		server.runCommand("fill -2 222 0 2 222 4 from-ashes:pole[axis=z,two=true]");
+		server.runCommand("fill 0 219 0 0 220 0 air");
+		server.runCommand("fill -7 219 0 -4 220 0 from-ashes:pole");
+		server.runCommand("fill -7 221 0 -4 221 0 from-ashes:pole[axis=x]");
+		server.runCommand("tp @a -4 220 -5 -20 5");
+		context.waitTicks(40);
+		shot(context, "poles");
+		server.runCommand("fill -45 219 -12 45 229 14 air");
+	}
+
 	private void plant(final ClientGameTestContext context, final TestSingleplayerContext world, final String[] trees) {
 		var server = world.getServer();
 		server.runCommand("tp @a 0.5 222 -26 0 -7");
@@ -154,7 +211,7 @@ public class TreeScreenshots implements FabricClientGameTest {
 			return;
 		}
 
-		BlockPos middle = Objects.requireNonNull(level.findClosestBiome3d(biome -> biome.is(ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(forest))), new BlockPos(-2500, 64, 2500), 6400, 32, 64), "no " + forest).getFirst();
+		BlockPos middle = Objects.requireNonNull(level.findClosestBiome3d(biome -> biome.is(ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(forest))), new BlockPos(forest.equals("birch_forest") ? -2500 : 0, 64, forest.equals("birch_forest") ? 2500 : 0), 6400, 32, 64), "no " + forest).getFirst();
 		int best = 0;
 		BlockPos place = middle;
 		Direction view = Direction.NORTH;
@@ -185,6 +242,15 @@ public class TreeScreenshots implements FabricClientGameTest {
 			}
 		}
 
+		int young = 0;
+		for (int x = -48; x < 48; x++) {
+			for (int z = -48; z < 48; z++) {
+				BlockState foot = level.getBlockState(ground(level, middle.offset(x, 0, z)));
+				young += foot.is(YoungTrees.TRUNK) ? 1 : 0;
+			}
+		}
+
+		Ashes.LOGGER.info("Stand in {}: {} young trees in 36 chunks", forest, young);
 		Ashes.LOGGER.info("Stand in {}: {} {} {} {}", forest, place.getX() + 0.5, place.getY(), place.getZ() + 0.5, view.toYRot());
 		player.connection.teleport(place.getX() + 0.5, place.getY(), place.getZ() + 0.5, view.toYRot(), -8.0F);
 	}
@@ -192,7 +258,6 @@ public class TreeScreenshots implements FabricClientGameTest {
 	/** Found once, so that pictures from before and after a change are from the same spot. */
 	private static String known(final String forest) {
 		return switch (forest) {
-			case "forest" -> "294.5 78 -307.5 180.0";
 			case "dark_forest" -> "62.5 67 35.5 270.0";
 			case "taiga" -> "862.5 127 -746.5 180.0";
 			default -> "";
@@ -202,7 +267,7 @@ public class TreeScreenshots implements FabricClientGameTest {
 	private static BlockPos ground(final ServerLevel level, final BlockPos column) {
 		level.getChunk(column);
 		BlockPos.MutableBlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).mutable();
-		while (pos.getY() > level.getMinY() && (level.getBlockState(pos.below()).is(BlockTags.LOGS) || level.getBlockState(pos.below()).is(BlockTags.LEAVES) || level.getBlockState(pos.below()).isAir())) {
+		while (pos.getY() > level.getMinY() && (level.getBlockState(pos.below()).is(BlockTags.LOGS) || level.getBlockState(pos.below()).is(YoungTrees.TRUNK) || level.getBlockState(pos.below()).is(BlockTags.LEAVES) || level.getBlockState(pos.below()).isAir())) {
 			pos.move(Direction.DOWN);
 		}
 

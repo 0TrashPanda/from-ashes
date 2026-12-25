@@ -1,0 +1,45 @@
+{
+  "variants": {
+    "axis=x,east=false,two=false": {
+      "model": "from-ashes:block/pole_beam"
+    },
+    "axis=y,east=false,two=false": {
+      "model": "from-ashes:block/pole_post"
+    },
+    "axis=z,east=false,two=false": {
+      "model": "from-ashes:block/pole_beam",
+      "y": 90
+    },
+    "axis=x,east=true,two=false": {
+      "model": "from-ashes:block/pole_beam"
+    },
+    "axis=y,east=true,two=false": {
+      "model": "from-ashes:block/pole_post"
+    },
+    "axis=z,east=true,two=false": {
+      "model": "from-ashes:block/pole_beam",
+      "y": 90
+    },
+    "axis=x,east=false,two=true": {
+      "model": "from-ashes:block/pole_roof"
+    },
+    "axis=y,east=false,two=true": {
+      "model": "from-ashes:block/pole_wall",
+      "y": 90
+    },
+    "axis=z,east=false,two=true": {
+      "model": "from-ashes:block/pole_roof",
+      "y": 90
+    },
+    "axis=x,east=true,two=true": {
+      "model": "from-ashes:block/pole_roof"
+    },
+    "axis=y,east=true,two=true": {
+      "model": "from-ashes:block/pole_wall"
+    },
+    "axis=z,east=true,two=true": {
+      "model": "from-ashes:block/pole_roof",
+      "y": 90
+    }
+  }
+}

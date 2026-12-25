@@ -1,7 +1,11 @@
 {
   "type": "minecraft:tree",
   "below_trunk_provider": "minecraft:soil_beneath_tree",
-  "decorators": [],
+  "decorators": [
+    {
+      "type": "from-ashes:leafy_wood"
+    }
+  ],
   "foliage_placer": {
     "type": "from-ashes:round_crown",
     "radius": 3,
