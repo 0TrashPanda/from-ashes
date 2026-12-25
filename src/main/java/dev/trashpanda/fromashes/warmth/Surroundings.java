@@ -57,7 +57,7 @@ final class Surroundings {
 		float best = 0.0F;
 		float total = 0.0F;
 		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-REACH, -3, -REACH), center.offset(REACH, 3, REACH))) {
-			float strength = strength(level.getBlockState(pos));
+			float strength = strength(level, pos, level.getBlockState(pos));
 			if (strength == 0.0F) {
 				continue;
 			}
@@ -72,9 +72,13 @@ final class Surroundings {
 		return Math.min(MOST_HEAT, best + (total - best) * EXTRA_FIRES);
 	}
 
-	private static float strength(final BlockState state) {
-		if (state.isAir() || !state.getValueOrElse(BlockStateProperties.LIT, true)) {
+	private static float strength(final ServerLevel level, final BlockPos pos, final BlockState state) {
+		if (state.isAir()) {
 			return 0.0F;
+		}
+
+		if (!state.getValueOrElse(BlockStateProperties.LIT, true)) {
+			return Warmth.staysWarm(level, pos, state) ? WEAK : 0.0F;
 		}
 
 		return state.is(STRONG_HEAT) ? STRONG : state.is(WEAK_HEAT) ? WEAK : 0.0F;

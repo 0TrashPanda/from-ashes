@@ -26,7 +26,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Vanilla's campfire, but it is placed unlit, burns what you put on it, and goes out. */
@@ -40,9 +42,12 @@ public final class Campfires {
 	private static final AttachmentType<Boolean> EMPTY = AttachmentRegistry.create(Ashes.id("campfire_empty"), builder -> builder
 		.persistent(Codec.BOOL)
 		.syncWith(ByteBufCodecs.BOOL.cast(), AttachmentSyncPredicate.all()));
-	private static final int STEP = 20;
+	/** Ticks between two looks at a fire. */
+	public static final int STEP = 20;
 	/** Steps in the rain before a fire drowns, on average. */
 	private static final int RAIN_DROWNS = 45;
+
+	private static final List<Watcher> WATCHERS = new ArrayList<>();
 
 	static {
 		FUEL.put(Ashes.itemTag("fuel/minutes_10"), 12_000);
@@ -67,9 +72,23 @@ public final class Campfires {
 		store(campfire, new Hearth(Math.clamp(fuel, 0, Hearth.MOST_FUEL), 0, clock(campfire)));
 	}
 
+	/** Lets another module follow what every campfire does to the things around it. */
+	public static void watch(final Watcher watcher) {
+		WATCHERS.add(watcher);
+	}
+
 	/** Called every tick on the server, lit or not. Returns false when the fire just went out. */
 	public static boolean tick(final ServerLevel level, final BlockPos pos, final BlockState state, final CampfireBlockEntity campfire) {
-		if (!AshesConfig.get().firesBurnOut || (level.getGameTime() + pos.asLong()) % STEP != 0) {
+		if ((level.getGameTime() + pos.asLong()) % STEP != 0) {
+			return true;
+		}
+
+		WATCHERS.forEach(watcher -> watcher.look(level, pos, state, campfire));
+		if (level.getBlockState(pos) != state) {
+			return false;
+		}
+
+		if (!AshesConfig.get().firesBurnOut) {
 			return true;
 		}
 
@@ -95,11 +114,16 @@ public final class Campfires {
 			return true;
 		}
 
+		putOut(level, pos, state, drowned);
+		return false;
+	}
+
+	/** @param drowned by water, which is louder than a fire that dies by itself */
+	public static void putOut(final ServerLevel level, final BlockPos pos, final BlockState state, final boolean drowned) {
 		level.setBlockAndUpdate(pos, state.setValue(CampfireBlock.LIT, false));
 		level.gameEvent(null, GameEvent.BLOCK_CHANGE, pos);
 		level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, drowned ? 0.6F : 0.25F, drowned ? 1.2F : 0.8F);
 		level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 8, 0.2, 0.1, 0.2, 0.01);
-		return false;
 	}
 
 	/** Why this campfire cannot be lit now, or null when it can. Works on both sides. */
@@ -190,6 +214,12 @@ public final class Campfires {
 		if (campfire.getAttachedOrElse(EMPTY, false) != empty) {
 			campfire.setAttached(EMPTY, empty);
 		}
+	}
+
+	/** Called once in {@link #STEP} ticks for every campfire, lit or not. */
+	@FunctionalInterface
+	public interface Watcher {
+		void look(ServerLevel level, BlockPos pos, BlockState state, CampfireBlockEntity campfire);
 	}
 
 	private static long clock(final BlockEntity campfire) {

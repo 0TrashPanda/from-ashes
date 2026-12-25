@@ -44,6 +44,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `boats` | Hollowing two logs into a boat, with an axe and with fire | core |
 | `charcoal` | Woodpiles that turn into charcoal under earth | core |
 | `kiln` | The kiln and its heat, for pots, copper and lime | core, geology, pottery, refining |
+| `quarry` | Hammer and chisel, and cracking rock with fire and water | core, material, geology, masonry, refining, fire, thirst, warmth |
 | `ruins` | What is left in vanilla structures, and which of them exist | core, material, tools, fire, carts, refining, kiln |
 | `growing` | When plants grow, freeze, spread and shed their leaves; rich soil and compost | core, climate |
 | `vanilla` | Vanilla things that are removed or changed | core |
@@ -61,7 +62,7 @@ Splitting is worth it once a second mod really exists. Until then one project is
 ## Rules that keep it simple
 
 - **The ground is calculated, not stored.** `Geology` works out the rock and the concentrations at any position from the world seed. Generation and loose rocks ask it, so they always agree. It does not touch Minecraft, so it can be tested in seconds.
-- **A block is its composition.** `Geology` only chooses which block goes where. What a block consists of stands in one table, `RockVariety`. `Extraction` takes that and the way of mining, and says what comes out. Datagen writes the loot tables from it. Nothing about a block may depend on its position.
+- **A block is its composition.** `Geology` only chooses which block goes where. What a block consists of stands in one table, `RockVariety`. `Extraction` takes that and the way of mining, and says what comes out. Datagen writes the loot tables for digging from it; the other ways take a block apart with `Extraction.roll`. Nothing about a block may depend on its position.
 - **A chunk of rock carries its traces.** It holds what the plain rock holds, and so does its dust, so three chunks and the plain block are the same thing, and going from one to the other gains nothing. `Extraction` gives a richer rock as such chunks plus what is left over.
 - **Bodies first, borders after.** `Geology.Column.rock` draws smooth bodies and beds, and `Landforms` and the signs on the surface go by it. `RockBorders` then decides what really lies near a border: it makes it uneven and puts rock in between, without moving anything by more than a few blocks. `GeologyMaterialRule` does the same for the change from soil to rock. To see how a block came to be where it is, ask `Column.variety`.
 - **Rock shapes the land, never the other way round.** `Landforms` only reads the region and the beds from `Geology`. `LandformFunction` adds its result to vanilla's `offset` (the height of the land), and `depth` and `preliminary_surface_level` use that sum, so ground, soil and water move together. Amplified worlds are left alone.
@@ -84,7 +85,9 @@ Splitting is worth it once a second mod really exists. Until then one project is
 
 **A form of cut stone:** a line in `Form` with the parts it has, a recipe in `MasonryFiles`, a picture in `art/masonry_textures.py` and names. All rocks get it. The whitewashed forms are no recipe: `Form.bare()` says what lies under the lime.
 
-**A second use:** everything needs at least two. Many jobs are an item tag, so that a module does not have to know the item: `temper`, `loosens_hair`, `cures_hides`, `whitewash`, `lamp_panes`. What the kiln makes is a line in `Kilns`. `TwoUsesTests` counts the uses of everything that comes out of the ground; a new tag that is a job goes in its list.
+**A second use:** everything needs at least two. Many jobs are an item tag, so that a module does not have to know the item: `temper`, `loosens_hair`, `cures_hides`, `whitewash`, `lamp_panes`, `chisels` (and `brittle_chisels` for what breaks soon). What the kiln makes is a line in `Kilns`. `TwoUsesTests` counts the uses of everything that comes out of the ground; a new tag that is a job goes in its list.
+
+**A way of mining:** a line in `Extraction` says how much comes out as chunks, bits and dust, and how much is lost. `quarry` has the two besides digging. Ask `GeologyBlocks.untouched` before changing rock that nobody hit: plain rock that a player laid has `laid=true` and is not ground.
 
 **A mineral:** the same, with `Mineral` and its host rock. In `Geology`, give it a field that decides where its bodies are. The textures need a pattern of flecks, which the script grows to any amount. A mineral that only comes along with others has no host and no field, only shares in `RockVariety`, a clean item in `Refining`, and its yields in `Refinable`.
 

@@ -17,8 +17,10 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Keeps players warm, or not: weather, walls, fires, water and clothes together decide how their body does. */
@@ -35,6 +37,7 @@ public final class Warmth implements AshesModule {
 	private static final float WARM_PIECE = 5.0F;
 	private static final float LIGHT_PIECE = 2.5F;
 	private static final int INTERVAL = 20;
+	private static final List<Afterglow> AFTERGLOWS = new ArrayList<>();
 	/** A night in bed counts, but nobody freezes to death between two blinks. */
 	private static final float LONGEST_STEP = 600.0F;
 	private static final float FROST_SHOWS = -0.45F;
@@ -42,6 +45,15 @@ public final class Warmth implements AshesModule {
 	private static final float HEAT_TIRES = 0.4F;
 	private static final float HEAT_HURTS = 0.85F;
 	private static final float BREATH_VISIBLE = 4.0F;
+
+	/** Lets another module say that a fire which is out still gives some heat. */
+	public static void afterglow(final Afterglow afterglow) {
+		AFTERGLOWS.add(afterglow);
+	}
+
+	static boolean staysWarm(final ServerLevel level, final BlockPos pos, final BlockState state) {
+		return AFTERGLOWS.stream().anyMatch(afterglow -> afterglow.isWarm(level, pos, state));
+	}
 
 	@Override
 	public void initialize() {
@@ -160,5 +172,11 @@ public final class Warmth implements AshesModule {
 		}
 
 		return insulation;
+	}
+
+	/** Asked for everything near a player that could burn but does not. */
+	@FunctionalInterface
+	public interface Afterglow {
+		boolean isWarm(ServerLevel level, BlockPos pos, BlockState state);
 	}
 }

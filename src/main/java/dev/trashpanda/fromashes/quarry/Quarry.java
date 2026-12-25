@@ -15,5 +15,6 @@ public final class Quarry implements AshesModule {
 	public void initialize() {
 		AshesCreativeTab.variants(CHISEL, registries -> CHISEL.variants(registries, material -> material.toughness() >= 0.7F && material.hardness() >= 0.6F));
 		Chiselling.register();
+		FireSetting.register();
 	}
 }

@@ -367,6 +367,52 @@ def drawn(colors, text):
     return image
 
 
+def wide_noise(rng, cell, size=64):
+    """Smooth noise that tiles, for pictures of 4 by 4 blocks."""
+    n = size // cell
+    grid = [[rng.random() for _ in range(n)] for _ in range(n)]
+
+    def at(x, y):
+        x0, y0 = int(x // cell), int(y // cell)
+        tx, ty = (x % cell) / cell, (y % cell) / cell
+        tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+        top = grid[y0 % n][x0 % n] * (1 - tx) + grid[y0 % n][(x0 + 1) % n] * tx
+        low = grid[(y0 + 1) % n][x0 % n] * (1 - tx) + grid[(y0 + 1) % n][(x0 + 1) % n] * tx
+        return top * (1 - ty) + low * ty
+
+    return at
+
+
+def soot():
+    """Lies on rock next to a fire, over 4 by 4 blocks. How dark it is depends on the heat, see HotRockRenderer."""
+    rng = random.Random("soot")
+    clouds, spots = wide_noise(rng, 16), wide_noise(rng, 4)
+    image = Image.new("RGBA", (64, 64))
+    for x in range(64):
+        for y in range(64):
+            thick = 0.5 + 0.6 * clouds(x, y) + 0.35 * (spots(x, y) - 0.5) + 0.12 * (rng.random() - 0.5)
+            image.putpixel((x, y), (20, 16, 14, round(255 * min(0.95, max(0.0, thick)))))
+    return image
+
+
+def embers():
+    """The glow in the cracks of hot rock: thin lines where two kinds of noise meet, with a dull red around them."""
+    rng = random.Random("embers")
+    first, second, patches = wide_noise(rng, 16), wide_noise(rng, 8), wide_noise(rng, 32)
+    image = Image.new("RGBA", (64, 64))
+    for x in range(64):
+        for y in range(64):
+            crack = min(abs(first(x, y) - 0.5), abs(second(x, y) - 0.5) * 0.8)
+            strength = min(1.0, 0.45 + patches(x, y))
+            if crack < 0.03:
+                image.putpixel((x, y), (255, 170, 66, round(250 * strength)))
+            elif crack < 0.07:
+                image.putpixel((x, y), (236, 96, 26, round(215 * strength)))
+            else:
+                image.putpixel((x, y), (188, 46, 14, round(120 * strength * max(0.0, 1.0 - 2.2 * crack))))
+    return image
+
+
 def chunk(name):
     colors = CHUNKS[name]
     if name in ("limestone", "sandstone"):
@@ -2216,6 +2262,23 @@ SPEAR_HEAD = """
         ...00...........
         ................"""
 BONE = palette("5d5540 958b6e c0b797 ddd6bb f3efdd")
+CHISEL = """
+        ................
+        ...........000..
+        ..........04430.
+        .........0453320
+        ........04532210
+        .......04532210.
+        ......04532210..
+        .....04532210...
+        ....04532210....
+        ...0453210......
+        ..0453210.......
+        ..045210........
+        ..05210.........
+        ..0100..........
+        ................
+        ................"""
 BONE_NEEDLE = """
         ................
         .............0..
@@ -2748,6 +2811,9 @@ def main():
     save(from_letters(dict(zip("01234", FLAX_DRY)) | {"0": palette("4d3f22")[0]}, ROPE_COIL), "item/rope")
     save(rope_block(), "block/rope")
     save(drawn(GREY, SPEAR_HEAD), "item/spear_head")
+    save(drawn(GREY, CHISEL), "item/chisel")
+    save(soot(), "effect/soot")
+    save(embers(), "effect/embers")
     for part in ("handle", "point", "binding"):
         save(spear(part, 16), f"item/spear_{part}")
         save(spear(part, 32), f"item/spear_{part}_in_hand")

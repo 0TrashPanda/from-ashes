@@ -118,6 +118,21 @@ public final class Drinking {
 		return bowl;
 	}
 
+	/** Whether this holds water that can be poured out. */
+	public static boolean holdsWater(final ItemStack stack) {
+		return stack.is(WATER_BOWL) || stack.getItem() instanceof WaterCarrierItem && WaterCarrierItem.amount(stack) > 0;
+	}
+
+	/** Pours one bowl of water out of what the player holds. */
+	public static void pourOut(final Player player, final InteractionHand hand) {
+		ItemStack held = player.getItemInHand(hand);
+		if (held.getItem() instanceof WaterCarrierItem) {
+			WaterCarrierItem.take(held, BOWL);
+		} else {
+			player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, new ItemStack(Items.BOWL)));
+		}
+	}
+
 	private static InteractionResult fillBowl(final Player player, final Level level, final InteractionHand hand) {
 		BlockHitResult hit = player.getItemInHand(hand).is(Items.BOWL) ? waterInSight(player) : null;
 		if (hit == null || player.isSpectator()) {
