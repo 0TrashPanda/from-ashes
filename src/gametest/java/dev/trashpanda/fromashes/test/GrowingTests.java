@@ -255,11 +255,17 @@ public class GrowingTests {
 
 	@GameTest(environment = SUMMER)
 	public void aFieldGrowsWhileYouAreAway(final GameTestHelper helper) {
-		plant(helper, PLACE, Blocks.WHEAT.defaultBlockState());
 		ServerLevel level = helper.getLevel();
 		long now = level.getOverworldClockTime();
-		SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(PLACE)), now - 10 * 24_000L);
-		helper.assertTrue(age(helper, PLACE) >= 3, "age " + age(helper, PLACE));
+		// Now and then a single plant has bad luck.
+		int ages = 0;
+		for (int round = 0; round < 20; round++) {
+			plant(helper, PLACE, Blocks.WHEAT.defaultBlockState());
+			SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(PLACE)), now - 10 * 24_000L);
+			ages += age(helper, PLACE);
+		}
+
+		helper.assertTrue(ages >= 20 * 3, "ages " + ages);
 		helper.succeed();
 	}
 

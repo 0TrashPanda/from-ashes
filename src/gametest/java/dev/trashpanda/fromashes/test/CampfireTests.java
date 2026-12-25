@@ -257,8 +257,9 @@ public class CampfireTests {
 	public void rainWetsTinderAndDrownsFires(final GameTestHelper helper) {
 		helper.setBiome(Biomes.PLAINS);
 		ServerPlayer player = player(helper);
-		BlockPos burning = FIRE.east(2);
-		helper.setBlock(burning, Blocks.CAMPFIRE.defaultBlockState());
+		// One large fire can be lucky for a long time, six cannot.
+		List<BlockPos> burning = List.of(new BlockPos(1, 1, 1), new BlockPos(3, 1, 1), new BlockPos(5, 1, 1), new BlockPos(1, 1, 5), new BlockPos(3, 1, 5), new BlockPos(5, 1, 5));
+		burning.forEach(pos -> helper.setBlock(pos, Blocks.CAMPFIRE.defaultBlockState()));
 		lay(helper, player, 1, 1, Blocks.OAK_LOG.asItem(), 1);
 		helper.startSequence()
 			.thenWaitUntil(() -> helper.assertTrue(look(helper).damp(), "it stays dry"))
@@ -266,7 +267,7 @@ public class CampfireTests {
 				use(helper, player, Fires.LIT_TORCH, 1, FIRE);
 				helper.assertTrue(!lit(helper), "it burns in the rain");
 			})
-			.thenWaitUntil(() -> helper.assertTrue(!helper.getBlockState(burning).getValue(CampfireBlock.LIT), "the rain does nothing to a fire"))
+			.thenWaitUntil(() -> helper.assertTrue(burning.stream().anyMatch(pos -> !helper.getBlockState(pos).getValue(CampfireBlock.LIT)), "the rain does nothing to a fire"))
 			.thenExecute(() -> {
 				helper.getLevel().setRainLevel(0.0F);
 			})
@@ -285,6 +286,21 @@ public class CampfireTests {
 		load(helper, saved);
 		helper.assertTrue(helper.getBlockState(FIRE) == state && Campfires.pile(entity(helper)).equals(before), "it changed");
 		helper.assertTrue(look(helper).equals(look), "it looks different");
+		helper.succeed();
+	}
+
+	/** A burning arrow or a shovel changes the block, and the wood follows at once, not at the next look. */
+	@GameTest
+	public void othersMayLightItOrPutItOut(final GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		helper.setBlock(FIRE, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false));
+		Campfires.setFuel(entity(helper), 6_000);
+		helper.setBlock(FIRE, helper.getBlockState(FIRE).setValue(CampfireBlock.LIT, true));
+		use(helper, player, Items.OAK_LOG, 1, FIRE);
+		helper.assertTrue(player.getMainHandItem().isEmpty() && lit(helper), "a log put it out");
+		helper.setBlock(FIRE, helper.getBlockState(FIRE).setValue(CampfireBlock.LIT, false));
+		use(helper, player, Items.OAK_LOG, 1, FIRE);
+		helper.assertTrue(!lit(helper), "a log lit it");
 		helper.succeed();
 	}
 

@@ -106,7 +106,14 @@ public final class Campfires {
 		store(campfire, Pile.ofItself(PLAIN_TINDER, fuel, lit, clock(campfire)));
 	}
 
+	/** What lies in it now. Others put fires out and light them too, and only change the block: a shovel, a burning arrow, a command. */
 	public static Pile pile(final CampfireBlockEntity campfire) {
+		Pile pile = stored(campfire);
+		boolean lit = campfire.getBlockState().getValue(CampfireBlock.LIT);
+		return lit == pile.isLit() ? pile : lit ? pile.ablaze() : pile.doused(0, false);
+	}
+
+	private static Pile stored(final CampfireBlockEntity campfire) {
 		Pile pile = campfire.getAttached(PILE);
 		return pile != null ? pile : Pile.ofItself(PLAIN_TINDER, THREE_LOGS, campfire.getBlockState().getValue(CampfireBlock.LIT), clock(campfire));
 	}
@@ -142,20 +149,13 @@ public final class Campfires {
 
 		boolean lit = state.getValue(CampfireBlock.LIT);
 		Pile before = pile(campfire);
-		// Others put fires out and light them too: a shovel, a burning arrow, a command.
-		if (lit && !before.isLit()) {
-			before = before.ablaze();
-		} else if (!lit && before.isLit()) {
-			before = before.doused(0, false);
-		}
-
 		boolean rain = level.isRainingAt(pos.above());
-		if (!lit && !rain && before.rests() && !before.isGone() && !state.getValue(CampfireBlock.WATERLOGGED)) {
+		if (!lit && !rain && before.rests() && !stored(campfire).isLit() && !before.isGone() && !state.getValue(CampfireBlock.WATERLOGGED)) {
 			return true;
 		}
 
 		long now = level.getOverworldClockTime();
-		if (before.rests() || lit != pile(campfire).isLit()) {
+		if (before.rests() || lit != stored(campfire).isLit()) {
 			before = before.at(now - STEP);
 		}
 
@@ -191,7 +191,7 @@ public final class Campfires {
 	/** @param drowned by water, which is louder than a fire that dies by itself */
 	public static void putOut(final ServerLevel level, final BlockPos pos, final BlockState state, final boolean drowned) {
 		if (level.getBlockEntity(pos) instanceof CampfireBlockEntity campfire) {
-			Pile pile = pile(campfire);
+			Pile pile = stored(campfire);
 			change(level, pos, campfire, pile.doused(drowned ? 0 : pile.embers(), false));
 		}
 
@@ -408,7 +408,7 @@ public final class Campfires {
 	/** Keeps what became of the pile, and lets the block show it. */
 	private static void change(final ServerLevel level, final BlockPos pos, final CampfireBlockEntity campfire, final Pile changed) {
 		// A pile that rested did not keep the time.
-		Pile pile = pile(campfire).rests() && !changed.rests() ? changed.at(level.getOverworldClockTime()) : changed;
+		Pile pile = stored(campfire).rests() && !changed.rests() ? changed.at(level.getOverworldClockTime()) : changed;
 		store(campfire, pile);
 		BlockState state = campfire.getBlockState();
 		boolean lit = pile.isLit();
