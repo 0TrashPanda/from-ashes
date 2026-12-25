@@ -94,7 +94,6 @@ public final class WeatherPattern {
 		// Wobbles that every edge follows, so that no front is a straight line and no shower a circle.
 		double wobbleX = 130.0 * this.edges.get(x / 620.0, z / 620.0, time / 9_000.0) + 28.0 * this.edges.get(x / 110.0, z / 110.0);
 		double wobbleZ = 130.0 * this.edges.get(x / 620.0 + 91.0, z / 620.0, time / 9_000.0) + 28.0 * this.edges.get(x / 110.0, z / 110.0 + 57.0);
-		double patches = this.edges.get(x / 300.0 - time * windX / 2_400.0, z / 300.0 - time * windZ / 2_400.0);
 
 		double rain = 0.0;
 		double thunder = 0.0;
@@ -112,13 +111,17 @@ public final class WeatherPattern {
 			}
 
 			strength *= system.strength(time);
-			double dx = x + wobbleX - system.x(time);
-			double dz = z + wobbleZ - system.z(time);
+			// A small shower would be torn up by what only frays a big one.
+			double frayed = Math.min(1.0, system.width() / 450.0);
+			double dx = x + frayed * wobbleX - system.x(time);
+			double dz = z + frayed * wobbleZ - system.z(time);
 			double along = dx * system.aheadX() + dz * system.aheadZ();
 			double across = dz * system.aheadX() - dx * system.aheadZ();
 			double cover;
 			double falls;
 			if (system.kind() == WeatherSystem.Kind.FRONT) {
+				// Heavier and lighter patches travel with the front.
+				double patches = this.edges.get(along / 300.0, across / 300.0, 100.0 * system.odd());
 				// Bent like a bow, with the ends trailing behind.
 				double ahead = along + across * across / (2.4 * system.length());
 				double ends = 1.0 - smooth((Math.abs(across) / system.length() - 0.55) / 0.45);
@@ -133,7 +136,7 @@ public final class WeatherPattern {
 			} else {
 				double radius = Math.sqrt(along * along / (system.width() * system.width()) + across * across / (system.length() * system.length()));
 				boolean storm = system.kind() == WeatherSystem.Kind.STORM;
-				falls = strength * smooth((1.0 - radius) / 0.42) * (storm ? 1.0 : 0.55 + 0.4 * system.odd());
+				falls = strength * smooth((1.05 - radius) / 0.55) * (storm ? 1.0 : 0.55 + 0.4 * system.odd());
 				cover = strength * smooth((1.75 - radius) / 0.8);
 				if (storm) {
 					thunder = Math.max(thunder, strength * smooth((0.95 - radius) / 0.35));
@@ -151,7 +154,7 @@ public final class WeatherPattern {
 		open *= 1.0 - Math.clamp(fair, 0.0, 0.75);
 		double breeze = 0.2 + 0.1 * this.winds.get(x / 2_500.0, z / 2_500.0 + 300.0, time / 7_000.0) + 0.09 * moment.autumn();
 		double wind = Math.clamp(breeze + 0.7 * gusts, 0.05, 1.0);
-		out.cover = (float) Math.max(1.0 - open, Math.min(1.0, rain * 2.5));
+		out.cover = (float) Math.max(1.0 - open, Math.min(1.0, rain * 2.0));
 		out.rain = (float) rain;
 		out.thunder = (float) (thunder * smooth((rain - 0.15) / 0.3));
 		out.windX = (float) (windX * wind);

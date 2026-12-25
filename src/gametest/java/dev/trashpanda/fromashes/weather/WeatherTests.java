@@ -34,6 +34,8 @@ public class WeatherTests {
 		level.setRainLevel(0.0F);
 		level.setThunderLevel(0.0F);
 		level.getServer().setWeatherParameters(0, 0, false, false);
+		// A test before this one may have ordered rain, which takes a while to fade.
+		LocalWeather.forget(level);
 		advances(level, true);
 		try {
 			LocalWeather.advance(level);

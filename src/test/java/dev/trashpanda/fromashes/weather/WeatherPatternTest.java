@@ -163,7 +163,7 @@ class WeatherPatternTest {
 			for (int x = -6_000; x < 6_000; x += 4) {
 				Sky sky = at(pattern, land, x, line * 130, time);
 				if (last != null) {
-					assertTrue(Math.abs(sky.rain - last.rain) < 0.2F && Math.abs(sky.cover - last.cover) < 0.2F, "a hard edge at " + x + " " + last.rain + " to " + sky.rain);
+					assertTrue(Math.abs(sky.rain - last.rain) < 0.12F && Math.abs(sky.cover - last.cover) < 0.12F, "a hard edge at " + x + ", from " + last.rain + " to " + sky.rain);
 				}
 
 				wet += sky.rain > Sky.RAINS ? 1 : 0;
@@ -174,7 +174,7 @@ class WeatherPatternTest {
 			for (int tick = 0; tick < 12_000; tick += 20) {
 				Sky sky = at(pattern, land, 0, line * 130, time + tick);
 				if (last != null) {
-					assertTrue(Math.abs(sky.rain - last.rain) < 0.2F && Math.abs(sky.cover - last.cover) < 0.2F, "a jump in time from " + last.rain + " to " + sky.rain);
+					assertTrue(Math.abs(sky.rain - last.rain) < 0.12F && Math.abs(sky.cover - last.cover) < 0.12F, "a jump in time from " + last.rain + " to " + sky.rain);
 				}
 
 				last = sky;
