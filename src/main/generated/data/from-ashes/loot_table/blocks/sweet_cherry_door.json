@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "from-ashes:sweet_cherry_door",
+            "state": {
+              "half": "lower"
+            }
+          },
+          "name": "from-ashes:sweet_cherry_door"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/sweet_cherry_door"
+}

@@ -34,7 +34,7 @@
     }
   },
   "trunk_provider": {
-    "id": "minecraft:oak_log",
+    "id": "from-ashes:olive_log",
     "properties": {
       "axis": "y"
     }

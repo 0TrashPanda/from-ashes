@@ -1,0 +1,9 @@
+{
+ "parent": "from-ashes:block/boat/charred",
+ "textures": {
+  "bark": "from-ashes:block/sweet_cherry_log",
+  "end": "from-ashes:block/sweet_cherry_log_top",
+  "cut": "from-ashes:block/stripped_sweet_cherry_log",
+  "inside": "from-ashes:block/charred_wood"
+ }
+}

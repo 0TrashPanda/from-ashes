@@ -433,6 +433,221 @@
   {
    "when": {
     "facing": "north",
+    "stage": "cut",
+    "wood": "walnut"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/walnut_cut"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "stage": "cut",
+    "wood": "walnut"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/walnut_cut",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "stage": "cut",
+    "wood": "walnut"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/walnut_cut",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "stage": "cut",
+    "wood": "walnut"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/walnut_cut",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "stage": "cut",
+    "wood": "olive"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/olive_cut"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "stage": "cut",
+    "wood": "olive"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/olive_cut",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "stage": "cut",
+    "wood": "olive"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/olive_cut",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "stage": "cut",
+    "wood": "olive"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/olive_cut",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "stage": "cut",
+    "wood": "fruitwood"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/fruitwood_cut"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "stage": "cut",
+    "wood": "fruitwood"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/fruitwood_cut",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "stage": "cut",
+    "wood": "fruitwood"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/fruitwood_cut",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "stage": "cut",
+    "wood": "fruitwood"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/fruitwood_cut",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "stage": "cut",
+    "wood": "sweet_cherry"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/sweet_cherry_cut"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "stage": "cut",
+    "wood": "sweet_cherry"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/sweet_cherry_cut",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "stage": "cut",
+    "wood": "sweet_cherry"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/sweet_cherry_cut",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "stage": "cut",
+    "wood": "sweet_cherry"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/sweet_cherry_cut",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "stage": "cut",
+    "wood": "date_palm"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/date_palm_cut"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "stage": "cut",
+    "wood": "date_palm"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/date_palm_cut",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "stage": "cut",
+    "wood": "date_palm"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/date_palm_cut",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "stage": "cut",
+    "wood": "date_palm"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/date_palm_cut",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
     "stage": "hollow",
     "wood": "oak"
    },
@@ -863,6 +1078,221 @@
   {
    "when": {
     "facing": "north",
+    "stage": "hollow",
+    "wood": "walnut"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/walnut_hollow"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "stage": "hollow",
+    "wood": "walnut"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/walnut_hollow",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "stage": "hollow",
+    "wood": "walnut"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/walnut_hollow",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "stage": "hollow",
+    "wood": "walnut"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/walnut_hollow",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "stage": "hollow",
+    "wood": "olive"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/olive_hollow"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "stage": "hollow",
+    "wood": "olive"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/olive_hollow",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "stage": "hollow",
+    "wood": "olive"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/olive_hollow",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "stage": "hollow",
+    "wood": "olive"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/olive_hollow",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "stage": "hollow",
+    "wood": "fruitwood"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/fruitwood_hollow"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "stage": "hollow",
+    "wood": "fruitwood"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/fruitwood_hollow",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "stage": "hollow",
+    "wood": "fruitwood"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/fruitwood_hollow",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "stage": "hollow",
+    "wood": "fruitwood"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/fruitwood_hollow",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "stage": "hollow",
+    "wood": "sweet_cherry"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/sweet_cherry_hollow"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "stage": "hollow",
+    "wood": "sweet_cherry"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/sweet_cherry_hollow",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "stage": "hollow",
+    "wood": "sweet_cherry"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/sweet_cherry_hollow",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "stage": "hollow",
+    "wood": "sweet_cherry"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/sweet_cherry_hollow",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "stage": "hollow",
+    "wood": "date_palm"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/date_palm_hollow"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "stage": "hollow",
+    "wood": "date_palm"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/date_palm_hollow",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "stage": "hollow",
+    "wood": "date_palm"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/date_palm_hollow",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "stage": "hollow",
+    "wood": "date_palm"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/date_palm_hollow",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
     "stage": "charred",
     "wood": "oak"
    },
@@ -1287,6 +1717,221 @@
    },
    "apply": {
     "model": "from-ashes:block/boat/poplar_charred",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "stage": "charred",
+    "wood": "walnut"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/walnut_charred"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "stage": "charred",
+    "wood": "walnut"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/walnut_charred",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "stage": "charred",
+    "wood": "walnut"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/walnut_charred",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "stage": "charred",
+    "wood": "walnut"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/walnut_charred",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "stage": "charred",
+    "wood": "olive"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/olive_charred"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "stage": "charred",
+    "wood": "olive"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/olive_charred",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "stage": "charred",
+    "wood": "olive"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/olive_charred",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "stage": "charred",
+    "wood": "olive"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/olive_charred",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "stage": "charred",
+    "wood": "fruitwood"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/fruitwood_charred"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "stage": "charred",
+    "wood": "fruitwood"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/fruitwood_charred",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "stage": "charred",
+    "wood": "fruitwood"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/fruitwood_charred",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "stage": "charred",
+    "wood": "fruitwood"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/fruitwood_charred",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "stage": "charred",
+    "wood": "sweet_cherry"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/sweet_cherry_charred"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "stage": "charred",
+    "wood": "sweet_cherry"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/sweet_cherry_charred",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "stage": "charred",
+    "wood": "sweet_cherry"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/sweet_cherry_charred",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "stage": "charred",
+    "wood": "sweet_cherry"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/sweet_cherry_charred",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "stage": "charred",
+    "wood": "date_palm"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/date_palm_charred"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "stage": "charred",
+    "wood": "date_palm"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/date_palm_charred",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "stage": "charred",
+    "wood": "date_palm"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/date_palm_charred",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "stage": "charred",
+    "wood": "date_palm"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/date_palm_charred",
     "y": 270
    }
   },

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_right",
+  "textures": {
+    "all": "from-ashes:block/fruitwood_shelf",
+    "particle": "from-ashes:block/stripped_fruitwood_log"
+  }
+}

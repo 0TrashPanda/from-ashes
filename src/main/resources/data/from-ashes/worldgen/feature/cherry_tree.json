@@ -36,7 +36,7 @@
     }
   },
   "trunk_provider": {
-    "id": "minecraft:cherry_log",
+    "id": "from-ashes:sweet_cherry_log",
     "properties": {
       "axis": "y"
     }

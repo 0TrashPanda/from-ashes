@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "from-ashes:block/fruitwood_log_top",
+    "side": "from-ashes:block/fruitwood_log"
+  }
+}

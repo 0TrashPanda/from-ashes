@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_fruitwood_logs": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#from-ashes:fruitwood_logs"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:fruitwood_planks"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_fruitwood_logs"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:fruitwood_planks"
+    ]
+  }
+}

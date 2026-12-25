@@ -55,7 +55,7 @@
     }
   },
   "trunk_provider": {
-    "id": "minecraft:jungle_log",
+    "id": "from-ashes:date_palm_log",
     "properties": {
       "axis": "y"
     }
