@@ -5,6 +5,7 @@
 	"client": [
 		"AbstractContainerScreenAccessor",
 		"ClientLevelMixin",
+		"ClientPacketListenerMixin",
 		"LivingEntityRendererMixin",
 		"SkyRendererMixin"
 	],

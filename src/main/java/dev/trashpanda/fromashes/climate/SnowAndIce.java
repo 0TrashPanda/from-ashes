@@ -31,7 +31,7 @@ public final class SnowAndIce {
 	private static final int REMEMBER_EVERY = SeasonTime.TICKS_PER_DAY / 2;
 	private static final int MISSED = SeasonTime.TICKS_PER_DAY * 3 / 2;
 
-	private static final float SNOWS_BELOW = 2.0F;
+	static final float SNOWS_BELOW = 2.0F;
 	private static final float FREEZES_BELOW = -1.0F;
 	private static final float MELTS_ABOVE = 2.0F;
 	/** The surface of frozen peaks is partly made of the same ice that winter makes on water. */
@@ -129,7 +129,7 @@ public final class SnowAndIce {
 
 		if (seasonal(level) != null) {
 			mendPeak(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column).below());
-			sift(level, column, level.isRaining());
+			sift(level, column, level.precipitationAt(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column)) == Biome.Precipitation.SNOW);
 		}
 
 		SeasonEvents.COLUMN.invoker().tick(level, column);

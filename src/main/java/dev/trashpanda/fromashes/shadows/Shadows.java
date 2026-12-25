@@ -6,6 +6,7 @@ import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesModule;
 import dev.trashpanda.fromashes.core.BlockNoises;
 import dev.trashpanda.fromashes.geology.LooseRockBlock;
+import dev.trashpanda.fromashes.weather.LocalWeather;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.BlockPos;
@@ -55,7 +56,7 @@ public final class Shadows implements AshesModule {
 
 	/** From the foot of a post to the end of its shadow, or null when it has none. */
 	public static @Nullable Vec3 shadow(final Level level, final BlockPos post) {
-		if (level.dimension() != Level.OVERWORLD || level.isRaining() || !level.canSeeSky(post.above())) {
+		if (level.dimension() != Level.OVERWORLD || LocalWeather.isOvercast(level, post) || !level.canSeeSky(post.above())) {
 			return null;
 		}
 

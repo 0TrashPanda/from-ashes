@@ -40,6 +40,7 @@ import dev.trashpanda.fromashes.tracking.Tracking;
 import dev.trashpanda.fromashes.traps.Traps;
 import dev.trashpanda.fromashes.vanilla.VanillaChanges;
 import dev.trashpanda.fromashes.warmth.Warmth;
+import dev.trashpanda.fromashes.weather.LocalWeather;
 import dev.trashpanda.fromashes.whetstone.Whetstones;
 import dev.trashpanda.fromashes.wounds.Wounds;
 import net.fabricmc.api.ModInitializer;
@@ -58,6 +59,7 @@ public class FromAshes implements ModInitializer {
 		new Whetstones(),
 		new Harvesting(),
 		new Climate(),
+		new LocalWeather(),
 		new Warmth(),
 		new Fires(),
 		new Lamps(),

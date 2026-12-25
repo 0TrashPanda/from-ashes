@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.client;
 
+import dev.trashpanda.fromashes.client.weather.WeatherClient;
 import dev.trashpanda.fromashes.baskets.FishTrapBlockEntity;
 import dev.trashpanda.fromashes.carts.CartMenu;
 import dev.trashpanda.fromashes.carts.MineCart;
@@ -56,5 +57,6 @@ public class FromAshesClient implements ClientModInitializer {
 		DyeClient.register();
 		LeafSeasons.register();
 		GroundTextures.register();
+		WeatherClient.register();
 	}
 }

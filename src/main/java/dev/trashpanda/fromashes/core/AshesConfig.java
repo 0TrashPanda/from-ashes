@@ -27,6 +27,8 @@ public final class AshesConfig {
 	public boolean rockShapesLand = true;
 	/** Snow falls and water freezes where it is cold at the moment, and both melt when it gets warmer. */
 	public boolean seasonalWeather = true;
+	/** Rain, storms and clouds belong to a place and move over the land. Without this it rains in the whole world at once. */
+	public boolean localWeather = true;
 	/** Crops and trees stand still in the cold, and tender crops freeze. */
 	public boolean seasonalGrowth = true;
 	/** Leaves turn in autumn and fall before winter. */
