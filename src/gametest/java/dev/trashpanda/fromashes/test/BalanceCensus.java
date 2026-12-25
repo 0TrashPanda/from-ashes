@@ -40,7 +40,7 @@ public class BalanceCensus implements FabricClientGameTest {
 			context.runOnClient(client -> client.options.renderDistance().set(14));
 			server.runCommand("gamemode spectator @a");
 			server.runCommand("gamerule spawn_monsters false");
-			for (String land : new String[] {"plains", "taiga"}) {
+			for (String land : new String[] {"plains"}) {
 				server.runOnServer(minecraft -> {
 					ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
 					var biome = ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(land));

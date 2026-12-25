@@ -63,6 +63,10 @@ public final class Balance implements AshesModule {
 	/** Farther than this, somebody may see it when looking there. */
 	private static final double FAR = 176.0;
 	private static final double IN_VIEW = 0.4;
+	/** A herd often stands on the land next to its home, so a kill counts there too, for this much. */
+	private static final double FROM_NEXT = 1.0 / 6.0;
+	/** Areas to each side where nobody may be too many: birds fly far. */
+	private static final int AROUND = 2;
 	/** With so many times the natural number of all kinds together, nobody comes. */
 	private static final double CROWDED = 1.1;
 	/** Nothing wild appears this close to where somebody sleeps. */
@@ -133,10 +137,14 @@ public final class Balance implements AshesModule {
 	/** One less of this kind lives here. */
 	public static void taken(final ServerLevel level, final BlockPos pos, final EntityType<?> kind) {
 		if (isOn(level)) {
-			long area = Stocks.area(pos);
-			Nature.Count count = Nature.of(level, area).kinds().get(kind);
-			if (count != null) {
-				Stocks.of(level).change(level, area, kind, -count.share());
+			for (int x = -1; x <= 1; x++) {
+				for (int z = -1; z <= 1; z++) {
+					long area = Stocks.next(Stocks.area(pos), x, z);
+					Nature.Count count = Nature.of(level, area).kinds().get(kind);
+					if (count != null) {
+						Stocks.of(level).change(level, area, kind, -count.share() * (x == 0 && z == 0 ? 1.0 : FROM_NEXT));
+					}
+				}
 			}
 		}
 	}
@@ -252,21 +260,26 @@ public final class Balance implements AshesModule {
 		}
 
 		double room = 0.0;
+		double wide = 0.0;
 		double all = 0.0;
-		for (int x = -1; x <= 1; x++) {
-			for (int z = -1; z <= 1; z++) {
+		for (int x = -AROUND; x <= AROUND; x++) {
+			for (int z = -AROUND; z <= AROUND; z++) {
 				long next = Stocks.next(area, x, z);
-				if (isLoaded(level, next)) {
-					for (Map.Entry<EntityType<?>, Nature.Count> each : Nature.of(level, next).kinds().entrySet()) {
-						double there = expected(level, next, each.getKey(), each.getValue());
-						all += there;
-						room += each.getKey() == kind ? there : 0.0;
-					}
+				Map<EntityType<?>, Nature.Count> kinds = isLoaded(level, next) ? Nature.of(level, next).kinds() : Map.of();
+				if (kinds.containsKey(kind)) {
+					double there = expected(level, next, kind, kinds.get(kind));
+					wide += there;
+					room += Math.max(Math.abs(x), Math.abs(z)) <= 1 ? there : 0.0;
+				}
+
+				if (Math.max(Math.abs(x), Math.abs(z)) <= 1) {
+					all += kinds.entrySet().stream().mapToDouble(each -> expected(level, next, each.getKey(), each.getValue())).sum();
 				}
 			}
 		}
 
-		return alive(level, area, kind, 1).size() <= room - 0.5 * count.group() && LOADED.stream().filter(mob -> mob.getType().getCategory() == MobCategory.CREATURE && isNear(level, mob, area, 1)).count() < CROWDED * all;
+		return alive(level, area, kind, 1).size() <= room - 0.5 * count.group() && alive(level, area, kind, AROUND).size() <= CROWDED * wide
+			&& LOADED.stream().filter(mob -> mob.getType().getCategory() == MobCategory.CREATURE && isNear(level, mob, area, 1)).count() < CROWDED * all;
 	}
 
 	private static boolean isNear(final ServerLevel level, final Mob mob, final long area, final int around) {

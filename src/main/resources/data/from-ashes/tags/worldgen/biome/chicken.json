@@ -4,7 +4,6 @@
     "minecraft:sparse_jungle",
     "minecraft:bamboo_jungle",
     "minecraft:savanna",
-    "minecraft:savanna_plateau",
-    "minecraft:mangrove_swamp"
+    "minecraft:savanna_plateau"
   ]
 }
