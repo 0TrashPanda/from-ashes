@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 
-/** The long twigs of a willow, which hang from the edge of its crown almost down to the ground. */
+/** Thin twigs with leaves that hang from the edge of a crown, as on a birch. */
 final class HangingTwigs extends TreeDecorator {
 	static final MapCodec<HangingTwigs> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 		Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(twigs -> twigs.chance),

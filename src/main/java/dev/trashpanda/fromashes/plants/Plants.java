@@ -191,6 +191,8 @@ public final class Plants implements AshesModule {
 	public static final ForestTree BEECH = ForestTree.create("beech", 0xFF6BA645, 0xFFD08443);
 	public static final ForestTree ASH = ForestTree.create("ash", 0xFF92BC5C, 0xFFE8DA66);
 	public static final ForestTree WILLOW = ForestTree.create("willow", 0xFFAFD46A, 0xFFE4D25C);
+	/** What makes it a weeping willow. */
+	public static final WeepingTwigsBlock WEEPING_TWIGS = Ashes.block("weeping_twigs", properties -> new WeepingTwigsBlock(properties, WILLOW::leaves), plant().randomTicks());
 	/** The linden, not the fruit. */
 	public static final ForestTree LIME = ForestTree.create("lime", 0xFF86C250, 0xFFF0D44E);
 	public static final ForestTree MAPLE = ForestTree.create("maple", 0xFF62A548, 0xFFE0602F);
@@ -237,6 +239,7 @@ public final class Plants implements AshesModule {
 		BiomeModifications.create(Ashes.id("plants_where_they_belong")).add(ModificationPhase.REMOVALS, BiomeSelectors.all(), context ->
 			OUT_OF_PLACE.forEach(name -> context.getGenerationSettings().removeFeature(ResourceKey.create(Registries.PLACED_FEATURE, Identifier.withDefaultNamespace(name)))));
 		List.of(THATCH, THATCH_STAIRS, THATCH_SLAB).forEach(thatch -> FlammableBlockRegistry.getDefaultInstance().add(thatch, 60, 60));
+		FlammableBlockRegistry.getDefaultInstance().add(WEEPING_TWIGS, 60, 100);
 		for (String name : WILD) {
 			BiomeModifications.addFeature(BiomeSelectors.tag(TagKey.create(Registries.BIOME, Ashes.id(name))), GenerationStep.Decoration.VEGETAL_DECORATION,
 				Ashes.key(Registries.PLACED_FEATURE, name));
@@ -245,6 +248,7 @@ public final class Plants implements AshesModule {
 		Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, Ashes.id("round_crown"), RoundCrown.TYPE);
 		Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, Ashes.id("palm_crown"), PalmCrown.TYPE);
 		Registry.register(BuiltInRegistries.TREE_DECORATOR_TYPE, Ashes.id("hanging_twigs"), HangingTwigs.TYPE);
+		Registry.register(BuiltInRegistries.TREE_DECORATOR_TYPE, Ashes.id("weeping_twigs"), WeepingTwigs.TYPE);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, Ashes.id("mixed_trees"), MixedTrees.CODEC);
 		Registry.register(BuiltInRegistries.TRUNK_PLACER_TYPE, Ashes.id("limbed_trunk"), LimbedTrunk.TYPE);
 		Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, Ashes.id("tiered_crown"), TieredCrown.TYPE);

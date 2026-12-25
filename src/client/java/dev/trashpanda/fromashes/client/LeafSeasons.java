@@ -9,6 +9,7 @@ import dev.trashpanda.fromashes.growing.Stage;
 import dev.trashpanda.fromashes.growing.YearlyPlant;
 import dev.trashpanda.fromashes.plants.ForestTree;
 import dev.trashpanda.fromashes.plants.FruitTree;
+import dev.trashpanda.fromashes.plants.Plants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
@@ -173,6 +174,7 @@ public final class LeafSeasons {
 				return BiomeColors.getAverageFoliageColor(level, pos);
 			}
 		}), FruitTree.all().stream().filter(tree -> !tree.evergreen()).map(FruitTree::leaves).toArray(Block[]::new));
+		BlockColorRegistry.register(List.of(leaves(Plants.WILLOW.summer(), Plants.WILLOW.autumn())), Plants.WEEPING_TWIGS);
 		ForestTree.all().forEach(tree -> BlockColorRegistry.register(List.of(leaves(tree.summer(), tree.autumn())), tree.leaves()));
 		// Vanilla's poplars wear their autumn colours all year. Here they are green until it is autumn.
 		BlockColorRegistry.register(List.of(new BlockTintSource() {
@@ -218,6 +220,12 @@ public final class LeafSeasons {
 		SeasonTime time = shown;
 		String wood = WOOD.get(state.getBlock());
 		return wood != null && time != null && Foliage.at(time, pos).bare() && !isLaden(state) ? wood : null;
+	}
+
+	/** Whether trees that shed their leaves have none here now. */
+	static boolean isBare(final BlockPos pos) {
+		SeasonTime time = shown;
+		return time != null && Foliage.at(time, pos).bare();
 	}
 
 	private static void registerModels() {

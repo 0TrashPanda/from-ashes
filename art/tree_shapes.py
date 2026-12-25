@@ -25,13 +25,14 @@ def crown(radius, height, widest=0.4, offset=0, **more):
     return {"type": "from-ashes:round_crown", "radius": radius, "offset": offset, "height": height, "widest": widest, **more}
 
 
-def tree(height, bare, count, lengths, rise, leaves, crooked=0.3, taller=0, hangs=None, **more):
+def tree(height, bare, count, lengths, rise, leaves, crooked=0.3, taller=0, hangs=None, weeps=None, **more):
     """
     height  shortest, and by how much it differs, twice
     bare    share of the trunk without limbs: alone, and between other trees
     lengths of the limbs, from the lowest to the highest
     rise    of a limb with each step out, from the trunk to its end
     hangs   how many of the leaves have twigs that hang from them, and how long
+    weeps   the same for the curtain of a willow: how many, the shortest and the longest
     """
     base, a, b = height
     shape = {
@@ -44,6 +45,8 @@ def tree(height, bare, count, lengths, rise, leaves, crooked=0.3, taller=0, hang
     }
     if hangs:
         shape["twigs"] = {"type": "from-ashes:hanging_twigs", "chance": hangs[0], "longest": hangs[1]}
+    if weeps:
+        shape["twigs"] = {"type": "from-ashes:weeping_twigs", "twigs": {"id": "from-ashes:weeping_twigs"}, "chance": weeps[0], "shortest": weeps[1], "longest": weeps[2]}
     return shape
 
 
@@ -73,8 +76,8 @@ ALDER = tree((9, 2, 1), (0.15, 0.35), (12, 15), [1.9, 1.5, 0.9, 0.5], [0.4, 0.1]
 PINE = tree((10, 3, 2), (0.76, 0.84), (5, 7), [2.4, 3.0, 2.4], [0.6, 0.2], crown(2, 2, 0.2, uneven=0.35, hollows=2), crooked=0.8, taller=3)
 # Low, broad and dark, with boughs close to the ground.
 YEW = tree((4, 1, 1), (0.3, 0.4), (6, 8), [3.6, 3.2, 1.6], [0.5, 0.0], CLUMP, crooked=0.7, taller=1, feet=mostly((1, 2), (2, 2), (3, 1)))
-# The limbs go up, over and down, and from them hangs a curtain.
-WILLOW = tree((7, 1, 1), (0.42, 0.5), (11, 14), [3.6, 3.8, 3.0, 1.6], [1.2, 0.8, 0.0, -0.8], crown(1, 2, 0.0, uneven=0.2, hollows=0), crooked=0.4, taller=1, hangs=(0.75, 6), forks=0.4)
+# A fountain: the limbs rise from the top of a short trunk, bend over and come down, and a curtain hangs from their ends.
+WILLOW = tree((6, 1, 1), (0.55, 0.6), (9, 11), [4.6, 5.0, 5.4, 5.0], [1.0, 1.0, 0.6, 0.1, -0.5, -1.0], crown(2, 3, 0.4, uneven=0.2, hollows=1), crooked=0.25, taller=1, weeps=(0.95, 4, 8))
 HOLM_OAK = tree((5, 1, 1), (0.45, 0.6), (6, 8), [2.6, 3.0, 2.2, 1.0], [0.6, 0.2], crown(2, 3, uneven=0.12, hollows=0), crooked=0.7, taller=2, feet=mostly((1, 4), (2, 1)))
 LAUREL = tree((6, 1, 1), (0.2, 0.25), (9, 11), [1.6, 1.4, 1.0, 0.5], [0.4, 0.2], crown(1, 3, uneven=0.12, hollows=0), taller=1, feet=mostly((1, 3), (2, 1)))
 SPRUCE = {
@@ -129,7 +132,7 @@ def shaped(file, shape):
 
 
 def with_shape(tree, shape):
-    tree["decorators"] = [decorator for decorator in tree["decorators"] if decorator["type"] != "from-ashes:hanging_twigs"]
+    tree["decorators"] = [decorator for decorator in tree["decorators"] if decorator["type"] not in ("from-ashes:hanging_twigs", "from-ashes:weeping_twigs")]
     twigs = shape.get("twigs")
     tree["decorators"] += [twigs] if twigs else []
     return {**tree, **{key: value for key, value in shape.items() if key != "twigs"}}

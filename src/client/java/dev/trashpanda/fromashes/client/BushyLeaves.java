@@ -101,6 +101,10 @@ public final class BushyLeaves {
 					return new Leaves(model);
 				}
 
+				if (baking.state().is(Plants.WEEPING_TWIGS)) {
+					return new WillowTwigs(model);
+				}
+
 				if (Trunks.is(baking.state())) {
 					return Limbs.model(model, baking.state());
 				}
@@ -272,6 +276,16 @@ public final class BushyLeaves {
 		@Override
 		public void emitQuads(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random, final Predicate<@Nullable Direction> cull) {
 			String wood = LeafSeasons.bareWood(state, pos);
+			if (state.is(Plants.WILLOW.leaves()) && AshesConfig.get().bushyLeaves && (wood != null || isOn())) {
+				int open = openSides(level, pos, new BlockPos.MutableBlockPos());
+				if (open != 0) {
+					WillowTwigs.crown(emitter, pos, knot(pos), open, wood != null);
+				}
+
+				branch(emitter, level, pos, state, Twigs.from(level, pos, state), 2);
+				return;
+			}
+
 			if (wood != null && AshesConfig.get().bushyLeaves) {
 				bough(emitter, level, pos, state, wood);
 				return;
@@ -426,6 +440,11 @@ public final class BushyLeaves {
 	}
 
 	private static void branch(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState leaves, final Direction from) {
+		branch(emitter, level, pos, leaves, from, 0);
+	}
+
+	/** @param thinner by so many steps from the trunk */
+	private static void branch(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState leaves, final Direction from, final int thinner) {
 		int steps = leaves.getValue(LeavesBlock.DISTANCE);
 		if (steps >= LeavesBlock.DECAY_DISTANCE) {
 			return;
@@ -435,7 +454,7 @@ public final class BushyLeaves {
 			YoungTree kind = YoungTree.of(block.defaultBlockState());
 			return bark((kind == null ? Blocks.OAK_LOG : kind.log()).defaultBlockState());
 		});
-		Limbs.limb(emitter, bark, root(level, pos, from), knot(pos), Twigs.thick(steps - 1), Twigs.thick(steps), steps == 1 ? 4 : 3);
+		Limbs.limb(emitter, bark, root(level, pos, from), knot(pos), Twigs.thick(steps - 1 + thinner), Twigs.thick(steps + thinner), steps == 1 ? 4 : 3);
 	}
 
 	private static void bough(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final String wood) {

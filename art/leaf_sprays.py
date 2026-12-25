@@ -61,6 +61,46 @@ def strands(seed, count, leaf):
     return image
 
 
+def willow():
+    """Four thin twigs side by side, two blocks long and then their tips. Narrow leaves lie along them and point down."""
+    rng = random.Random("willow")
+    image = Image.new("RGBA", (32, 48))
+    for kind in range(4):
+        ends = 46 - rng.randrange(4)
+        side = 1
+        for y in range(48):
+            x = kind * 8 + 3 + (y in range(10 + kind * 3, 20 + kind * 3))
+            if y < ends - 2:
+                image.putpixel((x, y), (170, 170, 170, 255))
+            if y % 3 == kind % 3 and y < ends - 3:
+                side = -side
+                light = rng.choice((205, 225, 245, 255))
+                for step, out in enumerate((1, 1, 2, 2, 3) if y < 40 else (1, 1, 2)):
+                    at = (y + step + 1) if y >= 32 else (y + step + 1) % 32
+                    if at < 48:
+                        shade = light - 14 * (step == 0) - 8 * (side > 0)
+                        image.putpixel((x + side * out, at), (shade, shade, shade, 255))
+    return image
+
+
+def bare_willow():
+    """The same without leaves: two or three yellow-brown lines that hang beside each other. Twice as fine, or they would be ropes."""
+    colors = palette("7d6428 957a35 ab8f47")
+    rng = random.Random("bare willow")
+    image = Image.new("RGBA", (64, 96))
+    for kind in range(4):
+        for line, middle in enumerate((3, 7, 12)):
+            ends = rng.randrange(74, 94)
+            phase = rng.uniform(0, 6)
+            for y in range(96):
+                # One line is missing for a while.
+                if y > ends or line == kind % 3 and 20 < y < 44:
+                    continue
+                x = kind * 16 + middle + round(1.2 * math.sin(phase + y * 2 * math.pi / 64))
+                image.putpixel((x, y), colors[(line + kind) % 3 if y % 9 else 0])
+    return image
+
+
 def frond():
     """The leaf of a palm from its root, at the bottom, to its tip: a rib with leaflets that point outwards. Each half hangs down on its side."""
     rng = random.Random("frond")
@@ -121,7 +161,8 @@ def twigs(name):
 if __name__ == "__main__":
     save(spray("leaves", 46, 12.8, BROAD), "leaf_spray/leaves")
     save(spray("airy", 25, 13.2, BROAD), "leaf_spray/airy")
-    save(strands("willow", 7, 4), "leaf_spray/strands")
+    save(willow(), "block/willow_strand")
+    save(bare_willow(), "block/willow_strand_bare")
     save(strands("birch", 5, 2), "leaf_spray/thin_strands")
     save(frond(), "block/palm_frond")
     save(spray("needles", 60, 12.0, NEEDLE), "leaf_spray/needles")

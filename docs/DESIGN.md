@@ -527,7 +527,7 @@ The mod's name does not have to be part of the lore. It means starting with noth
   | Pine | high bare trunk with a flat crown |
   | Yew | low, wide and dark, almost down to the ground |
   | Spruce | a cone whose lower boughs hang a little |
-  | Willow | limbs that go up, over and down, and a curtain of long twigs around them, with gaps to walk through |
+  | Willow | a fountain: limbs rise from a short thick trunk, bend over and come down, and from them hang long separate twigs almost to the ground or the water, bare and yellow-brown in winter. You walk through them, they give shoots now and then, and grow again |
   | Acacia, jungle tree | a flat plate; an umbrella on a long bare trunk |
   | Apple, plum, fig | short trunk, wide crown; pears stand upright, walnuts are the largest |
   | Olive | low, with a twisted trunk that often forks |
