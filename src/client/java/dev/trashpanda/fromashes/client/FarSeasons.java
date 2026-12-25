@@ -309,9 +309,7 @@ final class FarSeasons extends DhApiBlockColorOverrideEvent {
 				return 0.0F;
 			}
 
-			float celsius = SnowAndIce.allDay(this.time, this.pos.getZ(), this.pos.getY() + 1);
-			return celsius > 3.0F ? 0.0F : celsius < -2.0F ? 1.0F
-				: Math.clamp((1.0F - celsius + 1.5F * (Foliage.patch(this.pos.getX(), this.pos.getZ()) - 0.5F)) / 1.2F, 0.0F, 1.0F);
+			return SnowAndIce.whiteness(SnowAndIce.allDay(this.time, this.pos.getZ(), this.pos.getY() + 1), this.pos.getX(), this.pos.getZ());
 		}
 
 		private boolean freezes() {

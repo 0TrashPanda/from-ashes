@@ -75,6 +75,7 @@
 			"dev.trashpanda.fromashes.test.RailScreenshots",
 			"dev.trashpanda.fromashes.test.ShadowScreenshots",
 			"dev.trashpanda.fromashes.test.SnowScreenshots",
+			"dev.trashpanda.fromashes.test.ThawScreenshots",
 			"dev.trashpanda.fromashes.test.FarScreenshots"
 		]
 	},
