@@ -20,6 +20,7 @@ import java.util.TreeMap;
 /** No pictures: lets days pass in a real forest, before and after somebody killed everything there, and writes in the log who lives there. */
 public class BalanceCensus implements FabricClientGameTest {
 	private static final int DAY = 24_000;
+	private static final int PART = 400;
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -34,17 +35,17 @@ public class BalanceCensus implements FabricClientGameTest {
 			var server = world.getServer();
 			server.runCommand("gamemode spectator @a");
 			server.runCommand("gamerule spawn_monsters false");
-			for (String land : new String[] {"forest", "plains", "taiga"}) {
+			for (String land : new String[] {"forest", "plains"}) {
 				server.runOnServer(minecraft -> {
 					ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
 					var biome = ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(land));
-					BlockPos pos = player.level().findClosestBiome3d(each -> each.is(biome), new BlockPos(0, 64, 0), 12000, 64, 64).getFirst();
+					BlockPos pos = player.level().findClosestBiome3d(each -> each.is(biome), new BlockPos(4000, 64, 1000), 12000, 64, 64).getFirst();
 					player.level().getChunk(pos);
 					player.connection.teleport(pos.getX(), player.level().getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) + 20, pos.getZ(), 0.0F, 30.0F);
 				});
 				context.waitTicks(300);
 				report(server, land + " new");
-				for (int day = 1; day <= 3; day++) {
+				for (int day = 1; day <= 2; day++) {
 					pass(context, server);
 					report(server, land + " after " + day + " quiet days");
 				}
@@ -55,7 +56,7 @@ public class BalanceCensus implements FabricClientGameTest {
 				});
 				context.waitTicks(40);
 				report(server, land + " all killed");
-				for (int day = 1; day <= 14; day++) {
+				for (int day = 1; day <= 8; day++) {
 					pass(context, server);
 					if (day % 2 == 0) {
 						report(server, land + " " + day + " days later");
@@ -66,11 +67,19 @@ public class BalanceCensus implements FabricClientGameTest {
 	}
 
 	private static void pass(final ClientGameTestContext context, final TestServerContext server) {
-		long until = server.computeOnServer(minecraft -> minecraft.overworld().getGameTime()) + DAY;
-		server.runCommand("tick sprint " + DAY);
-		for (int waited = 0; waited < 3_000 && server.computeOnServer(minecraft -> minecraft.overworld().getGameTime()) < until; waited++) {
-			context.waitTicks(20);
+		long began = System.nanoTime();
+		// Vanilla's own sprint waits for the pictures of the client.
+		for (int part = 0; part < DAY / PART; part++) {
+			server.runOnServer(minecraft -> {
+				for (int tick = 0; tick < PART; tick++) {
+					minecraft.overworld().tick(() -> true);
+					minecraft.clockManager().tick();
+				}
+			});
+			context.waitTicks(1);
 		}
+
+		Ashes.LOGGER.info("Balance: {} ms per tick", (System.nanoTime() - began) / 1_000_000.0 / DAY);
 	}
 
 	private static void report(final TestServerContext server, final String when) {

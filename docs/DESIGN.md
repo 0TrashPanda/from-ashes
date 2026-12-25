@@ -341,7 +341,10 @@ The mod's name does not have to be part of the lore. It means starting with noth
   - *Lynxes* creep up on hares, squirrels and birds, flee up a tree, and call in winter, when their coat is grey. They leave the skin and bones of their prey.
   - *Wolverines* live in cold land and smell a dead animal from 44 blocks away. They are at your kill before you come back, and small as they are, they do not give it up.
   - *Hunters* get hungry once a day, look for prey within about 20 blocks, and often miss. They do not wipe out what lives around you.
-  - *Wolves* hunt hares too, and deer and boars that are young or badly wounded. They leave the big hunters alone.
+  - *Wolves* hunt hares, rabbits and sheep, and deer and boars that are young or badly wounded. They leave the big hunters alone. Foxes take hares and birds. Vanilla's hunters eat once a day too.
+  - *In balance:* the land remembers what was taken from it, valley by valley (128 by 128 blocks). Kill many of one kind and it gets rare there; leave it alone and it returns over one to three seasons, faster when the land around is still full. Where the hunters are gone, their prey grows to one and a half times as many. Where the prey is gone, the hunters move to the next valley. No kind ever dies out, and hunters leave the last ones alone. New animals walk in where nobody looks, never by a fire or near a bed. Animals that trust you do not count, so farming spares the land. Fishing with a rod does not count yet.
+  - *You notice it* by prints, voices and droppings: pellets of deer, hares and sheep, dung of boars, bears and cattle, twisted scat of hunters. They lie for more than a day where animals live, only on natural ground, and less long in rain. There is no number anywhere.
+  - *Sheep, cattle and fowl* no longer stand in every field. Sheep live on open hills and in mountain meadows, cattle in plains, savannas and light woods, fowl in warm forests and savannas, in small herds. `fewerFarmAnimals` turns it off, `animalsInBalance` the balance.
   - Any rope works as a lead.
   - Wolves smell blood: they come for you when you bleed. Wolves and foxes eat the food in your body.
   - Feed an animal by hand and it trusts people from then on, and so do its young. Hit it and that is over.

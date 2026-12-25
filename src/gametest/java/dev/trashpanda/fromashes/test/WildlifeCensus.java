@@ -19,7 +19,8 @@ import java.util.TreeMap;
 /** No pictures: travels to many places of every kind of land, and writes in the log which animals new land comes with. */
 public class WildlifeCensus implements FabricClientGameTest {
 	private static final String[] LANDS = {
-		"plains", "sunflower_plains", "meadow", "savanna", "forest", "birch_forest", "dark_forest", "taiga", "old_growth_spruce_taiga", "snowy_taiga", "windswept_hills", "snowy_plains", "river", "swamp"
+		"plains", "sunflower_plains", "meadow", "savanna", "forest", "birch_forest", "dark_forest", "taiga", "old_growth_spruce_taiga", "snowy_taiga", "windswept_hills", "snowy_plains", "river", "swamp",
+		"flower_forest", "jungle", "sparse_jungle", "desert", "badlands", "mangrove_swamp", "cherry_grove", "grove", "beach", "stony_shore"
 	};
 	private static final int[][] AROUND = {{0, 0}, {4000, 1000}, {-3000, 3500}};
 	/** Blocks around the player that surely are loaded. */
