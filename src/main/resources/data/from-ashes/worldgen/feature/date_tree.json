@@ -1,0 +1,63 @@
+{
+  "type": "minecraft:tree",
+  "below_trunk_provider": {
+    "type": "minecraft:rule_based",
+    "rules": [
+      {
+        "if_true": {
+          "type": "minecraft:not",
+          "predicate": {
+            "type": "minecraft:any_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_block_tag",
+                "tag": "minecraft:cannot_replace_below_tree_trunk"
+              },
+              {
+                "type": "minecraft:matching_block_tag",
+                "tag": "minecraft:supports_dry_vegetation"
+              }
+            ]
+          }
+        },
+        "then": {
+          "id": "minecraft:dirt"
+        }
+      }
+    ]
+  },
+  "decorators": [],
+  "ignore_vines": true,
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size"
+  },
+  "foliage_placer": {
+    "type": "from-ashes:palm_crown",
+    "radius": 4,
+    "offset": 0
+  },
+  "trunk_placer": {
+    "type": "minecraft:straight_trunk_placer",
+    "base_height": 7,
+    "height_rand_a": 2,
+    "height_rand_b": 0
+  },
+  "foliage_provider": {
+    "type": "from-ashes:of_the_year",
+    "state": {
+      "id": "from-ashes:date_leaves",
+      "properties": {
+        "distance": "7",
+        "persistent": "false",
+        "waterlogged": "false",
+        "stage": "resting"
+      }
+    }
+  },
+  "trunk_provider": {
+    "id": "from-ashes:date_palm_log",
+    "properties": {
+      "axis": "y"
+    }
+  }
+}

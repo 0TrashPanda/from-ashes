@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=resting": {
+      "model": "from-ashes:block/resting_herb"
+    },
+    "stage=young": {
+      "model": "from-ashes:block/bilberry"
+    },
+    "stage=bloom": {
+      "model": "from-ashes:block/bilberry_bloom"
+    },
+    "stage=green": {
+      "model": "from-ashes:block/bilberry"
+    },
+    "stage=ripe": {
+      "model": "from-ashes:block/bilberry_ripe"
+    },
+    "stage=picked": {
+      "model": "from-ashes:block/bilberry"
+    }
+  }
+}

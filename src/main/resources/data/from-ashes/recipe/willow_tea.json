@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "fabric:type": "fabric:components",
+      "base": "from-ashes:water_bowl",
+      "components": {
+        "from-ashes:water": "clean"
+      }
+    },
+    "from-ashes:willow_bark"
+  ],
+  "result": {
+    "id": "from-ashes:willow_tea"
+  }
+}

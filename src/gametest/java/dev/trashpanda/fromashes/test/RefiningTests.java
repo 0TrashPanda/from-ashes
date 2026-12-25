@@ -258,8 +258,7 @@ public class RefiningTests {
 		helper.runAfterDelay(5, () -> {
 			helper.assertBlockProperty(AT, SluiceBlock.RUNNING, true);
 			helper.setBlock(AT.south(), Blocks.ICE);
-		});
-		helper.runAfterDelay(30, () -> {
+			// At once, because in the warm world of the tests ice sometimes melts within a second.
 			helper.assertBlockProperty(AT, SluiceBlock.RUNNING, false);
 			helper.succeed();
 		});

@@ -8,8 +8,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -75,7 +77,12 @@ public final class LampBlockEntity extends BlockEntity {
 		}
 
 		this.left += LUMP;
+		ItemStackTemplate vessel = fat.getItem().getCraftingRemainder();
 		fat.consume(1, player);
+		if (vessel != null && !player.hasInfiniteMaterials()) {
+			player.getInventory().placeItemBackInInventory(vessel.create(), Prediction.SERVER_ONLY);
+		}
+
 		this.show(this.getBlockState().getValue(LampBlock.LIT));
 		level.playSound(null, this.worldPosition, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.BLOCKS, 0.6F, 1.3F);
 	}

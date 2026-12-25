@@ -1,0 +1,6 @@
+{
+  "parent": "from-ashes:block/field_crop",
+  "textures": {
+    "crop": "from-ashes:block/peas_stage2"
+  }
+}

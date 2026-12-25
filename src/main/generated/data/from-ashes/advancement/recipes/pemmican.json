@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_berries": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#from-ashes:berries"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_fat": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:fat"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_pemmican_meat": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#from-ashes:pemmican_meat"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:pemmican"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_berries",
+      "has_pemmican_meat",
+      "has_fat"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:pemmican"
+    ]
+  }
+}

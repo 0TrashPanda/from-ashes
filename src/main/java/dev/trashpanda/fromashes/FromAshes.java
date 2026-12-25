@@ -26,12 +26,8 @@ import dev.trashpanda.fromashes.hides.Hides;
 import dev.trashpanda.fromashes.kiln.Kilns;
 import dev.trashpanda.fromashes.knapping.Knapping;
 import dev.trashpanda.fromashes.lamp.Lamps;
-<<<<<<< HEAD
 import dev.trashpanda.fromashes.land.LandGeneration;
-||||||| dd993a5
-=======
 import dev.trashpanda.fromashes.masonry.Masonry;
->>>>>>> recipes-dyes
 import dev.trashpanda.fromashes.material.Materials;
 import dev.trashpanda.fromashes.plants.Plants;
 import dev.trashpanda.fromashes.pottery.Pottery;
@@ -47,7 +43,9 @@ import dev.trashpanda.fromashes.traps.Traps;
 import dev.trashpanda.fromashes.vanilla.VanillaChanges;
 import dev.trashpanda.fromashes.warmth.Warmth;
 import dev.trashpanda.fromashes.whetstone.Whetstones;
+import dev.trashpanda.fromashes.woods.Woods;
 import dev.trashpanda.fromashes.wounds.Wounds;
+import dev.trashpanda.fromashes.youngtrees.YoungTrees;
 import net.fabricmc.api.ModInitializer;
 
 import java.util.List;
@@ -85,7 +83,9 @@ public class FromAshes implements ModInitializer {
 		new Preserving(),
 		new Baskets(),
 		new Flax(),
+		new Woods(),
 		new Plants(),
+		new YoungTrees(),
 		new Growing(),
 		new Hauling(),
 		new Carts(),

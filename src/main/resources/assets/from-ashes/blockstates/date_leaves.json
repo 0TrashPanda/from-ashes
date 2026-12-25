@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=resting": {
+      "model": "from-ashes:block/date_leaves"
+    },
+    "stage=young": {
+      "model": "from-ashes:block/date_leaves"
+    },
+    "stage=bloom": {
+      "model": "from-ashes:block/date_blossom"
+    },
+    "stage=green": {
+      "model": "from-ashes:block/date_unripe"
+    },
+    "stage=ripe": {
+      "model": "from-ashes:block/date_fruit"
+    },
+    "stage=picked": {
+      "model": "from-ashes:block/date_leaves"
+    }
+  }
+}

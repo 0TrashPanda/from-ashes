@@ -1,0 +1,9 @@
+{
+ "parent": "from-ashes:block/boat/hollow",
+ "textures": {
+  "bark": "from-ashes:block/fruitwood_log",
+  "end": "from-ashes:block/fruitwood_log_top",
+  "cut": "from-ashes:block/stripped_fruitwood_log",
+  "inside": "from-ashes:block/stripped_fruitwood_log"
+ }
+}

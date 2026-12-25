@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#from-ashes:pemmican_meat",
+    "from-ashes:fat",
+    "#from-ashes:berries"
+  ],
+  "result": {
+    "id": "from-ashes:pemmican",
+    "count": 1
+  }
+}

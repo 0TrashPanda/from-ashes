@@ -33,6 +33,8 @@ public final class AshesConfig {
 	public boolean seasonalLeaves = true;
 	/** Where two kinds of natural ground meet, one runs raggedly over the edge of the other. Only for looks, and only on your own screen. */
 	public boolean blendedEdges = true;
+	/** Leaves are ragged tufts and bare trees have fine twigs, instead of cubes. Each player's own choice. */
+	public boolean bushyLeaves = true;
 	/** The sun stands low in winter and high in summer. Shadow posts need it. */
 	public boolean seasonalSun = true;
 	/** Short days in winter, long ones in summer. A day and a night together stay as long. */

@@ -3,12 +3,8 @@ package dev.trashpanda.fromashes.carts;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.Rock;
-<<<<<<< HEAD
-import dev.trashpanda.fromashes.hauling.Hauled;
-||||||| dd993a5
-=======
 import dev.trashpanda.fromashes.geology.RockVariety;
->>>>>>> recipes-dyes
+import dev.trashpanda.fromashes.hauling.Hauled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.level.ChunkPos;

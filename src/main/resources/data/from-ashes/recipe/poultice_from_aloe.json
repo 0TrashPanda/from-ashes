@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "from-ashes:bandage",
+    "from-ashes:aloe_leaf"
+  ],
+  "result": {
+    "id": "from-ashes:poultice"
+  }
+}

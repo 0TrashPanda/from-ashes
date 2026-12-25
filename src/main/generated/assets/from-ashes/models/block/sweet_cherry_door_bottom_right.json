@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_right",
+  "textures": {
+    "bottom": "from-ashes:block/sweet_cherry_door_bottom",
+    "top": "from-ashes:block/sweet_cherry_door_top"
+  }
+}

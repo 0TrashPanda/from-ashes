@@ -2,6 +2,9 @@
   "values": [
     "minecraft:bread",
     "minecraft:pumpkin_pie",
-    "minecraft:beetroot"
+    "minecraft:beetroot",
+    "from-ashes:plum",
+    "from-ashes:peas",
+    "from-ashes:kale"
   ]
 }

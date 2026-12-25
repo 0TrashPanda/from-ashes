@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=resting": {
+      "model": "from-ashes:block/resting_herb"
+    },
+    "stage=young": {
+      "model": "from-ashes:block/yarrow"
+    },
+    "stage=bloom": {
+      "model": "from-ashes:block/yarrow"
+    },
+    "stage=green": {
+      "model": "from-ashes:block/yarrow"
+    },
+    "stage=ripe": {
+      "model": "from-ashes:block/yarrow_ripe"
+    },
+    "stage=picked": {
+      "model": "from-ashes:block/yarrow"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.butchering.Butchering;
+import dev.trashpanda.fromashes.plants.Plants;
 import dev.trashpanda.fromashes.traps.SnareBlock;
 import dev.trashpanda.fromashes.traps.TrapBlockEntity;
 import dev.trashpanda.fromashes.traps.Traps;
@@ -12,8 +13,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -45,6 +48,29 @@ public class TrapTests {
 			helper.assertTrue(pig.getY() < helper.absolutePos(new BlockPos(0, 3, 0)).getY(), "still up there");
 			helper.assertTrue(pig.hasEffect(Wounds.BLEEDING), "unharmed");
 		});
+	}
+
+	@GameTest(maxTicks = 700, environment = "from-ashes-test:nobody_near")
+	public void acornsLureAPig(final GameTestHelper helper) {
+		lures(helper, EntityTypes.PIG, Plants.ACORN);
+	}
+
+	@GameTest(maxTicks = 700, environment = "from-ashes-test:nobody_near")
+	public void milletLuresAChicken(final GameTestHelper helper) {
+		lures(helper, EntityTypes.CHICKEN, Plants.MILLET);
+	}
+
+	@GameTest(maxTicks = 700, environment = "from-ashes-test:nobody_near")
+	public void cherriesLureAFox(final GameTestHelper helper) {
+		lures(helper, EntityTypes.FOX, Plants.CHERRIES);
+	}
+
+	private static void lures(final GameTestHelper helper, final EntityType<? extends Mob> animal, final Item food) {
+		ground(helper);
+		helper.setBlock(TRAP, Traps.SNARE);
+		bait(helper, TRAP, food);
+		helper.spawn(animal, new BlockPos(1, 1, 1));
+		helper.succeedWhen(() -> helper.assertTrue(helper.getBlockEntity(TRAP, TrapBlockEntity.class).bait().isEmpty(), "the bait is still there"));
 	}
 
 	@GameTest(maxTicks = 120)
@@ -148,11 +174,15 @@ public class TrapTests {
 	}
 
 	private static void bait(final GameTestHelper helper, final BlockPos trap) {
+		bait(helper, trap, Items.CARROT);
+	}
+
+	private static void bait(final GameTestHelper helper, final BlockPos trap, final Item food) {
 		ServerPlayer player = TestPlayers.survival(helper, trap.above());
-		ItemStack carrots = new ItemStack(Items.CARROT, 2);
-		player.setItemInHand(InteractionHand.MAIN_HAND, carrots);
+		ItemStack stack = new ItemStack(food, 2);
+		player.setItemInHand(InteractionHand.MAIN_HAND, stack);
 		helper.useBlock(trap, player);
-		helper.assertTrue(carrots.getCount() == 1 && helper.getBlockEntity(trap, TrapBlockEntity.class).bait().is(Items.CARROT), "no bait");
+		helper.assertTrue(stack.getCount() == 1 && helper.getBlockEntity(trap, TrapBlockEntity.class).bait().is(food), "no bait");
 		player.discard();
 	}
 }

@@ -7,12 +7,8 @@ import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.Rock;
-<<<<<<< HEAD
-import dev.trashpanda.fromashes.geology.WorldGeology;
-||||||| dd993a5
-=======
 import dev.trashpanda.fromashes.geology.RockVariety;
->>>>>>> recipes-dyes
+import dev.trashpanda.fromashes.geology.WorldGeology;
 import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.kiln.Kilns;
 import dev.trashpanda.fromashes.knapping.Knapping;

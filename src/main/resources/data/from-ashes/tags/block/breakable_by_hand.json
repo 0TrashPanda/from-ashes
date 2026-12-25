@@ -3,6 +3,8 @@
     "#minecraft:sand",
     "minecraft:mud",
     "#minecraft:leaves",
-    "#from-ashes:stacked_stone"
+    "#from-ashes:stacked_stone",
+    "from-ashes:young_trunk",
+    "from-ashes:pole"
   ]
 }

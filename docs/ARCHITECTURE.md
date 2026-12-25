@@ -42,6 +42,10 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `plants` | Wild plants to gather and to start a field with | core |
 | `hauling` | Taking hold of heavy things and walking them along: who holds what, and where they walk. The load itself decides how it moves, by implementing `Hauled` | core |
 | `carts` | Mine carts, trains and rails | core, geology, hauling |
+| `plants` | Wild plants to gather and to start a field with, field crops, and planting trees from their fruit | core, growing, cooking, refining, preserving |
+| `woods` | The wood of trees that vanilla does not have, and all that is made of it | core |
+| `youngtrees` | Thin young trees between the sapling and the tall tree, cutting them, and the poles they give | core, plants, woods |
+| `carts` | Mine carts, trains and rails | core, geology |
 | `refining` | Crushing chunks, sorting the mineral out, and hammering copper | core, material, geology, tools |
 | `boats` | Hollowing two logs into a boat, with an axe and with fire | core |
 | `charcoal` | Woodpiles that turn into charcoal under earth | core |
@@ -51,6 +55,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `vanilla` | Vanilla things that are removed or changed | core |
 | `debug` | `/fromashes here` and `/fromashes survey` | core, geology, climate, warmth, thirst |
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, land, ruins, whetstone, wounds |
+| `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, ruins, whetstone, wounds, youngtrees |
 
 `ModuleBoundariesTest` fails when a module uses one it should not. Change the table and the test together, and on purpose.
 
@@ -99,11 +104,20 @@ Splitting is worth it once a second mod really exists. Until then one project is
 
 **An age:** a new module, or a few. Add them to `FromAshes` and to the table above.
 
-**A wild plant:** one line in `Plants`, and four files with its name: a biome tag for where it grows, a feature and a placed feature for how rare it is, and a loot table. List it in `spreads_in_spring` so that it comes back.
+**A wild plant:** one line in `Plants`, and four files with its name: a biome tag for where it grows, a feature and a placed feature for how rare it is, and a loot table. List it in `spreads_in_spring` so that it comes back. How rare it is, is the `chance` in the placed feature: one patch in that many chunks.
+
+**A plant with its own season:** the same, but with a `Rhythm` in `Plants`: which `Stage` it has from which moment of the year. Only the date decides, so it needs no catching up. The blockstate gives each stage a model and the loot table each pickable stage its harvest. List it in `grows_in_warmth` too. Its feature places it with the state provider `from-ashes:of_the_year`, so that it looks right in new land at once. Loot can ask for a season with the condition `from-ashes:season`. For one that can be sown, use `sown`, whose item is its seeds. `Rhythm.between` sets the climate it can bear in. A fruit or nut that grows into a tree is one line `Planting.grows`.
+
+**A field crop:** one line `crop` in `Plants`, whose harvest is also its seed. It grows by warmth like wheat; the block tags `grows_in_cold` and `grows_in_heat` move that to a colder or a warmer climate, and `killed_by_frost` makes it tender. Its wild form is a wild plant of its own. `art/crop_textures.py` draws the stages.
+
+**A wood:** one line in `Woods`, one line in `art/wood_textures.py` and one in `BoatWood` with its name in `art/boat_models.py`. Run both scripts and `./gradlew runDatagen`. `WoodJsonProvider` copies every file vanilla has for birch: models, recipes, loot, names and all tags, so everything that works with wood works with it. A tree gets it through the `trunk_provider` of its feature.
+
+**A fruit tree:** one line `FruitTree.create` in `Plants`, with its year, and one `Planting.grows` for what it grows from. The data is a tree feature `<name>_tree` (the foliage placer `from-ashes:round_crown` gives a round crown or a bush, `from-ashes:palm_crown` a palm), a placed feature and biome tag `<name>_trees`, loot for the leaves and the sapling, and three thin textures that lie over the leaves: `<name>_blossom`, `<name>_unripe` and `<name>_fruit`. List the leaves in `leaves`, `grows_in_warmth` and, if it goes bare, `sheds_leaves`. One that does not is `FruitTree.evergreen`, with leaves in their own colour. The placed feature asks the block predicate `from-ashes:climate_suits`, so that none stands where it would never bear.
 
 ## Textures
 
 `art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), `art/masonry_textures.py` draws what is built of rock, and `art/vanilla_textures.py` redraws vanilla ones that clash. All explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
+`art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), `art/plant_textures.py` puts wild plants together from stalks, leaves and flowers, `art/crop_textures.py` redraws vanilla's crops in the same hand, and `art/vanilla_textures.py` redraws other vanilla ones that clash. They explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
 
 ## Checks
 

@@ -6,6 +6,7 @@
     "#minecraft:leaves",
     "minecraft:fern",
     "minecraft:short_grass",
-    "minecraft:tall_grass"
+    "minecraft:tall_grass",
+    "from-ashes:heather_twigs"
   ]
 }

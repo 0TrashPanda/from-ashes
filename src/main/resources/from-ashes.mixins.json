@@ -40,7 +40,8 @@
 		"StructurePieceMixin",
 		"StructureTemplateMixin",
 		"SweetBerryBushBlockMixin",
-		"WorldDimensionsMixin"
+		"WorldDimensionsMixin",
+		"TreeGrowerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes.test;
 import dev.trashpanda.fromashes.boats.BoatWood;
 import dev.trashpanda.fromashes.boats.Boats;
 import dev.trashpanda.fromashes.boats.UnfinishedBoatBlock;
+import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.fire.Fires;
 import dev.trashpanda.fromashes.flax.Flax;
 import dev.trashpanda.fromashes.material.Materials;
@@ -204,6 +205,7 @@ public class BoatTests {
 	}
 
 	private static Item item(final String name) {
-		return BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(name));
+		Identifier ours = Ashes.id(name);
+		return BuiltInRegistries.ITEM.getValue(BuiltInRegistries.ITEM.containsKey(ours) ? ours : Identifier.withDefaultNamespace(name));
 	}
 }

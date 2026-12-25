@@ -7,6 +7,8 @@ from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parent.parent / "src/main/resources/assets/from-ashes"
 WOODS = ("oak", "spruce", "birch", "jungle", "acacia", "cherry", "dark_oak", "pale_oak", "mangrove", "poplar")
+# See wood_textures.py. A wood here also needs a line in BoatWood.
+OURS = ("walnut", "olive", "fruitwood", "sweet_cherry", "date_palm")
 # How high the wood still stands inside.
 FLOORS = {"cut": 9, "hollow": 6, "charred": 4}
 TURNS = {"north": 0, "east": 90, "south": 180, "west": 270}
@@ -45,10 +47,11 @@ def main():
     parts = []
     for stage, floor in FLOORS.items():
         write(ASSETS / f"models/block/boat/{stage}.json", {"parent": "minecraft:block/block", "textures": {"particle": "#bark"}, "elements": half(floor)})
-        for wood in WOODS:
-            inside = "from-ashes:block/charred_wood" if stage == "charred" else f"minecraft:block/stripped_{wood}_log"
+        for wood in WOODS + OURS:
+            mod = "from-ashes" if wood in OURS else "minecraft"
+            inside = "from-ashes:block/charred_wood" if stage == "charred" else f"{mod}:block/stripped_{wood}_log"
             write(ASSETS / f"models/block/boat/{wood}_{stage}.json", {"parent": f"from-ashes:block/boat/{stage}", "textures": {
-                "bark": f"minecraft:block/{wood}_log", "end": f"minecraft:block/{wood}_log_top", "cut": f"minecraft:block/stripped_{wood}_log", "inside": inside}})
+                "bark": f"{mod}:block/{wood}_log", "end": f"{mod}:block/{wood}_log_top", "cut": f"{mod}:block/stripped_{wood}_log", "inside": inside}})
             for facing, turn in TURNS.items():
                 model = {"model": f"from-ashes:block/boat/{wood}_{stage}"} | ({"y": turn} if turn else {})
                 parts.append({"when": {"facing": facing, "stage": stage, "wood": wood}, "apply": model})
