@@ -258,7 +258,7 @@ public class WildBird extends WildAnimal {
 			if (CollisionContext.of(this).isAbove(WATERLINE, this.blockPosition(), true) && !this.level().getFluidState(this.blockPosition().above()).is(FluidTags.WATER)) {
 				this.setOnGround(true);
 			} else {
-				this.setDeltaMovement(this.getDeltaMovement().scale(0.5).add(0.0, 0.05, 0.0));
+				this.setDeltaMovement(this.getDeltaMovement().scale(0.5).add(0.0, 0.1, 0.0));
 			}
 		}
 	}
@@ -349,6 +349,11 @@ public class WildBird extends WildAnimal {
 	public @Nullable SpawnGroupData finalizeSpawn(final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason reason, final @Nullable SpawnGroupData group) {
 		this.settled = reason == EntitySpawnReason.SPAWN_ITEM_USE || reason == EntitySpawnReason.COMMAND || reason == EntitySpawnReason.DISPENSER;
 		return super.finalizeSpawn(level, difficulty, reason, group);
+	}
+
+	/** From now on it stays, whatever the season. */
+	public void settle() {
+		this.settled = true;
 	}
 
 	// ---- the nest
