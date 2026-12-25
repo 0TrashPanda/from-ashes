@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 
-/** Test worlds sit at a random latitude, so these compare places instead of expecting a temperature. */
+/** These compare places instead of expecting a temperature, so the numbers can still be tuned. */
 public class WarmthTests {
 	private static final BlockPos FEET = new BlockPos(3, 1, 3);
 

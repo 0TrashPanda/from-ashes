@@ -7,6 +7,7 @@ import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.Rock;
+import dev.trashpanda.fromashes.geology.WorldGeology;
 import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.kiln.Kilns;
 import dev.trashpanda.fromashes.knapping.Knapping;
@@ -285,9 +286,15 @@ public class StoneAgeTests {
 	}
 
 	private static int drops(final GameTestHelper helper, final BlockState state) {
+		// A block never gives less than the ore that really lies there, so look at a place without any.
+		BlockPos place = helper.absolutePos(POS);
+		while (WorldGeology.of(helper.getLevel()).column(place.getX(), place.getZ()).concentration(Mineral.HEMATITE, place.getY()) > 0.0F) {
+			place = place.east(64);
+		}
+
 		int found = 0;
 		for (int i = 0; i < 100; i++) {
-			for (ItemStack stack : Block.getDrops(state, helper.getLevel(), helper.absolutePos(POS), null, null, ItemStack.EMPTY)) {
+			for (ItemStack stack : Block.getDrops(state, helper.getLevel(), place, null, null, ItemStack.EMPTY)) {
 				found += stack.is(GeologyBlocks.chunk(Mineral.HEMATITE)) ? stack.getCount() : 0;
 			}
 		}

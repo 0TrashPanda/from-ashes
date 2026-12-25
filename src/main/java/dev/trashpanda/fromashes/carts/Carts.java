@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -41,6 +42,9 @@ public final class Carts implements AshesModule {
 		new Item.Properties().useBlockDescriptionPrefix());
 	/** What a wooden rail can be topped with, also when it already lies there. */
 	public static final TagKey<Item> TOPS_RAILS = Ashes.itemTag("tops_rails");
+
+	/** A loaded cart that is being pushed. */
+	public static final SoundEvent CREAK = Registry.register(BuiltInRegistries.SOUND_EVENT, Ashes.id("mine_cart_creak"), SoundEvent.createVariableRangeEvent(Ashes.id("mine_cart_creak")));
 
 	@Override
 	public void initialize() {

@@ -5,6 +5,9 @@
 	"name": "From Ashes tests",
 	"environment": "*",
 	"entrypoints": {
+		"main": [
+			"dev.trashpanda.fromashes.test.TestWorld"
+		],
 		"fabric-gametest": [
 			"dev.trashpanda.fromashes.test.StoneAgeTests",
 			"dev.trashpanda.fromashes.test.RecipeTests",
@@ -71,6 +74,7 @@
       "dev.trashpanda.fromashes.test.CopperScreenshots",
       "dev.trashpanda.fromashes.test.RuinsScreenshots",
 			"dev.trashpanda.fromashes.test.CartScreenshots",
+			"dev.trashpanda.fromashes.test.HaulingScreenshots",
 			"dev.trashpanda.fromashes.test.RailScreenshots",
 			"dev.trashpanda.fromashes.test.ShadowScreenshots"
 		]

@@ -15,7 +15,7 @@ final class Train {
 	static final int LONGEST = 8;
 	static final double SPACING = 1.55;
 	private static final double SLACKENS = 0.04;
-	private static final double SLOPE = 0.0078125;
+	static final double SLOPE = 0.0078125;
 	private static final double STILL = 0.0005;
 
 	/** The first one leads. */
@@ -90,6 +90,29 @@ final class Train {
 		this.pushed += x * ahead.x + z * ahead.z;
 	}
 
+	/** How fast a cart moves in a direction, with what was added in this tick. */
+	double speed(final MineCart cart, final Vec3 way) {
+		Vec3 front = this.ahead(0);
+		Vec3 movement = this.carts.getFirst().getDeltaMovement();
+		double speed = movement.horizontalDistance() * (movement.x * front.x + movement.z * front.z < 0.0 ? -1.0 : 1.0) + this.pushed;
+		return speed * Math.signum(this.ahead(this.carts.indexOf(cart)).dot(way));
+	}
+
+	/** What the slopes under all carts add to the speed each tick, forward or backward. */
+	private double pull() {
+		double all = 0.0;
+		for (int i = 0; i < this.carts.size(); i++) {
+			all += SLOPE * this.carts.get(i).downhill().dot(this.ahead(i));
+		}
+
+		return all / this.carts.size();
+	}
+
+	/** The same, seen from one cart in the direction it is pushed. */
+	double pull(final MineCart cart, final Vec3 way) {
+		return this.pull() * Math.signum(this.ahead(this.carts.indexOf(cart)).dot(way));
+	}
+
 	/** Every cart asks for this, and the first one to ask in a tick moves them all. */
 	void tick(final ServerLevel level) {
 		if (this.lastTick == level.getGameTime()) {
@@ -122,17 +145,7 @@ final class Train {
 
 	/** The leader feels only its own slope. This is the difference the others make. */
 	private double slopes() {
-		double all = 0.0;
-		double own = 0.0;
-		for (int i = 0; i < this.carts.size(); i++) {
-			Vec3 downhill = this.carts.get(i).downhill();
-			Vec3 ahead = this.ahead(i);
-			double slope = SLOPE * (downhill.x * ahead.x + downhill.z * ahead.z);
-			all += slope;
-			own = i == 0 ? slope : own;
-		}
-
-		return all / this.carts.size() - own;
+		return this.pull() - SLOPE * this.carts.getFirst().downhill().dot(this.ahead(0));
 	}
 
 	private void turnAround() {

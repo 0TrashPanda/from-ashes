@@ -53,7 +53,7 @@ public final class MineCartItem extends Item {
 
 	@Override
 	public void appendHoverText(final ItemStack stack, final Item.TooltipContext context, final TooltipDisplay display, final Consumer<Component> lines, final TooltipFlag flag) {
-		for (int line = 1; line <= 2; line++) {
+		for (int line = 1; line <= 3; line++) {
 			lines.accept(Component.translatable("tooltip.from-ashes.mine_cart." + line).withStyle(ChatFormatting.GRAY));
 		}
 	}

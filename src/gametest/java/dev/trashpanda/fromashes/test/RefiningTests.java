@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
@@ -49,6 +50,10 @@ public class RefiningTests {
 
 	private static int count(final ServerPlayer player, final Item item) {
 		return player.getInventory().countItem(item);
+	}
+
+	private static void tick(final ServerLevel level, final SluiceBlockEntity sluice) {
+		sluice.getBlockState().getTicker(level, Refining.SLUICE_ENTITY).tick(level, sluice.getBlockPos(), sluice.getBlockState(), sluice);
 	}
 
 	@GameTest(maxTicks = 100)
@@ -167,7 +172,7 @@ public class RefiningTests {
 		return helper.getBlockEntity(pos, SluiceBlockEntity.class);
 	}
 
-	@GameTest(maxTicks = 400)
+	@GameTest(maxTicks = 100)
 	public void aSluiceWorksByItselfInRunningWater(final GameTestHelper helper) {
 		SluiceBlockEntity wet = sluice(helper, AT);
 		SluiceBlockEntity dry = sluice(helper, new BlockPos(5, 1, 2));
@@ -181,7 +186,14 @@ public class RefiningTests {
 			helper.assertTrue(player.getMainHandItem().isEmpty(), "the sluice does not take it");
 		}
 
+		ServerLevel level = helper.getLevel();
+		long later = level.getOverworldClockTime() + 400;
 		helper.succeedWhen(() -> {
+			TestWorld.at(level, later, () -> {
+				tick(level, wet);
+				tick(level, dry);
+				return null;
+			});
 			helper.assertBlockProperty(AT, SluiceBlock.RUNNING, true);
 			helper.assertTrue(wet.heap(SluiceBlockEntity.CRUSHED).isEmpty(), "still washing");
 			int sorted = wet.heap(SluiceBlockEntity.CLEAN).getCount() + wet.heap(SluiceBlockEntity.GRIT).getCount();

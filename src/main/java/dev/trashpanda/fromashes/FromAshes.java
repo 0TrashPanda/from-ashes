@@ -21,6 +21,7 @@ import dev.trashpanda.fromashes.food.Foods;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.growing.Growing;
 import dev.trashpanda.fromashes.harvest.Harvesting;
+import dev.trashpanda.fromashes.hauling.Hauling;
 import dev.trashpanda.fromashes.hides.Hides;
 import dev.trashpanda.fromashes.kiln.Kilns;
 import dev.trashpanda.fromashes.knapping.Knapping;
@@ -80,6 +81,7 @@ public class FromAshes implements ModInitializer {
 		new Flax(),
 		new Plants(),
 		new Growing(),
+		new Hauling(),
 		new Carts(),
 		new Refining(),
 		new Charcoal(),

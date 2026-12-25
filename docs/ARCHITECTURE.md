@@ -8,7 +8,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 
 | Module | What it does | May use |
 |---|---|---|
-| `core` | Registering things, config, creative tab | nothing |
+| `core` | Registering things, config, creative tab, and how hard a player works (`Effort`), which food, thirst and warmth read | nothing |
 | `material` | What things are made of: hardness, toughness, sharpness, colour | core |
 | `geology` | Rocks, soils, minerals and world generation | core, material |
 | `biomes` | Which vanilla biomes exist, and what takes the place of the others | core |
@@ -39,7 +39,8 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `baskets` | Willow, baskets, the gathering basket and fish traps | core, climate, food |
 | `flax` | Growing flax, soaking, combing and spinning it; rope and linen | core, climate, harvest, preserving |
 | `plants` | Wild plants to gather and to start a field with | core |
-| `carts` | Mine carts, trains and rails | core, geology |
+| `hauling` | Taking hold of heavy things and walking them along: who holds what, and where they walk. The load itself decides how it moves, by implementing `Hauled` | core |
+| `carts` | Mine carts, trains and rails | core, geology, hauling |
 | `refining` | Crushing chunks, sorting the mineral out, and hammering copper | core, material, geology, tools |
 | `boats` | Hollowing two logs into a boat, with an axe and with fire | core |
 | `charcoal` | Woodpiles that turn into charcoal under earth | core |
@@ -105,3 +106,5 @@ Splitting is worth it once a second mod really exists. Until then one project is
 To run one set of screenshots, set the environment variable `ASHES_SCREENSHOTS` to its class name, such as `HudScreenshots`. `LandformScreenshots` also measures what the shape of the land costs in world generation, when `ASHES_TIMING` is set to a number of extra rounds.
 
 None of them touch the worlds in `run/saves`.
+
+All game tests share one world, at a random place and in rounds that come in a random order. `TestWorld` keeps that out of the results: the climate is that of the middle, rain stops at once between rounds, the clock stands still, and nothing ticks by chance. A test that needs growing or melting calls `randomTick` itself, and one that needs time to pass moves the clock with `TestWorld.at`.

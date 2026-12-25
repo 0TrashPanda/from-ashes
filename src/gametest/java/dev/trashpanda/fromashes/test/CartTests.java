@@ -4,9 +4,12 @@ import dev.trashpanda.fromashes.carts.CartMenu;
 import dev.trashpanda.fromashes.carts.Carts;
 import dev.trashpanda.fromashes.carts.Load;
 import dev.trashpanda.fromashes.carts.MineCart;
+import dev.trashpanda.fromashes.core.Effort;
 import dev.trashpanda.fromashes.flax.Flax;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Rock;
+import dev.trashpanda.fromashes.hauling.Hauled;
+import dev.trashpanda.fromashes.hauling.Hauling;
 import dev.trashpanda.fromashes.refining.Refining;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -17,6 +20,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -106,28 +110,191 @@ public class CartTests {
 		helper.succeedWhen(() -> helper.assertTrue(cart.countItem(GRANITE) == 1, "not caught"));
 	}
 
-	@GameTest(maxTicks = 60)
-	public void walkingAgainstACartPushesIt(final GameTestHelper helper) {
+	private static final Input FORWARD = new Input(true, false, false, false, false, false, false);
+	private static final Input BACKWARD = new Input(false, true, false, false, false, false, false);
+
+	/** Takes hold and, like the client would, stays beside the cart. */
+	private static ServerPlayer holder(final GameTestHelper helper, final MineCart cart, final BlockPos feet) {
+		ServerPlayer player = TestPlayers.survival(helper, feet);
+		player.setYRot(helper.getTestRotation().rotate(Direction.SOUTH).toYRot());
+		Hauling.takeHold(player, cart);
+		helper.onEachTick(() -> {
+			Hauled.Stand stand = Hauling.stand(player);
+			if (stand != null) {
+				player.setPos(stand.feet());
+			}
+		});
+		return player;
+	}
+
+	private static MineCart full(final MineCart cart) {
+		for (int stack = 0; stack < MineCart.SLOTS; stack++) {
+			cart.insert(new ItemStack(GRANITE, 8));
+		}
+
+		return cart;
+	}
+
+	private static double z(final GameTestHelper helper, final Entity entity) {
+		return helper.relativeVec(entity.position()).z;
+	}
+
+	@GameTest(maxTicks = 120)
+	public void handsPushAndPullACart(final GameTestHelper helper) {
 		for (int z = 0; z < 8; z++) {
 			rail(helper, new BlockPos(2, 1, z), RailShape.NORTH_SOUTH);
 		}
 
-		MineCart cart = cart(helper, new BlockPos(2, 1, 1));
-		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(2, 1, 0));
-		cart.push(player);
-		helper.assertTrue(cart.getDeltaMovement().horizontalDistance() == 0.0, "standing next to it moves it");
+		MineCart cart = cart(helper, new BlockPos(2, 1, 2));
+		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(2, 1, 1));
 		player.setYRot(helper.getTestRotation().rotate(Direction.SOUTH).toYRot());
-		player.setLastClientInput(new Input(true, false, false, false, false, false, false));
+		player.setLastClientInput(FORWARD);
 		for (int i = 0; i < 20; i++) {
 			cart.push(player);
 		}
 
-		double speed = cart.getDeltaMovement().z;
-		helper.assertTrue(speed > 0.15 && speed < 0.3, "speed " + speed);
-		helper.runAfterDelay(30, () -> {
-			helper.assertTrue(helper.relativeVec(cart.position()).z > 4.0, "it stayed at " + helper.relativeVec(cart.position()));
+		helper.assertTrue(cart.getDeltaMovement().horizontalDistance() == 0.0, "walking into it moves it");
+		player.discard();
+		ServerPlayer holder = holder(helper, cart, new BlockPos(2, 1, 1));
+		helper.runAfterDelay(10, () -> {
+			helper.assertTrue(Math.abs(z(helper, cart) - 2.5) < 0.01, "holding it moves it");
+			holder.setLastClientInput(FORWARD);
+		});
+		helper.runAfterDelay(34, () -> {
+			helper.assertTrue(z(helper, cart) > 5.5 && z(helper, holder) < z(helper, cart) - 1.0, "cart " + z(helper, cart) + ", player " + z(helper, holder));
+			holder.setLastClientInput(BACKWARD);
+		});
+		helper.runAfterDelay(60, () -> {
+			helper.assertTrue(z(helper, cart) < 4.0, "not pulled back: " + z(helper, cart));
+			holder.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+		});
+		helper.runAfterDelay(65, () -> {
+			helper.assertTrue(Hauling.heldBy(holder) == null, "it holds a cart with a stick in the hand");
 			helper.succeed();
 		});
+	}
+
+	@GameTest
+	public void aClickStillOpensACart(final GameTestHelper helper) {
+		MineCart cart = cart(helper, new BlockPos(2, 1, 2));
+		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(1, 1, 1));
+		cart.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+		helper.assertTrue(player.containerMenu instanceof CartMenu, "no menu");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void aFullCartStartsSlowlyAndStaysSlower(final GameTestHelper helper) {
+		for (int x = 1; x < 6; x += 4) {
+			for (int z = 0; z < 8; z++) {
+				rail(helper, new BlockPos(x, 1, z), RailShape.NORTH_SOUTH);
+			}
+		}
+
+		List<MineCart> carts = List.of(cart(helper, new BlockPos(1, 1, 1)), full(cart(helper, new BlockPos(5, 1, 1))));
+		carts.forEach(cart -> holder(helper, cart, new BlockPos(cart == carts.get(0) ? 1 : 5, 1, 0)).setLastClientInput(FORWARD));
+		double[] start = new double[2];
+		double[] later = new double[2];
+		helper.runAfterDelay(6, () -> {
+			for (int i = 0; i < 2; i++) {
+				start[i] = z(helper, carts.get(i)) - 1.5;
+			}
+		});
+		helper.runAfterDelay(20, () -> later[1] = z(helper, carts.get(1)));
+		helper.runAfterDelay(15, () -> later[0] = z(helper, carts.get(0)));
+		helper.runAfterDelay(25, () -> {
+			double empty = (z(helper, carts.get(0)) - later[0]) / 10.0;
+			double full = (z(helper, carts.get(1)) - later[1]) / 5.0;
+			String all = "start " + start[0] + " and " + start[1] + ", then " + empty + " and " + full;
+			helper.assertTrue(start[0] > 2.0 * start[1] && start[1] > 0.05, all);
+			helper.assertTrue(empty > 0.18 && empty < 0.21 && full > 0.11 && full < 0.15, all);
+			helper.succeed();
+		});
+	}
+
+	/** Four steps up to the south. */
+	private static void slope(final GameTestHelper helper, final int x) {
+		rail(helper, new BlockPos(x, 1, 0), RailShape.NORTH_SOUTH);
+		rail(helper, new BlockPos(x, 1, 1), RailShape.NORTH_SOUTH);
+		for (int z = 2; z < 8; z++) {
+			for (int y = 1; y < z - 1; y++) {
+				helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+			}
+
+			rail(helper, new BlockPos(x, z - 1, z), z == 7 ? RailShape.NORTH_SOUTH : RailShape.ASCENDING_SOUTH);
+		}
+	}
+
+	@GameTest(maxTicks = 120)
+	public void aFullCartHasToBeHeldOnASlope(final GameTestHelper helper) {
+		slope(helper, 2);
+		MineCart cart = full(cart(helper, new BlockPos(2, 1, 1)));
+		ServerPlayer player = holder(helper, cart, new BlockPos(2, 1, 0));
+		player.setLastClientInput(FORWARD);
+		double[] stopped = new double[1];
+		helper.runAfterDelay(35, () -> {
+			helper.assertTrue(z(helper, cart) > 3.0 && z(helper, cart) < 6.0, "it got to " + z(helper, cart));
+			helper.assertTrue(helper.relativeVec(player.position()).y > 1.3, "the player walks through the slope");
+			helper.assertTrue(helper.getLevel().noCollision(player), "the player is stuck in the slope");
+			helper.assertTrue(Effort.of(player) > 0.6F, "that was easy: " + Effort.of(player));
+			player.setLastClientInput(Input.EMPTY);
+		});
+		helper.runAfterDelay(50, () -> stopped[0] = z(helper, cart));
+		helper.runAfterDelay(65, () -> {
+			helper.assertTrue(Math.abs(z(helper, cart) - stopped[0]) < 0.05, "it slips");
+			Hauling.letGo(player);
+		});
+		helper.runAfterDelay(95, () -> {
+			helper.assertTrue(z(helper, cart) < stopped[0] - 0.7, "it stays there by itself");
+			helper.assertTrue(Effort.of(player) == 0.0F, "still working");
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 100)
+	public void twoPlayersGetTwoFullCartsUphill(final GameTestHelper helper) {
+		slope(helper, 1);
+		slope(helper, 5);
+		List<ServerPlayer> players = new ArrayList<>();
+		List<MineCart> last = new ArrayList<>();
+		for (int x = 1; x < 6; x += 4) {
+			MineCart back = full(cart(helper, new BlockPos(x, 2, 3)));
+			MineCart front = full(cart(helper, new BlockPos(x, 3, 4)));
+			ServerPlayer binder = TestPlayers.survival(helper, new BlockPos(x + 1, 1, 0));
+			tie(helper, binder, back);
+			binder.discard();
+			players.add(holder(helper, back, new BlockPos(x, 1, 1)));
+			last.add(back);
+			if (x == 5) {
+				ServerPlayer second = holder(helper, front, new BlockPos(x + 1, 3, 4));
+				helper.assertTrue(Math.abs(helper.relativeVec(Hauling.stand(second).feet()).x - 6.45) < 0.01, "not at the side");
+				players.add(second);
+			}
+		}
+
+		players.forEach(player -> player.setLastClientInput(FORWARD));
+		helper.runAfterDelay(50, () -> {
+			String all = "one got to " + z(helper, last.get(0)) + ", two to " + z(helper, last.get(1));
+			helper.assertTrue(z(helper, last.get(0)) < 3.4 && z(helper, last.get(1)) > 4.0, all);
+			helper.succeed();
+		});
+	}
+
+	@GameTest
+	public void whoPushesStaysOnTheTrack(final GameTestHelper helper) {
+		rail(helper, new BlockPos(1, 1, 1), RailShape.NORTH_SOUTH);
+		rail(helper, new BlockPos(1, 1, 2), RailShape.NORTH_EAST);
+		rail(helper, new BlockPos(2, 1, 2), RailShape.EAST_WEST);
+		MineCart cart = cart(helper, new BlockPos(2, 1, 2));
+		ServerPlayer player = holder(helper, cart, new BlockPos(1, 1, 2));
+		for (double x = 2.5; x > 1.8; x -= 0.1) {
+			cart.setPos(helper.absoluteVec(new Vec3(x, 1.0625, 2.5)));
+			player.setPos(Hauling.stand(player).feet());
+			Vec3 feet = helper.relativeVec(player.position());
+			helper.assertTrue(Math.abs(feet.z - Math.clamp(feet.x + 0.5, 0.0, 2.5)) < 0.02 || Math.abs(feet.x - 1.5) < 0.02 && feet.z < 2.0, "at " + feet);
+		}
+
+		helper.succeed();
 	}
 
 	/** From slow to fast. The last one is what iron will be. */
@@ -215,35 +382,63 @@ public class CartTests {
 		});
 	}
 
+	private static void nailCopper(final GameTestHelper helper, final ServerPlayer player, final BlockPos pos) {
+		BlockPos at = helper.absolutePos(pos);
+		UseBlockCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+	}
+
 	@GameTest
-	public void copperIsNailedOntoARailThatLiesThere(final GameTestHelper helper) {
+	public void aSheetOfCopperCoversTwoRailsThatLieThere(final GameTestHelper helper) {
 		BlockPos corner = new BlockPos(1, 1, 1);
 		BlockPos slope = new BlockPos(2, 1, 1);
-		rail(helper, corner.south(), RailShape.NORTH_SOUTH);
+		BlockPos start = corner.south();
+		BlockPos top = slope.east().above();
+		rail(helper, start, RailShape.NORTH_SOUTH);
 		rail(helper, corner, RailShape.SOUTH_EAST);
 		rail(helper, slope, RailShape.EAST_WEST);
-		rail(helper, slope.east().above(), RailShape.EAST_WEST);
+		rail(helper, top, RailShape.EAST_WEST);
+		rail(helper, top.east(), RailShape.EAST_WEST);
 		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(1, 1, 4));
-		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Refining.HAMMERED_COPPER, 3));
-		for (BlockPos pos : List.of(corner, slope, slope)) {
-			BlockPos at = helper.absolutePos(pos);
-			UseBlockCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
-			helper.assertBlockPresent(Carts.COPPER_TOPPED_RAIL, pos);
-		}
+		player.setYRot(helper.getTestRotation().rotate(Direction.EAST).toYRot());
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Refining.HAMMERED_COPPER, 4));
 
+		// The way you look, over a slope.
+		nailCopper(helper, player, corner);
+		helper.assertBlockPresent(Carts.WOODEN_RAIL, start);
 		helper.assertBlockProperty(corner, RailBlock.SHAPE, RailShape.SOUTH_EAST);
 		helper.assertBlockProperty(slope, RailBlock.SHAPE, RailShape.ASCENDING_EAST);
+		helper.assertBlockPresent(Carts.COPPER_TOPPED_RAIL, slope);
+		// At the end of the track, the one behind.
+		nailCopper(helper, player, top.east());
+		helper.assertBlockPresent(Carts.COPPER_TOPPED_RAIL, top);
+		helper.assertTrue(player.getMainHandItem().getCount() == 2, "left " + player.getMainHandItem().getCount());
+		// One that is left over takes a whole sheet, and one with copper takes none.
+		nailCopper(helper, player, start);
+		nailCopper(helper, player, start);
 		helper.assertTrue(player.getMainHandItem().getCount() == 1, "left " + player.getMainHandItem().getCount());
 
-		// Lifting gives back what lies there.
+		// Lifting gives back what lies there, and no copper.
 		TestPlayers.sneak(player);
 		BlockPos at = helper.absolutePos(corner);
 		PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(helper.getLevel(), player, at, helper.getLevel().getBlockState(at), null);
-		helper.assertTrue(player.getInventory().countItem(Carts.COPPER_TOPPED_RAIL_ITEM) == 2, "has " + player.getInventory().countItem(Carts.COPPER_TOPPED_RAIL_ITEM));
+		helper.assertTrue(player.getInventory().countItem(Carts.COPPER_TOPPED_RAIL_ITEM) == 5, "has " + player.getInventory().countItem(Carts.COPPER_TOPPED_RAIL_ITEM));
+		helper.assertTrue(player.getInventory().countItem(Refining.HAMMERED_COPPER) == 1, "copper came off");
+		helper.succeed();
+	}
 
-		CraftingInput input = CraftingInput.of(2, 1, List.of(new ItemStack(Refining.HAMMERED_COPPER), new ItemStack(Carts.WOODEN_RAIL_ITEM)));
-		ItemStack made = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
-		helper.assertTrue(made.is(Carts.COPPER_TOPPED_RAIL_ITEM) && made.getCount() == 1, "crafted " + made);
+	private static ItemStack craft(final GameTestHelper helper, final ItemStack... items) {
+		CraftingInput input = CraftingInput.of(items.length, 1, List.of(items));
+		return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
+	}
+
+	@GameTest
+	public void aSheetOfCopperMakesTwoRailsAndNeverComesBack(final GameTestHelper helper) {
+		ItemStack wood = new ItemStack(Carts.WOODEN_RAIL_ITEM);
+		ItemStack copper = new ItemStack(Carts.COPPER_TOPPED_RAIL_ITEM);
+		ItemStack made = craft(helper, new ItemStack(Refining.HAMMERED_COPPER), wood, wood);
+		helper.assertTrue(made.is(Carts.COPPER_TOPPED_RAIL_ITEM) && made.getCount() == 2, "crafted " + made);
+		helper.assertTrue(craft(helper, new ItemStack(Refining.HAMMERED_COPPER), wood).isEmpty(), "a single rail");
+		helper.assertTrue(craft(helper, copper).isEmpty() && craft(helper, copper, copper).isEmpty(), "rails turn back into something");
 		helper.succeed();
 	}
 

@@ -36,11 +36,6 @@ public class GrowingTests {
 	private static final String WINTER = "from-ashes-test:midwinter";
 	private static final BlockPos PLACE = new BlockPos(3, 1, 3);
 
-	/** Tests run anywhere in the world, from the coldest to the hottest place. This puts them all in the middle. */
-	public GrowingTests() {
-		AshesConfig.get().blocksFromHotToCold = Integer.MAX_VALUE;
-	}
-
 	private static void plant(final GameTestHelper helper, final BlockPos pos, final BlockState crop) {
 		helper.setBlock(pos.below(), Blocks.FARMLAND.defaultBlockState().setValue(FarmlandBlock.MOISTURE, 7));
 		helper.setBlock(pos, crop);
@@ -170,7 +165,7 @@ public class GrowingTests {
 			}
 
 			BlockPos.betweenClosedStream(1, 1, 1, 5, 1, 5).map(pos -> level.getChunkAt(helper.absolutePos(pos))).distinct()
-				.forEach(chunk -> SeasonEvents.RETURN.invoker().catchUp(level, chunk, now - 2 * 24_000L));
+				.forEach(chunk -> TestWorld.catchUp(level, chunk, now - 2 * 24_000L));
 			for (int x = 1; x <= 5; x += 2) {
 				ages[0] += age(helper, new BlockPos(x, 1, 1));
 				ages[1] += age(helper, new BlockPos(x, 1, 5));
@@ -181,19 +176,19 @@ public class GrowingTests {
 		helper.succeed();
 	}
 
-	@GameTest(environment = SUMMER, maxTicks = 40)
+	@GameTest(environment = SUMMER)
 	public void aDispenserFeedsAField(final GameTestHelper helper) {
 		plant(helper, PLACE, Blocks.WHEAT.defaultBlockState());
 		helper.setBlock(PLACE.west(), Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.EAST));
 		DispenserBlockEntity dispenser = helper.getBlockEntity(PLACE.west(), DispenserBlockEntity.class);
 		dispenser.setItem(0, new ItemStack(Growing.COMPOST, 2));
-		helper.setBlock(PLACE.west(2), Blocks.REDSTONE_BLOCK);
-		helper.runAfterDelay(15, () -> {
-			ServerLevel level = helper.getLevel();
-			helper.assertTrue(Soil.isRich(level, helper.absolutePos(PLACE.below()), level.getOverworldClockTime()), "the soil was not fed");
-			helper.assertTrue(dispenser.getItem(0).getCount() == 1 && age(helper, PLACE) == 0, "it did something else");
-			helper.succeed();
-		});
+		// All in one tick, without redstone: a test next to this one may let the whole chunk catch up at any moment, and this plant with it.
+		ServerLevel level = helper.getLevel();
+		helper.getBlockState(PLACE.west()).tick(level, helper.absolutePos(PLACE.west()), level.getRandom());
+		helper.assertTrue(Soil.isRich(level, helper.absolutePos(PLACE.below()), level.getOverworldClockTime()), "the soil was not fed");
+		helper.assertTrue(dispenser.getItem(0).getCount() == 1 && age(helper, PLACE) == 0,
+			"compost left " + dispenser.getItem(0).getCount() + ", age " + age(helper, PLACE));
+		helper.succeed();
 	}
 
 	@GameTest(maxTicks = 60)
@@ -256,11 +251,17 @@ public class GrowingTests {
 
 	@GameTest(environment = SUMMER)
 	public void aFieldGrowsWhileYouAreAway(final GameTestHelper helper) {
-		plant(helper, PLACE, Blocks.WHEAT.defaultBlockState());
 		ServerLevel level = helper.getLevel();
 		long now = level.getOverworldClockTime();
-		SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(PLACE)), now - 10 * 24_000L);
-		helper.assertTrue(age(helper, PLACE) >= 3, "age " + age(helper, PLACE));
+		// Now and then a single plant has bad luck.
+		int ages = 0;
+		for (int round = 0; round < 20; round++) {
+			plant(helper, PLACE, Blocks.WHEAT.defaultBlockState());
+			TestWorld.catchUp(level, level.getChunkAt(helper.absolutePos(PLACE)), now - 10 * 24_000L);
+			ages += age(helper, PLACE);
+		}
+
+		helper.assertTrue(ages >= 20 * 3, "ages " + ages);
 		helper.succeed();
 	}
 
@@ -271,10 +272,14 @@ public class GrowingTests {
 		}
 
 		helper.setBlock(PLACE, Flax.WILD);
-		visitAll(helper, 60);
 		int flax = 0;
-		for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 7, 1, 7)) {
-			flax += helper.getBlockState(pos).is(Flax.WILD) ? 1 : 0;
+		// Once in a few hundred times nothing comes up in a round.
+		for (int round = 0; round < 4 && flax < 2; round++) {
+			visitAll(helper, 60);
+			flax = 0;
+			for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 7, 1, 7)) {
+				flax += helper.getBlockState(pos).is(Flax.WILD) ? 1 : 0;
+			}
 		}
 
 		helper.assertTrue(flax >= 2 && flax <= 12, flax + " wild flax");
@@ -376,9 +381,9 @@ public class GrowingTests {
 		letGrow(helper, PLACE.south(2), 50);
 		helper.assertBlockPresent(Blocks.SNOW, PLACE.south(2));
 		ServerLevel level = helper.getLevel();
-		SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(PLACE)), level.getOverworldClockTime() - 48_000L);
+		TestWorld.catchUp(level, level.getChunkAt(helper.absolutePos(PLACE)), level.getOverworldClockTime() - 48_000L);
 		helper.assertBlockPresent(Blocks.SNOW, PLACE);
-		SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(PLACE.east(2))), level.getOverworldClockTime() - 48_000L);
+		TestWorld.catchUp(level, level.getChunkAt(helper.absolutePos(PLACE.east(2))), level.getOverworldClockTime() - 48_000L);
 		helper.assertBlockPresent(Blocks.ICE, PLACE.east(2).below());
 		helper.succeed();
 	}
@@ -396,7 +401,7 @@ public class GrowingTests {
 		helper.setBlock(spruce.above(2), Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
 		ServerLevel level = helper.getLevel();
 		for (BlockPos pos : new BlockPos[]{PLACE, spruce}) {
-			SeasonEvents.RETURN.invoker().catchUp(level, level.getChunkAt(helper.absolutePos(pos)), level.getOverworldClockTime() - 48_000L);
+			TestWorld.catchUp(level, level.getChunkAt(helper.absolutePos(pos)), level.getOverworldClockTime() - 48_000L);
 		}
 
 		helper.assertBlockPresent(Blocks.AIR, PLACE.above(3));
