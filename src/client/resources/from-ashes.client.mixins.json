@@ -6,6 +6,7 @@
 		"AbstractContainerScreenAccessor",
 		"ClientLevelMixin",
 		"LivingEntityRendererMixin",
+		"MultiPlayerGameModeMixin",
 		"SkyRendererMixin"
 	],
 	"injectors": {

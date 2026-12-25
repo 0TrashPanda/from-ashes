@@ -19,9 +19,11 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.SnowyBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /** Snow and ice come and go with the temperature instead of belonging to a biome. */
@@ -30,6 +32,9 @@ public final class SnowAndIce {
 	/** Often enough to notice a missed day, seldom enough not to save every chunk all the time. */
 	private static final int REMEMBER_EVERY = SeasonTime.TICKS_PER_DAY / 2;
 	private static final int MISSED = SeasonTime.TICKS_PER_DAY * 3 / 2;
+
+	/** A block of snow gets a random tick this many times as often as its column is looked at. */
+	private static final int TICKS_PER_VISIT = 3;
 
 	private static final float SNOWS_BELOW = 2.0F;
 	private static final float FREEZES_BELOW = -1.0F;
@@ -73,11 +78,16 @@ public final class SnowAndIce {
 
 	/** New ground, right after vanilla has laid its snow on top of everything. */
 	public static void snowUnderTrees(final WorldGenLevel level, final BlockPos corner) {
+		SnowCover.Changes covers = new SnowCover.Changes(level, level.getChunk(corner));
 		for (int x = 0; x < 16; x++) {
 			for (int z = 0; z < 16; z++) {
-				sift(level, corner.offset(x, 0, z), true);
+				BlockPos column = corner.offset(x, 0, z);
+				sift(level, column, true);
+				cover(level, column, 1, covers);
 			}
 		}
+
+		covers.finish();
 	}
 
 	/** Snow on a bare crown drops to the ground, and new snow falls there directly. */
@@ -103,11 +113,58 @@ public final class SnowAndIce {
 	}
 
 	private static boolean canLie(final WorldGenLevel level, final BlockPos pos) {
-		BlockState there = level.getBlockState(pos);
-		return (there.isAir() || there.is(Blocks.LEAF_LITTER))
-			&& precipitation(level, pos, level.getBiome(pos).value().getPrecipitationAt(pos, level.getSeaLevel())) == Biome.Precipitation.SNOW
-			&& level.getBrightness(LightLayer.BLOCK, pos) < 10
-			&& Blocks.SNOW.defaultBlockState().canSurvive(level, pos);
+		return level.getBlockState(pos).isAir() && canSnow(level, pos);
+	}
+
+	private static boolean canSnow(final WorldGenLevel level, final BlockPos pos) {
+		return precipitation(level, pos, level.getBiome(pos).value().getPrecipitationAt(pos, level.getSeaLevel())) == Biome.Precipitation.SNOW
+			&& SnowCover.canLie(level, pos);
+	}
+
+	/** Snow comes to lie around what stands on the ground, one layer at a time like everywhere else. */
+	private static void cover(final WorldGenLevel level, final BlockPos column, final int most, final SnowCover.Changes covers) {
+		BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column);
+		BlockPos foot = SnowCover.foot(level, top);
+		if (foot.equals(top) && !staysOn(level, top.below())) {
+			foot = SnowCover.foot(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column));
+		}
+
+		if (!SnowCover.holds(level.getBlockState(foot))) {
+			return;
+		}
+
+		int layers = covers.at(foot);
+		if (layers < most && canSnow(level, foot)) {
+			covers.set(foot, layers + 1);
+		}
+	}
+
+	/** Snow around things does not tick like a block of snow, so it goes when its column is looked at. */
+	private static void thaw(final ServerLevel level, final BlockPos column, final SnowCover.Changes covers) {
+		for (int y : covers.column(column)) {
+			BlockPos pos = column.atY(y);
+			int layers = covers.at(pos);
+			if (!SnowCover.holds(level.getBlockState(pos)) || level.getBrightness(LightLayer.BLOCK, pos) > 11 || !Blocks.SNOW.defaultBlockState().canSurvive(level, pos)) {
+				layers = 0;
+			}
+
+			for (int i = 0; i < TICKS_PER_VISIT && layers > 0; i++) {
+				if (melts(level, pos, level.getRandom())) {
+					layers--;
+				}
+			}
+
+			covers.set(pos, layers);
+		}
+	}
+
+	/** Whether snow comes down on a column now. */
+	public static boolean isSnowing(final ServerLevel level, final BlockPos column) {
+		return level.precipitationAt(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column)) == Biome.Precipitation.SNOW;
+	}
+
+	private static int mostLayers(final ServerLevel level) {
+		return Math.min(level.getGameRules().get(GameRules.MAX_SNOW_ACCUMULATION_HEIGHT), SnowLayerBlock.MAX_HEIGHT);
 	}
 
 	/** Called for a random column of every chunk near a player, a few times per second. */
@@ -127,12 +184,52 @@ public final class SnowAndIce {
 			SeasonEvents.RETURN.invoker().catchUp(level, chunk, last);
 		}
 
+		boolean snowing = isSnowing(level, column);
 		if (seasonal(level) != null) {
 			mendPeak(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column).below());
-			sift(level, column, level.isRaining());
+			sift(level, column, snowing);
 		}
 
+		if (!chunk.hasAttached(SnowCover.COVERS)) {
+			firstCovers(level, chunk, last != null);
+		}
+
+		SnowCover.Changes covers = new SnowCover.Changes(level, chunk);
+		thaw(level, column, covers);
+		if (snowing) {
+			cover(level, column, mostLayers(level), covers);
+		}
+
+		covers.finish();
 		SeasonEvents.COLUMN.invoker().tick(level, column);
+	}
+
+	/** Land from before snow could lie around things. If it is white now, the holes in the snow are filled. */
+	private static void firstCovers(final ServerLevel level, final LevelChunk chunk, final boolean old) {
+		SnowCover.Changes covers = new SnowCover.Changes(level, chunk);
+		if (old) {
+			fill(level, chunk, covers);
+		}
+
+		covers.finish();
+	}
+
+	private static void fill(final ServerLevel level, final LevelChunk chunk, final SnowCover.Changes covers) {
+		boolean lies = false;
+		for (int x = 0; x < 16; x++) {
+			for (int z = 0; z < 16; z++) {
+				lies |= level.getBlockState(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, chunk.getPos().getBlockAt(x, 0, z))).is(Blocks.SNOW);
+			}
+		}
+
+		settling = true;
+		try {
+			for (int i = 0; i < 256 && lies; i++) {
+				cover(level, chunk.getPos().getBlockAt(i & 15, 0, i >> 4), 1, covers);
+			}
+		} finally {
+			settling = false;
+		}
 	}
 
 	/** Rain or snow by the temperature of the moment. A dry biome stays dry. */
@@ -218,6 +315,7 @@ public final class SnowAndIce {
 	}
 
 	private static void settleColumns(final ServerLevel level, final LevelChunk chunk) {
+		SnowCover.Changes covers = new SnowCover.Changes(level, chunk);
 		for (int x = 0; x < 16; x++) {
 			for (int z = 0; z < 16; z++) {
 				BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, chunk.getPos().getBlockAt(x, 0, z));
@@ -229,6 +327,13 @@ public final class SnowAndIce {
 					for (BlockPos snow : new BlockPos[]{top, ground}) {
 						if (level.getBlockState(snow).is(Blocks.SNOW)) {
 							level.removeBlock(snow, false);
+						}
+					}
+
+					for (int y : covers.column(top)) {
+						BlockPos snow = top.atY(y);
+						if (level.getBrightness(LightLayer.SKY, snow) > 0) {
+							covers.set(snow, 0);
 						}
 					}
 
@@ -245,9 +350,12 @@ public final class SnowAndIce {
 					}
 
 					sift(level, top, true);
+					cover(level, top, 1, covers);
 				}
 			}
 		}
+
+		covers.finish();
 	}
 
 	/** New ground looks like the time of the year, not like the hour in which it was found. */

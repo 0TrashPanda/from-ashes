@@ -21,7 +21,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `warmth` | Body temperature: weather, walls, fires, water and clothes | core, climate |
 | `fire` | Campfires with fuel, fire tools and torches that burn down | core |
 | `lamp` | The fat lamp: filling, burning by the clock, and light | core |
-| `thirst` | Drinking, water quality and boiling | core, warmth |
+| `thirst` | Drinking, water quality and boiling | core, climate, warmth |
 | `food` | Spoiling and a varied diet | core, climate |
 | `wounds` | Bleeding, broken bones and deep wounds, their treatment, and slow healing | core, warmth, thirst, food |
 | `disease` | Upset stomach, infection, chill and scurvy | core, warmth, thirst, food, wounds |
@@ -30,7 +30,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `tally` | Counting days by cutting notches in a bone. It may not ask for the season or the time | core |
 | `shadows` | The shadow post and the rocks that mark its tip. It draws no conclusion from the shadow: no text, no number | core, climate, geology |
 | `animals` | Fleeing, charging and scavenging animals, winning their trust, and shearing | core, wounds, corpse, butchering |
-| `tracking` | Footprints and blood trails | core, wounds, butchering |
+| `tracking` | Footprints and blood trails | core, climate, wounds, butchering |
 | `traps` | Snares, covered pits, stakes, and bait | core |
 | `hides` | Scraping and drying hides, pelts, leather, fur clothes and the pelt bed | core, climate, butchering |
 | `pottery` | Building, drying and firing clay pots; jars | core, climate, thirst |
