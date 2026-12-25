@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.balance.Balance;
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.core.AshesConfig;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -28,14 +29,18 @@ public class BalanceCensus implements FabricClientGameTest {
 			return;
 		}
 
+		// The game tests turn it off when they are loaded.
+		AshesConfig.get().animalsInBalance = true;
 		try (var world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(settings -> {
 			settings.setSeed("42");
 			settings.setAllowCommands(true);
 		}).create()) {
 			var server = world.getServer();
+			// As in a normal game, so that whole valleys are loaded.
+			context.runOnClient(client -> client.options.renderDistance().set(14));
 			server.runCommand("gamemode spectator @a");
 			server.runCommand("gamerule spawn_monsters false");
-			for (String land : new String[] {"forest", "plains"}) {
+			for (String land : new String[] {"forest", "plains", "taiga"}) {
 				server.runOnServer(minecraft -> {
 					ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
 					var biome = ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(land));
@@ -43,7 +48,7 @@ public class BalanceCensus implements FabricClientGameTest {
 					player.level().getChunk(pos);
 					player.connection.teleport(pos.getX(), player.level().getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) + 20, pos.getZ(), 0.0F, 30.0F);
 				});
-				context.waitTicks(300);
+				context.waitTicks(900);
 				report(server, land + " new");
 				for (int day = 1; day <= 2; day++) {
 					pass(context, server);
@@ -56,9 +61,9 @@ public class BalanceCensus implements FabricClientGameTest {
 				});
 				context.waitTicks(40);
 				report(server, land + " all killed");
-				for (int day = 1; day <= 8; day++) {
+				for (int day = 1; day <= 24; day++) {
 					pass(context, server);
-					if (day % 2 == 0) {
+					if (day % 6 == 0) {
 						report(server, land + " " + day + " days later");
 					}
 				}
@@ -87,7 +92,7 @@ public class BalanceCensus implements FabricClientGameTest {
 			ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
 			Map<String, Integer> here = new TreeMap<>();
 			player.level().getEntities(EntityTypeTest.forClass(Animal.class), Animal::isAlive).forEach(animal -> here.merge(animal.getType().toShortString(), 1, Integer::sum));
-			Ashes.LOGGER.info("Balance {}: {} | {}", when, here, Balance.describe(player.level(), player.blockPosition()).replaceAll("\\R", "; "));
+			Ashes.LOGGER.info("Balance {}: {} | {}", when, here, Balance.describe(player.level(), player.blockPosition()).replaceAll("\\R[^:]+: 1\\.00, 0, 0", "").replaceAll("\\R", "; "));
 		});
 	}
 }

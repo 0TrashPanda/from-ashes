@@ -83,7 +83,7 @@ record Nature(Map<EntityType<?>, Count> kinds) {
 		}
 
 		Map<EntityType<?>, Count> kinds = new HashMap<>();
-		sums.forEach((type, sum) -> kinds.put(type, new Count(sum[0], sum[1], herds(area, type, sum[1] == 0.0 ? 0.0 : sum[0] / sum[1]), sum[1] > 0.0)));
+		sums.forEach((type, sum) -> kinds.put(type, new Count(sum[0], sum[1], herds(area, EntityType.getKey(type).hashCode(), sum[1] == 0.0 ? 0.0 : sum[0] / sum[1]), sum[1] > 0.0)));
 		return new Nature(Map.copyOf(kinds));
 	}
 
@@ -93,11 +93,13 @@ record Nature(Map<EntityType<?>, Count> kinds) {
 		sum[1] = Math.max(sum[1], group);
 	}
 
-	/** Most kinds have less than one herd per area. The same areas always have it. */
-	private static int herds(final long area, final EntityType<?> type, final double average) {
-		long mixed = (area * 0x9E3779B97F4A7C15L ^ EntityType.getKey(type).hashCode() * 0xC2B2AE3D27D4EB4FL) * 0x9E3779B97F4A7C15L;
-		double luck = (mixed >>> 40) / (double) (1L << 24);
-		return (int) Math.floor(average + luck);
+	/**
+	 * Most kinds have less than one herd per area. The same areas always have it, spread evenly: these two steps never fall into a pattern,
+	 * and so every kind of the land lives within a few areas from anywhere.
+	 */
+	static int herds(final long area, final int kind, final double average) {
+		double luck = (kind & 0xFFFF) / 65_536.0 + 0.7548776662 * ChunkPos.getX(area) + 0.5698402910 * ChunkPos.getZ(area);
+		return (int) Math.floor(average + luck - Math.floor(luck));
 	}
 
 	/** By the entity tag {@code prey/<name>}, and {@code prey/<name>_weak} for those that are only caught when young or hurt. */

@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.balance;
 
+import net.minecraft.world.level.ChunkPos;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -46,6 +47,20 @@ class FoodWebTest {
 	@Test
 	void wolvesLeaveWhereThereIsNoPrey() {
 		assertTrue(after(Map.of("deer", 0.1, "hare", 0.1), 0.1, 12.0).get("wolf") < 0.4);
+	}
+
+	@Test
+	void everyKindLivesWithinAFewAreas() {
+		for (int x = -40; x < 40; x += 4) {
+			for (int z = -40; z < 40; z += 4) {
+				int herds = 0;
+				for (int area = 0; area < 16; area++) {
+					herds += Nature.herds(ChunkPos.pack(x + area % 4, z + area / 4), "fowl".hashCode(), 0.25);
+				}
+
+				assertTrue(herds >= 1 && herds <= 7, herds + " herds at " + x + ", " + z);
+			}
+		}
 	}
 
 	@Test

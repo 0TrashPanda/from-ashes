@@ -130,6 +130,20 @@ public class BalanceTests {
 		helper.succeed();
 	}
 
+	@GameTest(maxTicks = 40)
+	public void wildSheepLeaveTheGrassByAFireAlone(final GameTestHelper helper) {
+		ground(helper);
+		var sheep = helper.spawnWithNoFreeWill(EntityTypes.SHEEP, AT);
+		helper.assertTrue(Balance.mayGraze(sheep), "it never grazes");
+		helper.setBlock(AT.east(2), Blocks.CAMPFIRE);
+		helper.runAfterDelay(20, () -> {
+			helper.assertTrue(!Balance.mayGraze(sheep), "it eats the grass around the camp");
+			Animals.befriend(sheep);
+			helper.assertTrue(Balance.mayGraze(sheep), "a tame one goes hungry");
+			helper.succeed();
+		});
+	}
+
 	@GameTest(maxTicks = 200)
 	public void foxesHuntHares(final GameTestHelper helper) {
 		ground(helper);

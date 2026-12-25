@@ -60,6 +60,8 @@ public final class Balance implements AshesModule {
 	/** Farther than this, somebody may see it when looking there. */
 	private static final double FAR = 176.0;
 	private static final double IN_VIEW = 0.4;
+	/** With so many times the natural number of all kinds together, nobody comes. */
+	private static final double CROWDED = 1.1;
 	/** Nothing wild appears this close to where somebody sleeps. */
 	private static final double HOME = 40.0;
 	private static final int REACH = 10;
@@ -159,8 +161,7 @@ public final class Balance implements AshesModule {
 	}
 
 	private static List<Mob> alive(final ServerLevel level, final long area, final EntityType<?> kind, final int around) {
-		return LOADED.stream().filter(mob -> mob.getType() == kind && mob.level() == level && mob.isAlive() && isWild(mob)
-			&& Math.abs((mob.getBlockX() >> Stocks.SIZE) - ChunkPos.getX(area)) <= around && Math.abs((mob.getBlockZ() >> Stocks.SIZE) - ChunkPos.getZ(area)) <= around).toList();
+		return LOADED.stream().filter(mob -> mob.getType() == kind && isNear(level, mob, area, around)).toList();
 	}
 
 	private static boolean isLoaded(final ServerLevel level, final long area) {
@@ -209,15 +210,26 @@ public final class Balance implements AshesModule {
 		}
 
 		double room = 0.0;
+		double all = 0.0;
 		for (int x = -1; x <= 1; x++) {
 			for (int z = -1; z <= 1; z++) {
 				long next = Stocks.next(area, x, z);
-				Nature.Count there = Nature.of(level, next).kinds().get(kind);
-				room += there == null || !isLoaded(level, next) ? 0.0 : there.expected(Stocks.of(level).last(next, kind));
+				if (isLoaded(level, next)) {
+					for (Map.Entry<EntityType<?>, Nature.Count> each : Nature.of(level, next).kinds().entrySet()) {
+						double there = each.getValue().expected(Stocks.of(level).last(next, each.getKey()));
+						all += there;
+						room += each.getKey() == kind ? there : 0.0;
+					}
+				}
 			}
 		}
 
-		return alive(level, area, kind, 1).size() <= room - 0.5 * count.group();
+		return alive(level, area, kind, 1).size() <= room - 0.5 * count.group() && LOADED.stream().filter(mob -> mob.getType().getCategory() == MobCategory.CREATURE && isNear(level, mob, area, 1)).count() < CROWDED * all;
+	}
+
+	private static boolean isNear(final ServerLevel level, final Mob mob, final long area, final int around) {
+		return mob.level() == level && mob.isAlive() && isWild(mob)
+			&& Math.abs((mob.getBlockX() >> Stocks.SIZE) - ChunkPos.getX(area)) <= around && Math.abs((mob.getBlockZ() >> Stocks.SIZE) - ChunkPos.getZ(area)) <= around;
 	}
 
 	/** A herd comes to an area. Returns how many. Public for the tests. */
@@ -255,6 +267,11 @@ public final class Balance implements AshesModule {
 		}
 
 		return 0;
+	}
+
+	/** Wild sheep leave the grass around a home alone. */
+	public static boolean mayGraze(final Mob mob) {
+		return !(mob.level() instanceof ServerLevel level) || !isWild(mob) || !isLivedIn(level, mob.blockPosition());
 	}
 
 	/** By the light of a fire, or close to a bed. */
