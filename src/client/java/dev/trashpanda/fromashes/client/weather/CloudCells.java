@@ -59,8 +59,9 @@ public final class CloudCells {
 				int cellX = west + i;
 				int cellZ = north + j;
 				map.at((cellX + 0.5) * CELL + driftX, (cellZ + 0.5) * CELL + driftZ, spot);
-				// Under a closed sheet nobody would see them.
-				if (spot.cover <= 0.02F || !fromAbove && FarSky.sheet(spot.rain, spot.cover, rainAround) > 0.97F) {
+				// They melt into the sheet where it closes. Seen from above nothing else hides the land under the rain.
+				float left = fromAbove ? 1.0F : 1.0F - FarSky.smooth((FarSky.sheet(spot.rain, spot.cover, rainAround) - 0.55F) / 0.43F);
+				if (spot.cover <= 0.02F || left <= 0.0F) {
 					continue;
 				}
 
@@ -68,7 +69,7 @@ public final class CloudCells {
 				double shape = 0.62 * SHAPES.get(cellX / 11.0, cellZ / 8.0, time / 4_000.0) + 0.38 * fringe;
 				// Most noise lies around the middle. This spreads it, so that a cover of a third fills a third.
 				double rank = 0.5 + 0.5 * Math.tanh(shape * 2.1);
-				if (rank >= spot.cover * 1.08F - 0.04F) {
+				if (rank >= (spot.cover * 1.08F - 0.04F) * left) {
 					continue;
 				}
 

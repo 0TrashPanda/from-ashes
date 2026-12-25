@@ -23,7 +23,7 @@ public final class FarSky {
 	private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(task -> {
 		Thread thread = new Thread(task, "From Ashes sky");
 		thread.setDaemon(true);
-		thread.setPriority(Thread.MIN_PRIORITY + 1);
+		thread.setPriority(Thread.NORM_PRIORITY - 1);
 		return thread;
 	});
 
@@ -40,6 +40,7 @@ public final class FarSky {
 	/** The cloud renderer has to build them again. */
 	private static boolean cloudsChanged;
 	private static long since;
+	private static int count;
 	private static long asked = NEVER;
 	private static double driftX;
 	private static double driftZ;
@@ -97,6 +98,7 @@ public final class FarSky {
 				clouds = ready.clouds;
 				cloudsChanged = true;
 				since = time;
+				count++;
 			}
 		}
 
@@ -131,8 +133,8 @@ public final class FarSky {
 		});
 	}
 
-	static long age() {
-		return level == null || now == null ? -1L : level.getGameTime() - since;
+	static int made() {
+		return count;
 	}
 
 	/** Whether there is a sky of ours to draw. */

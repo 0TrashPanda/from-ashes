@@ -42,8 +42,8 @@ public final class WeatherClient {
 	}
 
 	/** For tests: how many ticks ago the sky around the player was worked out. */
-	public static long ageOfSky() {
-		return FarSky.age();
+	public static int mapsOfTheSky() {
+		return FarSky.made();
 	}
 
 	public static float leanX() {
