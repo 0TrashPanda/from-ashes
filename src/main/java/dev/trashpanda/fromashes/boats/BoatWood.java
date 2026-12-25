@@ -40,7 +40,8 @@ public enum BoatWood implements StringRepresentable {
 	ALDER(Ashes.MOD_ID),
 	YEW(Ashes.MOD_ID),
 	HOLM_OAK(Ashes.MOD_ID),
-	LAUREL(Ashes.MOD_ID);
+	LAUREL(Ashes.MOD_ID),
+	EBONY(Ashes.MOD_ID);
 
 	private final Identifier boat;
 	private final TagKey<Block> logs;

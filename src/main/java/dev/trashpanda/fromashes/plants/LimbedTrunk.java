@@ -178,6 +178,11 @@ final class LimbedTrunk extends TrunkPlacer {
 
 		int top = trunk.size() - 1;
 		grown.crowns.add(new FoliagePlacer.FoliageAttachment(trunk.get(top).above(), 0, this.great));
+		if (top < LOWEST) {
+			// Something was in its way. A limb from here would lie on the ground.
+			return;
+		}
+
 		int lowest = Math.min(top, Math.max(LOWEST, Math.round(bare * height)));
 		if (random.nextFloat() < this.forks) {
 			this.fork(grown, trunk.get(lowest), turn, height - lowest - 1 - random.nextInt(2));

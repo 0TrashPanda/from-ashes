@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_reeds": {
+    "has_thatching": {
       "conditions": {
         "items": [
           {
-            "items": "from-ashes:reeds"
+            "items": "#from-ashes:thatching"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_reeds"
+      "has_thatching"
     ]
   ],
   "rewards": {

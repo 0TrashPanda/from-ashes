@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_handles": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#from-ashes:handles"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_rattan": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:rattan"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_spear_head": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:spear_head"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:spear_with_rattan"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_handles",
+      "has_rattan",
+      "has_spear_head"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:spear_with_rattan"
+    ]
+  }
+}

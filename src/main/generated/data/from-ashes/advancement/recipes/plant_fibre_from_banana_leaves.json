@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_banana_leaves": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:banana_leaves"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:plant_fibre_from_banana_leaves"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_banana_leaves"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:plant_fibre_from_banana_leaves"
+    ]
+  }
+}

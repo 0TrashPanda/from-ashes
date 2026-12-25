@@ -568,5 +568,16 @@
   "block.from-ashes.thatch_slab": "Thatch Slab",
   "item.from-ashes.sweet_acorns": "Sweet Acorns",
   "item.from-ashes.laurel_berries": "Laurel Berries",
-  "item.from-ashes.laurel_sprig": "Laurel Sprig"
+  "item.from-ashes.laurel_sprig": "Laurel Sprig",
+  "block.from-ashes.banana_plant": "Banana Plant",
+  "item.from-ashes.bananas": "Bananas",
+  "item.from-ashes.banana_leaves": "Banana Leaves",
+  "block.from-ashes.taro": "Taro",
+  "item.from-ashes.taro_root": "Taro Root",
+  "item.from-ashes.taro_leaves": "Taro Leaves",
+  "item.from-ashes.baked_taro": "Baked Taro",
+  "block.from-ashes.rattan": "Rattan",
+  "item.from-ashes.ebony_stave": "Ebony Stave",
+  "block.from-ashes.ebony_leaves": "Ebony Leaves",
+  "block.from-ashes.ebony_sapling": "Ebony Sapling"
 }

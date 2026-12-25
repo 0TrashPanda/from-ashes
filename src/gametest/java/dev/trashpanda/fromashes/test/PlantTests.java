@@ -20,6 +20,7 @@ import dev.trashpanda.fromashes.kiln.Kilns;
 import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.plants.FieldCropBlock;
 import dev.trashpanda.fromashes.plants.FruitTree;
+import dev.trashpanda.fromashes.plants.Planting;
 import dev.trashpanda.fromashes.plants.Plants;
 import dev.trashpanda.fromashes.preserving.Preserving;
 import dev.trashpanda.fromashes.refining.Refining;
@@ -168,6 +169,47 @@ public class PlantTests {
 		craft(helper, Kilns.BLOWPIPE, Plants.REEDS, Items.AIR, Items.AIR, Plants.REEDS, Items.AIR, Items.AIR, Items.CLAY_BALL);
 		Item reeds = Plants.REEDS;
 		craft(helper, Baskets.BASKET_ITEM, reeds, Items.AIR, reeds, reeds, Items.AIR, reeds, reeds, reeds, reeds);
+		helper.succeed();
+	}
+
+	/** It holds on to a tree and goes up along it, but never into the open air. */
+	@GameTest(maxTicks = 200)
+	public void rattanClimbsTrees(final GameTestHelper helper) {
+		helper.setBlock(PLACE.below(), Blocks.GRASS_BLOCK);
+		helper.setBlock(PLACE, Plants.RATTAN);
+		for (int y = 0; y < 3; y++) {
+			helper.setBlock(PLACE.above(y).east(), Blocks.JUNGLE_LOG);
+		}
+
+		ServerLevel level = helper.getLevel();
+		for (int tick = 0; tick < 400; tick++) {
+			for (int y = 0; y < 6; y++) {
+				BlockPos pos = helper.absolutePos(PLACE.above(y));
+				level.getBlockState(pos).randomTick(level, pos, level.getRandom());
+			}
+		}
+
+		helper.assertBlockPresent(Plants.RATTAN, PLACE.above(2));
+		helper.assertBlockNotPresent(Plants.RATTAN, PLACE.above(3));
+		craft(helper, Baskets.BASKET_ITEM, Plants.RATTAN.asItem(), Items.AIR, Plants.RATTAN.asItem(), Plants.RATTAN.asItem(), Items.AIR, Plants.RATTAN.asItem(), Plants.RATTAN.asItem(), Plants.RATTAN.asItem(), Plants.RATTAN.asItem());
+		level.destroyBlock(helper.absolutePos(PLACE), true);
+		helper.succeedWhen(() -> helper.assertBlockNotPresent(Plants.RATTAN, PLACE.above(2)));
+	}
+
+	/** A bunch of bananas, and leaves that make a roof. */
+	@GameTest
+	public void bananasRipenMoreThanOnceAYear(final GameTestHelper helper) {
+		int ripe = 0;
+		Stage last = Plants.BANANA_PLANT.rhythm().at(3.99F, 26.0F);
+		for (float moment = 0.0F; moment < 4.0F; moment += 0.05F) {
+			Stage now = Plants.BANANA_PLANT.rhythm().at(moment, 26.0F);
+			ripe += now == Stage.RIPE && last != Stage.RIPE ? 1 : 0;
+			last = now;
+		}
+
+		helper.assertTrue(ripe == 2, "ripe " + ripe + " times");
+		craft(helper, Plants.THATCH.asItem(), Plants.BANANA_LEAVES, Plants.BANANA_LEAVES, Items.AIR, Plants.BANANA_LEAVES, Plants.BANANA_LEAVES);
+		helper.assertTrue(Planting.sapling(new ItemStack(Plants.TARO_ROOT)) == Plants.TARO, "a taro root does not grow");
 		helper.succeed();
 	}
 

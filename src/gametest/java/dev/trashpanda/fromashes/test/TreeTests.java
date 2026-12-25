@@ -35,7 +35,7 @@ import java.util.Set;
 
 public class TreeTests {
 	private static final List<String> SHAPED = List.of("oak", "fancy_oak", "birch", "super_birch_bees", "dark_oak", "pale_oak", "swamp_oak", "jungle_tree", "spruce", "pine", "mega_spruce", "mega_jungle_tree");
-	private static final int TIMES = 25;
+	private static final int TIMES = 60;
 	private static final int REACH = 11;
 	private static final int TALLEST = 45;
 
@@ -103,7 +103,7 @@ public class TreeTests {
 					}
 				}
 
-				helper.assertTrue(loose.isEmpty() || SHAPED.contains(tree.getPath()) && !tree.getPath().equals("oak"), tree + " has loose wood");
+				helper.assertTrue(loose.isEmpty() || SHAPED.contains(tree.getPath()) && !tree.getPath().equals("oak"), tree + " has loose wood: " + loose.stream().map(pos -> pos.subtract(root).toShortString() + " " + level.getBlockState(pos)).toList());
 				for (BlockPos pos : BlockPos.betweenClosed(root.offset(-REACH, -1, -REACH), root.offset(REACH, TALLEST, REACH))) {
 					if (!level.getBlockState(pos).isAir()) {
 						level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);

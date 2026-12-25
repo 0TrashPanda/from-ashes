@@ -1078,6 +1078,49 @@
   {
    "when": {
     "facing": "north",
+    "stage": "cut",
+    "wood": "ebony"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/ebony_cut"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "stage": "cut",
+    "wood": "ebony"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/ebony_cut",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "stage": "cut",
+    "wood": "ebony"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/ebony_cut",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "stage": "cut",
+    "wood": "ebony"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/ebony_cut",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
     "stage": "hollow",
     "wood": "oak"
    },
@@ -2153,6 +2196,49 @@
   {
    "when": {
     "facing": "north",
+    "stage": "hollow",
+    "wood": "ebony"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/ebony_hollow"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "stage": "hollow",
+    "wood": "ebony"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/ebony_hollow",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "stage": "hollow",
+    "wood": "ebony"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/ebony_hollow",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "stage": "hollow",
+    "wood": "ebony"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/ebony_hollow",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
     "stage": "charred",
     "wood": "oak"
    },
@@ -3222,6 +3308,49 @@
    },
    "apply": {
     "model": "from-ashes:block/boat/laurel_charred",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "stage": "charred",
+    "wood": "ebony"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/ebony_charred"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "stage": "charred",
+    "wood": "ebony"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/ebony_charred",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "stage": "charred",
+    "wood": "ebony"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/ebony_charred",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "stage": "charred",
+    "wood": "ebony"
+   },
+   "apply": {
+    "model": "from-ashes:block/boat/ebony_charred",
     "y": 270
    }
   },

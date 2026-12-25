@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "from-ashes:block/ebony_slab"
+    },
+    "type=double": {
+      "model": "from-ashes:block/ebony_planks"
+    },
+    "type=top": {
+      "model": "from-ashes:block/ebony_slab_top"
+    }
+  }
+}

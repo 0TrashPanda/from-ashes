@@ -115,6 +115,20 @@ public final class Plants implements AshesModule {
 	public static final Block THATCH_STAIRS = thatch("thatch_stairs", properties -> new StairBlock(THATCH.defaultBlockState(), properties));
 	public static final Block THATCH_SLAB = thatch("thatch_slab", SlabBlock::new);
 
+	// The jungle, where nothing ever rests.
+	/** Several bunches a year. Its leaves are as long as a man. */
+	public static final YearlyPlantBlock BANANA_PLANT = yearly("banana_plant", 30.0,
+		Rhythm.of(from(0.0, Stage.RIPE), from(0.6, Stage.GREEN), from(1.1, Stage.BLOOM), from(1.6, Stage.RIPE), from(2.4, Stage.GREEN), from(3.1, Stage.BLOOM), from(3.6, Stage.RIPE)).between(17.0F, 100.0F));
+	/** At the water. Its root burns the mouth until it is baked. */
+	public static final YearlyPlantBlock TARO = yearly("taro", 14.0,
+		Rhythm.of(from(0.0, Stage.GREEN), from(0.4, Stage.RIPE), from(1.9, Stage.GREEN), from(2.4, Stage.RIPE)).between(16.0F, 100.0F));
+	public static final RattanBlock RATTAN = grown("rattan", RattanBlock::new, plant().randomTicks().strength(0.4F));
+	public static final Item BANANAS = food("bananas", 4);
+	public static final Item BANANA_LEAVES = gathered("banana_leaves");
+	public static final Item TARO_ROOT = gathered("taro_root");
+	public static final Item TARO_LEAVES = gathered("taro_leaves");
+	public static final Item BAKED_TARO = Ashes.item("baked_taro", Item::new, new Item.Properties().food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
+
 	public static final Item BILBERRIES = food("bilberries", 2);
 	public static final Item LINGONBERRIES = food("lingonberries", 1);
 	public static final Item HEATHER_TWIGS = gathered("heather_twigs");
@@ -183,6 +197,8 @@ public final class Plants implements AshesModule {
 	/** Drops its leaves while they are still almost green. */
 	public static final ForestTree ALDER = ForestTree.create("alder", 0xFF52894A, 0xFF87904C);
 	public static final ForestTree YEW = ForestTree.evergreen("yew", 0xFF4A7546, BlockTags.SUPPORTS_VEGETATION);
+	/** Black at its heart. Rare, and alone between the giants of the jungle. */
+	public static final ForestTree EBONY = ForestTree.evergreen("ebony", 0xFF3F7A35, BlockTags.SUPPORTS_VEGETATION);
 
 	public static final Item HAZELNUTS = food("hazelnuts", 2);
 	public static final Item PEARS = food("pear", 4);
@@ -215,6 +231,7 @@ public final class Plants implements AshesModule {
 	@Override
 	public void initialize() {
 		growsWild("shore_pines");
+		growsWild("ebony_trees");
 		// Vanilla's are in every climate. Ours stand where they could live.
 		List.of("pumpkins", "melons", "sugar_canes").forEach(Plants::growsWild);
 		BiomeModifications.create(Ashes.id("plants_where_they_belong")).add(ModificationPhase.REMOVALS, BiomeSelectors.all(), context ->
@@ -234,6 +251,7 @@ public final class Plants implements AshesModule {
 		Refining.crushes(BARLEY, new Strike(3, 2, Cooking.FLOUR, 3));
 		Refining.crushes(MILLET, new Strike(3, 2, Cooking.FLOUR, 3));
 		Refining.crushes(SWEET_ACORNS, new Strike(3, 2, Cooking.FLOUR, 3));
+		Refining.crushes(TARO_ROOT, new Strike(3, 2, Cooking.FLOUR, 2));
 		Refining.crushes(CATTAIL_ROOTS, new Strike(3, 2, Cooking.FLOUR, 2));
 		Preserving.dries("dries/peas", DRIED_PEAS, DRIED_PEAS);
 		Planting.initialize();
@@ -248,6 +266,8 @@ public final class Plants implements AshesModule {
 		Planting.grows(OLIVES, OLIVE.sapling());
 		Planting.grows(DATES, DATE.sapling());
 		Planting.grows(SWEET_ACORNS, HOLM_OAK.sapling());
+		Planting.grows(BANANAS, BANANA_PLANT);
+		Planting.grows(TARO_ROOT, TARO);
 		Planting.grows(LAUREL_BERRIES, LAUREL.sapling());
 	}
 

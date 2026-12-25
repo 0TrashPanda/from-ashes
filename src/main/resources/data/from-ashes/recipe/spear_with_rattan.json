@@ -1,0 +1,14 @@
+{
+  "type": "from-ashes:tool_assembly",
+  "tool": "from-ashes:spear",
+  "head": "from-ashes:spear_head",
+  "handle": {
+    "ingredient": "#from-ashes:handles",
+    "material": "from-ashes:wood"
+  },
+  "binding": {
+    "ingredient": "from-ashes:rattan",
+    "material": "from-ashes:rattan"
+  },
+  "handles": 2
+}

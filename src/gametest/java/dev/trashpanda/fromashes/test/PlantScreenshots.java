@@ -23,6 +23,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -56,6 +57,7 @@ public class PlantScreenshots implements FabricClientGameTest {
 		new Find(Plants.BILBERRY, "bilberry", LATE_SUMMER), new Find(Plants.LINGONBERRY, "lingonberry", AUTUMN), new Find(Plants.HEATHER, "heather", LATE_SUMMER),
 		new Find(Plants.ICELAND_MOSS, "iceland_moss", WINTER), new Find(Plants.ALOE, "aloe", SUMMER, SOUTH), new Find(Plants.CATTAIL, "cattail", AUTUMN),
 		new Find(Plants.COMMON_REED, "common_reed", WINTER), new Find(Plants.HOLM_OAK.leaves(), "holm_oak_trees", AUTUMN, SOUTH), new Find(Plants.LAUREL.leaves(), "laurel_trees", AUTUMN, SOUTH),
+		new Find(Plants.BANANA_PLANT, "banana_plant", SUMMER, 9000), new Find(Plants.TARO, "taro", SUMMER, 9000), new Find(Plants.RATTAN, "rattan", SUMMER, 9000), new Find(Plants.EBONY.leaves(), "ebony_trees", SUMMER, 9000),
 		new Find(Plants.APPLE.leaves(), "apple_trees", AUTUMN), new Find(Plants.HAZEL.leaves(), "hazel_trees", AUTUMN),
 		new Find(Plants.PEAR.leaves(), "pear_trees", AUTUMN), new Find(Plants.CHERRY.leaves(), "cherry_trees", SUMMER), new Find(Plants.PLUM.leaves(), "plum_trees", LATE_SUMMER),
 		new Find(Plants.WALNUT.leaves(), "walnut_trees", AUTUMN), new Find(Plants.FIG.leaves(), "fig_trees", LATE_SUMMER, SOUTH), new Find(Plants.OLIVE.leaves(), "olive_trees", LATE_AUTUMN, SOUTH),
@@ -79,7 +81,7 @@ public class PlantScreenshots implements FabricClientGameTest {
 		}
 
 		private boolean isTree() {
-			return this.plant instanceof FruitLeavesBlock;
+			return this.plant instanceof LeavesBlock;
 		}
 	}
 

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "up=false": {
+      "model": "from-ashes:block/rattan"
+    },
+    "up=true": {
+      "model": "from-ashes:block/rattan_top"
+    }
+  }
+}

@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "R": "from-ashes:reeds"
+    "R": "#from-ashes:thatching"
   },
   "pattern": [
     "RR",

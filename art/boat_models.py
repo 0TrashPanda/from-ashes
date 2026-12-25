@@ -9,7 +9,7 @@ ASSETS = Path(__file__).resolve().parent.parent / "src/main/resources/assets/fro
 WOODS = ("oak", "spruce", "birch", "jungle", "acacia", "cherry", "dark_oak", "pale_oak", "mangrove", "poplar")
 # See wood_textures.py. A wood here also needs a line in BoatWood.
 OURS = ("walnut", "olive", "fruitwood", "sweet_cherry", "date_palm",
-        "pine", "beech", "ash", "willow", "lime", "maple", "alder", "yew", "holm_oak", "laurel")
+        "pine", "beech", "ash", "willow", "lime", "maple", "alder", "yew", "holm_oak", "laurel", "ebony")
 # How high the wood still stands inside.
 FLOORS = {"cut": 9, "hollow": 6, "charred": 4}
 TURNS = {"north": 0, "east": 90, "south": 180, "west": 270}

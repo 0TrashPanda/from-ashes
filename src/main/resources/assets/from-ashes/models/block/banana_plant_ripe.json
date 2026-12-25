@@ -1,0 +1,6 @@
+{
+  "parent": "from-ashes:block/twice_as_wide",
+  "textures": {
+    "cross": "from-ashes:block/banana_plant_ripe"
+  }
+}

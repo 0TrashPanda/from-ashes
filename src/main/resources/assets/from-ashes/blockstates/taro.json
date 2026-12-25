@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=resting": {
+      "model": "from-ashes:block/taro"
+    },
+    "stage=young": {
+      "model": "from-ashes:block/taro"
+    },
+    "stage=bloom": {
+      "model": "from-ashes:block/taro"
+    },
+    "stage=green": {
+      "model": "from-ashes:block/taro"
+    },
+    "stage=ripe": {
+      "model": "from-ashes:block/taro"
+    },
+    "stage=picked": {
+      "model": "from-ashes:block/resting_herb"
+    }
+  }
+}

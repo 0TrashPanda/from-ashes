@@ -87,6 +87,9 @@ JUNGLE = tree((9, 4, 3), (0.8, 0.85), (4, 6), [2.6, 3.0, 2.4], [0.8, 0.3], crown
 # Forked and flat, as if somebody had laid plates on it.
 ACACIA = tree((5, 1, 1), (0.75, 0.75), (4, 5), [3.4, 3.0], [1.0, 0.5, 0.0], crown(2, 1, 0.5, offset=0, uneven=0.25, hollows=1), crooked=0.4, forks=0.6)
 
+# Slender and dark, with a bare trunk and level tiers.
+EBONY = tree((9, 2, 2), (0.4, 0.6), (7, 9), [2.4, 2.2, 1.6, 0.8], [0.4, 0.1], crown(2, 2, 0.3, uneven=0.2, hollows=1), taller=3)
+
 # Fruit trees have a short trunk and a wide crown, so that a hand can reach it.
 APPLE = tree((4, 1, 0), (0.5, 0.6), (6, 7), [2.4, 2.4, 1.4], [0.8, 0.3], CLUMP, crooked=0.9, taller=1)
 PEAR = tree((6, 1, 1), (0.3, 0.4), (6, 8), [1.5, 1.6, 0.8], [1.2, 1.4], SMALL, taller=1)
@@ -116,7 +119,7 @@ SHAPES = {
 # Vanilla's pine is our pine too, so that each keeps its own file and its own wood.
 PINES = ("pine",)
 OUR_SHAPES = {
-    "pine": PINE, "beech": BEECH, "ash": ASH, "lime": LIME, "maple": MAPLE, "alder": ALDER, "yew": YEW, "willow": WILLOW, "holm_oak": HOLM_OAK, "laurel": LAUREL,
+    "pine": PINE, "beech": BEECH, "ash": ASH, "lime": LIME, "maple": MAPLE, "alder": ALDER, "yew": YEW, "willow": WILLOW, "holm_oak": HOLM_OAK, "laurel": LAUREL, "ebony": EBONY,
     "apple": APPLE, "pear": PEAR, "plum": PLUM, "cherry": CHERRY, "walnut": WALNUT, "fig": FIG, "olive": OLIVE,
 }
 

@@ -831,6 +831,36 @@
         {
           "if_true": {
             "type": "minecraft:matching_blocks",
+            "blocks": "from-ashes:ebony_log"
+          },
+          "then": {
+            "type": "minecraft:copy_properties",
+            "source": {
+              "id": "from-ashes:stripped_ebony_log",
+              "properties": {
+                "axis": "y"
+              }
+            }
+          }
+        },
+        {
+          "if_true": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "from-ashes:ebony_wood"
+          },
+          "then": {
+            "type": "minecraft:copy_properties",
+            "source": {
+              "id": "from-ashes:stripped_ebony_wood",
+              "properties": {
+                "axis": "y"
+              }
+            }
+          }
+        },
+        {
+          "if_true": {
+            "type": "minecraft:matching_blocks",
             "blocks": "from-ashes:trunk"
           },
           "then": {
