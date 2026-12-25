@@ -35,6 +35,11 @@ public final class WeatherClient {
 		return HERE;
 	}
 
+	/** Whether there is lightning in a storm far away at this moment. */
+	public static boolean flashesFarAway() {
+		return !FarThunder.flashes().isEmpty();
+	}
+
 	public static float leanX() {
 		return FarSky.isThere() ? LEAN * HERE.windX : 0.0F;
 	}

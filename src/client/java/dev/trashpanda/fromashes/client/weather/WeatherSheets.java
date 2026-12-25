@@ -275,20 +275,26 @@ final class WeatherSheets {
 			this.look(x, z);
 			float bottom = (float) (this.spot.ground - this.camera.y);
 			float top = (float) (this.cloudHeight - 10.0 - this.camera.y);
-			float width = 0.7F + distance * 0.0009F;
 			float acrossX = -z / distance;
 			float acrossZ = x / distance;
+			float alpha = bright * (1.0F - 0.5F * distance / FAR);
+			// The air around it glows, and the bolt itself is never thinner than a pixel or two.
+			this.jag(pose, vertices, flash, x, z, top, bottom, acrossX, acrossZ, 6.0F + distance * 0.009F, 0.22F * alpha);
+			this.jag(pose, vertices, flash, x, z, top, bottom, acrossX, acrossZ, 0.8F + distance * 0.0017F, alpha);
+		}
+
+		private void jag(final PoseStack.Pose pose, final VertexConsumer vertices, final FarThunder.Flash flash, final float x, final float z, final float top, final float bottom,
+			final float acrossX, final float acrossZ, final float width, final float alpha) {
 			RandomSource random = RandomSource.create(flash.seed());
 			float aside = 0.0F;
 			int pieces = 9;
-			float alpha = bright * (1.0F - 0.6F * distance / FAR);
 			for (int piece = 0; piece < pieces; piece++) {
 				float from = top + (bottom - top) * piece / pieces;
 				float to = top + (bottom - top) * (piece + 1) / pieces;
 				float then = aside + (random.nextFloat() - 0.5F) * (top - bottom) * 0.16F;
 				for (int corner = 0; corner < 4; corner++) {
 					float shift = (corner == 0 || corner == 1 ? aside : then) + (corner == 0 || corner == 3 ? -width : width);
-					this.corner(this.next, corner, x + acrossX * shift, corner == 0 || corner == 1 ? from : to, z + acrossZ * shift, 0.9F, 0.92F, 1.0F, alpha, 0.0F);
+					this.corner(this.next, corner, x + acrossX * shift, corner == 0 || corner == 1 ? from : to, z + acrossZ * shift, 0.97F, 0.96F, 1.0F, alpha, 0.0F);
 				}
 
 				for (int corner = 0; corner < 4; corner++) {
@@ -310,8 +316,8 @@ final class WeatherSheets {
 				for (FarThunder.Flash flash : FarThunder.flashes()) {
 					double dx = flash.x() - this.camera.x - x;
 					double dz = flash.z() - this.camera.z - z;
-					double near = (dx * dx + dz * dz) / (330.0 * 330.0);
-					light += near > 6.0 ? 0.0F : 0.6F * flash.light(this.time) * (float) Math.exp(-near);
+					double near = (dx * dx + dz * dz) / (400.0 * 400.0);
+					light += near > 6.0 ? 0.0F : 0.9F * flash.light(this.time) * (float) Math.exp(-near);
 				}
 			}
 

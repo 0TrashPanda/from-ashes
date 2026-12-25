@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.test;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.trashpanda.fromashes.client.weather.WeatherClient;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.weather.LocalWeather;
@@ -159,7 +160,12 @@ public class WeatherScreenshots implements FabricClientGameTest {
 		context.waitTicks(name.equals("clear") ? 300 : 80);
 		boolean flashes = name.contains("thunder") || name.contains("storm");
 		for (int shot = 0; shot < (flashes ? 12 : 1); shot++) {
-			context.waitTicks(flashes ? 4 : 1);
+			context.waitTicks(1);
+			if (name.equals("far_thunderstorm") && shot % 4 == 0) {
+				context.waitFor(client -> !WeatherClient.flashesFarAway(), 1_200);
+				context.waitFor(client -> WeatherClient.flashesFarAway(), 1_200);
+			}
+
 			context.takeScreenshot(TestScreenshotOptions.of("weather_" + name + (flashes ? "_" + shot : "")).disableCounterPrefix().withSize(1280, 720));
 		}
 	}

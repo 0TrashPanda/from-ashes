@@ -27,14 +27,14 @@ final class FarThunder {
 	private static final int RARE = 500;
 	/** Blocks for each tick. */
 	private static final double SOUND = 17.0;
-	private static final int LASTS = 9;
+	private static final int LASTS = 12;
 
 	/** @param seed for the shape of the bolt */
 	record Flash(double x, double z, long start, long seed, float strength) {
 		/** Flickers and fades. */
 		float light(final double time) {
 			double age = time - this.start;
-			return age < 0.0 || age > LASTS ? 0.0F : this.strength * (float) ((1.0 - age / LASTS) * (0.6 + 0.4 * Math.cos(age * 2.6)));
+			return age < 0.0 || age > LASTS ? 0.0F : this.strength * (float) ((1.0 - age / LASTS) * (0.6 + 0.4 * Math.cos(age * 2.1)));
 		}
 	}
 
