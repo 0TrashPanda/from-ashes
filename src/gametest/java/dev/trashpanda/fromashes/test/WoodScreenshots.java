@@ -68,6 +68,28 @@ public class WoodScreenshots implements FabricClientGameTest {
 				context.takeScreenshot(TestScreenshotOptions.of("wood_" + wood).disableCounterPrefix().withSize(1280, 720));
 				server.runCommand("kill @e[type=!player]");
 			}
+
+			if (picked == null || picked.contains("things")) {
+				server.runCommand("fill -20 200 -4 20 207 24 air");
+				server.runCommand("fill -5 200 3 5 203 3 from-ashes:pine_planks");
+				String[] things = {"birch_bark", "lime_bast", "willow_bark", "bark", "ash_stave", "yew_stave", "yew_bow"};
+				for (int i = 0; i < things.length; i++) {
+					server.runCommand("summon item_frame " + (3 - i) + " 202 2 {Facing:2b,Item:{id:\"from-ashes:" + things[i] + "\"}}");
+				}
+
+				server.runCommand("item replace entity @a weapon.mainhand with from-ashes:yew_bow");
+				server.runCommand("gamemode creative @a");
+				server.runCommand("tp @a 0.5 200 -1.5 0 0");
+				context.getInput().pressKey(InputConstants.KEY_F1);
+				context.waitTicks(30);
+				context.takeScreenshot(TestScreenshotOptions.of("wood_things").disableCounterPrefix().withSize(1280, 720));
+				server.runCommand("give @a arrow 8");
+				context.waitTicks(5);
+				context.getInput().holdKey(options -> options.keyUse);
+				context.waitTicks(30);
+				context.takeScreenshot(TestScreenshotOptions.of("wood_bow").disableCounterPrefix().withSize(1280, 720));
+				context.getInput().releaseKey(options -> options.keyUse);
+			}
 		}
 	}
 }
