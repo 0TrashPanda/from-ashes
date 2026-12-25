@@ -52,6 +52,11 @@ final class Company {
 		return Math.clamp((around - A_FEW) / (ALL_AROUND - A_FEW) + (random.nextFloat() - 0.5F) * LUCK, 0.0F, 1.0F);
 	}
 
+	/** Whether a limb with its leaves can end here. Past this the land may not be made yet. */
+	static boolean isKnown(final WorldGenLevel level, final BlockPos pos) {
+		return known(level, pos).equals(pos);
+	}
+
 	private static BlockPos known(final WorldGenLevel level, final BlockPos pos) {
 		if (!(level instanceof WorldGenRegion made)) {
 			return pos;

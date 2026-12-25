@@ -122,11 +122,14 @@ OUR_SHAPES = {
 
 
 def shaped(file, shape):
-    tree = json.loads(file.read_text())
+    return json.dumps(with_shape(json.loads(file.read_text()), shape), indent=2) + "\n"
+
+
+def with_shape(tree, shape):
     tree["decorators"] = [decorator for decorator in tree["decorators"] if decorator["type"] != "from-ashes:hanging_twigs"]
     twigs = shape.get("twigs")
     tree["decorators"] += [twigs] if twigs else []
-    return json.dumps({**tree, **{key: value for key, value in shape.items() if key != "twigs"}}, indent=2) + "\n"
+    return {**tree, **{key: value for key, value in shape.items() if key != "twigs"}}
 
 
 if __name__ == "__main__":
@@ -138,3 +141,9 @@ if __name__ == "__main__":
     for name, shape in OUR_SHAPES.items():
         file = OURS / f"{name}_tree.json"
         file.write_text(shaped(file, shape), newline="\n")
+        # Some have bees or litter only in the wild, so that tree is written in the place where it stands.
+        wild = OURS.parent / f"placed_feature/{name}.json"
+        placed = json.loads(wild.read_text()) if wild.exists() else {}
+        if isinstance(placed.get("feature"), dict):
+            placed["feature"] = with_shape(placed["feature"], shape)
+            wild.write_text(json.dumps(placed, indent=2) + "\n", newline="\n")

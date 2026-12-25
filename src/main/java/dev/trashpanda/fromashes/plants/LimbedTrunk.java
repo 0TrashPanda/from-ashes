@@ -138,7 +138,7 @@ final class LimbedTrunk extends TrunkPlacer {
 	}
 
 	private boolean log(final Growing grown, final BlockPos pos, final Direction.Axis axis) {
-		return this.placeLog(grown.level, grown.setter, grown.random, pos, grown.tree, state -> state.trySetValue(RotatedPillarBlock.AXIS, axis));
+		return Company.isKnown(grown.level, pos) && this.placeLog(grown.level, grown.setter, grown.random, pos, grown.tree, state -> state.trySetValue(RotatedPillarBlock.AXIS, axis));
 	}
 
 	private void grow(final Growing grown, final BlockPos root, final int height, final float bare, final int count, final float size, final float turn, final float leans, final boolean aside) {

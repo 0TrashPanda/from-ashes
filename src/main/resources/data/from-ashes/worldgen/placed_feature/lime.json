@@ -299,24 +299,12 @@
     ],
     "foliage_placer": {
       "type": "from-ashes:round_crown",
-      "radius": {
-        "type": "minecraft:weighted_list",
-        "distribution": [
-          {
-            "data": 2,
-            "weight": 2
-          },
-          {
-            "data": 3,
-            "weight": 1
-          }
-        ]
-      },
-      "offset": 3,
-      "height": 7,
-      "widest": 0.25,
-      "uneven": 0.15,
-      "hollows": 2
+      "radius": 2,
+      "offset": 1,
+      "height": 4,
+      "widest": 0.35,
+      "uneven": 0.2,
+      "hollows": 1
     },
     "foliage_provider": {
       "id": "from-ashes:lime_leaves",
@@ -331,24 +319,32 @@
       "type": "minecraft:two_layers_feature_size"
     },
     "trunk_placer": {
-      "type": "from-ashes:branching_trunk",
-      "base_height": 5,
+      "type": "from-ashes:limbed_trunk",
+      "base_height": 10,
       "height_rand_a": 2,
-      "height_rand_b": 1,
-      "boughs": {
-        "type": "minecraft:weighted_list",
-        "distribution": [
-          {
-            "data": 0,
-            "weight": 2
-          },
-          {
-            "data": 1,
-            "weight": 1
-          }
-        ]
+      "height_rand_b": 2,
+      "limbs": {
+        "count": {
+          "type": "minecraft:uniform",
+          "min_inclusive": 10,
+          "max_inclusive": 13
+        },
+        "lengths": [
+          2.0,
+          2.9,
+          2.8,
+          2.0,
+          1.0
+        ],
+        "rise": [
+          1.1,
+          0.6
+        ],
+        "crooked": 0.3
       },
-      "reach": 1
+      "taller_among_trees": 3,
+      "bare": 0.2,
+      "bare_among_trees": 0.45
     },
     "trunk_provider": {
       "id": "from-ashes:lime_log",

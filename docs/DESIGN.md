@@ -502,6 +502,26 @@ The mod's name does not have to be part of the lore. It means starting with noth
   - *Trunks* are round and as thick as the size of the tree: slim for most, thick only for tall ones, wider at the foot and thinner to the top. The end of the wood is always hidden in leaves.
   - Each block of wood of a grown tree gives one log, and thin boughs give a pole. A log you place is a full block, so it builds a wall. Thin wood breaks by hand with patience, thick wood wants an axe.
   - What you can hit and stand on is what you see. Leaves carry whoever climbs on them, but a bare twig in winter does not. Only next to the trunk a bough holds.
+- **Each kind has its shape**, in summer and as a skeleton in winter, so you know a tree from far away:
+
+  | Tree | Shape |
+  |---|---|
+  | Oak | wide, with heavy crooked limbs; an old one is wider than it is tall |
+  | Birch | slim and light, thin twigs hang at the ends |
+  | Beech | smooth bare trunk under a wide closed dome |
+  | Ash | tall and open, its boughs go up and light falls through |
+  | Lime | tall and thick, an egg |
+  | Maple | a ball |
+  | Alder | a narrow cone, often two or three trunks from one foot |
+  | Pine | high bare trunk with a flat crown |
+  | Yew | low, wide and dark, almost down to the ground |
+  | Spruce | a cone whose lower boughs hang a little |
+  | Willow | limbs that go up, over and down, and a curtain of long twigs around them, with gaps to walk through |
+  | Acacia, jungle tree | a flat plate; an umbrella on a long bare trunk |
+  | Apple, plum, fig | short trunk, wide crown; pears stand upright, walnuts are the largest |
+  | Olive | low, with a twisted trunk that often forks |
+
+  No two of a kind are the same: every tree has its own height, limbs and bends, and some have a second top. *Where it stands* shapes it too: alone in a field it is low and wide with limbs close to the ground, in a thick wood it is taller and bare up to its crown.
 - **Young trees:** a sapling first becomes a young tree of two to five blocks with a thin trunk, and later a grown one. Young ones stand in the forests too. A hand is enough to break one, and it comes down as a whole. It gives *poles* for frames, racks, stakes, fences and light walls, and sticks. A cut hazel leaves a stump that sprouts again and gives rods for baskets.
 - **Boats:** no longer made of planks. Lay two logs of the same wood end to end on the ground, and hold use with an axe on top of them: five strokes, and the axe gets no deeper. Light the hollow with any fire tool or a torch. It burns for a quarter of a day and goes out by itself; rain puts it out earlier, but then it can be lit again and goes on where it was. Five more strokes scrape out the charred wood, and the boat is done. Breaking it halfway leaves only sticks. A raft needs no fire, because bamboo is hollow already: three blocks of bamboo and two ropes. A chest still fits in both; it holds less than a mine cart and goes only where there is water.
 - **Rope:** tie it to the top of a wall and use more rope on it to let it down as far as you like. Sneak and use it with an empty hand to pull it up again. It can be made of rough cord or of string.

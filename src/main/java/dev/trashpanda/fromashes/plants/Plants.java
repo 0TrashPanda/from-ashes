@@ -229,7 +229,6 @@ public final class Plants implements AshesModule {
 		Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, Ashes.id("palm_crown"), PalmCrown.TYPE);
 		Registry.register(BuiltInRegistries.TREE_DECORATOR_TYPE, Ashes.id("hanging_twigs"), HangingTwigs.TYPE);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, Ashes.id("mixed_trees"), MixedTrees.CODEC);
-		Registry.register(BuiltInRegistries.TRUNK_PLACER_TYPE, Ashes.id("branching_trunk"), BranchingTrunk.TYPE);
 		Registry.register(BuiltInRegistries.TRUNK_PLACER_TYPE, Ashes.id("limbed_trunk"), LimbedTrunk.TYPE);
 		Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, Ashes.id("tiered_crown"), TieredCrown.TYPE);
 		Refining.crushes(BARLEY, new Strike(3, 2, Cooking.FLOUR, 3));
