@@ -12,6 +12,7 @@ import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.core.AshesCreativeTab;
 import dev.trashpanda.fromashes.cooking.Cooking;
 import dev.trashpanda.fromashes.core.AshesModule;
+import dev.trashpanda.fromashes.core.ServerSettings;
 import dev.trashpanda.fromashes.corpse.Corpses;
 import dev.trashpanda.fromashes.debug.AshesCommand;
 import dev.trashpanda.fromashes.disease.Diseases;
@@ -50,6 +51,7 @@ import java.util.List;
 /** Puts the modules together. A new part of the mod is a new package and one line here. */
 public class FromAshes implements ModInitializer {
 	private static final List<AshesModule> MODULES = List.of(
+		new ServerSettings(),
 		new Materials(),
 		new GeologyBlocks(),
 		new BiomeChanges(),

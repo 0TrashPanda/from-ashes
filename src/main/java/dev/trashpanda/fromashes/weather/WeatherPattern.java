@@ -130,14 +130,15 @@ public final class WeatherPattern {
 				double steady = smooth((ahead + 90.0) / 260.0) * (1.0 - smooth((ahead - depth * 0.55) / (depth * 0.45)));
 				falls = strength * ends * Math.max(line * (0.75 + 0.25 * warm), steady * (0.5 + 0.14 * patches));
 				// The high clouds come long before the rain, and behind the last shower the sky opens.
-				cover = strength * ends * smooth((ahead + 420.0) / 420.0) * (1.0 - smooth((ahead - depth) / 1_700.0));
+				cover = strength * ends * smooth((ahead + 700.0) / 700.0) * (1.0 - smooth((ahead - depth) / 1_700.0));
 				thunder = Math.max(thunder, strength * ends * line * smooth((warm - 0.6) / 0.3) * smooth((patches + 0.1) / 0.5));
 				gusts = Math.max(gusts, strength * ends * (0.35 * steady + 0.6 * (1.0 - smooth((Math.abs(ahead - 330.0) - 100.0) / 420.0))));
 			} else {
 				double radius = Math.sqrt(along * along / (system.width() * system.width()) + across * across / (system.length() * system.length()));
 				boolean storm = system.kind() == WeatherSystem.Kind.STORM;
 				falls = strength * smooth((1.05 - radius) / 0.55) * (storm ? 1.0 : 0.55 + 0.4 * system.odd());
-				cover = strength * smooth((1.75 - radius) / 0.8);
+				// Clouds gather long before the rain begins.
+				cover = strength * smooth((2.3 - radius) / 1.3);
 				if (storm) {
 					thunder = Math.max(thunder, strength * smooth((0.95 - radius) / 0.35));
 					gusts = Math.max(gusts, strength * smooth((1.6 - radius) / 0.5));
@@ -258,8 +259,8 @@ public final class WeatherPattern {
 	private static double reach(final Layer layer) {
 		return 200.0 + switch (layer.kind) {
 			case FRONT -> 7_200.0;
-			case SHOWER -> 1.75 * 430.0;
-			case STORM -> 1.75 * 800.0;
+			case SHOWER -> 2.3 * 430.0;
+			case STORM -> 2.3 * 800.0;
 		};
 	}
 

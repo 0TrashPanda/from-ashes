@@ -1,14 +1,24 @@
 package dev.trashpanda.fromashes.client.weather;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import dev.trashpanda.fromashes.core.Ashes;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.TextureTransform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.attribute.EnvironmentAttributes;
@@ -40,6 +50,26 @@ final class WeatherSheets {
 	/** Colour and nothing else. Drawn from far to near, so it needs no sorting. */
 	private static final RenderType SHEETS = RenderType.create("from_ashes_weather",
 		RenderSetup.builder(stage -> RenderPipelines.debugPrimitive(new RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.QUADS, stage))).createRenderSetup());
+	/** The same, but only before the land of Distant Horizons, which the game itself knows nothing about. */
+	private static final RenderType SHEETS_BEFORE_FAR_LAND = RenderType.create("from_ashes_weather_far_land",
+		RenderSetup.nonOitBuilder(RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+			.withLocation(Ashes.id("pipeline/weather_sheet"))
+			.withBindGroupLayout(BindGroupLayouts.PROJECTION)
+			.withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+			.withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+			.withVertexShader(Ashes.id("core/weather_sheet"))
+			.withFragmentShader(Ashes.id("core/weather_sheet"))
+			.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+			.withPrimitiveTopology(PrimitiveTopology.QUADS)
+			.withCull(false)
+			.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+			.withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+			.build())
+			.withTexture("Sampler0", FarLand.DEPTH)
+			.setTextureTransform(new TextureTransform("from_ashes_far_land", FarLand::fromPicture))
+			.createRenderSetup());
+	/** For each corner: x, y, z, red, green, blue, alpha and the real distance. */
+	private static final int VALUES = 8;
 	private static final float FAR = 3_100.0F;
 	private static final float SEEN = 0.004F;
 
@@ -63,8 +93,10 @@ final class WeatherSheets {
 		}
 
 		float partialTicks = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		Drawing drawing = new Drawing(level, map, context.levelState().cameraRenderState.pos, context.levelState().cameraRenderState.depthFar, partialTicks);
-		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), SHEETS, drawing::draw);
+		// Improved transparency and shader packs draw in ways of their own. There the heights that the weather knows have to do.
+		boolean exact = FarLand.isThere() && !minecraft.gameRenderer.useImprovedTransparency() && !ShaderPacks.inUse() && FarLand.hasDepth();
+		Drawing drawing = new Drawing(exact, level, map, context.levelState().cameraRenderState.pos, context.levelState().cameraRenderState.depthFar, partialTicks);
+		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), exact ? SHEETS_BEFORE_FAR_LAND : SHEETS, drawing::draw);
 	}
 
 	/** One frame. */
@@ -82,15 +114,19 @@ final class WeatherSheets {
 		private final boolean flashes;
 		private final SkyMap.Spot spot = new SkyMap.Spot();
 		/** For each side and ring of curtains, how steeply one has to look up to see over the far land in front of it. */
-		private final float[] horizon = FarLand.isThere() ? new float[(SIDES + 1) * CURTAINS.length] : null;
-		/** The last ring and this one: x, y, z, red, green, blue, alpha for each corner. */
-		private float[] last = new float[(SIDES + 1) * 7];
-		private float[] next = new float[(SIDES + 1) * 7];
+		private final float[] horizon;
+		/** Whether the graphics card compares every point with the far land. */
+		private final boolean exact;
+		/** The last ring and this one. */
+		private float[] last = new float[(SIDES + 1) * VALUES];
+		private float[] next = new float[(SIDES + 1) * VALUES];
 
-		private Drawing(final ClientLevel level, final SkyMap map, final Vec3 camera, final float depthFar, final float partialTicks) {
+		private Drawing(final boolean exact, final ClientLevel level, final SkyMap map, final Vec3 camera, final float depthFar, final float partialTicks) {
 			Minecraft minecraft = Minecraft.getInstance();
 			var probe = minecraft.gameRenderer.mainCamera().attributeProbe();
 			Vector4fc clouds = probe.getValue(EnvironmentAttributes.CLOUD_COLOR, partialTicks);
+			this.exact = exact;
+			this.horizon = FarLand.isThere() && !exact ? new float[(SIDES + 1) * CURTAINS.length] : null;
 			this.map = map;
 			this.camera = camera;
 			this.time = level.getGameTime() + partialTicks;
@@ -146,7 +182,7 @@ final class WeatherSheets {
 					float z = SIN[side] * radius;
 					this.look(x, z);
 					float closed = FarSky.sheet(this.spot.rain, this.spot.cover, WeatherClient.here().rain);
-					float shade = this.light * (0.76F - 0.32F * this.spot.rain - 0.1F * this.spot.thunder) + this.flash(x, z);
+					float shade = this.light * FarSky.shade(this.spot) + this.flash(x, z);
 					this.corner(this.next, side, x, y - 14.0F * this.spot.rain, z, shade * 0.95F, shade, shade * 1.09F, 0.97F * closed * thinning * this.seen(radius, side, y), radius * 0.5F);
 				}
 
@@ -171,7 +207,7 @@ final class WeatherSheets {
 					float alpha = thinning * (1.0F - (float) Math.exp(-this.spot.rain * depth / RAIN_HIDES));
 					float shade = this.light * (this.snow ? 0.95F : 0.68F - 0.12F * this.spot.rain) + 0.7F * this.flash(x, z);
 					// Where the land is not drawn any more, a curtain that ends on it would hang in the air.
-					float gone = FarSky.smooth((radius - 0.6F * this.real) / (0.6F * this.real));
+					float gone = this.exact ? 0.0F : FarSky.smooth((radius - 0.6F * this.real) / (0.6F * this.real));
 					float bottom = (float) (this.spot.ground - 12.0 - 30.0 * gone - this.camera.y);
 					if (this.horizon != null) {
 						bottom = Math.max(bottom, this.horizon[i * (SIDES + 1) + side] * radius);
@@ -331,7 +367,7 @@ final class WeatherSheets {
 			float room = this.farthest - this.real;
 			float scale = distance <= this.real ? 1.0F : (this.real + room * (1.0F - (float) Math.exp((this.real - distance) / room))) / distance;
 			float air = 0.55F * Math.min(1.0F, haze / FAR);
-			int at = side * 7;
+			int at = side * VALUES;
 			ring[at] = x * scale;
 			ring[at + 1] = y * scale;
 			ring[at + 2] = z * scale;
@@ -339,11 +375,12 @@ final class WeatherSheets {
 			ring[at + 4] = Math.clamp(green + (this.haze.y() - green) * air, 0.0F, 1.0F);
 			ring[at + 5] = Math.clamp(blue + (this.haze.z() - blue) * air, 0.0F, 1.0F);
 			ring[at + 6] = alpha;
+			ring[at + 7] = distance;
 		}
 
 		private void join(final PoseStack.Pose pose, final VertexConsumer vertices, final boolean draw) {
 			for (int side = 0; draw && side < SIDES; side++) {
-				if (this.last[side * 7 + 6] + this.last[side * 7 + 13] + this.next[side * 7 + 6] + this.next[side * 7 + 13] > SEEN) {
+				if (this.last[side * VALUES + 6] + this.last[side * VALUES + VALUES + 6] + this.next[side * VALUES + 6] + this.next[side * VALUES + VALUES + 6] > SEEN) {
 					vertex(pose, vertices, this.last, side);
 					vertex(pose, vertices, this.last, side + 1);
 					vertex(pose, vertices, this.next, side + 1);
@@ -356,9 +393,14 @@ final class WeatherSheets {
 			this.next = swap;
 		}
 
-		private static void vertex(final PoseStack.Pose pose, final VertexConsumer vertices, final float[] ring, final int side) {
-			int at = side * 7;
-			vertices.addVertex(pose, ring[at], ring[at + 1], ring[at + 2]).setColor(ring[at + 3], ring[at + 4], ring[at + 5], ring[at + 6]);
+		private void vertex(final PoseStack.Pose pose, final VertexConsumer vertices, final float[] ring, final int side) {
+			int at = side * VALUES;
+			VertexConsumer vertex = vertices.addVertex(pose, ring[at], ring[at + 1], ring[at + 2]);
+			if (this.exact) {
+				vertex.setUv(ring[at + 7], 0.0F);
+			}
+
+			vertex.setColor(ring[at + 3], ring[at + 4], ring[at + 5], ring[at + 6]);
 		}
 	}
 }

@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.CloudRenderer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -14,6 +15,8 @@ import java.util.concurrent.Executors;
 /** Keeps the map of the sky around the player up to date. Once a second a new one is made beside the game, and the picture glides from one to the next. */
 public final class FarSky {
 	private static final int EVERY = 20;
+	/** What vanilla draws the undersides of clouds with, compared to their tops. */
+	static final float BOTTOM = 0.7F;
 	private static final long NEVER = Long.MIN_VALUE;
 
 	/** Of its own, because the game's workers are busy for seconds while new land is made. */
@@ -24,7 +27,7 @@ public final class FarSky {
 		return thread;
 	});
 
-	private record Made(ClientLevel level, SkyMap map, CloudRenderer.TextureData clouds) {
+	private record Made(ClientLevel level, SkyMap map, CloudRenderer.@Nullable TextureData[] clouds) {
 	}
 
 	private static volatile @Nullable Made made;
@@ -33,7 +36,7 @@ public final class FarSky {
 	private static @Nullable SkyMap before;
 	private static @Nullable SkyMap now;
 	private static @Nullable SkyMap shown;
-	private static CloudRenderer.@Nullable TextureData clouds;
+	private static CloudRenderer.@Nullable TextureData @Nullable [] clouds;
 	/** The cloud renderer has to build them again. */
 	private static boolean cloudsChanged;
 	private static long since;
@@ -53,6 +56,11 @@ public final class FarSky {
 	 */
 	static float sheet(final float rain, final float cover, final float around) {
 		return smooth(Math.max(around / 0.45F, Math.max((rain - 0.03F) / 0.22F, (cover - 0.66F) / 0.3F)));
+	}
+
+	/** How bright the underside of the clouds is. They darken when they close up, and more when it rains out of them. */
+	static float shade(final SkyMap.Spot spot) {
+		return 0.72F - 0.1F * smooth((spot.cover - 0.5F) / 0.5F) - 0.21F * smooth(spot.rain / 0.7F) - 0.1F * spot.thunder;
 	}
 
 	static float smooth(final float value) {
@@ -112,14 +120,19 @@ public final class FarSky {
 		double carriedZ = driftZ;
 		float rain = WeatherClient.here().rain;
 		int range = minecraft.options.cloudRange().get();
+		boolean above = camera.y > minecraft.gameRenderer.mainCamera().attributeProbe().getValue(EnvironmentAttributes.CLOUD_HEIGHT, 1.0F);
 		WORKER.execute(() -> {
 			try {
 				SkyMap map = new SkyMap(view, camera.x, camera.z);
-				made = new Made(current, map, CloudCells.around(map, camera.x, camera.z, carriedX, carriedZ, range, time, rain));
+				made = new Made(current, map, CloudCells.around(map, camera.x, camera.z, carriedX, carriedZ, range, time, rain, above));
 			} finally {
 				busy = false;
 			}
 		});
+	}
+
+	static long age() {
+		return level == null || now == null ? -1L : level.getGameTime() - since;
 	}
 
 	/** Whether there is a sky of ours to draw. */
@@ -134,7 +147,7 @@ public final class FarSky {
 
 	// For vanilla's cloud renderer
 
-	public static CloudRenderer.@Nullable TextureData clouds() {
+	public static CloudRenderer.@Nullable TextureData @Nullable [] clouds() {
 		return clouds;
 	}
 

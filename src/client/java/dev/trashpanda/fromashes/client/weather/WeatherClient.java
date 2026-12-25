@@ -26,6 +26,7 @@ public final class WeatherClient {
 				LocalWeather.learn(context.client().level, tile);
 			}
 		});
+		FarLand.register();
 		ClientTickEvents.START_LEVEL_TICK.register(WeatherClient::tick);
 		LevelRenderEvents.COLLECT_SUBMITS.register(WeatherSheets::submit);
 	}
@@ -38,6 +39,11 @@ public final class WeatherClient {
 	/** Whether there is lightning in a storm far away at this moment. */
 	public static boolean flashesFarAway() {
 		return !FarThunder.flashes().isEmpty();
+	}
+
+	/** For tests: how many ticks ago the sky around the player was worked out. */
+	public static long ageOfSky() {
+		return FarSky.age();
 	}
 
 	public static float leanX() {

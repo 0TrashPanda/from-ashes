@@ -164,7 +164,11 @@ public class WeatherScreenshots implements FabricClientGameTest {
 			Sky sky = LocalWeather.sky(level, found.x, found.z);
 			Ashes.LOGGER.info("{}: time {} rain {} cover {} thunder {} mist {} wind {}", name, found.time, sky.rain, sky.cover, sky.thunder, sky.mist, sky.wind());
 		});
+		// The server is busy with new land, so the new time can come late. The sky then needs two seconds to follow.
+		context.waitFor(client -> Math.abs(client.level.getOverworldClockTime() - found.time) < 400, 6_000);
 		context.waitTicks(name.equals("clear") ? 300 : 80);
+		context.runOnClient(client -> Ashes.LOGGER.info("{} for the player: time {} cover {} rain {}, map {} ticks old", name, client.level.getOverworldClockTime(),
+			WeatherClient.here().cover, WeatherClient.here().rain, WeatherClient.ageOfSky()));
 		boolean flashes = name.contains("thunder") || name.contains("storm");
 		for (int shot = 0; shot < (flashes ? 12 : 1); shot++) {
 			context.waitTicks(1);

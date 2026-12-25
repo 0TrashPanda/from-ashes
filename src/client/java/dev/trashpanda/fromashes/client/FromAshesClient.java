@@ -51,6 +51,7 @@ public class FromAshesClient implements ClientModInitializer {
 		ModelLayerRegistry.registerModelLayer(MineCartRenderer.LAYER, MineCartRenderer::createLayer);
 		MenuScreens.ScreenConstructor<CartMenu, CartScreen> cartScreen = CartScreen::new;
 		Registry.register(BuiltInClientRegistries.MENU_SCREEN, Ashes.id("mine_cart"), cartScreen);
+		ServerSettingsClient.register();
 		BodyHud.register();
 		ThirstClient.register();
 		FoodClient.register();
