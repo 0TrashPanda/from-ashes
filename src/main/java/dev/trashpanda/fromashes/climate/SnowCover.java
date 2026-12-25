@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -36,6 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -80,9 +82,9 @@ public final class SnowCover {
 	private SnowCover() {
 	}
 
-	/** A chunk that is still waiting to be sent takes its snow along. Before that the player's game cannot place it. */
-	private static boolean isKnown(final AttachmentTarget chunk, final ServerPlayer player) {
-		return !(chunk instanceof ChunkAccess access) || !player.connection.chunkSender.isPending(access.getPos().pack());
+	/** A chunk that is not ready or still waiting to be sent takes its snow along later. Before that the player's game cannot place it. */
+	private static boolean isKnown(final AttachmentTarget target, final ServerPlayer player) {
+		return !(target instanceof LevelChunk chunk) || chunk.getFullStatus().isOrAfter(FullChunkStatus.BLOCK_TICKING) && !player.connection.chunkSender.isPending(chunk.getPos().pack());
 	}
 
 	static void register() {

@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CloudStatus;
+import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -59,6 +60,10 @@ public class FarScreenshots implements FabricClientGameTest {
 			client.options.renderDistance().set(NEAR);
 			client.options.simulationDistance().set(NEAR);
 			client.options.cloudStatus().set(CloudStatus.OFF);
+			// The frames are counted, so nothing may hold them back.
+			client.options.enableVsync().set(false);
+			client.options.framerateLimit().set(260);
+			client.options.inactivityFpsLimit().set(InactivityFpsLimit.MINIMIZED);
 		});
 		// A picture larger than the window shows blue and speckled patches in the land of the other mod, so the window itself is large.
 		context.getInput().resizeWindow(1600, 900);
