@@ -36,6 +36,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -108,6 +109,10 @@ public final class BushyLeaves {
 
 				if (baking.state().is(Regrowth.STUMP)) {
 					return new StumpModel(model, baking.state());
+				}
+
+				if (baking.state().getBlock() instanceof CampfireBlock) {
+					return new CampfireModel(model, baking.state());
 				}
 
 				return baking.state().is(Blocks.SNOW) && baking.state().getValue(SnowLayerBlock.LAYERS) == 1 ? new SnowOnLeaves(model) : model;

@@ -31,47 +31,17 @@ import java.util.List;
 public class FireTests {
 	private static final BlockPos FIRE = new BlockPos(3, 1, 3);
 
-	@GameTest
-	public void aPlacedCampfireIsUnlit(final GameTestHelper helper) {
-		ServerPlayer player = player(helper);
-		hold(player, Items.CAMPFIRE, 1);
-		helper.setBlock(FIRE.below(), Blocks.STONE);
-		click(helper, player, FIRE.below());
-		helper.assertBlockPresent(Blocks.CAMPFIRE, FIRE);
-		helper.assertTrue(!lit(helper), "it burns at once");
-		helper.succeed();
-	}
-
-	@GameTest(maxTicks = 100)
-	public void aFireBurnsItsFuelAndLeavesEmbers(final GameTestHelper helper) {
-		ServerPlayer player = player(helper);
-		campfire(helper, true, 40);
-		helper.startSequence()
-			.thenWaitUntil(() -> helper.assertTrue(!lit(helper), "still burning"))
-			.thenExecute(() -> {
-				hold(player, Harvesting.PLANT_FIBRE, 4);
-				click(helper, player, FIRE);
-				helper.assertTrue(!lit(helper), "it burns without fuel");
-				hold(player, Items.OAK_LOG, 2);
-				click(helper, player, FIRE);
-				helper.assertTrue(player.getMainHandItem().getCount() == 1, "the log was not used");
-				hold(player, Harvesting.PLANT_FIBRE, 4);
-				click(helper, player, FIRE);
-				helper.assertTrue(lit(helper), "tinder does not wake the embers");
-				helper.assertTrue(player.getMainHandItem().getCount() == 3, "the tinder was not used");
-				helper.assertTrue(Campfires.fuel(entity(helper)) > 5_900, "the log is not in the fire");
-			})
-			.thenSucceed();
-	}
-
 	@GameTest(maxTicks = 1200)
 	public void aHandDrillLightsAFire(final GameTestHelper helper) {
 		ServerPlayer player = player(helper);
-		campfire(helper, false, 1200);
+		campfire(helper, false, 0);
 		hold(player, Fires.HAND_DRILL, 1);
 		click(helper, player, FIRE);
 		helper.assertTrue(!player.isUsingItem(), "it works without tinder");
 		player.getInventory().setItem(20, new ItemStack(Harvesting.PLANT_FIBRE, 2));
+		click(helper, player, FIRE);
+		helper.assertTrue(!player.isUsingItem(), "the tinder has to lie in the fire");
+		campfire(helper, false, 1200);
 		helper.onEachTick(() -> {
 			player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atLowerCornerWithOffset(helper.absolutePos(FIRE), 0.5, 0.2, 0.5));
 			if (!lit(helper) && !player.isUsingItem()) {
@@ -82,7 +52,7 @@ public class FireTests {
 		});
 		helper.succeedWhen(() -> {
 			helper.assertTrue(lit(helper), "no fire yet");
-			helper.assertTrue(player.getInventory().getItem(20).getCount() == 1, "the tinder was not used");
+			helper.assertTrue(player.getInventory().getItem(20).getCount() == 2, "it took tinder that was not laid");
 			helper.assertTrue(player.getMainHandItem().getDamageValue() > 0, "the drill does not wear");
 		});
 	}

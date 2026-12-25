@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "cord": "from-ashes:block/lashing",
+    "particle": "from-ashes:block/lashing"
+  },
+  "elements": [
+    {
+      "from": [
+        12.65,
+        12.65,
+        4.9
+      ],
+      "to": [
+        15.35,
+        15.35,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.7,
+            2.7
+          ],
+          "texture": "#cord"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            4.6,
+            2.7
+          ],
+          "texture": "#cord"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.7,
+            2.7
+          ],
+          "texture": "#cord"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            4.6,
+            2.7
+          ],
+          "texture": "#cord"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2.7,
+            4.6
+          ],
+          "texture": "#cord"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.7,
+            4.6
+          ],
+          "texture": "#cord"
+        }
+      }
+    }
+  ]
+}

@@ -1694,22 +1694,6 @@ def pit_cover():
     return image
 
 
-def ochred(image):
-    """The skin side, rubbed with red ochre: thick in the middle, thin at the edge. The cords stay as they were."""
-    rng = random.Random("ochred")
-    thick = noise(rng, 4, 4)
-    red = palette("6b352b 854538 9c5848")
-    result = image.copy()
-    for x in range(4, 12):
-        for y in range(3, 13):
-            color = image.getpixel((x, y))
-            if color[3] and color not in PLANT:
-                much = 0.35 + 0.4 * thick(x, y)
-                over = red[rng.randrange(3)]
-                result.putpixel((x, y), tuple(round(a * (1 - much) + b * much) for a, b in zip(color[:3], over[:3])) + (255,))
-    return result
-
-
 def tempered(image, light, dark):
     """Clay with grains in it."""
     rng = random.Random("temper")
@@ -1772,44 +1756,15 @@ def hanging_lodestone(turn):
     return image
 
 
+# Hides are drawn in hide_textures.py.
 HIDE_COLORS = {
-    "raw": "6b2f2a 8f4a42 a65d52 bb7466 d29a8a",
-    "fleshed": "8a6a4e ab876a bf9b7d ceac8e dcbfa3",
-    "bare": "93795b b0967a c4ab8d d1ba9d dfcbb1",
-    "greased": "644524 86602f 9c7340 ad8450 bf9862",
-    "tanned": "7a5836 9a744a ae8759 bd9868 cda97a",
-    "leather": "5a2f17 7d4526 935431 a5633c b8754a",
-    "fur": "2f2117 46321f 5a4229 6d5234 856745",
+    "raw": "571d1b 7b302a 994438 b05b48 cb7d62",
+    "fleshed": "7d4a35 9a6146 b07556 c28a68 d6a582",
+    "bare": "8a6a3c a5844e ba9a60 cbae74 dfc791",
+    "greased": "3f2412 583519 6e4624 835730 a87a4a",
+    "tanned": "5f3a20 7a4f2f 91633d a5764c bd9064",
+    "leather": "3f1b0d 5d2b16 75391e 8a4a29 a8653d",
 }
-
-
-def hide(kind):
-    """A hide stretched in a frame, held at eight places by cord. Hair hangs down, skin is blotchy."""
-    colors = palette(HIDE_COLORS[kind])
-    rng = random.Random("hide" if kind != "fur" else "fur")
-    widths = [0, 0, 0, 3, 5, 5, 4, 4, 4, 4, 5, 5, 3, 0, 0, 0]
-    inside = {(x, y) for y, half in enumerate(widths) for x in range(8 - half, 8 + half)}
-    inside -= {(7, 3), (8, 3), (7, 12), (8, 12)}
-    image = Image.new("RGBA", (16, 16))
-    blotches = noise(rng, 4, 4)
-    for x, y in inside:
-        edge = any((x + dx, y + dy) not in inside for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-        value = blotches(x, y)
-        shade = 1 if edge and y > 7 else 2 if edge else 3 if value < 0.62 else 4 if value > 0.8 and y < 9 else 2
-        image.putpixel((x, y), colors[shade])
-    if kind == "fur":
-        for _ in range(26):
-            x, y, shade = rng.randrange(3, 13), rng.randrange(3, 11), rng.choice((0, 1, 1, 2, 4))
-            for step in range(rng.randrange(2, 4)):
-                if (x, y + step) in inside:
-                    image.putpixel((x, y + step), colors[shade])
-    if kind == "raw":
-        for x, y in ((5, 5), (6, 5), (6, 6), (9, 8), (10, 8), (10, 9), (5, 10), (6, 10)):
-            image.putpixel((x, y), (226, 205, 178, 255))
-    for x, y in ((2, 3), (3, 3), (13, 3), (12, 3), (2, 12), (3, 12), (13, 12), (12, 12), (2, 7), (3, 7), (13, 7), (12, 7)):
-        if (x, y) not in inside:
-            image.putpixel((x, y), PLANT[4 if x % 2 else 3])
-    return image
 
 
 FUR = palette("2a1d13 46321f 5a4229 6d5234 856745 a58a62")
@@ -3282,10 +3237,6 @@ def main():
     save(from_letters(dict(zip("01234", BONE)) | dict(zip("pq", PLANT[2:5:2])) | dict(zip("bcd", WOOD[1:4])), BONE_AWL), "item/bone_awl")
     for cuts in range(1, 5):
         save(tally_bone(cuts), f"item/tally_bone_{cuts}")
-    for kind in HIDE_COLORS:
-        save(hide(kind), f"block/hide_{kind}")
-    for kind in ("fleshed", "bare", "greased"):
-        save(ochred(hide(kind)), f"block/hide_{kind}_ochred")
     for name, text in FUR_CLOTHES.items():
         save(from_letters(dict(zip("abcdef", FUR)) | dict(zip("lm", palette("7d4526 b8754a"))), text), f"item/{name}")
         save(from_letters(dict(zip("abcdef", PALE_FUR)) | dict(zip("lm", palette("8f867c c2b9ad"))), text), f"item/{name}_dyed")

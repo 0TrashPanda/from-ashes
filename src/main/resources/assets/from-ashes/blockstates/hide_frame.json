@@ -90,6 +90,36 @@
       "model": "from-ashes:block/hide_frame_fleshed_ochred",
       "y": 270
     },
+    "facing=north,ochred=false,stage=loosened": {
+      "model": "from-ashes:block/hide_frame_loosened"
+    },
+    "facing=north,ochred=true,stage=loosened": {
+      "model": "from-ashes:block/hide_frame_loosened_ochred"
+    },
+    "facing=east,ochred=false,stage=loosened": {
+      "model": "from-ashes:block/hide_frame_loosened",
+      "y": 90
+    },
+    "facing=east,ochred=true,stage=loosened": {
+      "model": "from-ashes:block/hide_frame_loosened_ochred",
+      "y": 90
+    },
+    "facing=south,ochred=false,stage=loosened": {
+      "model": "from-ashes:block/hide_frame_loosened",
+      "y": 180
+    },
+    "facing=south,ochred=true,stage=loosened": {
+      "model": "from-ashes:block/hide_frame_loosened_ochred",
+      "y": 180
+    },
+    "facing=west,ochred=false,stage=loosened": {
+      "model": "from-ashes:block/hide_frame_loosened",
+      "y": 270
+    },
+    "facing=west,ochred=true,stage=loosened": {
+      "model": "from-ashes:block/hide_frame_loosened_ochred",
+      "y": 270
+    },
     "facing=north,ochred=false,stage=bare": {
       "model": "from-ashes:block/hide_frame_bare"
     },

@@ -1,0 +1,1868 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_lower_left"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "north",
+        "lashed": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_lower_left_lashed"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "north",
+        "stage": "raw"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_raw_lower_left"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "north",
+        "stage": "fleshed"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_fleshed_lower_left"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "north",
+        "stage": "loosened"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_loosened_lower_left"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "north",
+        "stage": "bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_bare_lower_left"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "north",
+        "stage": "drying_fur"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_fur_lower_left"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "north",
+        "stage": "drying_bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_bare_lower_left"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "north",
+        "stage": "pelt"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_pelt_lower_left"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "north",
+        "stage": "leather"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_leather_lower_left"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_lower_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "east",
+        "lashed": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_lower_left_lashed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "east",
+        "stage": "raw"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_raw_lower_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "east",
+        "stage": "fleshed"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_fleshed_lower_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "east",
+        "stage": "loosened"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_loosened_lower_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "east",
+        "stage": "bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_bare_lower_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "east",
+        "stage": "drying_fur"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_fur_lower_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "east",
+        "stage": "drying_bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_bare_lower_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "east",
+        "stage": "pelt"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_pelt_lower_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "east",
+        "stage": "leather"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_leather_lower_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_lower_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "south",
+        "lashed": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_lower_left_lashed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "south",
+        "stage": "raw"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_raw_lower_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "south",
+        "stage": "fleshed"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_fleshed_lower_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "south",
+        "stage": "loosened"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_loosened_lower_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "south",
+        "stage": "bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_bare_lower_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "south",
+        "stage": "drying_fur"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_fur_lower_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "south",
+        "stage": "drying_bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_bare_lower_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "south",
+        "stage": "pelt"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_pelt_lower_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "south",
+        "stage": "leather"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_leather_lower_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_lower_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "west",
+        "lashed": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_lower_left_lashed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "west",
+        "stage": "raw"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_raw_lower_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "west",
+        "stage": "fleshed"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_fleshed_lower_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "west",
+        "stage": "loosened"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_loosened_lower_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "west",
+        "stage": "bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_bare_lower_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "west",
+        "stage": "drying_fur"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_fur_lower_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "west",
+        "stage": "drying_bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_bare_lower_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "west",
+        "stage": "pelt"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_pelt_lower_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "false",
+        "facing": "west",
+        "stage": "leather"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_leather_lower_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_lower_right"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "north",
+        "lashed": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_lower_right_lashed"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "north",
+        "stage": "raw"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_raw_lower_right"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "north",
+        "stage": "fleshed"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_fleshed_lower_right"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "north",
+        "stage": "loosened"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_loosened_lower_right"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "north",
+        "stage": "bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_bare_lower_right"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "north",
+        "stage": "drying_fur"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_fur_lower_right"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "north",
+        "stage": "drying_bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_bare_lower_right"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "north",
+        "stage": "pelt"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_pelt_lower_right"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "north",
+        "stage": "leather"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_leather_lower_right"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_lower_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "east",
+        "lashed": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_lower_right_lashed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "east",
+        "stage": "raw"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_raw_lower_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "east",
+        "stage": "fleshed"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_fleshed_lower_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "east",
+        "stage": "loosened"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_loosened_lower_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "east",
+        "stage": "bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_bare_lower_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "east",
+        "stage": "drying_fur"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_fur_lower_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "east",
+        "stage": "drying_bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_bare_lower_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "east",
+        "stage": "pelt"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_pelt_lower_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "east",
+        "stage": "leather"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_leather_lower_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_lower_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "south",
+        "lashed": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_lower_right_lashed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "south",
+        "stage": "raw"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_raw_lower_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "south",
+        "stage": "fleshed"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_fleshed_lower_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "south",
+        "stage": "loosened"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_loosened_lower_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "south",
+        "stage": "bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_bare_lower_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "south",
+        "stage": "drying_fur"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_fur_lower_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "south",
+        "stage": "drying_bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_bare_lower_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "south",
+        "stage": "pelt"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_pelt_lower_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "south",
+        "stage": "leather"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_leather_lower_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_lower_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "west",
+        "lashed": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_lower_right_lashed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "west",
+        "stage": "raw"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_raw_lower_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "west",
+        "stage": "fleshed"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_fleshed_lower_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "west",
+        "stage": "loosened"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_loosened_lower_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "west",
+        "stage": "bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_bare_lower_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "west",
+        "stage": "drying_fur"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_fur_lower_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "west",
+        "stage": "drying_bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_bare_lower_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "west",
+        "stage": "pelt"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_pelt_lower_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "right": "true",
+        "facing": "west",
+        "stage": "leather"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_leather_lower_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_upper_left"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "north",
+        "lashed": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_upper_left_lashed"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "north",
+        "stage": "raw"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_raw_upper_left"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "north",
+        "stage": "fleshed"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_fleshed_upper_left"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "north",
+        "stage": "loosened"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_loosened_upper_left"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "north",
+        "stage": "bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_bare_upper_left"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "north",
+        "stage": "drying_fur"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_fur_upper_left"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "north",
+        "stage": "drying_bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_bare_upper_left"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "north",
+        "stage": "pelt"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_pelt_upper_left"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "north",
+        "stage": "leather"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_leather_upper_left"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_upper_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "east",
+        "lashed": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_upper_left_lashed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "east",
+        "stage": "raw"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_raw_upper_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "east",
+        "stage": "fleshed"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_fleshed_upper_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "east",
+        "stage": "loosened"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_loosened_upper_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "east",
+        "stage": "bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_bare_upper_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "east",
+        "stage": "drying_fur"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_fur_upper_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "east",
+        "stage": "drying_bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_bare_upper_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "east",
+        "stage": "pelt"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_pelt_upper_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "east",
+        "stage": "leather"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_leather_upper_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_upper_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "south",
+        "lashed": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_upper_left_lashed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "south",
+        "stage": "raw"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_raw_upper_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "south",
+        "stage": "fleshed"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_fleshed_upper_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "south",
+        "stage": "loosened"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_loosened_upper_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "south",
+        "stage": "bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_bare_upper_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "south",
+        "stage": "drying_fur"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_fur_upper_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "south",
+        "stage": "drying_bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_bare_upper_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "south",
+        "stage": "pelt"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_pelt_upper_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "south",
+        "stage": "leather"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_leather_upper_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_upper_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "west",
+        "lashed": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_upper_left_lashed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "west",
+        "stage": "raw"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_raw_upper_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "west",
+        "stage": "fleshed"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_fleshed_upper_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "west",
+        "stage": "loosened"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_loosened_upper_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "west",
+        "stage": "bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_bare_upper_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "west",
+        "stage": "drying_fur"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_fur_upper_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "west",
+        "stage": "drying_bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_bare_upper_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "west",
+        "stage": "pelt"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_pelt_upper_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "false",
+        "facing": "west",
+        "stage": "leather"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_leather_upper_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_upper_right"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "north",
+        "lashed": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_upper_right_lashed"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "north",
+        "stage": "raw"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_raw_upper_right"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "north",
+        "stage": "fleshed"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_fleshed_upper_right"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "north",
+        "stage": "loosened"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_loosened_upper_right"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "north",
+        "stage": "bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_bare_upper_right"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "north",
+        "stage": "drying_fur"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_fur_upper_right"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "north",
+        "stage": "drying_bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_bare_upper_right"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "north",
+        "stage": "pelt"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_pelt_upper_right"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "north",
+        "stage": "leather"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_leather_upper_right"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_upper_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "east",
+        "lashed": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_upper_right_lashed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "east",
+        "stage": "raw"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_raw_upper_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "east",
+        "stage": "fleshed"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_fleshed_upper_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "east",
+        "stage": "loosened"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_loosened_upper_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "east",
+        "stage": "bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_bare_upper_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "east",
+        "stage": "drying_fur"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_fur_upper_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "east",
+        "stage": "drying_bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_bare_upper_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "east",
+        "stage": "pelt"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_pelt_upper_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "east",
+        "stage": "leather"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_leather_upper_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_upper_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "south",
+        "lashed": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_upper_right_lashed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "south",
+        "stage": "raw"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_raw_upper_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "south",
+        "stage": "fleshed"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_fleshed_upper_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "south",
+        "stage": "loosened"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_loosened_upper_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "south",
+        "stage": "bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_bare_upper_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "south",
+        "stage": "drying_fur"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_fur_upper_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "south",
+        "stage": "drying_bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_bare_upper_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "south",
+        "stage": "pelt"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_pelt_upper_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "south",
+        "stage": "leather"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_leather_upper_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_upper_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "west",
+        "lashed": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_frame_upper_right_lashed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "west",
+        "stage": "raw"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_raw_upper_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "west",
+        "stage": "fleshed"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_fleshed_upper_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "west",
+        "stage": "loosened"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_loosened_upper_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "west",
+        "stage": "bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_bare_upper_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "west",
+        "stage": "drying_fur"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_fur_upper_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "west",
+        "stage": "drying_bare"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_drying_bare_upper_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "west",
+        "stage": "pelt"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_pelt_upper_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "right": "true",
+        "facing": "west",
+        "stage": "leather"
+      },
+      "apply": {
+        "model": "from-ashes:block/large_hide_leather_upper_right",
+        "y": 270
+      }
+    }
+  ]
+}

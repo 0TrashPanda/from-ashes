@@ -1,0 +1,14 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "misc",
+  "tool": "from-ashes:bone_awl",
+  "ingredients": [
+    "from-ashes:large_leather",
+    "#from-ashes:thread",
+    "#from-ashes:thread"
+  ],
+  "result": {
+    "id": "from-ashes:leather_hanging",
+    "count": 2
+  }
+}

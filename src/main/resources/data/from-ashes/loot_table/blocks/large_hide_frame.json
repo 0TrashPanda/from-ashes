@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:pole"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "from-ashes:large_hide_frame",
+            "state": {
+              "lashed": "true"
+            }
+          },
+          "name": "from-ashes:cord"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/large_hide_frame"
+}
