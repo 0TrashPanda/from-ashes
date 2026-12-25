@@ -1,0 +1,20 @@
+{
+  "values": [
+    "from-ashes:limestone_cobble",
+    "from-ashes:limestone_cobble_slab",
+    "from-ashes:limestone_cobble_stairs",
+    "from-ashes:limestone_cobble_wall",
+    "from-ashes:sandstone_cobble",
+    "from-ashes:sandstone_cobble_slab",
+    "from-ashes:sandstone_cobble_stairs",
+    "from-ashes:sandstone_cobble_wall",
+    "from-ashes:granite_cobble",
+    "from-ashes:granite_cobble_slab",
+    "from-ashes:granite_cobble_stairs",
+    "from-ashes:granite_cobble_wall",
+    "from-ashes:basalt_cobble",
+    "from-ashes:basalt_cobble_slab",
+    "from-ashes:basalt_cobble_stairs",
+    "from-ashes:basalt_cobble_wall"
+  ]
+}

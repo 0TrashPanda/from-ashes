@@ -1,0 +1,13 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "tool": "from-ashes:hammer",
+  "ingredients": [
+    "from-ashes:limestone_chunk",
+    "from-ashes:limestone_chunk",
+    "from-ashes:limestone_chunk"
+  ],
+  "result": {
+    "id": "from-ashes:limestone"
+  }
+}

@@ -23,7 +23,7 @@ public final class WorldGeology {
 		return CACHE.computeIfAbsent(random, state -> of(state.getOrCreateRandomFactory(RANDOM)));
 	}
 
-	/** Terrain generation and {@link #of(ServerLevel)} must use the same random source, or drops would not match the ground. */
+	/** Terrain generation and {@link #of(ServerLevel)} must use the same random source, or loose rocks would not match the ground. */
 	static Geology of(final PositionalRandomFactory random) {
 		return new Geology(random.at(0, 0, 0).nextLong());
 	}

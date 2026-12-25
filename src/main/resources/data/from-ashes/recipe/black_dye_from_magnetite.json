@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "from-ashes:magnetite"
+  ],
+  "result": {
+    "id": "minecraft:black_dye"
+  },
+  "group": "black_dye"
+}

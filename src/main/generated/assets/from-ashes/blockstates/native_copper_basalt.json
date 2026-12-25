@@ -1,16 +1,16 @@
 {
   "variants": {
     "amount=1": {
-      "model": "from-ashes:block/ground/native_copper_basalt_1"
+      "model": "from-ashes:block/ground/bubbly_basalt"
     },
     "amount=2": {
-      "model": "from-ashes:block/ground/native_copper_basalt_2"
+      "model": "from-ashes:block/ground/copper_lode"
     },
     "amount=3": {
-      "model": "from-ashes:block/ground/native_copper_basalt_3"
+      "model": "from-ashes:block/ground/copper_lode"
     },
     "amount=4": {
-      "model": "from-ashes:block/ground/native_copper_basalt_4"
+      "model": "from-ashes:block/ground/copper_lode"
     }
   }
 }

@@ -11,6 +11,9 @@
 		"fabric-gametest": [
 			"dev.trashpanda.fromashes.test.StoneAgeTests",
 			"dev.trashpanda.fromashes.test.RecipeTests",
+			"dev.trashpanda.fromashes.test.MasonryTests",
+			"dev.trashpanda.fromashes.test.SoilTests",
+			"dev.trashpanda.fromashes.test.CompositionTests",
 			"dev.trashpanda.fromashes.test.DyeTests",
 			"dev.trashpanda.fromashes.test.WarmthTests",
 			"dev.trashpanda.fromashes.test.FireTests",
@@ -51,6 +54,11 @@
 		"fabric-client-gametest": [
 			"dev.trashpanda.fromashes.test.WorldScreenshots",
 			"dev.trashpanda.fromashes.test.LandformScreenshots",
+			"dev.trashpanda.fromashes.test.SandstoneScreenshots",
+			"dev.trashpanda.fromashes.test.SoilScreenshots",
+			"dev.trashpanda.fromashes.test.StoneScreenshots",
+			"dev.trashpanda.fromashes.test.RockScreenshots",
+			"dev.trashpanda.fromashes.test.BorderScreenshots",
 			"dev.trashpanda.fromashes.test.HudScreenshots",
 			"dev.trashpanda.fromashes.test.FoodScreenshots",
 			"dev.trashpanda.fromashes.test.CorpseScreenshots",

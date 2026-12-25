@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "from-ashes:calcite"
+  ],
+  "result": {
+    "id": "minecraft:white_dye"
+  },
+  "group": "white_dye"
+}

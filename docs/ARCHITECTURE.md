@@ -32,6 +32,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `animals` | Fleeing, charging and scavenging animals, winning their trust, and shearing | core, wounds, corpse, butchering |
 | `tracking` | Footprints and blood trails | core, wounds, butchering |
 | `traps` | Snares, covered pits, stakes, and bait | core |
+| `masonry` | Building with stone: every rock in every form, such as cobble, bricks and pillars | core, geology |
 | `hides` | Scraping and drying hides, pelts, leather, fur clothes and the pelt bed | core, climate, butchering |
 | `pottery` | Building, drying and firing clay pots; jars | core, climate, thirst |
 | `cooking` | The cooking pot: stews, dye baths, boiled water, salt; flour, dough and bread | core, thirst, food, pottery, refining |
@@ -61,7 +62,10 @@ Splitting is worth it once a second mod really exists. Until then one project is
 
 ## Rules that keep it simple
 
-- **The ground is calculated, not stored.** `Geology` works out the rock and the concentrations at any position from the world seed. Generation, drops and loose rocks all ask it, so they always agree. It does not touch Minecraft, so it can be tested in seconds.
+- **The ground is calculated, not stored.** `Geology` works out the rock and the concentrations at any position from the world seed. Generation and loose rocks ask it, so they always agree. It does not touch Minecraft, so it can be tested in seconds.
+- **A block is its composition.** `Geology` only chooses which block goes where. What a block consists of stands in one table, `RockVariety`. `Extraction` takes that and the way of mining, and says what comes out. Datagen writes the loot tables from it. Nothing about a block may depend on its position.
+- **A chunk of rock carries its traces.** It holds what the plain rock holds, and so does its dust, so three chunks and the plain block are the same thing, and going from one to the other gains nothing. `Extraction` gives a richer rock as such chunks plus what is left over.
+- **Bodies first, borders after.** `Geology.Column.rock` draws smooth bodies and beds, and `Landforms` and the signs on the surface go by it. `RockBorders` then decides what really lies near a border: it makes it uneven and puts rock in between, without moving anything by more than a few blocks. `GeologyMaterialRule` does the same for the change from soil to rock. To see how a block came to be where it is, ask `Column.variety`.
 - **Rock shapes the land, never the other way round.** `Landforms` only reads the region and the beds from `Geology`. `LandformFunction` adds its result to vanilla's `offset` (the height of the land), and `depth` and `preliminary_surface_level` use that sum, so ground, soil and water move together. Amplified worlds are left alone.
 - **The land is one calculation.** `Land` works out the height of a place, and also how far inland, how high in a range and how close to a river it is. It does not touch Minecraft. `LandFunction` hands these numbers to world generation as `from-ashes:land`, and `LandClimate` turns them into the numbers vanilla picks biomes by, so mountain biomes are always on mountains.
 - **Old worlds keep their terrain.** A world stores the names of its dimension type and noise settings. New worlds get `from-ashes:overworld` for both, through our copy of the world type `minecraft:normal`; older ones say `minecraft:overworld`, and those files must never use the big land (`LandTests` checks it). The size of the land is kept in `from-ashes-land-size.txt` in the world's folder. The files of the big land are written by `scripts/big_land.py` from vanilla's, so do not edit them by hand. A change to `Land` moves the terrain of worlds that already have it, so after a release it needs a new name.
@@ -74,18 +78,24 @@ Splitting is worth it once a second mod really exists. Until then one project is
 
 **A material** (such as copper for tools): add `data/from-ashes/from-ashes/material/<name>.json` and a name in the language file.
 
+**A variety of a rock:** a line in `RockVariety` with its shares, a hardness in `GeologyBlocks`, a name, and the limits in `Geology.variety` between which it belongs. Draw it in `art/ground_textures.py`, on top of the picture of its rock so that the two fit, and run datagen. The script also cuts the strips out of it that run over other ground. `GroundTextures` lays them over whichever comes earlier in the enum. If it lies between two rocks, give the shares of the other rocks as well, and a place in `RockBorders`; it should hold no more of a mineral than its rocks do, or it gives loose bits. `GeologyTest` prints how much of everything there is in a world.
+
 **A rock:**
-1. Add it to `Rock`, and to `Geology.Column.rock` so it has a place in the world. Decide in `Landforms` how it shapes the land; without that, the land stays as it was.
+1. Add it to `Rock` and `RockVariety`, and to `Geology.Column.rock` so it has a place in the world. Decide in `Landforms` how it shapes the land; without that, the land stays as it was.
 2. Give it a hardness in `GeologyBlocks`.
 3. Add its material and names.
-4. Add palettes to `art/generate_textures.py` and a look to `art/ground_textures.py`, and run both.
-5. Run `./gradlew runDatagen`, which writes the models, drops and tags.
+4. Add palettes to `art/generate_textures.py` and a look to `art/ground_textures.py`, and run both. Then run `art/masonry_textures.py`, which draws its cobble and cut stone from that; give it a carving there.
+5. Run `./gradlew runDatagen`, which writes the models, drops and tags, and for its cobble and cut stone the recipes too.
 
-**A mineral:** the same, with `Mineral` and its host rock. In `Geology`, give it a field that decides where its bodies are. The textures need a pattern of flecks, and the script grows it into four amounts.
+**A form of cut stone:** a line in `Form` with the parts it has, a recipe in `MasonryFiles`, a picture in `art/masonry_textures.py` and names. All rocks get it.
+
+**A mineral:** the same, with `Mineral` and its host rock. In `Geology`, give it a field that decides where its bodies are. The textures need a pattern of flecks, which the script grows to any amount. A mineral that only comes along with others has no host and no field, only shares in `RockVariety`, a clean item in `Refining`, and its yields in `Refinable`.
 
 **A recipe:** put it in `data/from-ashes/recipe`. Datagen adds it to the recipe book, where it appears once you hold one of its ingredients.
 
 **A dye:** a plant that gives its colour in the cooking pot goes in the item tag `dye_stuffs/<colour>`; the tooltip follows by itself. Food always becomes stew, so leave that out. Something that is only ground up is an ordinary recipe.
+
+**Something to mend:** a recipe of type `from-ashes:mending` says which tool, which item, what goes into it, and which share of its life comes back.
 
 **An age:** a new module, or a few. Add them to `FromAshes` and to the table above.
 
@@ -93,7 +103,7 @@ Splitting is worth it once a second mod really exists. Until then one project is
 
 ## Textures
 
-`art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), and `art/vanilla_textures.py` redraws vanilla ones that clash. Both explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
+`art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), `art/masonry_textures.py` draws what is built of rock, and `art/vanilla_textures.py` redraws vanilla ones that clash. All explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
 
 ## Checks
 
@@ -103,7 +113,7 @@ Splitting is worth it once a second mod really exists. Until then one project is
 | `./gradlew runGameTest` | The first steps of the stone age, inside a real server |
 | `./gradlew runClientGameTest` | A new world in the real client, with screenshots in `build/run/clientGameTest/screenshots` |
 
-To run one set of screenshots, set the environment variable `ASHES_SCREENSHOTS` to its class name, such as `HudScreenshots`. `LandformScreenshots` also measures what the shape of the land costs in world generation, when `ASHES_TIMING` is set to a number of extra rounds.
+To run one set of screenshots, set the environment variable `ASHES_SCREENSHOTS` to its class name, such as `HudScreenshots`. `LandformScreenshots` also measures what the shape of the land costs in world generation, and `BorderScreenshots` what the blended edges cost, when `ASHES_TIMING` is set to a number of extra rounds.
 
 None of them touch the worlds in `run/saves`.
 

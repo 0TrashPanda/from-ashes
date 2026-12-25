@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "from-ashes:block/ground/malachite_basalt_2",
-    "particle": "from-ashes:block/malachite_basalt_2"
-  }
-}

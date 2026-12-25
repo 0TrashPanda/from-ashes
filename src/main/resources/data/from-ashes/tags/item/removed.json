@@ -54,6 +54,7 @@
     "#from-ashes:removed/copper",
     "#from-ashes:removed/concrete",
     "minecraft:spyglass",
-    "minecraft:grindstone"
+    "minecraft:grindstone",
+    "#from-ashes:removed/stone"
   ]
 }

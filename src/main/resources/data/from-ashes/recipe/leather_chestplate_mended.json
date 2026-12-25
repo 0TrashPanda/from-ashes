@@ -1,0 +1,10 @@
+{
+  "type": "from-ashes:mending",
+  "tool": "from-ashes:bone_needle",
+  "target": "minecraft:leather_chestplate",
+  "ingredients": [
+    "minecraft:leather",
+    "#from-ashes:thread"
+  ],
+  "mends": 0.5
+}

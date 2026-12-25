@@ -58,7 +58,7 @@ public final class SluiceBlock extends BaseEntityBlock {
 			return hand == InteractionHand.MAIN_HAND ? InteractionResult.TRY_WITH_EMPTY_HAND : InteractionResult.PASS;
 		}
 
-		if (!(held.getItem() instanceof CrushedItem) || !(level.getBlockEntity(pos) instanceof SluiceBlockEntity sluice)) {
+		if (!(held.getItem() instanceof Washable) || !(level.getBlockEntity(pos) instanceof SluiceBlockEntity sluice)) {
 			return InteractionResult.PASS;
 		}
 

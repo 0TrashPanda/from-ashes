@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "from-ashes:block/polished_granite"
+      },
+      {
+        "model": "from-ashes:block/polished_granite_2"
+      },
+      {
+        "model": "from-ashes:block/polished_granite_3"
+      }
+    ]
+  }
+}

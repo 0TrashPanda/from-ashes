@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "from-ashes:block/polished_sandstone_slab"
+    },
+    "type=double": {
+      "model": "from-ashes:block/polished_sandstone"
+    },
+    "type=top": {
+      "model": "from-ashes:block/polished_sandstone_slab_top"
+    }
+  }
+}

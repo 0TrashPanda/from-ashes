@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:sandstone_chunk",
+          "weight": 880
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:sandstone_dust",
+          "weight": 120
+        }
+      ],
+      "rolls": 3
+    }
+  ]
+}

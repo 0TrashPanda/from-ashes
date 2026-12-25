@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_limestone_chunk": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:limestone_chunk"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:limestone_cobble"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_limestone_chunk"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:limestone_cobble"
+    ]
+  }
+}

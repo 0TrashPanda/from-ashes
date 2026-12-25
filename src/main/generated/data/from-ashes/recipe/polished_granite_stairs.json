@@ -1,0 +1,17 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "ingredients": [
+    "from-ashes:polished_granite",
+    "from-ashes:polished_granite",
+    "from-ashes:polished_granite",
+    "from-ashes:polished_granite",
+    "from-ashes:polished_granite",
+    "from-ashes:polished_granite"
+  ],
+  "result": {
+    "count": 4,
+    "id": "from-ashes:polished_granite_stairs"
+  },
+  "tool": "from-ashes:hammer"
+}

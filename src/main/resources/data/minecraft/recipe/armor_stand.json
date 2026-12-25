@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "key": {
     "/": "minecraft:stick",
-    "_": "minecraft:stone_slab"
+    "_": "#from-ashes:polished_slabs"
   },
   "pattern": [
     "///",

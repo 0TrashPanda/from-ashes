@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
+    "grassy=false": {
       "model": "from-ashes:block/ground/copper_stained_soil"
+    },
+    "grassy=true,snowy=false": {
+      "model": "from-ashes:block/ground/copper_stained_grass"
+    },
+    "grassy=true,snowy=true": {
+      "model": "from-ashes:block/ground/copper_stained_grass_snow"
     }
   }
 }

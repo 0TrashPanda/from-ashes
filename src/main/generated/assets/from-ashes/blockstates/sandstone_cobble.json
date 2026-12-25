@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "from-ashes:block/sandstone_cobble"
+      },
+      {
+        "model": "from-ashes:block/sandstone_cobble_2"
+      },
+      {
+        "model": "from-ashes:block/sandstone_cobble_3"
+      }
+    ]
+  }
+}

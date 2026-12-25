@@ -23,6 +23,7 @@ class ModuleBoundariesTest {
 		Map.entry("core", Set.of()),
 		Map.entry("material", Set.of("core")),
 		Map.entry("geology", Set.of("core", "material")),
+		Map.entry("masonry", Set.of("core", "geology")),
 		Map.entry("biomes", Set.of("core")),
 		Map.entry("land", Set.of("core")),
 		Map.entry("tools", Set.of("core", "material")),

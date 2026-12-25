@@ -54,6 +54,7 @@ public final class ToolItems implements AshesModule {
 	public void initialize() {
 		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Ashes.id("tool_assembly"), AssemblyRecipe.SERIALIZER);
 		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Ashes.id("tool_crafting"), ToolCraftingRecipe.SERIALIZER);
+		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Ashes.id("mending"), MendingRecipe.SERIALIZER);
 
 		Predicate<Material> edged = material -> material.sharpness() >= MIN_USEFUL_SHARPNESS;
 		Predicate<Material> tough = material -> material.toughness() >= 0.7F && material.hardness() >= 0.6F;

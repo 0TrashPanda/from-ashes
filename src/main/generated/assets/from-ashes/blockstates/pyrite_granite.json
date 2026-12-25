@@ -1,16 +1,16 @@
 {
   "variants": {
     "amount=1": {
-      "model": "from-ashes:block/ground/pyrite_granite_1"
+      "model": "from-ashes:block/ground/pyrite_vein"
     },
     "amount=2": {
-      "model": "from-ashes:block/ground/pyrite_granite_2"
+      "model": "from-ashes:block/ground/pyrite_vein"
     },
     "amount=3": {
-      "model": "from-ashes:block/ground/pyrite_granite_3"
+      "model": "from-ashes:block/ground/pyrite_vein"
     },
     "amount=4": {
-      "model": "from-ashes:block/ground/pyrite_granite_4"
+      "model": "from-ashes:block/ground/pyrite_vein"
     }
   }
 }

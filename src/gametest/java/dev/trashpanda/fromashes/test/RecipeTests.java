@@ -1,17 +1,27 @@
 package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.flax.Flax;
+import dev.trashpanda.fromashes.geology.GeologyBlocks;
+import dev.trashpanda.fromashes.geology.Mineral;
+import dev.trashpanda.fromashes.geology.Rock;
 import dev.trashpanda.fromashes.harvest.Harvesting;
+import dev.trashpanda.fromashes.hides.Hides;
+import dev.trashpanda.fromashes.masonry.Form;
+import dev.trashpanda.fromashes.masonry.Masonry;
+import dev.trashpanda.fromashes.masonry.Shape;
 import dev.trashpanda.fromashes.material.Materials;
+import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.tools.ToolItems;
 import dev.trashpanda.fromashes.tools.ToolParts;
 import dev.trashpanda.fromashes.vanilla.RemovedRecipe;
 import dev.trashpanda.fromashes.vanilla.VanillaChanges;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,13 +29,18 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /** Vanilla recipes that wait for a later age, and those that ask for something else here. */
@@ -66,14 +81,49 @@ public class RecipeTests {
 	}
 
 	@GameTest
+	public void clothesAreMended(final GameTestHelper helper) {
+		record Mend(Item clothes, Item stuff, float share) {
+		}
+
+		ItemStack needle = new ItemStack(ToolItems.BONE_NEEDLE);
+		ItemStack thread = new ItemStack(Harvesting.CORD);
+		for (Mend mend : List.of(new Mend(Hides.FUR_HAT, Hides.PELT, 1.0F), new Mend(Hides.FUR_COAT, Hides.PELT, 0.5F), new Mend(Hides.FUR_TROUSERS, Hides.PELT, 0.75F),
+			new Mend(Hides.FUR_BOOTS, Hides.PELT, 1.0F), new Mend(Items.LEATHER_HELMET, Items.LEATHER, 1.0F), new Mend(Items.LEATHER_CHESTPLATE, Items.LEATHER, 0.5F),
+			new Mend(Items.LEATHER_LEGGINGS, Items.LEATHER, 0.75F), new Mend(Items.LEATHER_BOOTS, Items.LEATHER, 1.0F))) {
+			ItemStack worn = new ItemStack(mend.clothes);
+			ItemStack stuff = new ItemStack(mend.stuff);
+			helper.assertTrue(craft(helper, List.of(needle, thread, stuff, worn)).isEmpty(), "there is nothing to mend on a new " + worn);
+			int life = worn.getMaxDamage();
+			worn.setDamageValue(life - 1);
+			worn.set(DataComponents.DYED_COLOR, new DyedItemColor(0x336699));
+			worn.set(DataComponents.CUSTOM_NAME, Component.literal("Old friend"));
+			List<ItemStack> parts = List.of(needle, thread, stuff, worn);
+			ItemStack mended = craft(helper, parts);
+			helper.assertTrue(mended.is(mend.clothes) && mended.getDamageValue() == Math.max(0, life - 1 - (int)Math.ceil(life * mend.share)), "mended to " + mended + mended.getDamageValue());
+			ItemStack compare = worn.copy();
+			compare.setDamageValue(mended.getDamageValue());
+			helper.assertTrue(ItemStack.matches(mended, compare), "something else changed about " + mended);
+			List<ItemStack> left = find(helper, grid(parts)).getRemainingItems(grid(parts)).stream().filter(stack -> !stack.isEmpty()).toList();
+			helper.assertTrue(left.size() == 1 && left.getFirst().is(ToolItems.BONE_NEEDLE) && left.getFirst().getDamageValue() == 1, "left are " + left);
+
+			Item other = mend.stuff == Items.LEATHER ? Hides.PELT : Items.LEATHER;
+			helper.assertTrue(craft(helper, List.of(needle, thread, new ItemStack(other), worn)).isEmpty(), "mended with " + other);
+			worn.setDamageValue(1);
+			helper.assertTrue(craft(helper, List.of(needle, thread, stuff, worn)).getDamageValue() == 0, "better than new");
+		}
+
+		helper.succeed();
+	}
+
+	@GameTest
 	public void stoneIsCutWithAHammer(final GameTestHelper helper) {
 		ItemStack hammer = new ItemStack(ToolItems.HAMMER);
 		record Cut(String from, int count, String to, int gives) {
 		}
 
-		for (Cut cut : List.of(new Cut("stone", 4, "stone_bricks", 4), new Cut("calcite", 4, "polished_calcite", 4), new Cut("sandstone", 4, "cut_sandstone", 4),
-			new Cut("calcite", 2, "calcite_pillar", 2), new Cut("stone_brick_slab", 2, "chiseled_stone_bricks", 1), new Cut("stone", 3, "stone_slab", 6),
-			new Cut("polished_granite", 6, "polished_granite_stairs", 4))) {
+		for (Cut cut : List.of(new Cut("calcite", 4, "polished_calcite", 4), new Cut("sandstone", 4, "cut_sandstone", 4),
+			new Cut("calcite", 2, "calcite_pillar", 2), new Cut("sandstone_slab", 2, "chiseled_sandstone", 1), new Cut("red_sandstone", 3, "red_sandstone_slab", 6),
+			new Cut("polished_diorite", 6, "polished_diorite_stairs", 4))) {
 			List<ItemStack> grid = new ArrayList<>(Collections.nCopies(cut.count, new ItemStack(item(cut.from))));
 			helper.assertTrue(craft(helper, grid).isEmpty(), cut.to + " needs no hammer");
 			grid.add(hammer);
@@ -83,8 +133,37 @@ public class RecipeTests {
 			helper.assertTrue(left.is(ToolItems.HAMMER) && left.getDamageValue() == 1, "the hammer is not worn but " + left);
 		}
 
-		// Stacking stones takes no tool.
-		helper.assertTrue(craft(helper, Collections.nCopies(6, new ItemStack(Items.COBBLESTONE))).is(item("cobblestone_wall")), "no wall");
+		helper.succeed();
+	}
+
+	/** The ground gives three chunks for a block, or their weight in dust, and three chunks give the block back. Nothing is gained and nothing is lost. */
+	@GameTest
+	public void chunksAreHammeredIntoRock(final GameTestHelper helper) {
+		ItemStack hammer = new ItemStack(ToolItems.HAMMER);
+		for (Rock rock : Rock.values()) {
+			ItemStack chunk = new ItemStack(GeologyBlocks.chunk(rock));
+			ItemStack block = craft(helper, List.of(chunk, chunk, chunk, hammer));
+			helper.assertTrue(block.is(GeologyBlocks.rock(rock).asItem()) && block.getCount() == 1, "no " + rock + " but " + block);
+			helper.assertTrue(!craft(helper, List.of(chunk, chunk, hammer)).is(block.getItem()), "two chunks are enough");
+			for (Mineral mineral : Mineral.WITH_BODIES) {
+				helper.assertTrue(craft(helper, List.of(chunk, chunk, new ItemStack(GeologyBlocks.chunk(mineral)), hammer)).isEmpty(), mineral + " is lost in the rock");
+			}
+
+			helper.setBlock(POS, GeologyBlocks.rock(rock));
+			List<ItemStack> drops = Block.getDrops(helper.getBlockState(POS), helper.getLevel(), helper.absolutePos(POS), null, null, new ItemStack(Items.IRON_PICKAXE));
+			helper.assertTrue(drops.stream().allMatch(stack -> stack.is(chunk.getItem()) || stack.is(Refining.dust(rock)))
+				&& drops.stream().mapToInt(stack -> stack.is(chunk.getItem()) ? Refining.PIECES * stack.getCount() : stack.getCount()).sum() == 3 * Refining.PIECES, rock + " drops " + drops);
+		}
+
+		helper.succeed();
+	}
+
+	/** Pale sandstone is pressed from sand, as in vanilla. */
+	@GameTest
+	public void paleSandstoneComesFromSand(final GameTestHelper helper) {
+		Set<Item> made = DyeTests.craftable(helper, Set.of(Items.SAND, ToolItems.HAMMER));
+		Stream.of("sandstone", "cut_sandstone", "sandstone_slab", "sandstone_stairs", "sandstone_wall", "chiseled_sandstone")
+			.forEach(name -> helper.assertTrue(made.contains(item(name)), name + " cannot be made of sand"));
 		helper.succeed();
 	}
 
@@ -104,7 +183,7 @@ public class RecipeTests {
 		}
 
 		ItemStack stick = new ItemStack(Items.STICK);
-		ItemStack slab = new ItemStack(item("stone_slab"));
+		ItemStack slab = new ItemStack(Masonry.block(Rock.GRANITE, Form.POLISHED, Shape.SLAB));
 		helper.assertTrue(craft(helper, List.of(stick, stick, stick, ItemStack.EMPTY, stick, ItemStack.EMPTY, stick, slab, stick)).is(Items.ARMOR_STAND), "no armour stand");
 		helper.succeed();
 	}
@@ -139,7 +218,7 @@ public class RecipeTests {
 		return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).map(recipe -> recipe.value()).orElse(null);
 	}
 
-	private static ItemStack craft(final GameTestHelper helper, final List<ItemStack> parts) {
+	static ItemStack craft(final GameTestHelper helper, final List<ItemStack> parts) {
 		CraftingInput input = grid(parts);
 		var recipe = find(helper, input);
 		return recipe == null ? ItemStack.EMPTY : recipe.assemble(input);

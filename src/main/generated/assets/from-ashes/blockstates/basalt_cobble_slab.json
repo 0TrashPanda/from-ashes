@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "from-ashes:block/basalt_cobble_slab"
+    },
+    "type=double": {
+      "model": "from-ashes:block/basalt_cobble"
+    },
+    "type=top": {
+      "model": "from-ashes:block/basalt_cobble_slab_top"
+    }
+  }
+}

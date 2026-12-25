@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_sandstone_cobble": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:sandstone_cobble"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:sandstone_cobble_stairs"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_sandstone_cobble"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:sandstone_cobble_stairs"
+    ]
+  }
+}

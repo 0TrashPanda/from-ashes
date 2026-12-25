@@ -71,6 +71,24 @@ public class AnimalTests {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void aLivingSheepIsNotDyed(final GameTestHelper helper) {
+		ServerPlayer player = field(helper, new BlockPos(1, 1, 1));
+		Sheep sheep = helper.spawnWithNoFreeWill(EntityTypes.SHEEP, new BlockPos(2, 1, 2));
+		sheep.setColor(DyeColor.BROWN);
+		Animals.feed(sheep);
+		for (DyeColor color : DyeColor.values()) {
+			ItemStack dye = new ItemStack(Items.DYE.pick(color), 2);
+			player.setItemInHand(InteractionHand.MAIN_HAND, dye);
+			sheep.mobInteract(player, InteractionHand.MAIN_HAND);
+			helper.assertTrue(sheep.getColor() == DyeColor.BROWN && dye.getCount() == 2, "it became " + sheep.getColor());
+		}
+
+		Sheep lamb = (Sheep)sheep.getBreedOffspring(helper.getLevel(), sheep);
+		helper.assertTrue(lamb != null && lamb.getColor() == DyeColor.BROWN, "a lamb does not take after its parents");
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 300)
 	public void aHurtBoarCharges(final GameTestHelper helper) {
 		ServerPlayer player = field(helper, new BlockPos(2, 1, 2));

@@ -17,6 +17,7 @@
 		"ComposterBlockMixin",
 		"ComposterOutputMixin",
 		"ConsumableMixin",
+		"EatBlockGoalMixin",
 		"EnvironmentAttributeSystemMixin",
 		"FallingParticlesLeavesBlockMixin",
 		"FoodDataMixin",

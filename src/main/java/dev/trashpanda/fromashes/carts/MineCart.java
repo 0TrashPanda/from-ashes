@@ -3,7 +3,12 @@ package dev.trashpanda.fromashes.carts;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.Rock;
+<<<<<<< HEAD
 import dev.trashpanda.fromashes.hauling.Hauled;
+||||||| dd993a5
+=======
+import dev.trashpanda.fromashes.geology.RockVariety;
+>>>>>>> recipes-dyes
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.level.ChunkPos;
@@ -44,6 +49,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -535,7 +542,8 @@ public final class MineCart extends AbstractMinecartContainer implements Hauled 
 	private static BlockState looks(final Item item) {
 		for (Mineral mineral : Mineral.values()) {
 			if (GeologyBlocks.chunk(mineral) == item) {
-				return GeologyBlocks.rock(mineral).withConcentration(1.0F);
+				RockVariety richest = Arrays.stream(RockVariety.values()).max(Comparator.comparingInt(variety -> variety.percent(mineral))).orElseThrow();
+				return GeologyBlocks.rock(richest).defaultBlockState();
 			}
 		}
 

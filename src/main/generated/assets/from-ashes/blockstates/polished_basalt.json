@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "from-ashes:block/polished_basalt"
+      },
+      {
+        "model": "from-ashes:block/polished_basalt_2"
+      },
+      {
+        "model": "from-ashes:block/polished_basalt_3"
+      }
+    ]
+  }
+}

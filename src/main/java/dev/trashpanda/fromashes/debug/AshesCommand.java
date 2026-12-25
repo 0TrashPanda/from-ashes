@@ -6,7 +6,9 @@ import dev.trashpanda.fromashes.climate.SeasonTime;
 import dev.trashpanda.fromashes.climate.Seasons;
 import dev.trashpanda.fromashes.core.AshesModule;
 import dev.trashpanda.fromashes.geology.Geology;
+import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
+import dev.trashpanda.fromashes.geology.RockVariety;
 import dev.trashpanda.fromashes.geology.WorldGeology;
 import dev.trashpanda.fromashes.thirst.Thirst;
 import dev.trashpanda.fromashes.warmth.Warmth;
@@ -50,8 +52,13 @@ public final class AshesCommand implements AshesModule {
 				Warmth.feelsLike(source.getPlayer()), Warmth.of(source.getPlayer()), Warmth.wetness(source.getPlayer()), Thirst.of(source.getPlayer())));
 		}
 
-		for (Mineral mineral : Mineral.values()) {
+		for (Mineral mineral : Mineral.WITH_BODIES) {
 			text.append(String.format(Locale.ROOT, "%n%s: area %.2f, here %.2f", mineral, column.field(mineral), column.concentration(mineral, pos.getY() - 1)));
+		}
+
+		RockVariety below = GeologyBlocks.variety(level.getBlockState(pos.below()));
+		if (below != null) {
+			text.append(String.format(Locale.ROOT, "%nThe block below: %s, percent %s", below, below.percent()));
 		}
 
 		source.sendSuccess(() -> Component.literal(text.toString()), false);

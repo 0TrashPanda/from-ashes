@@ -7,6 +7,7 @@ import dev.trashpanda.fromashes.geology.Geology;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Landforms;
 import dev.trashpanda.fromashes.geology.Rock;
+import dev.trashpanda.fromashes.geology.RockVariety;
 import dev.trashpanda.fromashes.geology.WorldGeology;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -14,7 +15,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -99,7 +99,7 @@ public class LandformScreenshots implements FabricClientGameTest {
 		Ashes.LOGGER.info("Round {}, landforms {}: {} chunks in {} ms", round, shaped ? "on" : "off", chunks, (System.nanoTime() - start) / 1_000_000L);
 	}
 
-	/** Rock in the terrain has to be the rock that drops and loose rocks ask for. */
+	/** Rock in the terrain has to be the rock that loose rocks and the shape of the land ask for. */
 	private void checkGround(final ServerLevel level, final BlockPos center) {
 		Geology geology = WorldGeology.of(level);
 		int checked = 0;
@@ -114,17 +114,20 @@ public class LandformScreenshots implements FabricClientGameTest {
 					Geology.Column column = geology.column(x, z);
 					int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);
 					for (int y = top; y > 0; y--) {
-						Block block = chunk.getBlockState(new BlockPos(x, y, z)).getBlock();
-						for (Rock rock : Rock.values()) {
-							if (block == GeologyBlocks.rock(rock)) {
-								checked++;
-								bare += y == top ? 1 : 0;
-								if (column.rock(y) != rock && rock == Rock.BASALT && isCooledLava(level, new BlockPos(x, y, z))) {
-									lava++;
-								} else if (column.rock(y) != rock) {
-									throw new AssertionError(rock + " in the wrong place at " + x + " " + y + " " + z);
-								}
+						RockVariety found = GeologyBlocks.variety(chunk.getBlockState(new BlockPos(x, y, z)));
+						if (found == null) {
+							continue;
+						}
+
+						checked++;
+						bare += y == top ? 1 : 0;
+						RockVariety expected = column.variety(y);
+						if (found != expected && !(found.isCrumbly() && found.rock() == expected.rock())) {
+							if (found != RockVariety.BASALT || !isCooledLava(level, new BlockPos(x, y, z))) {
+								throw new AssertionError(found + " instead of " + expected + " at " + x + " " + y + " " + z);
 							}
+
+							lava++;
 						}
 					}
 				}
