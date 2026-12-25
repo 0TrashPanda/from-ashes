@@ -224,8 +224,8 @@ public class StoneAgeTests {
 	public void richRockGivesMoreMineral(final GameTestHelper helper) {
 		int poor = drops(helper, GeologyBlocks.rock(RockVariety.RUSTY_SANDSTONE).defaultBlockState());
 		int rich = drops(helper, GeologyBlocks.rock(RockVariety.BANDED_IRONSTONE).defaultBlockState());
-		// 300 pieces, of which about 44% should be mineral in the richest rock.
-		helper.assertTrue(poor < 75 && rich > 90, "rich " + rich + ", poor " + poor);
+		// 300 pieces, of which about a third should be a chunk of mineral in the richest rock.
+		helper.assertTrue(poor < 60 && rich > 70, "rich " + rich + ", poor " + poor);
 		helper.succeed();
 	}
 

@@ -6,7 +6,16 @@
         {
           "type": "minecraft:item",
           "name": "from-ashes:basalt_chunk",
-          "weight": 1000
+          "weight": 880
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:basalt_dust",
+          "weight": 120
         }
       ],
       "rolls": 3

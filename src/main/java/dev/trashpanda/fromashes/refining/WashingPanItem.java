@@ -73,11 +73,11 @@ public final class WashingPanItem extends Item {
 	public ItemStack finishUsingItem(final ItemStack pan, final Level level, final LivingEntity user) {
 		if (level instanceof ServerLevel server && user instanceof Player player && water(level, player) != null) {
 			ItemStack crushed = crushed(player);
-			if (crushed.getItem() instanceof CrushedItem item) {
-				int count = Math.min(PIECES, crushed.getCount());
+			if (crushed.getItem() instanceof Washable washable) {
+				int count = Math.min(PIECES * washable.atOnce(), crushed.getCount());
 				crushed.consume(count, player);
 				for (int i = 0; i < count; i++) {
-					player.getInventory().placeItemBackInInventory(Refining.sort(item.mineral(), Method.PAN, server.getRandom()), Prediction.SERVER_ONLY);
+					player.getInventory().placeItemBackInInventory(washable.sort(Method.PAN, server.getRandom()), Prediction.SERVER_ONLY);
 				}
 
 				pan.hurtAndBreak(1, player, player.getUsedItemHand());
@@ -100,13 +100,13 @@ public final class WashingPanItem extends Item {
 	/** The other hand decides which kind when you carry several. */
 	private static ItemStack crushed(final Player player) {
 		for (InteractionHand hand : InteractionHand.values()) {
-			if (player.getItemInHand(hand).getItem() instanceof CrushedItem) {
+			if (player.getItemInHand(hand).getItem() instanceof Washable) {
 				return player.getItemInHand(hand);
 			}
 		}
 
 		for (ItemStack stack : player.getInventory()) {
-			if (stack.getItem() instanceof CrushedItem) {
+			if (stack.getItem() instanceof Washable) {
 				return stack;
 			}
 		}

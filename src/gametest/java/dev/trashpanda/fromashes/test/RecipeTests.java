@@ -135,7 +135,7 @@ public class RecipeTests {
 		helper.succeed();
 	}
 
-	/** The ground gives three chunks for a block, and three chunks give the block back. Nothing is gained and nothing is lost. */
+	/** The ground gives three chunks for a block, or their weight in dust, and three chunks give the block back. Nothing is gained and nothing is lost. */
 	@GameTest
 	public void chunksAreHammeredIntoRock(final GameTestHelper helper) {
 		ItemStack hammer = new ItemStack(ToolItems.HAMMER);
@@ -150,7 +150,8 @@ public class RecipeTests {
 
 			helper.setBlock(POS, GeologyBlocks.rock(rock));
 			List<ItemStack> drops = Block.getDrops(helper.getBlockState(POS), helper.getLevel(), helper.absolutePos(POS), null, null, new ItemStack(Items.IRON_PICKAXE));
-			helper.assertTrue(drops.stream().allMatch(stack -> stack.is(chunk.getItem())) && drops.stream().mapToInt(ItemStack::getCount).sum() == 3, rock + " drops " + drops);
+			helper.assertTrue(drops.stream().allMatch(stack -> stack.is(chunk.getItem()) || stack.is(Refining.dust(rock)))
+				&& drops.stream().mapToInt(stack -> stack.is(chunk.getItem()) ? Refining.PIECES * stack.getCount() : stack.getCount()).sum() == 3 * Refining.PIECES, rock + " drops " + drops);
 		}
 
 		helper.succeed();

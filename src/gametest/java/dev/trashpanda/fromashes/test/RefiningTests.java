@@ -3,8 +3,10 @@ package dev.trashpanda.fromashes.test;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.Rock;
+import dev.trashpanda.fromashes.geology.RockVariety;
 import dev.trashpanda.fromashes.material.Materials;
 import dev.trashpanda.fromashes.refining.CrushingStoneBlockEntity;
+import dev.trashpanda.fromashes.refining.Method;
 import dev.trashpanda.fromashes.refining.Refinable;
 import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.refining.SluiceBlock;
@@ -26,7 +28,9 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class RefiningTests {
 	private static final BlockPos AT = new BlockPos(2, 1, 2);
@@ -95,8 +99,9 @@ public class RefiningTests {
 	}
 
 	@GameTest
-	public void rockOnlyGivesGrit(final GameTestHelper helper) {
-		helper.assertTrue(Refining.strike(new ItemStack(GeologyBlocks.chunk(Rock.BASALT))).result() == Refining.GRIT, "basalt");
+	public void rockFallsToDust(final GameTestHelper helper) {
+		helper.assertTrue(Refining.strike(new ItemStack(GeologyBlocks.chunk(Rock.BASALT))).result() == Refining.dust(Rock.BASALT), "basalt");
+		helper.assertTrue(Refining.strike(new ItemStack(GeologyBlocks.chunk(Mineral.QUARTZ))).result() == Refining.QUARTZ, "quartz");
 		helper.assertTrue(Refining.strike(new ItemStack(GeologyBlocks.chunk(Mineral.FLINT))) == null, "flint can be crushed");
 		helper.assertTrue(Refining.strike(new ItemStack(Items.STICK)) == null && Refining.strike(ItemStack.EMPTY) == null, "a stick can be crushed");
 		helper.succeed();
@@ -159,6 +164,47 @@ public class RefiningTests {
 		player.gameMode.useItem(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
 		helper.assertTrue(!player.isUsingItem(), "washes in the air");
 		helper.succeed();
+	}
+
+	/** The traces that plain rock holds come out of its dust, less what the water takes. */
+	@GameTest
+	public void washingDustFindsTheTraces(final GameTestHelper helper) {
+		int washed = 40_000;
+		for (Rock rock : Rock.values()) {
+			Map<Item, Integer> found = new HashMap<>();
+			for (int i = 0; i < washed; i++) {
+				found.merge(Refining.dust(rock).sort(Method.SLUICE, helper.getLevel().getRandom()).getItem(), 1, Integer::sum);
+			}
+
+			RockVariety.plain(rock).percent().forEach((mineral, percent) -> {
+				double share = 100.0 * found.getOrDefault(Refining.clean(mineral), 0) / washed;
+				double wanted = percent * Refinable.of(mineral).yield(Method.SLUICE) / 100.0;
+				helper.assertTrue(Math.abs(share - wanted) < 0.5, rock + " dust gives " + share + "% " + mineral + " instead of " + wanted);
+			});
+			helper.assertTrue(found.keySet().size() <= RockVariety.plain(rock).percent().size() + 1, rock + " dust gives " + found);
+		}
+
+		helper.succeed();
+	}
+
+	/** Dust goes faster, and everything in it gets a heap of its own. */
+	@GameTest(maxTicks = 400)
+	public void aSluiceSortsDust(final GameTestHelper helper) {
+		SluiceBlockEntity sluice = sluice(helper, AT);
+		helper.setBlock(AT.south().below(), Blocks.STONE);
+		helper.setBlock(AT.south(), Blocks.WATER);
+		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(3, 1, 1));
+		hold(player, new ItemStack(Refining.dust(Rock.GRANITE), 12));
+		helper.useBlock(AT, player);
+		helper.assertTrue(player.getMainHandItem().isEmpty(), "the sluice does not take dust");
+		helper.runAfterDelay(20, () -> helper.assertTrue(!sluice.heap(SluiceBlockEntity.CRUSHED).isEmpty(), "done at once"));
+		helper.succeedWhen(() -> {
+			helper.assertTrue(sluice.heap(SluiceBlockEntity.CRUSHED).isEmpty(), "still washing");
+			hold(player, ItemStack.EMPTY);
+			helper.useBlock(AT, player);
+			int sorted = player.getInventory().getNonEquipmentItems().stream().mapToInt(ItemStack::getCount).sum();
+			helper.assertTrue(sluice.isEmpty() && sorted == 12, "sorted " + sorted);
+		});
 	}
 
 	private static SluiceBlockEntity sluice(final GameTestHelper helper, final BlockPos pos) {

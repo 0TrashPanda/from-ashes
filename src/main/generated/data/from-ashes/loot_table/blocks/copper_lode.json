@@ -6,12 +6,30 @@
         {
           "type": "minecraft:item",
           "name": "from-ashes:basalt_chunk",
-          "weight": 438
+          "weight": 385
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:basalt_dust",
+          "weight": 53
         },
         {
           "type": "minecraft:item",
           "name": "from-ashes:native_copper_chunk",
-          "weight": 416
+          "weight": 312
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_native_copper",
+          "weight": 104
         },
         {
           "type": "minecraft:item",

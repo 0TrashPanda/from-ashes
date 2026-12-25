@@ -6,12 +6,30 @@
         {
           "type": "minecraft:item",
           "name": "from-ashes:sandstone_chunk",
-          "weight": 876
+          "weight": 771
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:sandstone_dust",
+          "weight": 105
         },
         {
           "type": "minecraft:item",
           "name": "from-ashes:hematite_chunk",
-          "weight": 132
+          "weight": 99
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_hematite",
+          "weight": 33
         }
       ],
       "rolls": 3

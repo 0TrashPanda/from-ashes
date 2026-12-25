@@ -6,7 +6,16 @@
         {
           "type": "minecraft:item",
           "name": "from-ashes:granite_chunk",
-          "weight": 412
+          "weight": 362
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:granite_dust",
+          "weight": 49
         },
         {
           "type": "minecraft:item",
@@ -20,12 +29,30 @@
         {
           "type": "minecraft:item",
           "name": "from-ashes:pyrite_chunk",
-          "weight": 396
+          "weight": 297
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_pyrite",
+          "weight": 99
         },
         {
           "type": "minecraft:item",
           "name": "from-ashes:quartz_chunk",
-          "weight": 159
+          "weight": 119
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:quartz",
+          "weight": 40
         },
         {
           "type": "minecraft:item",

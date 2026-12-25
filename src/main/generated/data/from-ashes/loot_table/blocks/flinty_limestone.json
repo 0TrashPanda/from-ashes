@@ -6,12 +6,30 @@
         {
           "type": "minecraft:item",
           "name": "from-ashes:limestone_chunk",
-          "weight": 660
+          "weight": 580
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:limestone_dust",
+          "weight": 79
         },
         {
           "type": "minecraft:item",
           "name": "from-ashes:flint_chunk",
-          "weight": 330
+          "weight": 248
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "minecraft:flint",
+          "weight": 83
         }
       ],
       "rolls": 3

@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.test;
 
+import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.geology.Geology;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
@@ -9,13 +10,19 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.Locale;
 
-/** Every rock side by side, and a wall cut into a body of each mineral, from where you would stand. */
+/** Every rock side by side, what 64 blocks give, and a wall cut into a body of each mineral, from where you would stand. */
 public class RockScreenshots implements FabricClientGameTest {
 	/** From left to right, in two rows. */
 	private static final RockVariety[][] ROWS = {
@@ -50,10 +57,40 @@ public class RockScreenshots implements FabricClientGameTest {
 
 			context.waitTicks(100);
 			take(context, "rocks");
+			for (RockVariety variety : new RockVariety[]{RockVariety.GRANITE, RockVariety.BANDED_IRONSTONE, RockVariety.COPPER_LODE}) {
+				mined(context, world, variety);
+			}
+
 			for (Mineral mineral : Mineral.WITH_BODIES) {
 				cut(context, world, mineral);
 			}
 		}
+	}
+
+	/** Mines a stack of blocks into an empty inventory. */
+	private static void mined(final ClientGameTestContext context, final TestSingleplayerContext world, final RockVariety variety) {
+		world.getServer().runCommand("gamemode survival @a");
+		int left = world.getServer().computeOnServer(minecraft -> {
+			ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
+			player.getInventory().clearContent();
+			int over = 0;
+			for (int i = 0; i < 64; i++) {
+				for (ItemStack stack : Block.getDrops(GeologyBlocks.rock(variety).defaultBlockState(), minecraft.overworld(), player.blockPosition(), null, player, new ItemStack(Items.IRON_PICKAXE))) {
+					player.getInventory().add(stack);
+					over += stack.getCount();
+				}
+			}
+
+			return over;
+		});
+		Ashes.LOGGER.info("64 blocks of {}: {} left over", variety, left);
+		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		context.waitTicks(10);
+		// The screen only fits the window as it is.
+		context.takeScreenshot(TestScreenshotOptions.of("mined_" + variety.name().toLowerCase(Locale.ROOT)).disableCounterPrefix());
+		context.setScreen(() -> null);
+		world.getServer().runCommand("clear @a");
+		world.getServer().runCommand("gamemode spectator @a");
 	}
 
 	/** Digs into the middle of the nearest body and looks at the wall. */

@@ -13,12 +13,30 @@
         {
           "type": "minecraft:item",
           "name": "from-ashes:sandstone_chunk",
-          "weight": 876
+          "weight": 771
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:sandstone_dust",
+          "weight": 105
         },
         {
           "type": "minecraft:item",
           "name": "from-ashes:hematite_chunk",
-          "weight": 132
+          "weight": 99
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_hematite",
+          "weight": 33
         }
       ],
       "rolls": 3
@@ -35,12 +53,30 @@
         {
           "type": "minecraft:item",
           "name": "from-ashes:sandstone_chunk",
-          "weight": 506
+          "weight": 445
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:sandstone_dust",
+          "weight": 61
         },
         {
           "type": "minecraft:item",
           "name": "from-ashes:hematite_chunk",
-          "weight": 440
+          "weight": 330
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_hematite",
+          "weight": 110
         },
         {
           "type": "minecraft:item",
@@ -66,12 +102,30 @@
         {
           "type": "minecraft:item",
           "name": "from-ashes:sandstone_chunk",
-          "weight": 506
+          "weight": 445
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:sandstone_dust",
+          "weight": 61
         },
         {
           "type": "minecraft:item",
           "name": "from-ashes:hematite_chunk",
-          "weight": 440
+          "weight": 330
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_hematite",
+          "weight": 110
         },
         {
           "type": "minecraft:item",
@@ -97,12 +151,30 @@
         {
           "type": "minecraft:item",
           "name": "from-ashes:sandstone_chunk",
-          "weight": 506
+          "weight": 445
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:sandstone_dust",
+          "weight": 61
         },
         {
           "type": "minecraft:item",
           "name": "from-ashes:hematite_chunk",
-          "weight": 440
+          "weight": 330
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_hematite",
+          "weight": 110
         },
         {
           "type": "minecraft:item",

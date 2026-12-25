@@ -2,17 +2,25 @@ package dev.trashpanda.fromashes.refining;
 
 import dev.trashpanda.fromashes.geology.Mineral;
 
+import java.util.Arrays;
+
 /**
  * What a mineral does when you crush and sort it. Copper flattens instead of breaking and malachite is bright green, so both are
- * best picked by hand. Malachite is soft too: its dust washes away. Hematite looks like any red sand, but is twice as heavy.
+ * best picked by hand. Malachite is soft too: its dust washes away. Hematite looks like any red sand, but is twice as heavy, and so is magnetite.
+ * Flint, quartz and calcite weigh the same as rock, so water hardly parts them from it, and flakes of mica float off.
  */
 public enum Refinable {
 	NATIVE_COPPER(Mineral.NATIVE_COPPER, 3, 90, 65, 80),
 	MALACHITE(Mineral.MALACHITE, 1, 80, 45, 40),
 	HEMATITE(Mineral.HEMATITE, 2, 25, 60, 90),
-	PYRITE(Mineral.PYRITE, 2, 55, 65, 80);
+	PYRITE(Mineral.PYRITE, 2, 55, 65, 80),
+	FLINT(Mineral.FLINT, 0, 70, 40, 35),
+	QUARTZ(Mineral.QUARTZ, 2, 65, 45, 40),
+	CALCITE(Mineral.CALCITE, 0, 60, 35, 30),
+	MICA(Mineral.MICA, 0, 70, 30, 20),
+	MAGNETITE(Mineral.MAGNETITE, 0, 30, 75, 95);
 
-	/** Plain rock, which only gives grit. */
+	/** Plain rock, which becomes dust. */
 	static final int ROCK_BLOWS = 2;
 
 	private final Mineral mineral;
@@ -29,16 +37,28 @@ public enum Refinable {
 		this.sluice = sluice;
 	}
 
+	public static Refinable of(final Mineral mineral) {
+		return Arrays.stream(values()).filter(refinable -> refinable.mineral == mineral).findFirst().orElseThrow();
+	}
+
+	/** Whether it is still mixed with rock once it is crushed. The others are easy to tell, or come in pieces of their own. */
+	public boolean isMixed() {
+		return switch (this) {
+			case NATIVE_COPPER, MALACHITE, HEMATITE, PYRITE -> true;
+			case FLINT, QUARTZ, CALCITE, MICA, MAGNETITE -> false;
+		};
+	}
+
 	public Mineral mineral() {
 		return this.mineral;
 	}
 
-	/** Blows with a hammer until a chunk falls apart. */
+	/** Blows with a hammer until a chunk falls apart. 0 for what has no chunks, or is better knapped. */
 	public int blows() {
 		return this.blows;
 	}
 
-	/** How many of a hundred crushed pieces give the clean mineral. */
+	/** How many of a hundred pieces with the mineral in it give the clean mineral. */
 	public int yield(final Method method) {
 		return switch (method) {
 			case HAND -> this.hand;

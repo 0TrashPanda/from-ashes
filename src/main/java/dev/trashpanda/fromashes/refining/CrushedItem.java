@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.refining;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -10,7 +11,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.function.Consumer;
 
 /** Mineral and rock, broken apart but still mixed. It tells how much each way of sorting saves. */
-public final class CrushedItem extends Item {
+public final class CrushedItem extends Item implements Washable {
 	private final Refinable mineral;
 
 	public CrushedItem(final Properties properties, final Refinable mineral) {
@@ -18,8 +19,9 @@ public final class CrushedItem extends Item {
 		this.mineral = mineral;
 	}
 
-	public Refinable mineral() {
-		return this.mineral;
+	@Override
+	public ItemStack sort(final Method method, final RandomSource random) {
+		return new ItemStack(random.nextInt(100) < this.mineral.yield(method) ? Refining.clean(this.mineral.mineral()) : Refining.GRIT);
 	}
 
 	@Override

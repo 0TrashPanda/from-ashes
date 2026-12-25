@@ -2278,6 +2278,22 @@ def grit():
     return heap(GRIT_BITS, (CHUNKS["granite"], CHUNKS["sandstone"], CHUNKS["basalt"]))
 
 
+def dust(name):
+    """A low heap, too fine to see grains in."""
+    colors = CHUNKS[name]
+    rng = random.Random(zlib.crc32(f"{name} dust".encode()))
+    soft, fine = noise(rng, 4, 2), noise(rng, 1, 1)
+    image = Image.new("RGBA", (16, 16))
+    rows = HEAP_ROWS[1:]
+    for row, (first, last) in enumerate(rows):
+        for x in range(first, last + 1):
+            # Lit from the top left, so it gets darker to the lower right.
+            slope = 4.6 - 2.2 * (x - first) / (last - first) - 0.09 * row + 0.8 * soft(x, row) + 0.9 * fine(x, row) - 0.9
+            edge = row == len(rows) - 1 or not rows[row + 1][0] <= x <= rows[row + 1][1] or x == last
+            image.putpixel((x, row + 4), colors[1 if edge else max(2, min(5, round(slope)))])
+    return image
+
+
 def malachite():
     """Pebbles, with the bands you only see where they broke."""
     colors = CHUNKS["malachite"]
@@ -2553,6 +2569,8 @@ def main():
     for name, host in {"hematite": "sandstone", "native_copper": "basalt", "malachite": "basalt", "pyrite": "granite"}.items():
         save(crushed(name, host), f"item/crushed_{name}")
     save(grit(), "item/grit")
+    for name in ROCKS:
+        save(dust(name), f"item/{name}_dust")
     save(malachite(), "item/malachite")
     for small in (quartz, calcite, mica, magnetite):
         save(small(), f"item/{small.__name__}")

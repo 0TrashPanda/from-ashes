@@ -9,6 +9,7 @@ import dev.trashpanda.fromashes.geology.RockVariety;
 import dev.trashpanda.fromashes.geology.WorldGeology;
 import dev.trashpanda.fromashes.refining.Extraction;
 import dev.trashpanda.fromashes.refining.Refining;
+import dev.trashpanda.fromashes.refining.Strike;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /** A block is its composition, wherever it lies. */
@@ -98,12 +100,35 @@ public class CompositionTests {
 		helper.succeed();
 	}
 
-	/** Three chunks make a plain block, so it may not give anything else, or you could go round and round. */
+	/** Three chunks make a plain block, so it may not give anything else or anything more, or you could go round and round. */
 	@GameTest
 	public void plainRockIsNothingButItsChunks(final GameTestHelper helper) {
 		for (Rock rock : Rock.values()) {
+			Item chunk = GeologyBlocks.chunk(rock);
+			Item dust = Refining.dust(rock);
 			Map<Item, Integer> drops = drops(helper, GeologyBlocks.rock(rock).defaultBlockState(), helper.absolutePos(BlockPos.ZERO));
-			helper.assertTrue(drops.equals(Map.of(GeologyBlocks.chunk(rock), BREAKS * Extraction.DIGGING.pieces())), rock + " gives " + drops);
+			helper.assertTrue(drops.keySet().equals(Set.of(chunk, dust)), rock + " gives " + drops);
+			helper.assertTrue(drops.get(chunk) * Refining.PIECES + drops.get(dust) == BREAKS * Extraction.DIGGING.pieces() * Refining.PIECES, rock + " gives " + drops);
+			helper.assertTrue(drops.get(chunk) > 2 * drops.get(dust), "mostly dust: " + drops);
+		}
+
+		helper.succeed();
+	}
+
+	/** A piece that breaks small in the ground is as much as a hammer makes of a chunk, so neither way is better. */
+	@GameTest
+	public void diggingAndCrushingGiveTheSameSizes(final GameTestHelper helper) {
+		for (RockVariety variety : RockVariety.values()) {
+			for (Extraction.Piece piece : Extraction.DIGGING.of(variety)) {
+				Strike strike = Refining.strike(new ItemStack(piece.item()));
+				if (piece.count() > 1 || piece.item() == GeologyBlocks.chunk(Mineral.FLINT)) {
+					helper.assertTrue(strike == null, piece + " is small already");
+				} else {
+					helper.assertTrue(strike != null && strike.uses() == 1 && strike.count() == Refining.PIECES, piece + " becomes " + strike);
+					helper.assertTrue(Extraction.DIGGING.of(variety).stream().anyMatch(other -> other.item() == strike.result() && other.count() == strike.count()),
+						variety + " never gives " + strike.result());
+				}
+			}
 		}
 
 		helper.succeed();

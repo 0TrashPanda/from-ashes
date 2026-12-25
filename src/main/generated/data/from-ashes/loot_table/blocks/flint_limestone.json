@@ -13,7 +13,16 @@
         {
           "type": "minecraft:item",
           "name": "from-ashes:limestone_chunk",
-          "weight": 936
+          "weight": 824
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:limestone_dust",
+          "weight": 112
         },
         {
           "type": "minecraft:item",
@@ -39,12 +48,30 @@
         {
           "type": "minecraft:item",
           "name": "from-ashes:limestone_chunk",
-          "weight": 660
+          "weight": 580
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:limestone_dust",
+          "weight": 79
         },
         {
           "type": "minecraft:item",
           "name": "from-ashes:flint_chunk",
-          "weight": 330
+          "weight": 248
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "minecraft:flint",
+          "weight": 83
         }
       ],
       "rolls": 3
@@ -61,12 +88,30 @@
         {
           "type": "minecraft:item",
           "name": "from-ashes:limestone_chunk",
-          "weight": 660
+          "weight": 580
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:limestone_dust",
+          "weight": 79
         },
         {
           "type": "minecraft:item",
           "name": "from-ashes:flint_chunk",
-          "weight": 330
+          "weight": 248
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "minecraft:flint",
+          "weight": 83
         }
       ],
       "rolls": 3
@@ -83,12 +128,30 @@
         {
           "type": "minecraft:item",
           "name": "from-ashes:limestone_chunk",
-          "weight": 255
+          "weight": 225
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:limestone_dust",
+          "weight": 31
         },
         {
           "type": "minecraft:item",
           "name": "from-ashes:flint_chunk",
-          "weight": 722
+          "weight": 542
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "minecraft:flint",
+          "weight": 181
         },
         {
           "type": "minecraft:item",
