@@ -1,11 +1,13 @@
 package dev.trashpanda.fromashes.client;
 
+import com.mojang.blaze3d.vertex.SectionBufferBuilder;
 import dev.trashpanda.fromashes.climate.SnowCover;
 import dev.trashpanda.fromashes.climate.SnowCover.Layers;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -30,6 +32,8 @@ import java.util.function.Predicate;
 final class SnowAround {
 	/** The threads that build chunks see only blocks, so the snow of every chunk is kept here for them. */
 	private static final Map<Long, Layers> CHUNKS = new ConcurrentHashMap<>();
+
+	private static final boolean EXACT = FabricLoader.getInstance().isModLoaded("sodium");
 
 	private SnowAround() {
 	}
@@ -99,6 +103,12 @@ final class SnowAround {
 			return hidden;
 		}
 
+		/** How far something is really drawn beside its block. The game itself rounds that, and then the snow would not meet the snow beside it. */
+		private static float drawn(final int block, final double aside) {
+			float inSection = block & 15;
+			return EXACT ? (float) aside : SectionBufferBuilder.unpackPositionChannel(SectionBufferBuilder.packPositionChannel(inSection + (float) aside)) - inSection;
+		}
+
 		@Override
 		public void emitQuads(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random, final Predicate<@Nullable Direction> cull) {
 			super.emitQuads(emitter, level, pos, state, random, cull);
@@ -112,9 +122,12 @@ final class SnowAround {
 			Vec3 aside = state.getOffset(pos);
 			boolean moved = !aside.equals(Vec3.ZERO);
 			if (moved) {
+				float x = drawn(pos.getX(), aside.x);
+				float y = drawn(pos.getY(), aside.y);
+				float z = drawn(pos.getZ(), aside.z);
 				emitter.pushTransform(quad -> {
 					for (int i = 0; i < 4; i++) {
-						quad.pos(i, quad.x(i) - (float) aside.x, quad.y(i) - (float) aside.y, quad.z(i) - (float) aside.z);
+						quad.pos(i, quad.x(i) - x, quad.y(i) - y, quad.z(i) - z);
 					}
 
 					return true;
