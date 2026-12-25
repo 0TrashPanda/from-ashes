@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.weather.LocalWeather;
 import dev.trashpanda.fromashes.weather.Sky;
@@ -63,19 +64,20 @@ public class WeatherScreenshots implements FabricClientGameTest {
 				client.options.cloudStatus().set(CloudStatus.FANCY);
 			});
 			context.waitTicks(200);
+			context.getInput().pressKey(InputConstants.KEY_F1);
 
-			this.scene(context, server, "clear", 50, -8.0F, 5_000, 9_000, 1, (looks, x, z) -> looks.at(0, 0).cover < 0.15F && looks.at(900 * x, 900 * z).cover < 0.3F ? 1.0 : -1.0);
-			this.scene(context, server, "fair", 50, -8.0F, 5_000, 9_000, 1, (looks, x, z) -> 0.3 - Math.abs(looks.at(0, 0).cover - 0.4) - looks.at(900 * x, 900 * z).rain);
-			this.scene(context, server, "overcast", 50, -5.0F, 5_000, 9_000, 2, (looks, x, z) -> looks.at(0, 0).rain > 0.0F ? -1.0 : looks.at(0, 0).cover - 0.8);
-			this.scene(context, server, "shower_from_outside", 60, -2.0F, 6_000, 9_500, 1, (looks, x, z) -> {
+			this.scene(context, server, "clear", 25, -8.0F, 5_000, 9_000, 1, (looks, x, z) -> looks.at(0, 0).cover < 0.15F && looks.at(900 * x, 900 * z).cover < 0.3F ? 1.0 : -1.0);
+			this.scene(context, server, "fair", 25, -8.0F, 5_000, 9_000, 1, (looks, x, z) -> 0.3 - Math.abs(looks.at(0, 0).cover - 0.4) - looks.at(900 * x, 900 * z).rain);
+			this.scene(context, server, "overcast", 25, -5.0F, 5_000, 9_000, 2, (looks, x, z) -> looks.at(0, 0).rain > 0.0F ? -1.0 : looks.at(0, 0).cover - 0.8);
+			this.scene(context, server, "shower_from_outside", 25, -2.0F, 6_000, 9_500, 1, (looks, x, z) -> {
 				double side = Math.max(looks.at(700 * x - 600 * z, 700 * z + 600 * x).rain, looks.at(700 * x + 600 * z, 700 * z - 600 * x).rain);
 				return looks.at(0, 0).cover > 0.6F ? -1.0 : looks.at(700 * x, 700 * z).rain - side - 0.4;
 			});
-			this.scene(context, server, "edge_of_the_rain", 60, 0.0F, 5_000, 9_000, 2, (looks, x, z) -> {
+			this.scene(context, server, "edge_of_the_rain", 25, 0.0F, 5_000, 9_000, 2, (looks, x, z) -> {
 				Sky here = looks.at(0, 0);
 				return here.rain > 0.12F ? -1.0 : looks.at(170 * x, 170 * z).rain - 0.4 - looks.at(-300 * x, -300 * z).cover * 0.2;
 			});
-			this.scene(context, server, "front_arrives", 70, -3.0F, 4_000, 9_000, 2, (looks, x, z) -> {
+			this.scene(context, server, "front_arrives", 25, -3.0F, 4_000, 9_000, 2, (looks, x, z) -> {
 				double wall = 1.0;
 				for (int aside = -900; aside <= 900; aside += 300) {
 					wall = Math.min(wall, looks.at(1_100 * x - aside * z, 1_100 * z + aside * x).rain);
@@ -84,10 +86,13 @@ public class WeatherScreenshots implements FabricClientGameTest {
 				return looks.at(0, 0).rain > 0.05F ? -1.0 : wall - 0.3;
 			});
 			this.scene(context, server, "in_the_rain", 3, 0.0F, 4_000, 9_000, 2, (looks, x, z) -> looks.at(0, 0).thunder > 0.1F ? -1.0 : looks.at(0, 0).rain - 0.6);
-			this.scene(context, server, "far_thunderstorm", 60, -4.0F, 11_000, 13_800, 1, (looks, x, z) -> looks.at(0, 0).rain > 0.0F ? -1.0 : looks.at(1_300 * x, 1_300 * z).thunder - 0.5 - looks.at(500 * x, 500 * z).rain);
+			this.scene(context, server, "far_thunderstorm", 25, -4.0F, 11_000, 13_800, 1, (looks, x, z) -> looks.at(0, 0).rain > 0.0F ? -1.0 : looks.at(1_300 * x, 1_300 * z).thunder - 0.5 - looks.at(500 * x, 500 * z).rain);
 			this.scene(context, server, "storm_overhead", 30, -5.0F, 6_000, 9_000, 1, (looks, x, z) -> looks.at(0, 0).thunder + looks.at(0, 0).wind() - 1.2);
-			this.scene(context, server, "snow_shower", 40, -3.0F, 5_000, 8_000, 3, (looks, x, z) -> looks.at(0, 0).cover > 0.6F ? -1.0 : looks.at(550 * x, 550 * z).rain - 0.45);
-			this.mist(context, server);
+			this.scene(context, server, "snow_shower", 20, -3.0F, 5_000, 8_000, 3, (looks, x, z) -> looks.at(0, 0).cover > 0.6F ? -1.0 : looks.at(550 * x, 550 * z).rain - 0.45);
+			if (System.getenv("ASHES_SCENES") == null) {
+				this.mist(context, server);
+			}
+
 			context.waitTicks(20);
 			server.runOnServer(minecraft -> maps(minecraft.overworld()));
 		}
@@ -96,6 +101,12 @@ public class WeatherScreenshots implements FabricClientGameTest {
 	/** Four directions and every day of one season, for some years. */
 	private void scene(final ClientGameTestContext context, final TestServerContext server, final String name, final int above, final float pitch, final int from, final int until,
 		final int season, final Scene scene) {
+		// To look at a few of them only.
+		String only = System.getenv("ASHES_SCENES");
+		if (only != null && !only.contains(name)) {
+			return;
+		}
+
 		Found found = server.computeOnServer(minecraft -> {
 			ServerLevel level = minecraft.overworld();
 			double x = minecraft.getPlayerList().getPlayers().getFirst().getX();
@@ -138,8 +149,8 @@ public class WeatherScreenshots implements FabricClientGameTest {
 		});
 		context.waitTicks(name.equals("clear") ? 300 : 80);
 		boolean flashes = name.contains("thunder") || name.contains("storm");
-		for (int shot = 0; shot < (flashes ? 5 : 1); shot++) {
-			context.waitTicks(flashes ? 7 : 1);
+		for (int shot = 0; shot < (flashes ? 12 : 1); shot++) {
+			context.waitTicks(flashes ? 4 : 1);
 			context.takeScreenshot(TestScreenshotOptions.of("weather_" + name + (flashes ? "_" + shot : "")).disableCounterPrefix().withSize(1280, 720));
 		}
 	}

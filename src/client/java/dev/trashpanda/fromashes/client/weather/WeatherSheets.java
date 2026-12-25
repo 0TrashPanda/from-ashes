@@ -30,7 +30,7 @@ final class WeatherSheets {
 	private static final float[] MIST_RINGS = {0, 25, 55, 90, 130, 180, 240, 310, 390, 480, 600, 740, 900, 1_100, 1_350};
 	private static final float[] MIST_LAYERS = {-3.0F, 0.0F, 3.0F, 6.0F};
 	/** So many blocks of heavy rain hide most of what is behind them. */
-	private static final float RAIN_HIDES = 620.0F;
+	private static final float RAIN_HIDES = 380.0F;
 	private static final float FAR = 3_100.0F;
 	private static final float SEEN = 0.004F;
 
@@ -49,7 +49,7 @@ final class WeatherSheets {
 		Minecraft minecraft = Minecraft.getInstance();
 		ClientLevel level = minecraft.level;
 		SkyMap map = FarSky.latest();
-		if (level == null || map == null || map.mostRain < 0.02F && map.mostCover < 0.75F && map.mostMist < 0.02F) {
+		if (level == null || map == null || map.mostRain < 0.02F && map.mostCover < 0.66F && map.mostMist < 0.02F) {
 			return;
 		}
 
@@ -99,7 +99,7 @@ final class WeatherSheets {
 				this.curtains(pose, vertices);
 			}
 
-			if (this.map.mostRain > 0.02F || this.map.mostCover > 0.75F) {
+			if (this.map.mostRain > 0.02F || this.map.mostCover > 0.66F) {
 				this.cloud(pose, vertices);
 			}
 
@@ -118,16 +118,18 @@ final class WeatherSheets {
 
 		private void cloud(final PoseStack.Pose pose, final VertexConsumer vertices) {
 			float y = (float) (this.cloudHeight - this.camera.y);
+			// In the rain the end of the sheet would be a line on the horizon.
+			float ends = 0.7F - 0.6F * FarSky.smooth(WeatherClient.here().rain / 0.45F);
 			for (int ring = 0; ring < CLOUD_RINGS.length; ring++) {
 				float radius = CLOUD_RINGS[ring];
-				float thinning = 1.0F - FarSky.smooth((radius - 0.7F * FAR) / (0.3F * FAR));
+				float thinning = 1.0F - FarSky.smooth((radius / FAR - ends) / (1.0F - ends));
 				for (int side = 0; side <= SIDES; side++) {
 					float x = COS[side] * radius;
 					float z = SIN[side] * radius;
 					this.look(x, z);
-					float closed = FarSky.sheet(this.spot.rain, this.spot.cover);
-					float shade = this.light * (0.88F - 0.42F * this.spot.rain - 0.12F * this.spot.thunder) + this.flash(x, z);
-					this.corner(this.next, side, x, y - 14.0F * this.spot.rain, z, shade * 0.97F, shade, shade * 1.04F, 0.96F * closed * thinning, radius * 0.5F);
+					float closed = FarSky.sheet(this.spot.rain, this.spot.cover, WeatherClient.here().rain);
+					float shade = this.light * (0.76F - 0.32F * this.spot.rain - 0.1F * this.spot.thunder) + this.flash(x, z);
+					this.corner(this.next, side, x, y - 14.0F * this.spot.rain, z, shade * 0.95F, shade, shade * 1.09F, 0.97F * closed * thinning, radius * 0.5F);
 				}
 
 				this.join(pose, vertices, ring > 0);
@@ -150,9 +152,11 @@ final class WeatherSheets {
 					this.look(x, z);
 					float alpha = thinning * (1.0F - (float) Math.exp(-this.spot.rain * depth / RAIN_HIDES));
 					float shade = this.light * (this.snow ? 0.95F : 0.68F - 0.12F * this.spot.rain) + 0.7F * this.flash(x, z);
-					float bottom = (float) (this.spot.ground - 12.0 - this.camera.y);
+					// Where the land is not drawn any more, a curtain that ends on it would hang in the air.
+					float gone = FarSky.smooth((radius - 0.6F * this.real) / (0.6F * this.real));
+					float bottom = (float) (this.spot.ground - 12.0 - 30.0 * gone - this.camera.y);
 					float lean = 0.4F * (top - bottom);
-					this.corner(this.last, side, x, bottom, z, shade * 0.95F, shade * 0.99F, shade * 1.06F, alpha * 0.85F, radius);
+					this.corner(this.last, side, x, bottom, z, shade * 0.95F, shade * 0.99F, shade * 1.06F, alpha * (0.85F - 0.75F * gone), radius);
 					this.corner(this.next, side, x - lean * WeatherClient.leanX(), top, z - lean * WeatherClient.leanZ(), shade * 0.92F, shade * 0.96F, shade * 1.02F, alpha, radius);
 				}
 
@@ -171,7 +175,9 @@ final class WeatherSheets {
 					float y = (float) (this.spot.ground + layer - this.camera.y);
 					// Seen from the side a sheet is a line, so it goes when it comes to the height of the eyes.
 					float flat = FarSky.smooth((Math.abs(y) - 0.5F) / 6.0F);
-					float alpha = 0.3F * this.spot.mist * thinning * flat;
+					// Close by, the air itself is misty, and a sheet would cut through the grass.
+					float near = FarSky.smooth((float) (Math.hypot(radius, 3.0 * y) - 45.0) / 100.0F);
+					float alpha = 0.34F * near * this.spot.mist * thinning * flat;
 					this.corner(this.next, side, x, y, z, this.haze.x() * 0.9F + 0.08F, this.haze.y() * 0.9F + 0.08F, this.haze.z() * 0.9F + 0.08F, alpha, 0.0F);
 				}
 

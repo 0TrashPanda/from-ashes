@@ -5,14 +5,24 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.CloudRenderer;
 import net.minecraft.util.Mth;
-import net.minecraft.util.Util;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /** Keeps the map of the sky around the player up to date. Once a second a new one is made beside the game, and the picture glides from one to the next. */
 public final class FarSky {
 	private static final int EVERY = 20;
 	private static final long NEVER = Long.MIN_VALUE;
+
+	/** Of its own, because the game's workers are busy for seconds while new land is made. */
+	private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(task -> {
+		Thread thread = new Thread(task, "From Ashes sky");
+		thread.setDaemon(true);
+		thread.setPriority(Thread.MIN_PRIORITY + 1);
+		return thread;
+	});
 
 	private record Made(ClientLevel level, SkyMap map, CloudRenderer.TextureData clouds) {
 	}
@@ -35,10 +45,13 @@ public final class FarSky {
 	private FarSky() {
 	}
 
-	/** How much of the sky is hidden by one closed, dark sheet instead of single clouds. */
-	static float sheet(final float rain, final float cover) {
-		float closed = smooth((cover - 0.75F) / 0.25F);
-		return smooth((rain - 0.04F + 0.12F * closed) / 0.26F);
+	/**
+	 * How much of the sky is hidden by one closed sheet instead of single clouds.
+	 *
+	 * @param around the rain at the camera. Whoever stands in the rain sees nothing but grey
+	 */
+	static float sheet(final float rain, final float cover, final float around) {
+		return smooth(Math.max(around / 0.45F, Math.max((rain - 0.03F) / 0.22F, (cover - 0.66F) / 0.3F)));
 	}
 
 	static float smooth(final float value) {
@@ -91,11 +104,12 @@ public final class FarSky {
 		LocalWeather.View view = LocalWeather.view(current);
 		double carriedX = driftX;
 		double carriedZ = driftZ;
+		float rain = WeatherClient.here().rain;
 		int range = minecraft.options.cloudRange().get();
-		Util.backgroundExecutor().execute(() -> {
+		WORKER.execute(() -> {
 			try {
 				SkyMap map = new SkyMap(view, camera.x, camera.z);
-				made = new Made(current, map, CloudCells.around(map, camera.x, camera.z, carriedX, carriedZ, range, time));
+				made = new Made(current, map, CloudCells.around(map, camera.x, camera.z, carriedX, carriedZ, range, time, rain));
 			} finally {
 				busy = false;
 			}

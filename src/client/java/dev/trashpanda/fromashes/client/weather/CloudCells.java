@@ -18,7 +18,8 @@ final class CloudCells {
 	 * @param range  how far clouds are drawn, in chunks
 	 * @param driftX how far the wind has carried the clouds
 	 */
-	static CloudRenderer.TextureData around(final SkyMap map, final double x, final double z, final double driftX, final double driftZ, final int range, final double time) {
+	static CloudRenderer.TextureData around(final SkyMap map, final double x, final double z, final double driftX, final double driftZ, final int range, final double time,
+		final float rainAround) {
 		int half = Mth.ceil(range * 16 / (double) CELL) + 6;
 		int size = half * 2;
 		int west = Mth.floor((x - driftX) / CELL) - half;
@@ -39,7 +40,7 @@ final class CloudCells {
 				// Most noise lies around the middle. This spreads it, so that a cover of a third fills a third.
 				double rank = 0.5 + 0.5 * Math.tanh(shape * 2.1);
 				// The rain cloud is drawn as one soft sheet, see WeatherSheets.
-				filled[Math.floorMod(cellZ, size) * size + Math.floorMod(cellX, size)] = rank < (spot.cover * 1.08F - 0.04F) * (1.0F - 1.1F * FarSky.sheet(spot.rain, spot.cover));
+				filled[Math.floorMod(cellZ, size) * size + Math.floorMod(cellX, size)] = rank < (spot.cover * 1.08F - 0.04F) * (1.0F - 1.1F * FarSky.sheet(spot.rain, spot.cover, rainAround));
 			}
 		}
 
