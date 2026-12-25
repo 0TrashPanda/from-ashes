@@ -65,7 +65,7 @@ public final class BushyLeaves {
 	private static final float HANGS_OUT = 0.24F;
 
 	/** Boughs show between the leaves up to so many steps from the trunk. */
-	private static final int SEEN = 3;
+	private static final int SEEN = 2;
 	/** With so many sides in the air a block of leaves is on its own. */
 	private static final int LOOSE = 4;
 	private static final float SMALLER = 0.62F;
@@ -287,7 +287,7 @@ public final class BushyLeaves {
 				if (state.getValue(LeavesBlock.DISTANCE) <= SEEN) {
 					Direction from = Twigs.from(level, pos, state);
 					branch(emitter, level, pos, state, from);
-					if (Integer.bitCount(open) >= LOOSE) {
+					if (state.getValue(LeavesBlock.DISTANCE) == 1 && Integer.bitCount(open) >= LOOSE) {
 						clothe(emitter, pos, look, new Vector3f(root(level, pos, from)).lerp(knot(pos), 0.55F));
 					}
 				}

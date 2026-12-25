@@ -2,7 +2,9 @@ package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.growing.Foliage;
 import dev.trashpanda.fromashes.trunks.BoughBlock;
+import dev.trashpanda.fromashes.trunks.Growth;
 import dev.trashpanda.fromashes.trunks.LivingWood;
+import dev.trashpanda.fromashes.trunks.Quarter;
 import dev.trashpanda.fromashes.trunks.TrunkBlock;
 import dev.trashpanda.fromashes.trunks.Trunks;
 import dev.trashpanda.fromashes.youngtrees.YoungTree;
@@ -13,6 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -23,6 +26,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.HashSet;
+import java.util.Set;
 
 public class TrunkTests {
 	private static final BlockPos PLACE = new BlockPos(3, 2, 3);
@@ -74,6 +80,42 @@ public class TrunkTests {
 		helper.useBlock(PLACE, player);
 		BlockState stripped = helper.getBlockState(PLACE);
 		helper.assertTrue(stripped.is(Trunks.STRIPPED) && stripped.getValue(LivingWood.KIND) == YoungTree.BIRCH && stripped.getValue(TrunkBlock.WIDTH) == 5, "stripped it is " + stripped);
+		helper.succeed();
+	}
+
+	/** An alder has several trunks from one foot. Each is a trunk of its own, and wood that leans over an edge holds on to it. */
+	@GameTest
+	public void severalTrunksGrowFromOneFoot(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		Set<BlockPos> logs = new HashSet<>();
+		Set<BlockPos> leaves = new HashSet<>();
+		for (int[] trunk : new int[][]{{2, 2, 0}, {4, 2, 0}, {3, 4, 1}}) {
+			for (int y = 1; y <= 5; y++) {
+				BlockPos pos = helper.absolutePos(new BlockPos(trunk[0] + (y > 3 ? trunk[2] : 0), y, trunk[1]));
+				level.setBlock(pos.below(y), Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+				level.setBlock(pos, YoungTree.ALDER.log().defaultBlockState(), Block.UPDATE_CLIENTS);
+				logs.add(pos);
+			}
+
+			BlockPos leaf = helper.absolutePos(new BlockPos(trunk[0] + trunk[2], 6, trunk[1]));
+			level.setBlock(leaf, YoungTree.ALDER.leaves().defaultBlockState(), Block.UPDATE_CLIENTS);
+			leaves.add(leaf);
+		}
+
+		Growth.of(level, logs, leaves, RandomSource.create(26));
+		for (BlockPos pos : logs) {
+			BlockState state = level.getBlockState(pos);
+			helper.assertTrue(Trunks.is(state) && state.getValue(LivingWood.KIND) == YoungTree.ALDER, "a log became " + state);
+			helper.assertTrue(!state.is(Trunks.TRUNK) || state.getValue(TrunkBlock.QUARTER) == Quarter.WHOLE, "it is part of a great trunk");
+			if (state.is(Trunks.BOUGH)) {
+				helper.assertTrue(Trunks.is(level.getBlockState(state.getValue(BoughBlock.FROM).of(pos))), "a bough hangs loose");
+			}
+		}
+
+		BlockState foot = helper.getBlockState(new BlockPos(2, 1, 2));
+		BlockState top = helper.getBlockState(new BlockPos(2, 5, 2));
+		helper.assertTrue(Trunks.TRUNK.pixels(foot) > Trunks.TRUNK.pixels(top), "it is not thinner at its top");
+		helper.assertTrue(helper.getBlockState(new BlockPos(3, 1, 4)).is(Trunks.TRUNK) && helper.getBlockState(new BlockPos(4, 4, 4)).is(Trunks.BOUGH), "a trunk that leans");
 		helper.succeed();
 	}
 
