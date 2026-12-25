@@ -328,7 +328,6 @@ public class TreeScreenshots implements FabricClientGameTest {
 			case "dark_forest" -> "62.5 67 35.5 270.0";
 			case "taiga" -> "862.5 127 -746.5 180.0";
 			case "forest" -> "294.5 78 -307.5 180.0";
-			case "birch_forest" -> "-2482.5 95 2177.5 270.0";
 			default -> "";
 		};
 	}
