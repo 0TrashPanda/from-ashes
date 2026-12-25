@@ -46,7 +46,8 @@ class FreshnessTest {
 	void whatIsSaidHelpsToPlan() {
 		assertEquals("today", Freshness.keeps(Freshness.DAY / 3, 12));
 		assertEquals("tomorrow", Freshness.keeps(Freshness.DAY, 12));
-		assertEquals("days", Freshness.keeps(2 * Freshness.DAY, 12));
+		assertEquals("day_or_two", Freshness.keeps(2 * Freshness.DAY, 12));
+		assertEquals("days", Freshness.keeps(4 * Freshness.DAY, 12));
 		assertEquals("many_days", Freshness.keeps(8 * Freshness.DAY, 12));
 		assertEquals("season", Freshness.keeps(16 * Freshness.DAY, 12));
 	}

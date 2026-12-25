@@ -74,7 +74,8 @@
 			"dev.trashpanda.fromashes.test.CartScreenshots",
 			"dev.trashpanda.fromashes.test.RailScreenshots",
 			"dev.trashpanda.fromashes.test.ShadowScreenshots",
-			"dev.trashpanda.fromashes.test.ThoughtScreenshots"
+			"dev.trashpanda.fromashes.test.ThoughtScreenshots",
+			"dev.trashpanda.fromashes.test.FirstDayScreenshots"
 		]
 	},
 	"depends": {

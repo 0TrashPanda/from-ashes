@@ -76,7 +76,7 @@ public class ThoughtProvider implements DataProvider {
 		this.thought("hot", "Too hot. I should find shade, or water to stand in.", notice("'feeling':['hot','overheated']"));
 		this.thought("pelt", "So warm and soft. Clothes, or a layer over my bed?", has("from-ashes:pelt")).unless(has("from-ashes:fur_hat", "from-ashes:fur_coat", "from-ashes:fur_trousers", "from-ashes:fur_boots", "from-ashes:pelt_bed"));
 		this.thought("fur", "The wind does not reach me in this.", has("from-ashes:fur_hat", "from-ashes:fur_coat", "from-ashes:fur_trousers", "from-ashes:fur_boots"));
-		this.thought("slept", "I feel better. My body mends best while I sleep.", trigger("minecraft:slept_in_bed", ""));
+		this.thought("slept", "I feel better. My body mends best while I sleep.", notice("'asleep':true"));
 
 		// Water
 		this.thought("thirsty", "My mouth is dry. I should follow the land down to water.", notice("'thirst':{'max':10}"));
@@ -140,7 +140,7 @@ public class ThoughtProvider implements DataProvider {
 
 		// The year
 		this.thought("leaves_turn", "The leaves are turning. I need food that keeps.", notice("'leaves':'turning'"));
-		this.thought("bare_trees", "Bare trees. The nights will be long and cold now.", notice("'leaves':'bare'"));
+		this.thought("bare_trees", "Bare trees. Little grows now, and the nights are cold.", notice("'leaves':'bare'"));
 		this.thought("snow", "Snow. In this cold, food will keep for a long time.", sees("minecraft:snow", "minecraft:snow_block"));
 		this.thought("bitter_cold", "My breath freezes. Without fur I will not go far.", notice("'air':{'max':-5.0}")).unless(has("from-ashes:fur_hat", "from-ashes:fur_coat", "from-ashes:fur_trousers", "from-ashes:fur_boots"));
 

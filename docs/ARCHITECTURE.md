@@ -31,7 +31,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `animals` | Fleeing, charging and scavenging animals, winning their trust, and shearing | core, wounds, corpse, butchering |
 | `tracking` | Footprints and blood trails | core, wounds, butchering |
 | `traps` | Snares, covered pits, stakes, and bait | core |
-| `hides` | Scraping and drying hides, pelts, leather, fur clothes and the pelt bed | core, climate, butchering |
+| `hides` | Scraping and drying hides, pelts, leather, fur clothes, the pelt bed and the leaf bed | core, climate, butchering |
 | `pottery` | Building, drying and firing clay pots; jars | core, climate, thirst |
 | `cooking` | The cooking pot: stews, dye baths, boiled water, salt; flour, dough and bread | core, thirst, food, pottery, refining |
 | `preserving` | The drying rack, smoking and salting | core, climate, thirst, food |
@@ -91,9 +91,9 @@ Splitting is worth it once a second mod really exists. Until then one project is
 this.thought("fibre", "Tough stems. Twisted together, these could make cord.", has("from-ashes:plant_fibre")).unless(has("from-ashes:cord"));
 ```
 
-It becomes an advancement without a display in `advancement/thought`, so any trigger of vanilla works, and a data pack can add one as well: criteria whose name starts with `known` settle it silently, the others bring it up, and the text is `thought.<namespace>.<name>`. Our own trigger `from-ashes:notice` adds what vanilla does not know: what you look at, which water it is, leaves that turn, cold, thirst and the dark. Every new item, block and danger gets one, when a new player would wonder about it. An id that does not exist stops the world from loading, so run `runGameTest` after adding one.
+It becomes an advancement without a display in `advancement/thought`, so any trigger of vanilla works, and a data pack can add one as well: criteria whose name starts with `known` settle it silently, the others bring it up, and the text is `thought.<namespace>.<name>`. Our own trigger `from-ashes:notice` adds what vanilla does not know: what you look at, which water it is, leaves that turn, cold, thirst, sleep and the dark. Every new item, block and danger gets one, when a new player would wonder about it. An id that does not exist stops the world from loading, so run `runGameTest` after adding one.
 
-**A reason:** anything that can fail calls `Hints.say`. Progress goes through `Rough`, which turns it into words.
+**A reason:** anything that can fail calls `Hints.say`. Progress, amounts and how long something lasts go through `Rough`, which turns them into words.
 
 **Uses:** `TwoUsesTest` counts what every item is made into and the tags that give it a job, and fails for a new item with fewer than two. When code gives it a use, or when it is a step in between, write that down in `src/test/resources/uses.json`. The file is also the list of exceptions.
 

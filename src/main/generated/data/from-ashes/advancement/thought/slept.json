@@ -1,8 +1,10 @@
 {
   "criteria": {
     "noticed": {
-      "conditions": {},
-      "trigger": "minecraft:slept_in_bed"
+      "conditions": {
+        "asleep": true
+      },
+      "trigger": "from-ashes:notice"
     }
   },
   "requirements": [

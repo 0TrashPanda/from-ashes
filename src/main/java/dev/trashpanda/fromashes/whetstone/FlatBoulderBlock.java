@@ -101,7 +101,7 @@ public class FlatBoulderBlock extends HorizontalDirectionalBlock {
 		}
 
 		if (level instanceof ServerLevel server) {
-			WhetstoneBlock.splash(server, pos);
+			WhetstoneBlock.splash(server, pos, player);
 		}
 
 		return InteractionResult.SUCCESS;

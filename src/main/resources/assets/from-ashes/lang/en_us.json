@@ -420,6 +420,7 @@
   "tooltip.from-ashes.food.rotten": "Rotten",
   "tooltip.from-ashes.food.keeps.today": "Best eaten today",
   "tooltip.from-ashes.food.keeps.tomorrow": "Keeps until tomorrow, longer in the cold",
+  "tooltip.from-ashes.food.keeps.day_or_two": "Keeps a day or two, longer in the cold",
   "tooltip.from-ashes.food.keeps.days": "Keeps a few days, longer in the cold",
   "tooltip.from-ashes.food.keeps.many_days": "Keeps many days, longer in the cold",
   "tooltip.from-ashes.food.keeps.season": "Keeps a whole season, longer in the cold",

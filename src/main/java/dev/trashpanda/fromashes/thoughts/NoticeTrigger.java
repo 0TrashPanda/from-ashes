@@ -50,7 +50,7 @@ public final class NoticeTrigger extends SimpleCriterionTrigger<NoticeTrigger.In
 
 		ServerLevel level = player.level();
 		BlockPos head = BlockPos.containing(player.getEyePosition());
-		Senses senses = new Senses(level, blockInSight(player), Climate.temperature(level, head), Warmth.feeling(player).level(), Thirst.shown(player), level.isDarkOutside());
+		Senses senses = new Senses(level, blockInSight(player), Climate.temperature(level, head), Warmth.feeling(player).level(), Thirst.shown(player), level.isDarkOutside(), player.isSleeping());
 		this.trigger(player, instance -> instance.matches(senses));
 	}
 
@@ -60,7 +60,7 @@ public final class NoticeTrigger extends SimpleCriterionTrigger<NoticeTrigger.In
 		return hit.getType() == HitResult.Type.BLOCK ? hit.getBlockPos() : null;
 	}
 
-	private record Senses(ServerLevel level, @Nullable BlockPos seen, float air, Feeling.Level feeling, int thirst, boolean dark) {
+	private record Senses(ServerLevel level, @Nullable BlockPos seen, float air, Feeling.Level feeling, int thirst, boolean dark, boolean asleep) {
 	}
 
 	/** How the leaves look that a player looks at. */
@@ -91,9 +91,10 @@ public final class NoticeTrigger extends SimpleCriterionTrigger<NoticeTrigger.In
 	 *
 	 * @param air    degrees Celsius
 	 * @param thirst 20 is not thirsty at all
+	 * @param asleep vanilla only tells of beds that you wake up in after dying
 	 */
 	public record Instance(Optional<Holder<LootItemCondition>> player, Optional<BlockPredicate> seen, Optional<WaterQuality> water, Optional<Leaves> leaves,
-		MinMaxBounds.Doubles air, List<Feeling.Level> feeling, MinMaxBounds.Ints thirst, Optional<Boolean> dark) implements SimpleCriterionTrigger.SimpleInstance {
+		MinMaxBounds.Doubles air, List<Feeling.Level> feeling, MinMaxBounds.Ints thirst, Optional<Boolean> dark, Optional<Boolean> asleep) implements SimpleCriterionTrigger.SimpleInstance {
 		static final Codec<Instance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			LootItemCondition.CODEC.optionalFieldOf("player").forGetter(Instance::player),
 			BlockPredicate.CODEC.optionalFieldOf("looking_at").forGetter(Instance::seen),
@@ -102,12 +103,13 @@ public final class NoticeTrigger extends SimpleCriterionTrigger<NoticeTrigger.In
 			MinMaxBounds.Doubles.CODEC.optionalFieldOf("air", MinMaxBounds.Doubles.ANY).forGetter(Instance::air),
 			FEELING.listOf().optionalFieldOf("feeling", List.of()).forGetter(Instance::feeling),
 			MinMaxBounds.Ints.CODEC.optionalFieldOf("thirst", MinMaxBounds.Ints.ANY).forGetter(Instance::thirst),
-			Codec.BOOL.optionalFieldOf("dark").forGetter(Instance::dark)
+			Codec.BOOL.optionalFieldOf("dark").forGetter(Instance::dark),
+			Codec.BOOL.optionalFieldOf("asleep").forGetter(Instance::asleep)
 		).apply(instance, Instance::new));
 
 		private boolean matches(final Senses senses) {
 			return this.air.matches(senses.air) && this.thirst.matches(senses.thirst) && (this.feeling.isEmpty() || this.feeling.contains(senses.feeling))
-				&& (this.dark.isEmpty() || this.dark.get() == senses.dark) && this.sees(senses.level, senses.seen);
+				&& (this.dark.isEmpty() || this.dark.get() == senses.dark) && (this.asleep.isEmpty() || this.asleep.get() == senses.asleep) && this.sees(senses.level, senses.seen);
 		}
 
 		private boolean sees(final ServerLevel level, final @Nullable BlockPos pos) {
