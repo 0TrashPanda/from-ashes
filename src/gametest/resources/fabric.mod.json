@@ -38,6 +38,7 @@
 			"dev.trashpanda.fromashes.test.GroundTests",
 			"dev.trashpanda.fromashes.test.LandTests",
 			"dev.trashpanda.fromashes.test.GrowingTests",
+			"dev.trashpanda.fromashes.test.SnowTests",
 			"dev.trashpanda.fromashes.test.RefiningTests",
       "dev.trashpanda.fromashes.test.CopperTests",
       "dev.trashpanda.fromashes.test.RuinsTests",
@@ -73,6 +74,7 @@
 			"dev.trashpanda.fromashes.test.CartScreenshots",
 			"dev.trashpanda.fromashes.test.RailScreenshots",
 			"dev.trashpanda.fromashes.test.ShadowScreenshots",
+			"dev.trashpanda.fromashes.test.SnowScreenshots",
 			"dev.trashpanda.fromashes.test.FarScreenshots"
 		]
 	},
