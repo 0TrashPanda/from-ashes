@@ -38,7 +38,7 @@ Biomes that new land leaves out (pale garden, ice spikes, mushroom fields, lush 
 | Badlands | aloe | dead bush, cactus | – | nothing | poor |
 | Eroded badlands | – | dead bush, cactus | – | nothing | empty |
 | Wooded badlands | lentils | dead bush, cactus | oak; olive | olives in winter | enough |
-| Jungle and bamboo jungle | yam | bamboo, melon, cocoa, vines | jungle tree, oak | nothing, which is right | very poor for people: one root |
+| Jungle and bamboo jungle | yam | bamboo, melon, cocoa, vines | jungle tree, oak | nothing, which is right | **done** in step 2: banana, taro, rattan, ebony |
 | Sparse jungle | yam, beetroot, madder | melon | jungle tree, oak; fig | figs in summer | enough |
 
 ## Water and caves
@@ -148,7 +148,7 @@ Every product has two uses that are not compost, fire or fodder. "Eaten by" is a
 | Step | What | Why here | Work |
 |---|---|---|---|
 | 1, **done** | **Right plant, right place:** pumpkin, melon and sugar cane only where they belong, common reed in the north, warm trees (holm oak, laurel) in warm forests | seen in the first minute, everywhere; also cures most wrong borders | small; two trees |
-| 2 | **Jungle** (approved): banana, taro, rattan, ebony | the richest land on earth gives one root now | medium |
+| 2, **done** | **Jungle**: banana, taro, rattan, ebony | the richest land on earth gave one root | medium |
 | 3 | **Desert and dry land** (approved): tamarisk, esparto grass, baobab, wild melon; a green floor under date palms. Saltbush can be left out | the emptiest land; tamarisk shows the way to water | medium, one big tree |
 | 4 | **Forest floor:** tinder fungus, chanterelle, elder, bracken, juniper | where most players live; tinder fungus lets you carry your fire along | medium |
 | 5 | **Wet land and coast:** sphagnum moss, cranberry, water chestnut, samphire, red seaweed, beach grass | gives swamps and beaches a reason to go there | medium |

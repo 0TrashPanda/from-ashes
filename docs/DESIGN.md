@@ -433,6 +433,11 @@ The mod's name does not have to be part of the lore. It means starting with noth
   | Birch bark | torches and tinder that catches quickly | tanning |
   | Lime bast | cord | baskets |
   | Common reed | baskets and bedding | thatch, arrow shafts, blowpipe |
+  | Banana | food all year | bait for boars |
+  | Banana leaves | thatch and bedding | fibre for cord |
+  | Taro root | filling when baked or in a stew | flour |
+  | Rattan | baskets | binding for tools, as good as tendon |
+  | Ebony stave | the longest lasting handles | a digging stick that lasts for years |
   | Sweet acorn | food without soaking | flour |
   | Laurel leaves | keep food in the same basket or chest longer | poultice |
   | Laurel berries | oil for a lamp | oil to make a waterskin |
@@ -472,8 +477,8 @@ The mod's name does not have to be part of the lore. It means starting with noth
   - *Oil:* four olives, laurel berries, walnuts, hazelnuts or sunflowers, or six seeds of flax, weld, woad or kale, or poppies, beaten into a bowl with a hammer.
   - *Teas:* two yarrow flowers, one madder root or two barley in a bowl of clean water. Yarrow does what willow bark does; madder and barley take a quarter of a day off a stomach sickness, which is half of it. Two poppies make a tea against the pain of a fracture, and one peony a tea against fever.
   - *Poisoned arrows:* a lily of the valley and four arrows. It weakens an animal for a few seconds, so it cannot run as long, but it never kills by itself.
-- **Woods:** trees that vanilla does not have give their own wood, with everything that vanilla makes of wood: *walnut* (dark brown), *olive* (yellow with dark lines), *fruitwood* from apple, pear, plum and fig (light reddish), *sweet cherry* (red-brown; vanilla's pink cherry is a garden tree), *holm oak* (dark brown), *laurel* (olive green) and *date palm* (fibres instead of rings). Every recipe, fire, woodpile and boat takes them.
-- **Forest trees:** ten more kinds stand among the trees of vanilla, with as many trees as before. Each has its own wood, bark, leaves, crown and autumn colour. They stand in groups, so one part of a forest is mostly beech and the next has more oak. High up and far north only the conifers and vanilla's trees are left. Each is a thin young tree before it is tall, and young ones stand near their parents; a young willow or alder only by the water.
+- **Woods:** trees that vanilla does not have give their own wood, with everything that vanilla makes of wood: *walnut* (dark brown), *olive* (yellow with dark lines), *fruitwood* from apple, pear, plum and fig (light reddish), *sweet cherry* (red-brown; vanilla's pink cherry is a garden tree), *holm oak* (dark brown), *laurel* (olive green), *ebony* (nearly black) and *date palm* (fibres instead of rings). Every recipe, fire, woodpile and boat takes them.
+- **Forest trees:** eleven more kinds stand among the trees of vanilla, with as many trees as before. Each has its own wood, bark, leaves, crown and autumn colour. They stand in groups, so one part of a forest is mostly beech and the next has more oak. High up and far north only the conifers and vanilla's trees are left. Each is a thin young tree before it is tall, and young ones stand near their parents; a young willow or alder only by the water.
 
   | Tree | Where | Looks like |
   |---|---|---|
@@ -487,16 +492,22 @@ The mod's name does not have to be part of the lore. It means starting with noth
   | Yew | rare, in forests and on hills | low, broad and dark, green all year, red wood with light streaks |
   | Holm oak | warm forests, plains and hills | round, dark and grey-green, never bare; sweet acorns in autumn |
   | Laurel | warm forests | a narrow dark cone, never bare; black berries in autumn |
+  | Ebony | rare, jungle and savanna | dark and dense, black trunk, never bare |
 
   A forest in warm land is another forest: from a year of about 14 degrees the birches, beeches and ashes make way for holm oak, laurel, olive and fig. There is no line on the ground, the kinds change over a few hundred blocks.
 
   Every wood does for everything. A few are better for something, which nobody has to know and anyone can notice:
   - *Bark* taken off with a stone axe: birch bark catches fire quickly (like cattail fluff, it is worth two failed attempts), makes a torch and tans hides. The bast of a lime is a cord by itself, and is woven like willow. A willow gives willow bark. All others give plain bark.
   - *Staves*, split from an ash or yew log with a hammer. As a handle they last longer than a stick, if the binding is as good: tendon, not cord. With one bowstring an ash stave is a bow that lasts longer, and a yew stave a yew bow, whose arrows fly a quarter faster.
-  - *Fire:* a log of oak, holm oak, beech, ash, yew, olive or fruitwood burns for eight minutes, other logs for five.
+  - *Fire:* a log of oak, holm oak, beech, ash, yew, ebony, olive or fruitwood burns for eight minutes, other logs for five.
   - *Willow leaves* drop shoots now and then, next to the low willows that can be cut every year.
 
 - **Common reed:** stands in shallow water of rivers, lakes and swamps, from the far north to where the year gets warm. Green in summer, brown with plumes in autumn and winter, and then it rustles. Only the brown stems are good to cut; the root shoots again in spring. Reeds are woven like willow, make bedding, catch fire like dry grass, and are straight enough for arrows and hollow enough for a blowpipe. Bundled they are *thatch*, a roof with stairs and slabs.
+- **Jungle:** the richest land feeds you all year, without a summer or winter.
+  - *Banana plant:* taller than you, with long arching leaves. A purple flower comes first, then a yellow bunch, twice a year and not all plants at once. Cut the leaves with a knife and they grow back.
+  - *Taro:* heart-shaped leaves on wet ground, in jungles and warm swamps. The root has to be baked, stewed or crushed first.
+  - *Rattan:* a thin cane that climbs along a trunk into the tree. It holds back whoever walks through it, and pricks. It is the best thing to weave and to bind with.
+  - *Ebony:* a rare dark tree with nearly black wood, in jungles and in the savanna.
 - **Plants of vanilla:** they grow in new land only where they could live. Pumpkins need a mild year (12 degrees), melons and sugar cane a warm one (16 degrees): savanna, warm plains, warm water. From the start of the world the nearest pumpkin is at most some 2200 blocks away, melons and cane some 3700.
 - **Trees that look grown:** no cubes of leaves. A crown is loose and ragged, and between the leaves you see the twigs, in the bark of the tree. In winter only the twigs are left, each one coming out of the wood.
   - *Trunks* are round and as thick as the size of the tree: slim for most, thick only for tall ones, wider at the foot and thinner to the top. The end of the wood is always hidden in leaves.

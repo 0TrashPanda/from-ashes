@@ -299,7 +299,7 @@ public class PlantScreenshots implements FabricClientGameTest {
 			Ashes.LOGGER.info("{}: {} plants in {} chunks, in {} chunks of land or water that suits them, near {}", name, found.size(), chunks.size(), suitable / 256, middles);
 			// Some of this ground was there before the clock was set.
 			found.forEach(pos -> level.getBlockState(pos).randomTick(level, pos, level.getRandom()));
-			if (find.isTree()) {
+			if (find.isTree() && plant instanceof YearlyPlant) {
 				// A tree does not turn from bare to ripe by itself, because it would have missed its blossom.
 				found.forEach(top -> BlockPos.betweenClosed(top.below(12), top).forEach(pos -> {
 					BlockState state = level.getBlockState(pos);

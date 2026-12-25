@@ -909,7 +909,7 @@ def banana(flower=False, fruit=None, cut=False):
     """Twice as wide and high as a block: a thick juicy stem, and torn leaves that rise from its top and hang over."""
     rng = random.Random("banana")
     image = Image.new("RGBA", (32, 32))
-    leaf = palette("2c5a22 3f7a2b 57963a 78b04c a3cf6c")
+    leaf = palette("245a1c 327826 45932f 62ad3e 94cf5e")
     stem = palette("4c5a2a 6d7a3a 8f9a52 b3b873")
 
     def at(x, y, color):
@@ -961,7 +961,7 @@ def banana(flower=False, fruit=None, cut=False):
 def taro():
     """Shields on tall stalks, that hang from where the stalk meets them."""
     image = blank()
-    colors = palette("1f4a34 2f6644 448558 66a672 97cb95")
+    colors = palette("1c4420 2a6029 3f7d36 5f9c49 98c878")
     stalk = palette("4a5a3a 6f6a4c 8c8460")
     for x, y, lean in ((3, 6, -2), (12, 5, 2), (7, 1, 0), (5, 9, -1), (11, 10, 1)):
         for step in range(15 - y - 2):
@@ -978,8 +978,8 @@ def taro():
 def rattan(top):
     """Long canes with hooked thorns, and feathered leaves. It goes on in the block above."""
     image = blank()
-    cane = palette("4d5a26 77803a a3a457 c9c37d")
-    leaf = palette("24501f 356b2a 4c8a3a 72ab55")
+    cane = palette("3c4a1e 5c6a2c 7f8640 b0a862")
+    leaf = palette("1f4a1c 2f6526 447f33 65a04a")
     canes = (5, 10) if not top else (5,)
     for x in canes:
         for y in range(16 if not top else 10):
@@ -1057,7 +1057,7 @@ def jungle():
         for row, half in enumerate((1, 3, 3, 3, 2, 1, 0)):
             for across in range(-half, half + 1):
                 if row or across:
-                    dot(image, x + across, y - 4 + row, palette("1f4a34 2f6644 448558 66a672 97cb95")[4 if across == 0 else 3 if across < 0 else 2])
+                    dot(image, x + across, y - 4 + row, palette("1c4420 2a6029 3f7d36 5f9c49 98c878")[4 if across == 0 else 3 if across < 0 else 2])
     save(image, "item/taro_leaves")
     image = blank()
     cane = palette("6b5426 9a7c3c c9a95c e8cd86")
