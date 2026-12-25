@@ -1,0 +1,31 @@
+{
+  "sources": [
+    {
+      "type": "from-ashes:leaf_sprays",
+      "textures": "_leaves",
+      "shape": "from-ashes:leaves",
+      "light": 1.1
+    },
+    {
+      "type": "from-ashes:leaf_sprays",
+      "textures": "_blossom",
+      "shape": "from-ashes:leaves"
+    },
+    {
+      "type": "from-ashes:leaf_sprays",
+      "textures": "birch_leaves",
+      "shape": "from-ashes:airy",
+      "light": 1.4
+    },
+    {
+      "type": "from-ashes:leaf_sprays",
+      "textures": "spruce_leaves",
+      "shape": "from-ashes:needles"
+    },
+    {
+      "type": "from-ashes:leaf_sprays",
+      "textures": "/snow",
+      "shape": "from-ashes:snow"
+    }
+  ]
+}

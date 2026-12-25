@@ -59,6 +59,7 @@ public final class LeafSeasons {
 	/** The leaf colour of a biome without the autumn. Vines are never bare, so on them the gold would stay until spring. */
 	private static final ColorResolver EVERGREEN = (biome, x, z) -> biome.getFoliageColor();
 
+	private static final Map<Block, String> WOOD = new HashMap<>();
 	private static final Map<Block, ExtraModelKey<BlockStateModel>> BARE = new HashMap<>();
 	private static final ExtraModelKey<BlockStateModel> GREEN_POPLAR = ExtraModelKey.create();
 	private static final List<Block> POPLARS = List.of(Blocks.RED_POPLAR_LEAVES, Blocks.ORANGE_POPLAR_LEAVES, Blocks.YELLOW_POPLAR_LEAVES);
@@ -209,14 +210,21 @@ public final class LeafSeasons {
 		return state.getValueOrElse(YearlyPlant.STAGE, Stage.RESTING) == Stage.RIPE;
 	}
 
+	/** The name of the twigs that are left of these leaves, or null while they are in leaf. */
+	static @Nullable String bareWood(final BlockState state, final BlockPos pos) {
+		SeasonTime time = shown;
+		String wood = WOOD.get(state.getBlock());
+		return wood != null && time != null && Foliage.at(time, pos).bare() && !isLaden(state) ? wood : null;
+	}
+
 	private static void registerModels() {
-		Map<Block, String> wood = new HashMap<>(Map.of(
+		WOOD.putAll(Map.of(
 			Blocks.OAK_LEAVES, "oak", Blocks.DARK_OAK_LEAVES, "dark_oak", Blocks.CHERRY_LEAVES, "dark_oak", Blocks.BIRCH_LEAVES, "birch",
 			Blocks.PALE_OAK_LEAVES, "pale", POPLARS.get(0), "pale", POPLARS.get(1), "pale", POPLARS.get(2), "pale"
 		));
-		FruitTree.all().stream().filter(tree -> !tree.evergreen()).forEach(tree -> wood.put(tree.leaves(), "oak"));
+		FruitTree.all().stream().filter(tree -> !tree.evergreen()).forEach(tree -> WOOD.put(tree.leaves(), "oak"));
 		Map<String, ExtraModelKey<BlockStateModel>> models = new HashMap<>();
-		wood.forEach((leaves, name) -> BARE.put(leaves, models.computeIfAbsent(name, key -> ExtraModelKey.create(() -> "bare " + key))));
+		WOOD.forEach((leaves, name) -> BARE.put(leaves, models.computeIfAbsent(name, key -> ExtraModelKey.create(() -> "bare " + key))));
 		ModelLoadingPlugin.register(context -> {
 			models.forEach((name, key) -> context.addModel(key, SimpleUnbakedExtraModel.blockStateModel(Ashes.id("block/bare_" + name))));
 			context.addModel(GREEN_POPLAR, SimpleUnbakedExtraModel.blockStateModel(Ashes.id("block/green_poplar_leaves")));
@@ -225,12 +233,12 @@ public final class LeafSeasons {
 	}
 
 	/** Leaves that know the date. */
-	private static final class Leaves extends WrapperBlockStateModel {
+	static final class Leaves extends WrapperBlockStateModel {
 		private Leaves(final BlockStateModel leaves) {
 			super(leaves);
 		}
 
-		private BlockStateModel now(final BlockState state, final BlockPos pos) {
+		BlockStateModel now(final BlockState state, final BlockPos pos) {
 			SeasonTime time = shown;
 			var models = Minecraft.getInstance().getModelManager();
 			BlockStateModel other = null;

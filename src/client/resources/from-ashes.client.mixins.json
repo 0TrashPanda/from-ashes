@@ -5,6 +5,7 @@
 	"client": [
 		"AbstractContainerScreenAccessor",
 		"ClientLevelMixin",
+		"LeavesBlockMixin",
 		"LivingEntityRendererMixin",
 		"SkyRendererMixin"
 	],
