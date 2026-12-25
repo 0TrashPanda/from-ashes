@@ -32,6 +32,8 @@ import java.util.Map;
 /** Vanilla's campfire, but it is placed unlit, burns what you put on it, and goes out. */
 public final class Campfires {
 	public static final TagKey<Item> TINDER = Ashes.itemTag("tinder");
+	/** The first spark is as good as the third in ordinary tinder. */
+	static final TagKey<Item> QUICK_TINDER = Ashes.itemTag("quick_tinder");
 
 	/** How long things burn, in ticks. The first match counts. */
 	private static final Map<TagKey<Item>, Integer> FUEL = new LinkedHashMap<>();
@@ -46,6 +48,8 @@ public final class Campfires {
 
 	static {
 		FUEL.put(Ashes.itemTag("fuel/minutes_10"), 12_000);
+		// Heavy wood burns longer than light wood.
+		FUEL.put(Ashes.itemTag("fuel/minutes_8"), 9_600);
 		FUEL.put(Ashes.itemTag("fuel/minutes_5"), 6_000);
 		FUEL.put(Ashes.itemTag("fuel/minutes_1"), 1_500);
 		FUEL.put(Ashes.itemTag("fuel/seconds_25"), 500);

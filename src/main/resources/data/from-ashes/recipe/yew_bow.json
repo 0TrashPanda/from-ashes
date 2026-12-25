@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "from-ashes:yew_stave",
+    "#from-ashes:bowstrings"
+  ],
+  "result": {
+    "id": "from-ashes:yew_bow"
+  }
+}

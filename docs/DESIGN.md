@@ -430,6 +430,10 @@ The mod's name does not have to be part of the lore. It means starting with noth
   | Wild rose | hips to eat | tea against scurvy |
   | Willow bark | tea that eases a fever | tanning |
   | Bark | brown dye | tanning |
+  | Birch bark | torches and tinder that catches quickly | tanning |
+  | Lime bast | cord | baskets |
+  | Ash stave | handles | bow |
+  | Yew stave | the best bow | handles |
   | Acorn | food in a stew | tanning, bait for boars |
   | Walnut | food that keeps | oil; its hulls dye brown and tan |
   | Hazelnut | food that keeps | oil |
@@ -465,6 +469,25 @@ The mod's name does not have to be part of the lore. It means starting with noth
   - *Teas:* two yarrow flowers, one madder root or two barley in a bowl of clean water. Yarrow does what willow bark does; madder and barley take a quarter of a day off a stomach sickness, which is half of it. Two poppies make a tea against the pain of a fracture, and one peony a tea against fever.
   - *Poisoned arrows:* a lily of the valley and four arrows. It weakens an animal for a few seconds, so it cannot run as long, but it never kills by itself.
 - **Woods:** trees that vanilla does not have give their own wood, with everything that vanilla makes of wood: *walnut* (dark brown), *olive* (yellow with dark lines), *fruitwood* from apple, pear, plum and fig (light reddish), *sweet cherry* (red-brown; vanilla's pink cherry is a garden tree) and *date palm* (fibres instead of rings). Every recipe, fire, woodpile and boat takes them.
+- **Forest trees:** eight more kinds stand among the trees of vanilla, with as many trees as before. Each has its own wood, bark, leaves, crown and autumn colour. They stand in groups, so one part of a forest is mostly beech and the next has more oak. High up and far north only the conifers and vanilla's trees are left.
+
+  | Tree | Where | Looks like |
+  |---|---|---|
+  | Pine | taiga, stony hills, behind the beach; stands on sand and gravel | tall red-brown trunk, flat crown on top, yellow wood with knots |
+  | Beech | with oak, also in dark forests | smooth grey trunk, wide dark crown, copper in autumn, pinkish wood |
+  | Ash | here and there in forests, on hills and plains | tall and airy, pale wood with long lines |
+  | Willow | only within four blocks of water | twigs that hang almost to the ground, grey-green wood |
+  | Lime | forests with flowers, plains, meadows | tall and dense, often with bees, nearly white wood |
+  | Maple | forests, hills, meadows | round crown, red in autumn, cream wood |
+  | Alder | only within four blocks of water, also in swamps and in the north | narrow, dark bark, orange wood |
+  | Yew | rare, in forests and on hills | low, broad and dark, green all year, red wood with light streaks |
+
+  Every wood does for everything. A few are better for something, which nobody has to know and anyone can notice:
+  - *Bark* taken off with a stone axe: birch bark catches fire quickly (like cattail fluff, it is worth two failed attempts), makes a torch and tans hides. The bast of a lime is a cord by itself, and is woven like willow. A willow gives willow bark. All others give plain bark.
+  - *Staves*, split from an ash or yew log with a hammer. As a handle they last longer than a stick, if the binding is as good: tendon, not cord. With one bowstring an ash stave is a bow that lasts longer, and a yew stave a yew bow, whose arrows fly a quarter faster.
+  - *Fire:* a log of oak, beech, ash, yew, olive or fruitwood burns for eight minutes, other logs for five.
+  - *Willow leaves* drop shoots now and then, next to the low willows that can be cut every year.
+
 - **Boats:** no longer made of planks. Lay two logs of the same wood end to end on the ground, and hold use with an axe on top of them: five strokes, and the axe gets no deeper. Light the hollow with any fire tool or a torch. It burns for a quarter of a day and goes out by itself; rain puts it out earlier, but then it can be lit again and goes on where it was. Five more strokes scrape out the charred wood, and the boat is done. Breaking it halfway leaves only sticks. A raft needs no fire, because bamboo is hollow already: three blocks of bamboo and two ropes. A chest still fits in both; it holds less than a mine cart and goes only where there is water.
 - **Rope:** tie it to the top of a wall and use more rope on it to let it down as far as you like. Sneak and use it with an empty hand to pull it up again. It can be made of rough cord or of string.
 - **More tools:** a shard on the whetstone can now also become a spear head; the stone asks which. A spear takes two sticks, reaches further than anything else and hits harder the faster you run. Tools can be bound with cord, string or tendon: string lasts longer than cord, tendon longest. Bows are strung with tendon or string, and arrows tipped with a shard or flint. A knife makes a needle or an awl from bone. Fur is sewn with the needle, leather and waterskins need the awl. Logs are split into planks with an axe in the crafting grid. The tool wears and stays in the grid. An axe also strips the bark off a log, as in vanilla.

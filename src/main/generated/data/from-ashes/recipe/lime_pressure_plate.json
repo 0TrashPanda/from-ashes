@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_pressure_plate",
+  "key": {
+    "#": "from-ashes:lime_planks"
+  },
+  "pattern": [
+    "##"
+  ],
+  "result": {
+    "id": "from-ashes:lime_pressure_plate"
+  }
+}

@@ -3,7 +3,7 @@
   "tool": "from-ashes:knife",
   "head": "from-ashes:knife_blade",
   "handle": {
-    "ingredient": "minecraft:stick",
+    "ingredient": "#from-ashes:handles",
     "material": "from-ashes:wood"
   },
   "binding": {

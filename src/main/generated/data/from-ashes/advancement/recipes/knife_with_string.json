@@ -1,21 +1,21 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_knife_blade": {
+    "has_handles": {
       "conditions": {
         "items": [
           {
-            "items": "from-ashes:knife_blade"
+            "items": "#from-ashes:handles"
           }
         ]
       },
       "trigger": "minecraft:inventory_changed"
     },
-    "has_stick": {
+    "has_knife_blade": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:stick"
+            "items": "from-ashes:knife_blade"
           }
         ]
       },
@@ -41,8 +41,8 @@
   "requirements": [
     [
       "has_the_recipe",
+      "has_handles",
       "has_knife_blade",
-      "has_stick",
       "has_string"
     ]
   ],

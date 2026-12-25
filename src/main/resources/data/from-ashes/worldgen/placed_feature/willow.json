@@ -1,0 +1,40 @@
+{
+  "feature": "from-ashes:willow_tree",
+  "placement": [
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:would_survive",
+            "state": "from-ashes:willow_sapling"
+          },
+          {
+            "type": "minecraft:not",
+            "predicate": {
+              "type": "minecraft:volume_match",
+              "match": {
+                "type": "minecraft:not",
+                "predicate": {
+                  "type": "minecraft:matching_fluids",
+                  "fluids": "minecraft:water"
+                }
+              },
+              "min": [
+                -4,
+                -3,
+                -4
+              ],
+              "max": [
+                4,
+                0,
+                4
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

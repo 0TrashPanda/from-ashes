@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "from-ashes:alder_door",
+            "state": {
+              "half": "lower"
+            }
+          },
+          "name": "from-ashes:alder_door"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/alder_door"
+}

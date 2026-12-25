@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_body",
+  "textures": {
+    "all": "from-ashes:block/beech_shelf",
+    "particle": "from-ashes:block/stripped_beech_log"
+  }
+}

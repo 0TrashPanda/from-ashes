@@ -1,0 +1,9 @@
+{
+ "parent": "from-ashes:block/boat/charred",
+ "textures": {
+  "bark": "from-ashes:block/pine_log",
+  "end": "from-ashes:block/pine_log_top",
+  "cut": "from-ashes:block/stripped_pine_log",
+  "inside": "from-ashes:block/charred_wood"
+ }
+}

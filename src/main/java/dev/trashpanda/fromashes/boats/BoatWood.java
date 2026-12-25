@@ -30,7 +30,15 @@ public enum BoatWood implements StringRepresentable {
 	OLIVE(Ashes.MOD_ID),
 	FRUITWOOD(Ashes.MOD_ID),
 	SWEET_CHERRY(Ashes.MOD_ID),
-	DATE_PALM(Ashes.MOD_ID);
+	DATE_PALM(Ashes.MOD_ID),
+	PINE(Ashes.MOD_ID),
+	BEECH(Ashes.MOD_ID),
+	ASH(Ashes.MOD_ID),
+	WILLOW(Ashes.MOD_ID),
+	LIME(Ashes.MOD_ID),
+	MAPLE(Ashes.MOD_ID),
+	ALDER(Ashes.MOD_ID),
+	YEW(Ashes.MOD_ID);
 
 	private final Identifier boat;
 	private final TagKey<Block> logs;

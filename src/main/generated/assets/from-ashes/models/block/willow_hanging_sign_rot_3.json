@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_hanging_sign_rot_3",
+  "textures": {
+    "all": "from-ashes:block/willow_hanging_sign",
+    "particle": "from-ashes:block/stripped_willow_log"
+  }
+}

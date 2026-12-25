@@ -47,7 +47,7 @@ SHAPES = {
         (("swamp_oak",), SWAMP_OAK),
         (("jungle_tree", "jungle_tree_no_vine"), JUNGLE),
         # Vanilla's shapes, but without bare tops.
-        (("spruce", "pine", "mega_spruce", "mega_pine", "mega_jungle_tree"), {}),
+        (("spruce", "mega_spruce", "mega_pine", "mega_jungle_tree"), {}),
     )
     for kind in kinds
 }

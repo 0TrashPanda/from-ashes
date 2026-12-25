@@ -149,6 +149,19 @@ public final class Plants implements AshesModule {
 	public static final FruitTree OLIVE = FruitTree.evergreen("olive", 3, FruitTree.year(0.7, 1.2, 2.6, 3.7).between(13.0F, 32.0F), BlockTags.SUPPORTS_VEGETATION);
 	public static final FruitTree DATE = FruitTree.evergreen("date", 3, FruitTree.year(0.3, 0.9, 2.0, 2.9).between(17.0F, 100.0F), BlockTags.SUPPORTS_DRY_VEGETATION);
 
+	// The trees of the forest. They bear nothing worth picking, but each has its own wood.
+	/** Where nothing else will grow: on sand and gravel, and far in the north. */
+	public static final ForestTree PINE = ForestTree.evergreen("pine", 0xFF7FA56E, POOR_GROUND);
+	public static final ForestTree BEECH = ForestTree.create("beech", 0xFF6BA645, 0xFFD08443);
+	public static final ForestTree ASH = ForestTree.create("ash", 0xFF92BC5C, 0xFFE8DA66);
+	public static final ForestTree WILLOW = ForestTree.create("willow", 0xFFAFD46A, 0xFFE4D25C);
+	/** The linden, not the fruit. */
+	public static final ForestTree LIME = ForestTree.create("lime", 0xFF86C250, 0xFFF0D44E);
+	public static final ForestTree MAPLE = ForestTree.create("maple", 0xFF62A548, 0xFFE0602F);
+	/** Drops its leaves while they are still almost green. */
+	public static final ForestTree ALDER = ForestTree.create("alder", 0xFF52894A, 0xFF87904C);
+	public static final ForestTree YEW = ForestTree.evergreen("yew", 0xFF4A7546, BlockTags.SUPPORTS_VEGETATION);
+
 	public static final Item HAZELNUTS = food("hazelnuts", 2);
 	public static final Item PEARS = food("pear", 4);
 	public static final Item CHERRIES = food("cherries", 2);
@@ -175,6 +188,7 @@ public final class Plants implements AshesModule {
 
 	@Override
 	public void initialize() {
+		growsWild("shore_pines");
 		for (String name : WILD) {
 			BiomeModifications.addFeature(BiomeSelectors.tag(TagKey.create(Registries.BIOME, Ashes.id(name))), GenerationStep.Decoration.VEGETAL_DECORATION,
 				Ashes.key(Registries.PLACED_FEATURE, name));
@@ -182,6 +196,8 @@ public final class Plants implements AshesModule {
 
 		Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, Ashes.id("round_crown"), RoundCrown.TYPE);
 		Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, Ashes.id("palm_crown"), PalmCrown.TYPE);
+		Registry.register(BuiltInRegistries.TREE_DECORATOR_TYPE, Ashes.id("hanging_twigs"), HangingTwigs.TYPE);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, Ashes.id("mixed_trees"), MixedTrees.CODEC);
 		Registry.register(BuiltInRegistries.TRUNK_PLACER_TYPE, Ashes.id("branching_trunk"), BranchingTrunk.TYPE);
 		Registry.register(BuiltInRegistries.TREE_DECORATOR_TYPE, Ashes.id("leafy_wood"), LeafyWood.TYPE);
 		Refining.crushes(BARLEY, new Strike(3, 2, Cooking.FLOUR, 3));

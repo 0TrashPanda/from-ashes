@@ -7,6 +7,7 @@ import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.growing.Foliage;
 import dev.trashpanda.fromashes.growing.Stage;
 import dev.trashpanda.fromashes.growing.YearlyPlant;
+import dev.trashpanda.fromashes.plants.ForestTree;
 import dev.trashpanda.fromashes.plants.FruitTree;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
@@ -62,6 +63,7 @@ public final class LeafSeasons {
 	private static final Map<Block, String> WOOD = new HashMap<>();
 	private static final Map<Block, ExtraModelKey<BlockStateModel>> BARE = new HashMap<>();
 	private static final ExtraModelKey<BlockStateModel> GREEN_POPLAR = ExtraModelKey.create();
+	private static final List<String> GREY_BARK = List.of("beech", "ash", "maple");
 	private static final List<Block> POPLARS = List.of(Blocks.RED_POPLAR_LEAVES, Blocks.ORANGE_POPLAR_LEAVES, Blocks.YELLOW_POPLAR_LEAVES);
 
 	/** Read by the threads that build chunks. Null outside the overworld. */
@@ -171,6 +173,7 @@ public final class LeafSeasons {
 				return BiomeColors.getAverageFoliageColor(level, pos);
 			}
 		}), FruitTree.all().stream().filter(tree -> !tree.evergreen()).map(FruitTree::leaves).toArray(Block[]::new));
+		ForestTree.all().forEach(tree -> BlockColorRegistry.register(List.of(leaves(tree.summer(), tree.autumn())), tree.leaves()));
 		// Vanilla's poplars wear their autumn colours all year. Here they are green until it is autumn.
 		BlockColorRegistry.register(List.of(new BlockTintSource() {
 			@Override
@@ -223,6 +226,7 @@ public final class LeafSeasons {
 			Blocks.PALE_OAK_LEAVES, "pale", POPLARS.get(0), "pale", POPLARS.get(1), "pale", POPLARS.get(2), "pale"
 		));
 		FruitTree.all().stream().filter(tree -> !tree.evergreen()).forEach(tree -> WOOD.put(tree.leaves(), "oak"));
+		ForestTree.all().stream().filter(tree -> !tree.evergreen()).forEach(tree -> WOOD.put(tree.leaves(), GREY_BARK.contains(tree.name()) ? "pale" : "oak"));
 		Map<String, ExtraModelKey<BlockStateModel>> models = new HashMap<>();
 		WOOD.forEach((leaves, name) -> BARE.put(leaves, models.computeIfAbsent(name, key -> ExtraModelKey.create(() -> "bare " + key))));
 		ModelLoadingPlugin.register(context -> {

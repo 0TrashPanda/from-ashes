@@ -39,6 +39,7 @@ public interface YearlyPlant {
 		return state.setValue(STAGE, this.rhythm().after(state.getValue(STAGE), Seasons.at(level, clock).inYear(), yearAverage(pos)));
 	}
 
+	/** What a year is like at a place, from its first day to its last. */
 	static float yearAverage(final BlockPos pos) {
 		return ClimateMath.yearAverage(ClimateMath.latitude(pos.getZ(), AshesConfig.get().blocksFromHotToCold), pos.getY());
 	}

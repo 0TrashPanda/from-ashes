@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "from-ashes:block/yew_slab"
+    },
+    "type=double": {
+      "model": "from-ashes:block/yew_planks"
+    },
+    "type=top": {
+      "model": "from-ashes:block/yew_slab_top"
+    }
+  }
+}
