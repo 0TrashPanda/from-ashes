@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.whetstone;
 
+import dev.trashpanda.fromashes.core.Hints;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -92,6 +93,10 @@ public class WhetstoneBlock extends BaseEntityBlock {
 
 		var recipes = Whetstones.recipesFor(serverLevel, held);
 		if (recipes.isEmpty() || hand != InteractionHand.MAIN_HAND) {
+			if (hand == InteractionHand.MAIN_HAND) {
+				Hints.sayUnfit(player, held, held.isEmpty() ? "whetstone.empty" : "whetstone.unfit");
+			}
+
 			return InteractionResult.PASS;
 		}
 

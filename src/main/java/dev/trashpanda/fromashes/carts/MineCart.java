@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.carts;
 
+import dev.trashpanda.fromashes.core.Rough;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.Rock;
@@ -299,7 +300,7 @@ public final class MineCart extends AbstractMinecartContainer {
 		if (held.isEmpty()) {
 			if (this.level() instanceof ServerLevel level) {
 				if (this.links.isEmpty()) {
-					player.sendOverlayMessage(Component.translatable("message.from-ashes.cart.load", this.percent()));
+					player.sendOverlayMessage(Component.translatable("message.from-ashes.cart.load", this.howFull()));
 				} else {
 					List.copyOf(this.links).forEach(link -> this.untie(link, level));
 				}
@@ -335,7 +336,7 @@ public final class MineCart extends AbstractMinecartContainer {
 
 		this.showLoad();
 		this.thud();
-		player.sendOverlayMessage(Component.translatable("message.from-ashes.cart.load", this.percent()));
+		player.sendOverlayMessage(Component.translatable("message.from-ashes.cart.load", this.howFull()));
 	}
 
 	/** Puts in what fits and takes it off the stack. */
@@ -376,8 +377,8 @@ public final class MineCart extends AbstractMinecartContainer {
 		this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.BARREL_CLOSE, SoundSource.NEUTRAL, 0.4F, 0.8F + this.random.nextFloat() * 0.2F);
 	}
 
-	private int percent() {
-		return Math.round(100.0F * Load.share(this));
+	private Component howFull() {
+		return Rough.full(Load.share(this));
 	}
 
 	/** The load looks like what there is most of. */

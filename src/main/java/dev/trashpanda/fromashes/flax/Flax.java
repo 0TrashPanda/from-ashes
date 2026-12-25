@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.flax;
 
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesModule;
+import dev.trashpanda.fromashes.core.PickyBlockItem;
 import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.preserving.Preserving;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
@@ -41,7 +42,7 @@ public final class Flax implements AshesModule {
 	public static final Item SEEDS = Ashes.item("flax_seeds", properties -> new BlockItem(CROP, properties), new Item.Properties().compostable(ContextIntProviders.COMPOSTABLE_LOW));
 	public static final Item WILD_ITEM = Ashes.item("wild_flax", properties -> new BlockItem(WILD, properties), new Item.Properties().useBlockDescriptionPrefix());
 	/** The stalks. Lay them in water. */
-	public static final Item STALKS = Ashes.item("flax", FlaxItem::new, new Item.Properties());
+	public static final Item STALKS = Ashes.item("flax", properties -> new PickyBlockItem(SOAKING, properties, "flax.needs_water"), new Item.Properties());
 	public static final Item RETTED = Ashes.item("retted_flax", Item::new, new Item.Properties());
 	public static final Item DRIED = Ashes.item("dried_flax", Item::new, new Item.Properties());
 	public static final Item FIBRE = Ashes.item("flax_fibre", Item::new, new Item.Properties());
@@ -51,7 +52,7 @@ public final class Flax implements AshesModule {
 		() -> List.of(new ItemStack(FIBRE), new ItemStack(Harvesting.PLANT_FIBRE)), "comb"), new Item.Properties().durability(96));
 	public static final Item SPINDLE = Ashes.item("spindle", properties -> new HandworkItem(properties, 40, FIBRE,
 		() -> List.of(new ItemStack(Items.STRING)), "spindle"), new Item.Properties().durability(192));
-	public static final Item ROPE_ITEM = Ashes.item("rope", properties -> new BlockItem(ROPE, properties), new Item.Properties().useBlockDescriptionPrefix());
+	public static final Item ROPE_ITEM = Ashes.item("rope", properties -> new PickyBlockItem(ROPE, properties, "rope.no_wall"), new Item.Properties().useBlockDescriptionPrefix());
 
 	@Override
 	public void initialize() {

@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.flax;
 
+import dev.trashpanda.fromashes.core.Rough;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -66,7 +67,7 @@ public final class SoakingFlaxBlock extends BaseEntityBlock implements LiquidBlo
 			server.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.4F, 1.4F);
 			server.setBlock(pos, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
 		} else {
-			player.sendOverlayMessage(Component.translatable("message.from-ashes.flax.soaking", flax.percent()));
+			player.sendOverlayMessage(Component.translatable("message.from-ashes.flax.soaking", Rough.progress(flax.part())));
 		}
 
 		return InteractionResult.SUCCESS;

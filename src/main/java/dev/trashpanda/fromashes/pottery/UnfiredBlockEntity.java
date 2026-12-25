@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.pottery;
 
 import dev.trashpanda.fromashes.climate.Drying;
 import dev.trashpanda.fromashes.core.BlockNoises;
+import dev.trashpanda.fromashes.core.Rough;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -47,9 +48,9 @@ public final class UnfiredBlockEntity extends BlockEntity {
 		BlockState state = this.getBlockState();
 		UnfiredBlock.Stage stage = state.getValue(UnfiredBlock.STAGE);
 		if (state.getValue(UnfiredBlock.LIT)) {
-			say(player, "burning", (int) (100.0F * this.progress / HARD));
+			say(player, "burning", Rough.progress(this.progress / HARD));
 		} else if (stage == UnfiredBlock.Stage.WET) {
-			say(player, held.isEmpty() ? "drying" : "damp", (int) (100.0F * this.progress / DRY));
+			say(player, held.isEmpty() ? "drying" : "damp", Rough.progress(this.progress / DRY));
 		} else if (held.isEmpty()) {
 			this.takeAway(level, player, state, stage);
 		} else if (stage == UnfiredBlock.Stage.READY) {

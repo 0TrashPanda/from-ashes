@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.whetstone;
 
+import dev.trashpanda.fromashes.core.Hints;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -76,7 +77,12 @@ public class FlatBoulderBlock extends HorizontalDirectionalBlock {
 	@Override
 	protected InteractionResult useWithoutItem(final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hit) {
 		Direction water = waterSide(level, pos);
-		if (water == null || !player.getAbilities().mayBuild) {
+		if (water == null) {
+			Hints.sayUnfit(player, player.getMainHandItem(), "whetstone.dry");
+			return InteractionResult.PASS;
+		}
+
+		if (!player.getAbilities().mayBuild) {
 			return InteractionResult.PASS;
 		}
 

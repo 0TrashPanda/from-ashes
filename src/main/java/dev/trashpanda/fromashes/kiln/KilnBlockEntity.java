@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.kiln;
 
 import dev.trashpanda.fromashes.core.BlockNoises;
+import dev.trashpanda.fromashes.core.Rough;
 import dev.trashpanda.fromashes.core.WorkBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -112,23 +113,23 @@ public final class KilnBlockEntity extends WorkBlockEntity {
 			return this.fire.fuel() == 0 ? message("no_fuel") : message("ready", Math.max(1, this.fire.fuel() / 1_200));
 		}
 
-		int heat = Math.round(this.fire.heat() / 10.0F) * 10;
+		float heat = this.fire.heat();
 		String glow = heat < 450 ? "warm" : heat < 700 ? "dark_red" : heat < 900 ? "red" : heat < KilnFire.COPPER_MELTS ? "orange" : "yellow";
-		MutableComponent text = message("glow." + glow, heat);
-		int furthest = -1;
+		MutableComponent text = message("glow." + glow);
+		float furthest = -1.0F;
 		boolean tooCool = false;
 		for (int place = 0; place < PLACES; place++) {
 			Firing firing = Kilns.firing(this.heap(place));
 			if (firing != null) {
 				tooCool |= this.fire.heat() < firing.heat();
-				furthest = Math.max(furthest, 100 * this.progress[place] / firing.ticks());
+				furthest = Math.max(furthest, this.progress[place] / (float) firing.ticks());
 			}
 		}
 
 		if (tooCool) {
 			text.append(message("too_cool"));
-		} else if (furthest >= 0) {
-			text.append(message("done", furthest));
+		} else if (furthest >= 0.0F) {
+			text.append(message("done", Rough.progress(furthest)));
 		}
 
 		return text;
