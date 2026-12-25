@@ -35,6 +35,7 @@
 		"ServerAdvancementManagerMixin",
 		"ServerCommonPacketListenerImplMixin",
 		"ServerLevelMixin",
+		"ServerRecipeBookMixin",
 		"SnowAndFreezeFeatureMixin",
 		"SnowLayerBlockMixin",
 		"StructurePieceMixin",

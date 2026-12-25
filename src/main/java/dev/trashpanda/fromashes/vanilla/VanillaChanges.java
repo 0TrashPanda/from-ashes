@@ -75,6 +75,11 @@ public final class VanillaChanges implements AshesModule {
 			advancement.requirements(), advancement.sendsTelemetryEvent(), advancement.name()));
 	}
 
+	/** Whether a new recipe makes a pop-up. */
+	public static boolean announcesRecipe(final boolean vanilla) {
+		return vanilla && AshesConfig.get().recipePopups;
+	}
+
 	/** Vanilla scatters blobs of other stones the same way as ores, and fossils hold coal and diamonds. Clay is worth keeping. */
 	private static boolean isOre(final ResourceKey<PlacedFeature> feature) {
 		String path = feature.identifier().getPath();

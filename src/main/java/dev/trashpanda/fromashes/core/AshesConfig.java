@@ -88,6 +88,8 @@ public final class AshesConfig {
 	public boolean thoughts = true;
 	/** Vanilla's advancements, which lead to iron, the Nether and the End: pop-ups, messages in the chat and their screen. */
 	public boolean vanillaAdvancements = false;
+	/** Vanilla's pop-up for every new recipe. The recipe book fills up either way. */
+	public boolean recipePopups = false;
 	/** Multiplies how long shaping on a whetstone takes. */
 	public double grindingEffort = 1.0;
 
