@@ -60,7 +60,7 @@ public class ThoughtProvider implements DataProvider {
 
 		// Fire and light
 		this.thought("dark", "It is getting dark. A fire would be good company.", notice("'dark':true")).unless(has("from-ashes:lit_torch"));
-		this.thought("campfire", "Tinder below, sticks over it, logs on top. Then wood rubbed on dry wood gets hot.", places("minecraft:campfire")).unless(has("from-ashes:hand_drill", "from-ashes:bow_drill", "from-ashes:flint_and_pyrite"));
+		this.thought("campfire", "Tinder, sticks, then logs. Wood rubbed on dry wood gets hot.", places("minecraft:campfire")).unless(has("from-ashes:hand_drill", "from-ashes:bow_drill", "from-ashes:flint_and_pyrite"));
 		this.thought("hand_drill", "My palms will burn first. Dry tinder and patience, then fire.", has("from-ashes:hand_drill"));
 		this.thought("bow_drill", "The bow does the turning now. Kinder to my hands.", has("from-ashes:bow_drill"));
 		this.thought("pyrite", "Struck with flint, this smells of sparks.", has("from-ashes:pyrite_chunk")).unless(has("from-ashes:flint_and_pyrite"));

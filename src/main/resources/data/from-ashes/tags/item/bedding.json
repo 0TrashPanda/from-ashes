@@ -7,8 +7,6 @@
     "from-ashes:plant_fibre",
     "from-ashes:heather_twigs",
     "from-ashes:cattail_fluff",
-    "minecraft:feather",
-    "from-ashes:reeds",
-    "from-ashes:banana_leaves"
+    "minecraft:feather"
   ]
 }

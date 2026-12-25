@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
+import java.util.Set;
 
 /** Bears, lynxes and wolverines, and vanilla's wolves next to them. */
 public class PredatorTests {
@@ -148,14 +149,14 @@ public class PredatorTests {
 
 	@GameTest(maxTicks = 700)
 	public void aBearGivesFatAndClaws(final GameTestHelper helper) {
-		SmallGameTests.cutUp(helper, helper.spawnWithNoFreeWill(Wildlife.BROWN_BEAR, new BlockPos(3, 1, 3)), new ItemStack(Butchering.RAW_HIDE, 4), new ItemStack(Wildlife.BEAR_MEAT, 6),
+		SmallGameTests.cutUp(helper, helper.spawnWithNoFreeWill(Wildlife.BROWN_BEAR, new BlockPos(3, 1, 3)), new ItemStack(Butchering.LARGE_RAW_HIDE), new ItemStack(Butchering.RAW_HIDE), new ItemStack(Wildlife.BEAR_MEAT, 6),
 			new ItemStack(Butchering.FAT, 8), new ItemStack(Wildlife.CLAW, 4), new ItemStack(Items.BONE, 6));
 	}
 
-	/** There are people and dead animals in the tests next door. */
+	/** There are people and dead animals in the tests next door, and the first day of spring can be cold enough to sleep on. */
 	private static void undisturbed(final WildAnimal bear) {
 		bear.befriend();
-		bear.getGoalSelector().removeAllGoals(goal -> goal.getClass().getSimpleName().equals("ScavengeGoal"));
+		bear.getGoalSelector().removeAllGoals(goal -> Set.of("ScavengeGoal", "RestGoal").contains(goal.getClass().getSimpleName()));
 	}
 
 	private static void ground(final GameTestHelper helper) {

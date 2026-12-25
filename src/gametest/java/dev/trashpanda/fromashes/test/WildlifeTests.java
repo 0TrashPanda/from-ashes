@@ -209,7 +209,7 @@ public class WildlifeTests {
 			.thenExecute(() -> {
 				var inventory = player.getInventory();
 				helper.assertTrue(stag.isRemoved(), "something is left");
-				helper.assertTrue(inventory.countItem(Butchering.RAW_HIDE) == 2 && inventory.countItem(Wildlife.VENISON) == 6 && inventory.countItem(Butchering.TENDON) == 4
+				helper.assertTrue(inventory.countItem(Butchering.LARGE_RAW_HIDE) == 1 && inventory.countItem(Wildlife.VENISON) == 6 && inventory.countItem(Butchering.TENDON) == 4
 					&& inventory.countItem(Butchering.FAT) == 1 && inventory.countItem(Items.BONE) == 4 && inventory.countItem(Wildlife.ANTLER) == 2, "parts are missing");
 			})
 			.thenSucceed();
