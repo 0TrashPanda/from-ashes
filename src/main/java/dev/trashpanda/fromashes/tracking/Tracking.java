@@ -10,10 +10,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -31,8 +29,6 @@ public final class Tracking implements AshesModule {
 	public static final MarkBlock MARK = Ashes.block("tracks", MarkBlock::new,
 		BlockBehaviour.Properties.of().replaceable().noCollision().noOcclusion().instabreak().noLootTable().noTerrainParticles().noSound().pushReaction(PushReaction.POPPED));
 
-	private static final TagKey<EntityType<?>> HOOFS = TagKey.create(Registries.ENTITY_TYPE, Ashes.id("tracks/hoofs"));
-	private static final TagKey<EntityType<?>> PAWS = TagKey.create(Registries.ENTITY_TYPE, Ashes.id("tracks/paws"));
 	/** Always shows prints. */
 	private static final TagKey<Block> SOFT = Ashes.blockTag("tracks/soft");
 	/** Only shows prints of animals in a hurry. */
@@ -50,7 +46,7 @@ public final class Tracking implements AshesModule {
 	@Override
 	public void initialize() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof LivingEntity animal && (entity.is(HOOFS) || entity.is(PAWS))) {
+			if (entity instanceof LivingEntity animal && MarkBlock.Kind.of(entity) != null) {
 				this.walkers.put(animal, new Step(entity.position(), level.getGameTime()));
 			}
 		});
@@ -93,7 +89,7 @@ public final class Tracking implements AshesModule {
 			if (bleeds) {
 				MarkBlock.leave(level, feet, MarkBlock.Kind.BLOOD, ahead, life(MarkBlock.Kind.BLOOD, ground, snow));
 			} else if (snow || ground.is(SOFT) || hurries && ground.is(FIRM)) {
-				MarkBlock.Kind kind = animal.is(HOOFS) ? MarkBlock.Kind.HOOF : MarkBlock.Kind.PAW;
+				MarkBlock.Kind kind = MarkBlock.Kind.of(animal);
 				MarkBlock.leave(level, feet, kind, ahead, life(kind, ground, snow));
 			}
 		}

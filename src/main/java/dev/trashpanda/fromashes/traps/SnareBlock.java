@@ -64,7 +64,7 @@ public final class SnareBlock extends BaseEntityBlock {
 
 	@Override
 	protected void entityInside(final BlockState state, final Level level, final BlockPos pos, final Entity entity, final InsideBlockEffectApplier effects, final boolean precise) {
-		if (!(level instanceof ServerLevel server) || !(entity instanceof LivingEntity animal) || !animal.isAlive() || !animal.is(Traps.SNARED)
+		if (!(level instanceof ServerLevel server) || !(entity instanceof LivingEntity animal) || !animal.isAlive() || !Traps.fitsSnare(animal)
 			|| !(level.getBlockEntity(pos) instanceof TrapBlockEntity trap)) {
 			return;
 		}

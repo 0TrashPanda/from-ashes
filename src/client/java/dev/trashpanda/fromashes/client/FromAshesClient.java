@@ -51,6 +51,17 @@ public class FromAshesClient implements ClientModInitializer {
 		MenuScreens.ScreenConstructor<CartMenu, CartScreen> cartScreen = CartScreen::new;
 		Registry.register(BuiltInClientRegistries.MENU_SCREEN, Ashes.id("mine_cart"), cartScreen);
 		HaulingClient.register();
+		WildAnimalRenderer.register("red_deer", true, false, 0, 0.7F);
+		WildAnimalRenderer.register("wild_boar", false, false, 2, 0.65F);
+		WildAnimalRenderer.register("hare", false, true, 0, 0.25F);
+		WildAnimalRenderer.register("squirrel", false, true, 0, 0.18F);
+		WildAnimalRenderer.register("partridge", false, false, 0, 0.22F);
+		WildAnimalRenderer.register("wood_pigeon", false, false, 0, 0.2F);
+		WildAnimalRenderer.register("duck", true, false, 0, 0.25F);
+		WildAnimalRenderer.register("goose", false, false, 0, 0.35F);
+		WildAnimalRenderer.register("brown_bear", false, false, 0, 0.9F);
+		WildAnimalRenderer.register("lynx", false, true, 0, 0.45F);
+		WildAnimalRenderer.register("wolverine", false, false, 0, 0.45F);
 		BodyHud.register();
 		ThirstClient.register();
 		FoodClient.register();

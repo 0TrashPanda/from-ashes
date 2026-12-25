@@ -2,6 +2,9 @@ package dev.trashpanda.fromashes.animals;
 
 import dev.trashpanda.fromashes.butchering.Butchering;
 import dev.trashpanda.fromashes.corpse.Corpses;
+import dev.trashpanda.fromashes.wildlife.Habit;
+import dev.trashpanda.fromashes.wildlife.Posture;
+import dev.trashpanda.fromashes.wildlife.WildAnimal;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -22,14 +25,19 @@ import java.util.EnumSet;
 /** Finds dead animals and eats the meat, or bodies of players and eats the food they carried. Everything else is safe. */
 final class ScavengeGoal extends Goal {
 	private static final double SMELLS = 20.0;
+	private static final double SMELLS_FAR = 44.0;
 	private static final int LOOK = 60;
 	private static final int BITE = 160;
+	/** Ticks it tries to get there, and how long it then leaves it. */
+	private static final int PATIENCE = 500;
+	private static final int GIVES_UP = 2_400;
 	private static final double REACH = 2.5;
 
 	private final PathfinderMob mob;
 	private @Nullable LivingEntity body;
 	private int nextLook;
 	private int chewing;
+	private int since;
 
 	ScavengeGoal(final PathfinderMob mob) {
 		this.mob = mob;
@@ -43,9 +51,10 @@ final class ScavengeGoal extends Goal {
 		}
 
 		this.nextLook = this.mob.tickCount + LOOK;
-		this.body = Butchering.nearestWithMeat(this.mob, SMELLS);
+		double smells = this.mob instanceof WildAnimal animal && animal.kind().has(Habit.SCAVENGES) ? SMELLS_FAR : SMELLS;
+		this.body = Butchering.nearestWithMeat(this.mob, smells);
 		if (this.body == null) {
-			this.body = Corpses.nearestWithFood(this.mob, SMELLS);
+			this.body = Corpses.nearestWithFood(this.mob, smells);
 		}
 
 		return this.body != null;
@@ -53,7 +62,7 @@ final class ScavengeGoal extends Goal {
 
 	@Override
 	public boolean canContinueToUse() {
-		return this.body != null && !this.body.isRemoved() && this.mob.getTarget() == null && this.hasFood();
+		return this.body != null && !this.body.isRemoved() && this.mob.getTarget() == null && this.mob.tickCount - this.since < PATIENCE && this.hasFood();
 	}
 
 	private boolean hasFood() {
@@ -63,6 +72,18 @@ final class ScavengeGoal extends Goal {
 	@Override
 	public void start() {
 		this.chewing = 0;
+		this.since = this.mob.tickCount;
+	}
+
+	@Override
+	public void stop() {
+		if (this.mob.tickCount - this.since >= PATIENCE) {
+			this.nextLook = this.mob.tickCount + GIVES_UP;
+		}
+
+		if (this.mob instanceof WildAnimal animal) {
+			animal.leave(Posture.GRAZE);
+		}
 	}
 
 	@Override
@@ -76,7 +97,12 @@ final class ScavengeGoal extends Goal {
 			return;
 		}
 
+		this.since = this.mob.tickCount;
 		this.mob.getNavigation().stop();
+		if (this.mob instanceof WildAnimal animal) {
+			animal.setPosture(Posture.GRAZE);
+		}
+
 		this.chewing += this.adjustedTickDelay(1) == 1 ? 1 : 2;
 		if (this.chewing >= BITE && this.mob.level() instanceof ServerLevel level) {
 			this.chewing = 0;

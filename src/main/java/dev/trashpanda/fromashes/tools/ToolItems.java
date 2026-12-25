@@ -24,6 +24,8 @@ public final class ToolItems implements AshesModule {
 	/** Below this a rock crumbles instead of giving usable edges. */
 	public static final float MIN_USEFUL_SHARPNESS = 0.2F;
 
+	private static final float MIN_EDGE_HARDNESS = 0.3F;
+
 	public static final DataComponentType<ToolParts> PARTS = Registry.register(
 		BuiltInRegistries.DATA_COMPONENT_TYPE,
 		Ashes.id("tool_parts"),
@@ -57,14 +59,16 @@ public final class ToolItems implements AshesModule {
 		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Ashes.id("mending"), MendingRecipe.SERIALIZER);
 
 		Predicate<Material> edged = material -> material.sharpness() >= MIN_USEFUL_SHARPNESS;
+		// Antler and the like can be ground to a point, but not to an edge.
+		Predicate<Material> stone = edged.and(material -> material.hardness() >= MIN_EDGE_HARDNESS);
 		Predicate<Material> tough = material -> material.toughness() >= 0.7F && material.hardness() >= 0.6F;
-		AshesCreativeTab.variants(SHARD, registries -> SHARD.variants(registries, edged));
-		AshesCreativeTab.variants(KNIFE_BLADE, registries -> KNIFE_BLADE.variants(registries, edged));
-		AshesCreativeTab.variants(CELT_HEAD, registries -> CELT_HEAD.variants(registries, edged));
+		AshesCreativeTab.variants(SHARD, registries -> SHARD.variants(registries, stone));
+		AshesCreativeTab.variants(KNIFE_BLADE, registries -> KNIFE_BLADE.variants(registries, stone));
+		AshesCreativeTab.variants(CELT_HEAD, registries -> CELT_HEAD.variants(registries, stone));
 		AshesCreativeTab.variants(HAMMER_HEAD, registries -> HAMMER_HEAD.variants(registries, tough));
 		AshesCreativeTab.variants(SPEAR_HEAD, registries -> SPEAR_HEAD.variants(registries, edged));
-		variants(KNIFE, edged);
-		variants(AXE, edged);
+		variants(KNIFE, stone);
+		variants(AXE, stone);
 		variants(HAMMER, tough);
 		variants(SPEAR, edged);
 	}

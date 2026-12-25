@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.BlockItem;
@@ -43,6 +44,8 @@ public final class Traps implements AshesModule {
 	public static final TagKey<Item> BAIT = Ashes.itemTag("bait");
 	/** Small enough for a loop of cord. */
 	static final TagKey<EntityType<?>> SNARED = TagKey.create(Registries.ENTITY_TYPE, Ashes.id("snared"));
+	/** The same for those that are only small enough while they are young. */
+	private static final TagKey<EntityType<?>> SNARED_YOUNG = TagKey.create(Registries.ENTITY_TYPE, Ashes.id("snared_young"));
 	/** Sometimes bites or tears itself free. */
 	static final TagKey<EntityType<?>> BREAKS_SNARES = TagKey.create(Registries.ENTITY_TYPE, Ashes.id("breaks_snares"));
 	static final ResourceKey<DamageType> SNARE_DAMAGE = Ashes.key(Registries.DAMAGE_TYPE, "snare");
@@ -67,6 +70,10 @@ public final class Traps implements AshesModule {
 				animal.getGoalSelector().addGoal(3, new BaitGoal(animal));
 			}
 		});
+	}
+
+	static boolean fitsSnare(final LivingEntity animal) {
+		return animal.is(SNARED) || animal.isBaby() && animal.is(SNARED_YOUNG);
 	}
 
 	/** The nearest food laid out on a trap that this animal likes. */

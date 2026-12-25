@@ -1,0 +1,17 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "from-ashes:block/squirrel_store"
+      },
+      {
+        "model": "from-ashes:block/squirrel_store",
+        "y": 90
+      },
+      {
+        "model": "from-ashes:block/squirrel_store",
+        "y": 180
+      }
+    ]
+  }
+}

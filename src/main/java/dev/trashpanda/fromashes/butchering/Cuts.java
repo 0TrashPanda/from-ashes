@@ -1,5 +1,7 @@
 package dev.trashpanda.fromashes.butchering;
 
+import dev.trashpanda.fromashes.wildlife.WildAnimal;
+import dev.trashpanda.fromashes.wildlife.Wildlife;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
@@ -37,6 +39,17 @@ record Cuts(double drag, List<Cut> parts) {
 		OF.put(EntityTypes.MULE, horse);
 		OF.put(EntityTypes.LLAMA, horse);
 		OF.put(EntityTypes.PIG, new Cuts(0.35, parts(1, Items.PORKCHOP, 4, 4, 1, 3)));
+		OF.put(Wildlife.WILD_BOAR, new Cuts(0.4, parts(1, Items.PORKCHOP, 5, 4, 2, 4)));
+		OF.put(Wildlife.RED_DEER, new Cuts(0.4, parts(2, Wildlife.VENISON, 6, 1, 4, 4)));
+		OF.put(Wildlife.HARE, small(1, 2));
+		OF.put(Wildlife.SQUIRREL, small(1, 1));
+		OF.put(Wildlife.PARTRIDGE, bird(2, 1, 0));
+		OF.put(Wildlife.WOOD_PIGEON, bird(2, 1, 0));
+		OF.put(Wildlife.DUCK, bird(3, 1, 1));
+		OF.put(Wildlife.GOOSE, bird(6, 3, 2));
+		OF.put(Wildlife.BROWN_BEAR, new Cuts(0.6, parts(4, Wildlife.BEAR_MEAT, 6, 8, 3, 6)).then(new Cut(Wildlife.CLAW, 4)));
+		OF.put(Wildlife.LYNX, new Cuts(0.1, parts(1, null, 0, 0, 1, 2)).then(new Cut(Wildlife.CLAW, 2)));
+		OF.put(Wildlife.WOLVERINE, new Cuts(0.1, parts(1, null, 0, 1, 0, 2)).then(new Cut(Wildlife.CLAW, 2)));
 		OF.put(EntityTypes.SHEEP, goat);
 		OF.put(EntityTypes.GOAT, goat);
 		OF.put(EntityTypes.POLAR_BEAR, new Cuts(0.6, parts(4, Items.BEEF, 4, 6, 3, 6)));
@@ -44,6 +57,16 @@ record Cuts(double drag, List<Cut> parts) {
 		OF.put(EntityTypes.FOX, new Cuts(0.05, parts(1, null, 0, 0, 0, 1)));
 		OF.put(EntityTypes.RABBIT, new Cuts(0.0, List.of(new Cut(Items.RABBIT_HIDE, 1), new Cut(Items.RABBIT, 1), new Cut(Items.BONE, 1))));
 		OF.put(EntityTypes.CHICKEN, new Cuts(0.0, List.of(new Cut(Items.FEATHER, 4), new Cut(Items.CHICKEN, 1), new Cut(Items.BONE, 1))));
+	}
+
+	private static Cuts small(final int pelts, final int meats) {
+		return new Cuts(0.0, List.of(new Cut(Items.RABBIT_HIDE, pelts), new Cut(Wildlife.SMALL_GAME, meats), new Cut(Items.BONE, 1)));
+	}
+
+	private static Cuts bird(final int feathers, final int meats, final int fat) {
+		List<Cut> parts = new ArrayList<>(List.of(new Cut(Items.FEATHER, feathers), new Cut(Wildlife.FOWL, meats)));
+		add(parts, Butchering.FAT, fat);
+		return new Cuts(0.0, List.copyOf(parts));
 	}
 
 	private static List<Cut> parts(final int hide, final Item meat, final int meats, final int fat, final int tendons, final int bones) {
@@ -71,7 +94,22 @@ record Cuts(double drag, List<Cut> parts) {
 
 	static Cuts of(final Mob mob) {
 		Cuts cuts = OF.get(mob.getType());
+		if (mob instanceof WildAnimal animal && animal.antlers().worth() > 0) {
+			return cuts.then(new Cut(Wildlife.ANTLER, animal.antlers().worth()));
+		}
+
+		if (mob.getType() == Wildlife.WILD_BOAR && mob instanceof WildAnimal boar && boar.isMale() && !boar.isBaby() && boar.tameness() < 2) {
+			return cuts.then(new Cut(Wildlife.BOAR_TUSK, 2));
+		}
+
 		return mob instanceof Sheep sheep && sheep.readyForShearing() ? cuts.under(new Cut(Items.WOOL.pick(sheep.getColor()), WOOL)) : cuts;
+	}
+
+	/** They stay on the head until the end. */
+	private Cuts then(final Cut last) {
+		List<Cut> all = new ArrayList<>(this.parts);
+		all.add(last);
+		return new Cuts(this.drag, all);
 	}
 
 	private Cuts under(final Cut fleece) {

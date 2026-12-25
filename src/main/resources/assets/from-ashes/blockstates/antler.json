@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "from-ashes:block/antler"
+    },
+    "facing=east": {
+      "model": "from-ashes:block/antler",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "from-ashes:block/antler",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "from-ashes:block/antler",
+      "y": 270
+    }
+  }
+}

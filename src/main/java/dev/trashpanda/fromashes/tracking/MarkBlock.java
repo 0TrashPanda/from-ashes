@@ -1,10 +1,15 @@
 package dev.trashpanda.fromashes.tracking;
 
+import dev.trashpanda.fromashes.core.Ashes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -20,15 +25,41 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
 
 /** Something left on the ground that wears off: footprints or blood. You cannot touch it, and anything can be put in its place. */
 public final class MarkBlock extends HorizontalDirectionalBlock {
 	public enum Kind implements StringRepresentable {
-		HOOF,
-		PAW,
-		BLOOD;
+		HOOF("hoofs"),
+		PAW("paws"),
+		BLOOD(null),
+		DEER("deer"),
+		BOAR("boar"),
+		HARE("hares"),
+		BIRD("birds"),
+		WEBBED("webbed"),
+		BEAR("bears");
+
+		private static final Kind[] ALL = values();
+
+		private final @Nullable TagKey<EntityType<?>> walkers;
+
+		Kind(final @Nullable String walkers) {
+			this.walkers = walkers == null ? null : TagKey.create(Registries.ENTITY_TYPE, Ashes.id("tracks/" + walkers));
+		}
+
+		/** The print this animal leaves, null when it leaves none. */
+		static @Nullable Kind of(final Entity animal) {
+			for (Kind kind : ALL) {
+				if (kind.walkers != null && animal.is(kind.walkers)) {
+					return kind;
+				}
+			}
+
+			return null;
+		}
 
 		@Override
 		public String getSerializedName() {

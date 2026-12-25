@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_fowl": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:fowl"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:cooked_fowl_from_campfire_cooking"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_fowl"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:cooked_fowl_from_campfire_cooking"
+    ]
+  }
+}

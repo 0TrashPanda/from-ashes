@@ -26,10 +26,11 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `wounds` | Bleeding, broken bones and deep wounds, their treatment, and slow healing | core, warmth, thirst, food |
 | `disease` | Upset stomach, infection, chill and scurvy | core, warmth, thirst, food, wounds |
 | `corpse` | The body you leave behind, and waking up weak | core, warmth, thirst |
-| `butchering` | Dead animals, cutting them up and dragging them home | core, food |
+| `wildlife` | Animals of our own: what they are, where they live, antlers, births in spring, birds and their nests | core, climate |
+| `butchering` | Dead animals, cutting them up and dragging them home | core, food, wildlife |
 | `tally` | Counting days by cutting notches in a bone. It may not ask for the season or the time | core |
 | `shadows` | The shadow post and the rocks that mark its tip. It draws no conclusion from the shadow: no text, no number | core, climate, geology |
-| `animals` | Fleeing, charging and scavenging animals, winning their trust, and shearing | core, wounds, corpse, butchering |
+| `animals` | Fleeing, charging and scavenging animals, winning their trust, and shearing | core, wounds, corpse, butchering, wildlife |
 | `tracking` | Footprints and blood trails | core, wounds, butchering |
 | `traps` | Snares, covered pits, stakes, and bait | core |
 | `masonry` | Building with stone: every rock in every form, such as cobble, bricks and pillars | core, geology |
@@ -114,10 +115,32 @@ Splitting is worth it once a second mod really exists. Until then one project is
 
 **A fruit tree:** one line `FruitTree.create` in `Plants`, with its year, and one `Planting.grows` for what it grows from. The data is a tree feature `<name>_tree` (the foliage placer `from-ashes:round_crown` gives a round crown or a bush, `from-ashes:palm_crown` a palm), a placed feature and biome tag `<name>_trees`, loot for the leaves and the sapling, and three thin textures that lie over the leaves: `<name>_blossom`, `<name>_unripe` and `<name>_fruit`. List the leaves in `leaves`, `grows_in_warmth` and, if it goes bare, `sheds_leaves`. One that does not is `FruitTree.evergreen`, with leaves in their own colour. The placed feature asks the block predicate `from-ashes:climate_suits`, so that none stands where it would never bear.
 
+**An animal.** All of ours are one class, `WildAnimal`, and `WildBird` for those that fly; what makes them different is data. For the next one:
+
+1. *Look:* a shape, a coat and poses in `art/animals.py` or a file next to it (`small_game.py`, `predators.py`; all birds are one function with other sizes), for the grown animal and the young. Run it with a folder as argument and look at the sheets from the side, the front and in motion before you start the game. The script writes `animal_models/<name>.json` and the textures. The renderer needs a pose for `dead`; a `Posture` without a pose of its name just shows nothing. Walking and running follow from the names of the legs, two or four, and wings beat when they are called `left_flight` and so on. A shape may also say `gait: "hop"`, `scale` and `head` (for young that use the shape of the grown ones) and `flap`. Markings are never rectangles: `blotch(...)` paints uneven lumps that run over the edges of the boxes.
+2. *Body:* one entry in `Wildlife` with a `Kind`: sizes, speed, voice, food, family, how many meals it takes to trust people, its habits (`Habit`), how it flies (`flies(...)`), and how often it spawns in what herd. `tames(...)` gives it a farm animal to end up as; it then needs coats named `<name>_tame1_1` and `<name>_young_tame1_1` and so on: the generation, and one of three looks. The spawn egg comes with it. In the client, one line `WildAnimalRenderer.register(name, malesLookDifferent, winterCoat, tameCoats, shadow)`.
+3. *Behaviour:* one line in `Species`: health, sight in the woods and in the open, speed, temper, and how far the herd hears an alarm. Fleeing, charging, trust and wounds follow from it.
+4. *Dead:* one line in `Cuts` with its parts and how heavy it drags, and a loot table `entities/<name>` for when butchering is off.
+5. *Tags:* biome tag `<name>` (where it lives), item tag `food/<name>` (what it eats, also as bait: add it to `bait`), entity tag `tracks/<shape>` for its prints. If it is a meat eater, has tusks, or fits in a snare, the tags for that are next to them.
+6. *Names and pictures:* `entity.from-ashes.<name>` and the spawn egg in the language file, with the item's model and texture. New meat goes in the tags for spoiling, drying and diet.
+
+`AnimalFilesTest` says which file, name or pose is missing. `WildlifeScreenshots` shows every pose in a row, `WildlifeNatureScreenshots` puts the animals in a real forest and counts what the land spawned. A new shape of footprint needs a `MarkBlock.Kind` and its textures; something only one animal does (such as antlers) becomes a `Habit` or a field of `Kind`, never a check for the animal.
+
+How rare an animal is, is the one weight in `Wildlife`. Something that only birds do is in `WildBird`: `FlyGoal` steers by the height map instead of searching a path, so a flock in the air is cheap. Birds that are away for the winter are not entities but lines in `AwayBirds`, by the place they come back to. An animal with a better way out than running overrides `escapes(...)`, which `FleeGoal` asks first.
+
+Measured in one world: 240 of our animals close to the player cost the server 2 ms per tick, and 3 ms while all of them flee.
+
+**A hunter** has `Habit.HUNTS`, and the entity tag `prey/<name>` says what it is after. `HuntGoal` kills, `animals.ScavengeGoal` eats the carcass like any other, `RestGoal` does naps and the winter sleep. Being near its young or a carcass makes it stand its ground (`Animals.guards`), and `ChargeGoal` lets hunters warn before they run. `prey/wolf` and `prey/wolf_weak` are for vanilla's wolves. `Habit.LONER` makes a group one mother and her young.
+
+`WildlifeCensus` travels to every kind of land and writes in the log what lives there. Run it when you change a weight or a biome tag.
+
+Kept in the save per animal: male or female, antlers, how tame it is and when it was last fed, the last day it was seen and the last year it had young. Animals that were away in unloaded land catch up when you come back.
+
 ## Textures
 
 `art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), `art/masonry_textures.py` draws what is built of rock, and `art/vanilla_textures.py` redraws vanilla ones that clash. All explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
 `art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), `art/plant_textures.py` puts wild plants together from stalks, leaves and flowers, `art/crop_textures.py` redraws vanilla's crops in the same hand, and `art/vanilla_textures.py` redraws other vanilla ones that clash. They explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
+`art/generate_textures.py` draws the mod's textures, `art/animals.py` draws and shapes our own animals, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), and `art/vanilla_textures.py` redraws vanilla ones that clash. Both explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
 
 ## Checks
 

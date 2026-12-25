@@ -58,7 +58,7 @@ public class AnimalTests {
 		player.setItemInHand(InteractionHand.MAIN_HAND, knife);
 		cut(player, sheep);
 		helper.assertTrue(!sheep.isSheared() && knife.getDamageValue() == 0, "a wild sheep holds still");
-		Animals.feed(sheep);
+		Animals.befriend(sheep);
 		cut(player, sheep);
 		helper.assertTrue(sheep.isSheared() && knife.getDamageValue() == 1, "the wool stays on");
 		helper.assertItemEntityPresent(Items.WOOL.brown());

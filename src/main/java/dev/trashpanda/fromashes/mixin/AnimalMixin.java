@@ -19,14 +19,14 @@ public abstract class AnimalMixin {
 		target = "Lnet/minecraft/world/entity/animal/Animal;usePlayerItem(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;)V"))
 	private void fromAshes$fed(final Player player, final InteractionHand hand, final CallbackInfoReturnable<InteractionResult> result) {
 		if (!player.level().isClientSide()) {
-			Animals.feed((Animal) (Object) this);
+			Animals.befriend((Animal) (Object) this);
 		}
 	}
 
 	@Inject(method = "finalizeSpawnChildFromBreeding", at = @At("HEAD"))
 	private void fromAshes$bornTame(final ServerLevel level, final Animal partner, final AgeableMob offspring, final CallbackInfo info) {
 		if (offspring instanceof Animal child && Animals.trusts((Animal) (Object) this)) {
-			Animals.feed(child);
+			Animals.befriend(child);
 		}
 	}
 }

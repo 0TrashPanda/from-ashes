@@ -162,14 +162,15 @@ Inspiration: [Gneiss Name](https://www.youtube.com/@gneissname), a geologist who
 - Some animals fight back.
 - A killed animal is **butchered** on the spot, or its corpse is carried back to base.
 - Skin, bones, flesh, tendons and other parts each have their own uses.
+- New animals are **made by ourselves**: own shapes, coats and poses, in vanilla's style. Red deer and wild boar come first, to judge the look and feel.
 
 ### Suggested
 
 | Animal | Behaviour |
 |---|---|
 | Rabbit | Too quick to chase, use snares |
-| Deer | Flees early, needs stalking and tracking |
-| Boar | May charge, especially when wounded |
+| Deer | Flees early, needs stalking and tracking. In the mod |
+| Boar | May charge, especially when wounded. In the mod, in the place of wild pigs |
 | Wolf | Hunts in packs, drawn to blood |
 
 | Part | Uses |
@@ -177,6 +178,7 @@ Inspiration: [Gneiss Name](https://www.youtube.com/@gneissname), a geologist who
 | Hide | Clothing, bags, waterskins, after scraping and tanning |
 | Tendons | Bindings, bowstrings, sewing thread |
 | Bones | Needles, awls, fish hooks, glue |
+| Antler | Soft hammer for finer knapping, spear heads |
 | Fat | Lamps, waterproofing, tanning |
 | Flesh | Eaten soon, or smoked and dried |
 
@@ -364,7 +366,22 @@ The mod's name does not have to be part of the lore. It means starting with noth
   - *Scurvy* after a whole season without fruit or vegetables: less health. One helping prevents it for five days. Needle tea (conifer needles in boiled water) works too, and warms you.
 - **Animals:** two to three times as tough as in vanilla.
   - Rabbits, chickens, sheep, pigs, cattle and horses notice you from 7 to 18 blocks and run, together with the herd. Sneaking, standing still and coming from behind bring you close enough for one good blow. They outrun you, but tire after fifteen seconds, so following them pays off.
-  - Pigs (as boars) and cattle may charge when hurt. A boar's tusks cut, and a bull can break a bone.
+  - Boars, pigs and cattle may charge when hurt. A boar's tusks cut, and a bull can break a bone.
+  - *Red deer* live in herds in forests, at their edges and on the plains. In the woods they notice you from 20 blocks, in the open from 34. First one lifts its head and stares; that is the moment to stand still. Then the whole herd runs the same way and stays together. Stags carry antlers, roar in autumn, drop them at the end of winter and grow new ones by autumn. Spotted fawns are born in spring.
+  - *Wild boar* live in small families in forests and swamps, and turn the ground over with their noses. They see badly. A wounded one, or one with striped piglets near, does not run but comes for you when you are within 6 blocks.
+  - Wild boar take the place of pigs: pigs no longer spawn in new land, those already in a world stay (`boarsReplacePigs` in the config).
+  - *From boar to pig:* catch a piglet with a snare, a pit or a rope, and mind its mother. An animal of our own takes one meal a day from your hand; one heart means it liked it. A piglet trusts you after four days, a grown boar after eight, and hitting it undoes everything. Boars that trust you can be bred. Their young are redder and calmer, the next are pink with dark blotches and hardly have tusks, and the young of those are ordinary farm pigs: three generations, about a season each. A wild father sets you back.
+  - *Hares* live in open land and *squirrels* in woods. A hare sits up and looks before it runs, and turns white where snow stays. A squirrel runs up the nearest trunk and hides between the leaves for a while. In autumn it buries food: scratched earth on the ground holds seeds, berries, mushrooms or a sapling, until it is forgotten in spring.
+  - *Birds fly up* when they are startled, the whole flock the same way, and land together 30 to 80 blocks on. *Partridges* sit tight in the grass and burst up at your feet. *Wood pigeons* rest and breed in treetops. *Ducks* and *geese* live at the water and swim. Leaves do not stop a bird. Chicks cannot fly.
+  - *Ducks and geese leave in autumn* where the days get colder than 6 degrees. They fly south high up, one behind the other in a wedge, and the same birds come back in spring. Tame ones stay.
+  - *Nests:* in spring birds make a nest with two to four eggs on the ground, pigeons in a treetop. The mother sits on them and leaves now and then to eat. They hatch after a quarter of a season. Take an egg with an empty hand: a goose comes for you, other birds flee. An egg goes cold and dies without a mother. In a nest of your own (four handfuls of dry grass or the like) next to a fire it hatches as well, and that chick takes you for its mother.
+  - *Geese are watchdogs:* wild or tame, they make a great noise and look at anything that hunts within 20 blocks: monsters, wolves, foxes, lynxes, bears.
+  - *Brown bears* live alone, or as a mother with cubs. They pick berry bushes bare, catch fish in shallow water, and eat what lies dead. A bear that notices you stands up to see better, and goes away. With cubs or a meal it stays: it flattens its ears and growls for some seconds. Walk backwards and it leaves it at that. Come closer, and it charges, which few survive twice. In a cold winter it sleeps under trees or rocks. You hear it breathe, may pass at a few steps, and should not wake it.
+  - *Lynxes* creep up on hares, squirrels and birds, flee up a tree, and call in winter, when their coat is grey. They leave the skin and bones of their prey.
+  - *Wolverines* live in cold land and smell a dead animal from 44 blocks away. They are at your kill before you come back, and small as they are, they do not give it up.
+  - *Hunters* get hungry once a day, look for prey within about 20 blocks, and often miss. They do not wipe out what lives around you.
+  - *Wolves* hunt hares too, and deer and boars that are young or badly wounded. They leave the big hunters alone.
+  - Any rope works as a lead.
   - Wolves smell blood: they come for you when you bleed. Wolves and foxes eat the food in your body.
   - Feed an animal by hand and it trusts people from then on, and so do its young. Hit it and that is over.
   - A sheep that trusts you holds still while you cut off its wool with a knife or shard: one to three pieces, which grow back when it eats grass, as in vanilla.
@@ -374,6 +391,11 @@ The mod's name does not have to be part of the lore. It means starting with noth
 - **Hides:** stretch a raw hide in a frame of sticks and hold use with something sharp to scrape off the flesh. Then choose: rub it with fat to keep the hair, or scrape on until it is bare. It dries in about a third of a day, two and a half times as fast near a campfire, slower in the cold and not at all in rain. With hair it is a pelt, without it leather. Seven pelts make a full set of fur clothes, the warmest there is; leather clothes cost the same, keep you half as warm and protect better. Four rabbit hides sewn together count as one hide.
 - **Mending clothes:** a needle, one thread and one piece of the same stuff, pelt for fur and leather for leather, mend worn clothes in the crafting grid. The needle wears a little and the clothes keep their colour. One piece gives a coat half its life back, trousers three quarters, and a hat or boots all of it. For a coat and trousers that is half as much again as the piece would do in new ones. Boots save a thread, and a hat costs the same as a new one but keeps its colour. The holes are there already, so leather needs no awl for this.
 - **Hides:** stretch a raw hide in a frame of sticks and hold use with something sharp to scrape off the flesh. Then choose: rub it with fat to keep the hair, or scrape on until it is bare. It dries in about a third of a day, two and a half times as fast near a campfire, slower in the cold and not at all in rain. Without hair it also takes bark, acorns or walnut hulls instead of fat. With hair it is a pelt, without it leather. Seven pelts make a full set of fur clothes, the warmest there is; leather clothes cost the same, keep you half as warm and protect better. Four rabbit hides sewn together count as one hide.
+- **Tracking:** animals leave prints on snow, sand, mud and bare soil, and on grass only when they run. Hoofs, paws, bears, hares, birds and webbed feet look different and point the way the animal went. A bleeding animal, or one that is dragged home, leaves blood on any ground. Marks get lighter halfway and then disappear: 3 minutes on grass, 6 on soft ground, 15 in snow, 8 for blood, and much faster in rain or falling snow.
+- **Antler:** cut from a dead stag, or found on the ground after winter. A knife makes a soft hammer of it. On rock that flakes well, such as flint and obsidian, it gives two or three shards at a time instead of one or two, and the stone survives more often; on other rock it is useless. Ground on a whetstone, one antler gives two spear heads: less sharp than flint, but they hardly break.
+- **What animals give:** nothing has only one use. Feathers guide arrows and fill a bed. Small pelts of rabbits, hares and squirrels are sewn into a hide, four at a time, or mend fur clothes. A boar's tusks, two from a grown male and only from a wild one or its children, point arrows or make an awl. Goose and duck fat burns and waterproofs like any other. Eggs are roasted on a fire, baked with, or hatched. A bear gives four hides, a lot of fat for lamps, waterskins and furs, and meat that has to be cooked, because it makes you sick raw more surely than any other. The claws of bears, lynxes and wolverines point arrows, or are the hook of a fishing rod, which then needs no string: any thread will do. A bone makes a hook as well.
+- **Traps:** a snare (three sticks and a cord) holds rabbits, hares, squirrels, birds, chickens, foxes, cats and lynxes. The animal lives for three more minutes, so you can kill it, feed it to win its trust, or let it go. Geese, foxes, cats and lynxes sometimes tear loose, and one snare in four breaks after a catch. Pit covers lie level with the ground over a hole up to three wide. Rabbits and chickens cross them, anything bigger falls in, and so do you unless you sneak. Stakes at the bottom wound badly, more so in a deeper pit. Food laid on a snare or cover draws animals that like it from 20 blocks, but only when nobody is within 9 blocks.
+- **Hides:** stretch a raw hide in a frame of sticks and hold use with something sharp to scrape off the flesh. Then choose: rub it with fat to keep the hair, or scrape on until it is bare. It dries in about a third of a day, two and a half times as fast near a campfire, slower in the cold and not at all in rain. With hair it is a pelt, without it leather. Seven pelts make a full set of fur clothes, the warmest there is; leather clothes cost the same, keep you half as warm and protect better. Four small pelts sewn together count as one hide.
 - **Bed:** three pelts on six handfuls of dry grass, leaf litter, conifer needles or plant fibre. One cow, or three smaller animals, so it competes with a fur coat in the first weeks. It works like vanilla's beds: you sleep through the night, heal most while you do, and wake up there after dying. Nobody sleeps while bleeding. Vanilla's beds need three wool and planks, and its straw bed, from three bales of hay, lasts one night and does not remember you.
 - **Waterskin:** two pieces of leather, thread, and fat or honeycomb. It holds four bowls. Fill it at the water, or click bowls onto it in the inventory to carry boiled water. The worst water in it counts for all of it.
 - **Pottery:** lay clay on the ground and keep adding. Three pieces make a bowl, five a jug, six a cooking pot, eight a jar. Smooth it with an empty hand and let it dry for a third of a day; rain makes it soft again. Then put it in a hole, lay two logs on it and light it. After a quarter of a day it is hard. Pots next to each other in a trench catch fire from one another. All bowls are made of clay. A jug holds three bowls and can be boiled on a campfire, a jar stores nine stacks.

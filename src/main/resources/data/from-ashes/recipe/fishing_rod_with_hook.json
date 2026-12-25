@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  S",
+    " ST",
+    "SHT"
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "T": "#from-ashes:thread",
+    "H": "#from-ashes:fish_hooks"
+  },
+  "result": {
+    "id": "minecraft:fishing_rod"
+  }
+}

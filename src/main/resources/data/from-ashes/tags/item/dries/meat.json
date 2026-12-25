@@ -4,6 +4,10 @@
     "minecraft:porkchop",
     "minecraft:mutton",
     "minecraft:chicken",
-    "minecraft:rabbit"
+    "minecraft:rabbit",
+    "from-ashes:venison",
+    "from-ashes:fowl",
+    "from-ashes:small_game",
+    "from-ashes:bear_meat"
   ]
 }

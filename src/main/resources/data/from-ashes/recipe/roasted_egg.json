@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": "from-ashes:wild_egg",
+  "result": {
+    "id": "from-ashes:roasted_egg"
+  }
+}

@@ -2,6 +2,7 @@
   "values": [
     "from-ashes:granite_chunk",
     "from-ashes:basalt_chunk",
-    "from-ashes:hammer"
+    "from-ashes:hammer",
+    "#from-ashes:soft_hammers"
   ]
 }

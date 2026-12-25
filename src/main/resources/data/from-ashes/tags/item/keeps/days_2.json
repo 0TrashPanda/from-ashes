@@ -9,6 +9,10 @@
     "minecraft:salmon",
     "minecraft:tropical_fish",
     "minecraft:pufferfish",
-    "from-ashes:dough"
+    "from-ashes:dough",
+    "from-ashes:venison",
+    "from-ashes:fowl",
+    "from-ashes:small_game",
+    "from-ashes:bear_meat"
   ]
 }

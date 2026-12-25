@@ -73,7 +73,7 @@ final class BaitGoal extends Goal {
 			if (this.animal.getNavigation().isDone()) {
 				this.animal.getNavigation().moveTo(food.x, food.y, food.z, 0, 1.0);
 			}
-		} else if (this.animal.position().distanceToSqr(food) > 0.1 && (this.animal.is(Traps.SNARED) || !snare)) {
+		} else if (this.animal.position().distanceToSqr(food) > 0.1 && (Traps.fitsSnare(this.animal) || !snare)) {
 			// Paths end next to small things. The last step is the one that matters.
 			this.animal.getMoveControl().setWantedPosition(food.x, food.y, food.z, 1.0);
 		} else if (this.animal.level() instanceof ServerLevel level) {
