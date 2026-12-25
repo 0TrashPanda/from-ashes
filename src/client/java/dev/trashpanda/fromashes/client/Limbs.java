@@ -1,0 +1,297 @@
+package dev.trashpanda.fromashes.client;
+
+import dev.trashpanda.fromashes.trunks.BoughBlock;
+import dev.trashpanda.fromashes.trunks.From;
+import dev.trashpanda.fromashes.trunks.LivingWood;
+import dev.trashpanda.fromashes.trunks.Quarter;
+import dev.trashpanda.fromashes.trunks.TrunkBlock;
+import dev.trashpanda.fromashes.trunks.Trunks;
+import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+
+/** Draws round wood that gets thinner: trunks, boughs, and the twigs inside leaves. Each piece fits on the one that it grows from. */
+final class Limbs {
+	/** A trunk has eight sides, a bough five. */
+	static final int ROUND = 8;
+	private static final int BOUGH = 5;
+	/** Wider at the ground. */
+	private static final float FLARE = 1.35F;
+	private static final float GREATEST = 1.12F;
+	private static final float TIP = 0.035F;
+	/** The bark of a great trunk has so many sides in each of its quarters. */
+	private static final int QUARTER = 3;
+
+	private Limbs() {
+	}
+
+	/** Lighter from above, as every block. */
+	private static int shade(final float x, final float y, final float z) {
+		return BushyLeaves.grey(0.6F * x * x + 0.8F * z * z + (y > 0.0F ? 1.0F : 0.5F) * y * y);
+	}
+
+	private static void corner(final QuadEmitter emitter, final int corner, final float x, final float y, final float z, final TextureAtlasSprite sprite, final float u, final float v, final int color) {
+		emitter.pos(corner, x, y, z);
+		emitter.uv(corner, sprite.getU(Math.clamp(u, 0.0F, 1.0F)), sprite.getV(Math.clamp(v, 0.0F, 1.0F)));
+		emitter.color(corner, color);
+	}
+
+	private static void done(final QuadEmitter emitter) {
+		BushyLeaves.finish(emitter, -1);
+		emitter.emit();
+	}
+
+	/** A round piece of wood, open at both ends. Thick and thin are from its middle to its sides. */
+	static void limb(final QuadEmitter emitter, final TextureAtlasSprite bark, final Vector3f from, final Vector3f to, final float thick, final float thin, final int sides) {
+		Vector3f along = new Vector3f(to).sub(from);
+		float length = along.length();
+		if (length < 0.01F) {
+			return;
+		}
+
+		along.div(length);
+		// The first side of a trunk looks to the south.
+		Vector3f front = Math.abs(along.y) > 0.9F ? new Vector3f(0.0F, 0.0F, 1.0F) : new Vector3f(0.0F, 1.0F, 0.0F);
+		Vector3f right = new Vector3f(along).cross(front).normalize();
+		front.set(right).cross(along).normalize();
+		float half = Mth.PI / sides;
+		float edge = 1.0F / Mth.cos(half);
+		// Bark is not stretched, and no side looks like the next.
+		float wide = Math.min(0.5F, 2.0F * thick * Mth.sin(half) * edge);
+		float high = Math.max(0.0F, 1.0F - length);
+		for (int side = 0; side < sides; side++) {
+			float middle = 2.0F * half * side;
+			float ax = Mth.sin(middle - half) * edge;
+			float ay = Mth.cos(middle - half) * edge;
+			float bx = Mth.sin(middle + half) * edge;
+			float by = Mth.cos(middle + half) * edge;
+			float x = Mth.sin(middle);
+			float y = Mth.cos(middle);
+			int color = shade(right.x * x + front.x * y, right.y * x + front.y * y, right.z * x + front.z * y);
+			float u = side * 0.3125F % (1.0F - wide);
+			at(emitter, 0, to, right, front, ax * thin, ay * thin, bark, u, high, color);
+			at(emitter, 1, from, right, front, ax * thick, ay * thick, bark, u, 1.0F, color);
+			at(emitter, 2, from, right, front, bx * thick, by * thick, bark, u + wide, 1.0F, color);
+			at(emitter, 3, to, right, front, bx * thin, by * thin, bark, u + wide, high, color);
+			done(emitter);
+		}
+	}
+
+	private static void at(final QuadEmitter emitter, final int corner, final Vector3f middle, final Vector3f right, final Vector3f front, final float x, final float y, final TextureAtlasSprite sprite, final float u, final float v, final int color) {
+		corner(emitter, corner, middle.x + right.x * x + front.x * y, middle.y + right.y * x + front.y * y, middle.z + right.z * x + front.z * y, sprite, u, v, color);
+	}
+
+	/** Where it was cut. */
+	private static void cut(final QuadEmitter emitter, final TextureAtlasSprite rings, final float y, final float radius, final boolean up) {
+		int color = BushyLeaves.grey(up ? 1.0F : 0.5F);
+		float edge = radius / Mth.cos(Mth.PI / ROUND);
+		for (int[] quad : new int[][]{{0, 1, 2, 3}, {0, 3, 4, 7}, {4, 5, 6, 7}}) {
+			for (int i = 0; i < 4; i++) {
+				float angle = Mth.TWO_PI * (quad[up ? i : 3 - i] + 0.5F) / ROUND;
+				float x = Mth.sin(angle);
+				float z = Mth.cos(angle);
+				// All the rings, however thin it is.
+				corner(emitter, i, 0.5F + x * edge, y, 0.5F + z * edge, rings, 0.5F + 0.45F * x, 0.5F + 0.45F * z, color);
+			}
+
+			done(emitter);
+		}
+	}
+
+	private static TextureAtlasSprite rings(final BlockState log) {
+		List<BlockStateModelPart> parts = new ArrayList<>();
+		BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(log);
+		model.collectParts(RandomSource.create(0L), parts);
+		for (BlockStateModelPart part : parts) {
+			for (Direction side : new Direction[]{Direction.UP, null}) {
+				for (BakedQuad quad : part.getQuads(side)) {
+					if (quad.direction() == Direction.UP) {
+						return quad.materialInfo().sprite();
+					}
+				}
+			}
+		}
+
+		return model.particleMaterial().sprite();
+	}
+
+	private static boolean isGreat(final BlockState wood) {
+		return wood.getBlock() instanceof TrunkBlock && wood.getValue(TrunkBlock.QUARTER) != Quarter.WHOLE;
+	}
+
+	/** From its middle to its bark, in blocks. */
+	private static float radius(final BlockState wood) {
+		return ((LivingWood) wood.getBlock()).pixels(wood) / (isGreat(wood) ? 16.0F : 32.0F);
+	}
+
+	static WrapperBlockStateModel model(final BlockStateModel model, final BlockState wood) {
+		return wood.getBlock() instanceof BoughBlock ? new Bough(model, wood) : new Trunk(model, wood);
+	}
+
+	/** In the bark of its log, so no kind of tree needs a model of its own. */
+	private abstract static class Wood extends WrapperBlockStateModel {
+		final BlockState log;
+
+		private Wood(final BlockStateModel model, final BlockState wood) {
+			super(model);
+			Block kind = wood.getValue(LivingWood.KIND).log();
+			if (wood.is(Trunks.STRIPPED)) {
+				Identifier id = BuiltInRegistries.BLOCK.getKey(kind);
+				kind = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(id.getNamespace(), "stripped_" + id.getPath()));
+			}
+
+			this.log = kind.defaultBlockState();
+		}
+
+		@Override
+		public Material.Baked particleMaterial() {
+			return Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(this.log).particleMaterial();
+		}
+
+		/** Depends on its neighbours. */
+		@Override
+		public @Nullable Object createGeometryKey(final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random) {
+			return null;
+		}
+	}
+
+	private static final class Trunk extends Wood {
+		private Trunk(final BlockStateModel model, final BlockState trunk) {
+			super(model, trunk);
+		}
+
+		@Override
+		public void emitQuads(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random, final Predicate<@Nullable Direction> cull) {
+			BlockState above = level.getBlockState(pos.above());
+			BlockState below = level.getBlockState(pos.below());
+			Quarter quarter = state.getValue(TrunkBlock.QUARTER);
+			boolean goesOn = above.getBlock() instanceof TrunkBlock && above.getValue(TrunkBlock.QUARTER) == quarter;
+			boolean onWood = Trunks.is(below);
+			boolean onGround = !onWood && below.isSolidRender();
+			float radius = radius(state);
+			float foot = onGround ? Math.min(GREATEST, radius * FLARE) : radius;
+			// Its last piece ends in the leaves, unless somebody cut it there.
+			boolean inLeaves = above.getBlock() instanceof LeavesBlock;
+			float top = goesOn ? radius(above) : !inLeaves ? radius : quarter == Quarter.WHOLE ? TIP : 0.4F * radius;
+			TextureAtlasSprite bark = this.particleMaterial().sprite();
+			TextureAtlasSprite end = goesOn || inLeaves && quarter == Quarter.WHOLE ? null : rings(this.log);
+			TextureAtlasSprite under = onWood || onGround ? null : rings(this.log);
+			if (quarter != Quarter.WHOLE) {
+				quarter(emitter, bark, quarter, foot, top, end, under);
+				return;
+			}
+
+			float bottom = below.getBlock() instanceof BoughBlock ? -0.5F : 0.0F;
+			limb(emitter, bark, new Vector3f(0.5F, bottom, 0.5F), new Vector3f(0.5F, 1.0F, 0.5F), foot, top, ROUND);
+			if (end != null) {
+				cut(emitter, end, 1.0F, top, true);
+			}
+
+			if (under != null) {
+				cut(emitter, under, 0.0F, foot, false);
+			}
+		}
+
+		private static void quarter(final QuadEmitter emitter, final TextureAtlasSprite bark, final Quarter quarter, final float foot, final float top, final @Nullable TextureAtlasSprite end, final @Nullable TextureAtlasSprite under) {
+			// Round from the south to the east, the north and the west.
+			int first = switch (quarter) {
+				case WHOLE, SOUTH_EAST -> 0;
+				case NORTH_EAST -> 1;
+				case NORTH_WEST -> 2;
+				case SOUTH_WEST -> 3;
+			};
+			float[] sin = new float[QUARTER + 1];
+			float[] cos = new float[QUARTER + 1];
+			for (int i = 0; i <= QUARTER; i++) {
+				float angle = Mth.HALF_PI * (first + (float) i / QUARTER);
+				sin[i] = Mth.sin(angle);
+				cos[i] = Mth.cos(angle);
+			}
+
+			float x = quarter.cornerX();
+			float z = quarter.cornerZ();
+			for (int i = 0; i < QUARTER; i++) {
+				int color = shade((sin[i] + sin[i + 1]) / 2.0F, 0.0F, (cos[i] + cos[i + 1]) / 2.0F);
+				float u = (float) i / QUARTER;
+				float v = u + 1.0F / QUARTER;
+				corner(emitter, 0, x + sin[i] * top, 1.0F, z + cos[i] * top, bark, u, 0.0F, color);
+				corner(emitter, 1, x + sin[i] * foot, 0.0F, z + cos[i] * foot, bark, u, 1.0F, color);
+				corner(emitter, 2, x + sin[i + 1] * foot, 0.0F, z + cos[i + 1] * foot, bark, v, 1.0F, color);
+				corner(emitter, 3, x + sin[i + 1] * top, 1.0F, z + cos[i + 1] * top, bark, v, 0.0F, color);
+				done(emitter);
+			}
+
+			if (end != null) {
+				end(emitter, end, x, 1.0F, z, sin, cos, top, true);
+			}
+
+			if (under != null) {
+				end(emitter, under, x, 0.0F, z, sin, cos, foot, false);
+			}
+		}
+
+		/** The corner that the four share is the middle of the rings. */
+		private static void end(final QuadEmitter emitter, final TextureAtlasSprite rings, final float x, final float y, final float z, final float[] sin, final float[] cos, final float radius, final boolean up) {
+			int color = BushyLeaves.grey(up ? 1.0F : 0.5F);
+			for (int[] quad : new int[][]{{-1, 0, 1, 2}, {-1, 2, 3, 3}}) {
+				for (int i = 0; i < 4; i++) {
+					int at = quad[up ? i : 3 - i];
+					float east = at < 0 ? 0.0F : sin[at];
+					float south = at < 0 ? 0.0F : cos[at];
+					corner(emitter, i, x + east * radius, y, z + south * radius, rings, 0.5F + 0.45F * east, 0.5F + 0.45F * south, color);
+				}
+
+				done(emitter);
+			}
+		}
+	}
+
+	private static final class Bough extends Wood {
+		private Bough(final BlockStateModel model, final BlockState bough) {
+			super(model, bough);
+		}
+
+		@Override
+		public void emitQuads(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random, final Predicate<@Nullable Direction> cull) {
+			From from = state.getValue(BoughBlock.FROM);
+			BlockState root = level.getBlockState(from.of(pos));
+			// Without the wood that it grew on it ends at the side of its block.
+			boolean held = Trunks.is(root);
+			float out = held ? 1.0F : 0.5F;
+			Vector3f middle = new Vector3f(0.5F);
+			Vector3f begin = new Vector3f(from.x(), from.y(), from.z()).mul(out).add(middle);
+			if (held && isGreat(root)) {
+				Quarter quarter = root.getValue(TrunkBlock.QUARTER);
+				begin.add(0.5F * (quarter.cornerX() - 0.5F), 0.0F, 0.5F * (quarter.cornerZ() - 0.5F));
+			}
+
+			TextureAtlasSprite bark = this.particleMaterial().sprite();
+			float radius = radius(state);
+			limb(emitter, bark, begin, middle, held ? Math.min(radius(root), 1.3F * radius) : radius, radius, BOUGH);
+			// It ends in a point that the leaves hide. Where another one goes on, that is inside it.
+			Vector3f tip = new Vector3f(middle).sub(begin).normalize(0.45F).add(middle);
+			limb(emitter, bark, middle, tip, radius, 0.02F, BOUGH);
+		}
+	}
+}
