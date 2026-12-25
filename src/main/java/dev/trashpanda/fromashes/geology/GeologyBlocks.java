@@ -141,12 +141,15 @@ public final class GeologyBlocks implements AshesModule {
 
 	private static BlockBehaviour.Properties ground(final RockVariety variety) {
 		float hardness = switch (variety) {
+			case CRUMBLY_LIMESTONE, CRUMBLY_SANDSTONE -> 1.5F;
+			case CRUMBLY_GRANITE, CRUMBLY_BASALT -> 2.0F;
 			case CHALK -> 2.5F;
-			case SANDSTONE, RUSTY_SANDSTONE -> 3.0F;
-			case LIMESTONE, FLINTY_LIMESTONE -> 3.5F;
+			case SANDSTONE, RUSTY_SANDSTONE, LIMY_SANDSTONE -> 3.0F;
+			case LIMESTONE, FLINTY_LIMESTONE, SANDY_LIMESTONE -> 3.5F;
+			case BROKEN_ROCK -> 4.0F;
 			case WEATHERED_BASALT, BANDED_IRONSTONE -> 5.0F;
-			case BASALT, BUBBLY_BASALT, COPPER_LODE, CHERT -> 6.0F;
-			case GRANITE, PYRITE_VEIN -> 7.0F;
+			case BASALT, BUBBLY_BASALT, COPPER_LODE, CHERT, BASALT_WITH_GRANITE -> 6.0F;
+			case GRANITE, PYRITE_VEIN, GNEISS, BAKED_GRANITE -> 7.0F;
 		};
 		return BlockBehaviour.Properties.of().sound(BlockSoundSets.STONE).strength(hardness, 6.0F).requiresCorrectToolForDrops();
 	}

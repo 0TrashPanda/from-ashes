@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:granite_chunk",
+          "weight": 797
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:granite_dust",
+          "weight": 109
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:basalt_chunk",
+          "weight": 92
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:basalt_dust",
+          "weight": 13
+        }
+      ],
+      "rolls": 3
+    }
+  ]
+}

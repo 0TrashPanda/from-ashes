@@ -333,7 +333,116 @@ def weathered_basalt():
     return image
 
 
-VARIETIES = (chalk, flinty_limestone, chert, rusty_sandstone, banded_ironstone, pyrite_vein, bubbly_basalt, copper_lode, weathered_basalt)
+def mixed(color, other, part):
+    return tuple(round(a * part + b * (1 - part)) for a, b in zip(color, other))
+
+
+def sand_in_lime(amount):
+    """Thin beds and pockets of sand in lime mud. The two pictures share the field, so more sand only makes the same beds thicker."""
+    drift = field("sand in lime", ((64, 8, 0.7), (32, 4, 0.7), (16, 4, 0.5), (8, 2, 0.45), (4, 1, 0.3), (2, 1, 0.25), (1, 1, 0.12)))
+    lime, sand = rock("limestone"), rock("sandstone")
+    order = sorted(CELLS, key=drift.get, reverse=True)
+    wanted = amount * len(order) // 100
+    for i, pos in enumerate(order):
+        # They stained each other, the most where they touch.
+        far = min(1.0, abs(i - wanted) / (0.22 * len(order)))
+        a, b = (sand, lime) if i < wanted else (lime, sand)
+        lime.putpixel(pos, mixed(a.getpixel(pos), b.getpixel(pos), 0.66 + 0.24 * far))
+    return lime
+
+
+def sandy_limestone():
+    return sand_in_lime(32)
+
+
+def limy_sandstone():
+    return sand_in_lime(66)
+
+
+def pieces(name, cell, flat=1.25):
+    """Broken pieces of all sizes. For every pixel: which piece, how far it is from the next one, and whether it is at its lit upper side."""
+    rng = seeded(name + " pieces")
+    across = SIZE // cell
+    middles = {(cx, cy): ((cx + rng.random()) * cell, (cy + rng.random()) * cell, rng.uniform(0.7, 1.45), rng.uniform(-0.7, 0.7)) for cx in range(across) for cy in range(across)}
+    result = {}
+    for x, y in CELLS:
+        near = []
+        for dx in range(-2, 3):
+            for dy in range(-2, 3):
+                cx, cy = x // cell + dx, y // cell + dy
+                px, py, wide, slant = middles[cx % across, cy % across]
+                px, py = x + 0.5 - px - (cx - cx % across) * cell, y + 0.5 - py - (cy - cy % across) * cell
+                # Corners instead of round pebbles.
+                a, b = abs(px + slant * py), abs(py - slant * px) * flat
+                near.append(((max(a, b) + 0.45 * min(a, b)) / wide, (cx % across, cy % across), py))
+        near.sort()
+        result[x, y] = near[0][1], near[1][0] - near[0][0], near[0][2]
+    return result
+
+
+def broken(name, kinds, ground, cell, gap):
+    """Pieces of rocks in finer stuff. Kinds are pictures, each as often as it stands there."""
+    rng = seeded(name + " kinds")
+    where = pieces(name, cell)
+    chosen = {piece: rng.choice(kinds) for piece in sorted({piece for piece, _, _ in where.values()})}
+    wear = noise(rng, 2, 2)
+    image = ground.copy()
+    for pos in CELLS:
+        piece, edge, up = where[pos]
+        edge += 1.3 * (wear(*pos) - 0.5)
+        if edge > gap and chosen[piece]:
+            color = chosen[piece].getpixel(pos)
+            if edge < gap + 1.0:
+                color = mixed(color, (255, 250, 240, 255) if up < 0 else (30, 24, 20, 255), 0.88 if up < 0 else 0.8)
+            image.putpixel(pos, color)
+    return image
+
+
+def broken_rock():
+    grit = painted(field("grit", ((8, 8, 0.4), (4, 4, 0.4), (2, 2, 0.5), (1, 1, 0.6))), palette("5d524b 6c6058 7a6d64 877a70 94887d"), (12, 24, 32, 22, 10))
+    # Dull with the grit that they were ground up with.
+    granite, lime, sand = rock("granite"), *(Image.blend(rock(name), Image.new("RGBA", (SIZE, SIZE), (122, 109, 100, 255)), 0.3) for name in ("limestone", "sandstone"))
+    return broken("broken rock", [granite, granite, granite, lime, lime, sand, sand], grit, 8, 1.1)
+
+
+def gneiss():
+    """The colours of granite, but in wavy bands."""
+    rng = seeded("gneiss")
+    wide, thin = noise(rng, 128, 8), noise(rng, 64, 4)
+    bend, small, patches, fine, grain = noise(rng, 32, 32), noise(rng, 16, 16), noise(rng, 8, 2), noise(rng, 4, 1), noise(rng, 2, 1)
+
+    def layer(x, y):
+        level = (y + round(9 * bend(x, y) + 3 * small(x, y))) % SIZE
+        return 0.5 * wide(x, level) + 0.75 * thin(x, level) + 0.35 * patches(x, y) + 0.3 * fine(x, y) + 0.2 * grain(x, y) + 0.22 * rng.random()
+
+    return painted({pos: layer(*pos) for pos in CELLS}, ROCKS["granite"], ROCK_LOOKS["granite"][0])
+
+
+def baked_granite():
+    """Darker and finer than granite, with threads of basalt in its cracks."""
+    looks = ((32, 32, 0.4), (16, 16, 0.3), (4, 4, 0.35), (2, 2, 0.35), (1, 1, 0.5))
+    image = painted(field("baked", looks), palette("46403f 554b48 635652 6f615c 7c6e68 8a7d76"), (8, 20, 28, 24, 14, 6))
+    cracks = field("baked cracks", ((32, 32, 1.0), (8, 8, 0.4), (2, 2, 0.12)), bend=5)
+    middle = sorted(cracks.values())[len(cracks) // 2]
+    basalt = rock("basalt")
+    for pos in sorted(CELLS, key=lambda pos: abs(cracks[pos] - middle))[:len(CELLS) * 9 // 100]:
+        image.putpixel(pos, basalt.getpixel(pos))
+    return image
+
+
+def basalt_with_granite():
+    baked = painted(field("granite", ROCK_LOOKS["granite"][1]), palette("5d5653 746a67 857873 91847e 9b908b a8a09a"), ROCK_LOOKS["granite"][0])
+    return broken("granite in basalt", [baked, None, None], rock("basalt"), 8, 1.2)
+
+
+def crumbly(name):
+    """Rock that is falling apart, with its own soil in the cracks."""
+    earth_and_grit = Image.blend(soil(name), Image.new("RGBA", (SIZE, SIZE), ROCKS[name][0]), 0.25)
+    return broken("crumbly " + name, [rock(name)] * 7 + [None], earth_and_grit, 6, 1.0)
+
+
+VARIETIES = (chalk, flinty_limestone, chert, rusty_sandstone, banded_ironstone, pyrite_vein, bubbly_basalt, copper_lode, weathered_basalt,
+             sandy_limestone, limy_sandstone, broken_rock, gneiss, baked_granite, basalt_with_granite)
 
 
 def save(image, name):
@@ -352,11 +461,11 @@ def main():
     save(grass("basalt", 75), "copper_stained_grass")
     save(hanging("grass", palette("6d6d6d 828282 949494 a5a5a5 b4b4b4"), 2, 4), "stained_grass_side")
     save(hanging("snow", palette("b9c6cc dbe5e8 e9f0f1 f3f7f7 fcfdfd"), 4, 6), "stained_snow_side")
-    for variety in VARIETIES:
-        image = variety()
-        save(image, variety.__name__)
+    images = {variety.__name__: variety() for variety in VARIETIES} | {f"crumbly_{name}": crumbly(name) for name in ROCKS}
+    for name, image in images.items():
+        save(image, name)
         # As an item, and in the bits that fly off, one block of it is enough.
-        image.crop((16, 16, 32, 32)).save(TEXTURES / f"block/{variety.__name__}.png")
+        image.crop((16, 16, 32, 32)).save(TEXTURES / f"block/{name}.png")
 
 
 if __name__ == "__main__":

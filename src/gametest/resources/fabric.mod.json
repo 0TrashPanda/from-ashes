@@ -52,6 +52,7 @@
 			"dev.trashpanda.fromashes.test.SoilScreenshots",
 			"dev.trashpanda.fromashes.test.StoneScreenshots",
 			"dev.trashpanda.fromashes.test.RockScreenshots",
+			"dev.trashpanda.fromashes.test.BorderScreenshots",
 			"dev.trashpanda.fromashes.test.HudScreenshots",
 			"dev.trashpanda.fromashes.test.FoodScreenshots",
 			"dev.trashpanda.fromashes.test.CorpseScreenshots",

@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.refining;
 
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
+import dev.trashpanda.fromashes.geology.Rock;
 import dev.trashpanda.fromashes.geology.RockVariety;
 import net.minecraft.world.item.Item;
 
@@ -24,6 +25,8 @@ public enum Extraction {
 
 	/** From this share on, in percent, a mineral comes in chunks. Less of it only sits in the rock as small bits. */
 	private static final float COMES_IN_CHUNKS = 10.0F;
+	/** The share that is dust in rock that has already fallen apart. */
+	private static final float CRUMBLED = 0.5F;
 	/** Less than this, in percent, is not worth telling from the rock. */
 	private static final float NOTHING = 1.0F;
 
@@ -49,9 +52,13 @@ public enum Extraction {
 	/** What each piece of such a block can be. */
 	public List<Piece> of(final RockVariety variety) {
 		List<Piece> found = new ArrayList<>();
-		float rock = rock(variety);
-		found.add(new Piece(GeologyBlocks.chunk(variety.rock()), 1, rock * (1.0F - this.dust)));
-		found.add(new Piece(Refining.dust(variety.rock()), Refining.PIECES, rock * this.dust));
+		float dust = variety.isCrumbly() ? CRUMBLED : this.dust;
+		for (Rock rock : variety.rocks().keySet()) {
+			float share = rock(variety, rock);
+			found.add(new Piece(GeologyBlocks.chunk(rock), 1, share * (1.0F - dust)));
+			found.add(new Piece(Refining.dust(rock), Refining.PIECES, share * dust));
+		}
+
 		for (Mineral mineral : variety.percent().keySet()) {
 			float share = extra(variety, mineral);
 			if (share < NOTHING) {
@@ -70,14 +77,19 @@ public enum Extraction {
 		return found;
 	}
 
-	/** How much of the block is like the plain rock, traces and all, in percent. */
-	static float rock(final RockVariety variety) {
-		return 100.0F * variety.rockPercent() / RockVariety.plain(variety.rock()).rockPercent();
+	/** How much of the block is like the plain form of one of its rocks, traces and all, in percent. */
+	static float rock(final RockVariety variety, final Rock rock) {
+		return 100.0F * variety.rocks().get(rock) / RockVariety.plain(rock).rocks().get(rock);
 	}
 
 	/** How much of a mineral there is on top of the traces in that, in percent. */
 	static float extra(final RockVariety variety, final Mineral mineral) {
-		return variety.percent(mineral) - rock(variety) / 100.0F * RockVariety.plain(variety.rock()).percent(mineral);
+		float extra = variety.percent(mineral);
+		for (Rock rock : variety.rocks().keySet()) {
+			extra -= rock(variety, rock) / 100.0F * RockVariety.plain(rock).percent(mineral);
+		}
+
+		return extra;
 	}
 
 	/** @param chance compared to the others */

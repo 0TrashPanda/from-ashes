@@ -26,6 +26,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** A block is its composition, wherever it lies. */
 public class CompositionTests {
@@ -77,8 +78,13 @@ public class CompositionTests {
 	@GameTest
 	public void everythingInTheBlockComesOut(final GameTestHelper helper) {
 		for (RockVariety variety : RockVariety.values()) {
-			RockVariety plain = RockVariety.plain(variety.rock());
 			Map<Item, Mineral> kinds = new HashMap<>();
+			Map<Item, Rock> rocks = new HashMap<>();
+			for (Rock rock : Rock.values()) {
+				rocks.put(GeologyBlocks.chunk(rock), rock);
+				rocks.put(Refining.dust(rock), rock);
+			}
+
 			for (Mineral mineral : Mineral.values()) {
 				kinds.put(Refining.bits(mineral), mineral);
 				if (GeologyBlocks.chunk(mineral) != null) {
@@ -90,7 +96,8 @@ public class CompositionTests {
 			for (Mineral mineral : Mineral.values()) {
 				double out = 0.0;
 				for (Extraction.Piece piece : Extraction.DIGGING.of(variety)) {
-					out += piece.chance() / all * (kinds.get(piece.item()) == mineral ? 100.0 : kinds.containsKey(piece.item()) ? 0.0 : plain.percent(mineral));
+					out += piece.chance() / all * (rocks.containsKey(piece.item())
+						? RockVariety.plain(rocks.get(piece.item())).percent(mineral) : kinds.get(piece.item()) == mineral ? 100.0 : 0.0);
 				}
 
 				helper.assertTrue(Math.abs(out - variety.percent(mineral)) < 2.1, variety + " holds " + variety.percent(mineral) + "% " + mineral + " and gives " + out);
@@ -110,6 +117,20 @@ public class CompositionTests {
 			helper.assertTrue(drops.keySet().equals(Set.of(chunk, dust)), rock + " gives " + drops);
 			helper.assertTrue(drops.get(chunk) * Refining.PIECES + drops.get(dust) == BREAKS * Extraction.DIGGING.pieces() * Refining.PIECES, rock + " gives " + drops);
 			helper.assertTrue(drops.get(chunk) > 2 * drops.get(dust), "mostly dust: " + drops);
+		}
+
+		helper.succeed();
+	}
+
+	/** Where two rocks meet, there are pieces of both and of nothing else, so there is nothing new to learn or to carry. */
+	@GameTest
+	public void rockInBetweenGivesPiecesOfBoth(final GameTestHelper helper) {
+		for (RockVariety variety : RockVariety.values()) {
+			if (variety.isMixed() || variety.isCrumbly()) {
+				Set<Item> wanted = variety.rocks().keySet().stream().flatMap(rock -> Stream.of(GeologyBlocks.chunk(rock), Refining.dust(rock))).collect(Collectors.toSet());
+				Set<Item> given = Extraction.DIGGING.of(variety).stream().map(Extraction.Piece::item).collect(Collectors.toSet());
+				helper.assertTrue(given.equals(wanted), variety + " gives " + given);
+			}
 		}
 
 		helper.succeed();

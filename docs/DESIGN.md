@@ -66,6 +66,20 @@ Check every idea against how the game actually behaves:
   | Copper lode | 42 native copper, 8 malachite, 5 calcite, 3 quartz | The heart of a copper body |
   | Weathered basalt | 20 malachite, 4 native copper, 2 hematite, 2 magnetite | Edge of a copper body, near the surface |
 
+- **No line is drawn between two rocks.** Borders are uneven, poorer and richer rock mix block by block, and where two rocks meet lies rock that holds some of both. It gives the pieces of the rocks it is made of, never a new kind:
+
+  | Rock | Made of | Where |
+  |---|---|---|
+  | Sandy limestone | 60 limestone, 32 sandstone | Where the beds meet, and in flat pockets nearby |
+  | Limy sandstone | 57 sandstone, 34 limestone | The other side of that border |
+  | Broken rock | 34 granite, 28 limestone, 27 sandstone | Where granite pushed up into the beds |
+  | Gneiss | The same as granite | The skin of the granite, a few blocks thick |
+  | Baked granite | 77 granite, 10 basalt | Granite next to basalt, also along dykes |
+  | Basalt with granite | 67 basalt, 26 granite | The edge of the basalt, here and there |
+  | Crumbly limestone, sandstone, granite, basalt | The same as the plain rock | One to three blocks under the soil, with stones in the soil and soil in the hollows |
+
+  The rest of each is the minerals of those rocks. Crumbly rock is soft, and half of it comes out as dust.
+
 - **Ore blocks do not exist.** A mineral fills a massive patch of rock, large enough to open a quarry or a mine in. It is all just different concentrations: traces at the edge, rich towards the middle.
 - There are no poor, normal and rich versions of ores.
 - **Soils and minerals look and behave like in real life.** Each rock turns into its own soil, and minerals sit in the rock the way they really do.
@@ -325,12 +339,12 @@ The mod's name does not have to be part of the lore. It means starting with noth
 
 ## 11. Already in the mod
 
-- **Ground:** limestone, sandstone, granite and basalt in large regions with folded beds, each with its own soil. Sandstone is rusty red, so a cliff shows at a glance where it lies on pale limestone, and hematite makes dark bands in it. Flint, hematite, native copper, malachite and pyrite lie in large bodies. Each body goes over from a poor rock at the edge to a rich one in the middle, and you can tell them apart: 13 rocks in all, see section 2. Quartz, calcite, mica and magnetite only come along with others. In worlds from before this, a rock that was generated then looks and breaks like the one that would lie there now. Rust in the soil shows iron or pyrite, green crusts show copper. Every soil is loose, crumbly earth, darker and browner than its rock. In a meadow or forest grass grows over stained soil and is thin where the crust is thickest, so look for rusty or green patches in the grass. Dug up, covered or under water it is bare, and grass does not come back on it.
+- **Ground:** limestone, sandstone, granite and basalt in large regions with folded beds, each with its own soil. Sandstone is rusty red, so a cliff shows at a glance where it lies on pale limestone, and hematite makes dark bands in it. Flint, hematite, native copper, malachite and pyrite lie in large bodies. Each body goes over from a poor rock at the edge to a rich one in the middle, and you can tell them apart: 13 rocks in all, see section 2. Where two rocks meet there is no line but rock in between, made of both. Quartz, calcite, mica and magnetite only come along with others. In worlds from before this, a rock that was generated then looks and breaks like the one that would lie there now. Rust in the soil shows iron or pyrite, green crusts show copper. Every soil is loose, crumbly earth, darker and browner than its rock. In a meadow or forest grass grows over stained soil and is thin where the crust is thickest, so look for rusty or green patches in the grass. Dug up, covered or under water it is bare, and grass does not come back on it.
 - **Shape of the land:** hills in new terrain hint at the rock below. Basalt makes flat plateaus with steep edges, 30 blocks apart. Limestone and sandstone make steps that follow their tilted beds, with limestone on top in some areas and sandstone in others. Granite stays round, but the soil is thin and bare rock shows through, more so higher up. Everywhere, slopes too steep for soil are bare rock. Land below y 68 keeps its shape, and about a third of the land shows little or nothing. Where rocks and minerals are does not change. Next to land that was generated before, hills can end in an edge of up to 13 blocks; `rockShapesLand` in the config turns it off.
 - **Digging:** a block breaks into three pieces of rock or mineral, by the shares of that block. A piece comes in one of three sizes:
   - *Chunks* are heavy, stack to 8 and are crushed first. Most of what you dig is chunks.
   - *Bits* are small already: crushed copper, malachite, hematite or pyrite goes straight to sorting, and flint, quartz, calcite, mica and magnetite are clean. A quarter of a mineral breaks this small, and all of it when it makes up less than a tenth of the rock.
-  - *Dust* is an eighth of the rock itself. There is one kind for each of the four rocks, it stacks to 64, and only water gets something out of it.
+  - *Dust* is an eighth of the rock itself, and half of crumbly rock. There is one kind for each of the four rocks, it stacks to 64, and only water gets something out of it.
 
   A chunk of rock is not pure, and neither is its dust: both keep the traces that plain rock holds. So plain rock gives only its own chunks and dust, what a richer rock holds on top comes out by itself, and all dust of a rock is the same. Two bits or two pieces of dust weigh as much as a chunk, just as when you crush it, so there is nothing to gain by turning chunks into a block and digging it up again.
 - **First tools:** loose rocks that match the ground, knapping shards, plant fibre and cord, a digging stick, and a knife, axe and hammer built from a head, a handle and a binding. The material decides how a tool behaves: obsidian is the sharpest and breaks the soonest. Quartz takes an edge too, but a duller one than flint, for whoever lives on granite.

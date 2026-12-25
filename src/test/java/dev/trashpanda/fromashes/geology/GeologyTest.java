@@ -90,10 +90,9 @@ class GeologyTest {
 				Geology.Column column = geology.column(x, z);
 				for (int y = -60; y <= 80; y += 5) {
 					RockVariety variety = column.variety(y);
-					assertEquals(column.rock(y), variety.rock());
 					total++;
 					varieties.merge(variety, 1, Integer::sum);
-					Map<Mineral, Double> held = variety == RockVariety.plain(variety.rock()) ? traces : bodies;
+					Map<Mineral, Double> held = variety.isMixed() || variety == RockVariety.GNEISS || variety == RockVariety.plain(variety.rock()) ? traces : bodies;
 					for (Mineral mineral : Mineral.values()) {
 						meant.merge(mineral, (double) column.concentration(mineral, y), Double::sum);
 						held.merge(mineral, variety.percent(mineral) / 100.0, Double::sum);
@@ -105,7 +104,8 @@ class GeologyTest {
 		for (RockVariety variety : RockVariety.values()) {
 			double share = 100.0 * varieties.getOrDefault(variety, 0) / total;
 			System.out.printf("%s: %.2f%% of the ground%n", variety, share);
-			assertTrue(share > 0.2, variety + " is too rare");
+			// Crumbly rock is only under soil, which this does not know about.
+			assertTrue(variety.isCrumbly() || share > 0.2, variety + " is too rare");
 		}
 
 		for (Mineral mineral : Mineral.values()) {
@@ -119,6 +119,63 @@ class GeologyTest {
 
 		// Weathering only changes which kind of copper it is.
 		assertEquals(1.0, (bodies.get(Mineral.NATIVE_COPPER) + bodies.get(Mineral.MALACHITE)) / (meant.get(Mineral.NATIVE_COPPER) + meant.get(Mineral.MALACHITE)), 0.1);
+	}
+
+	/** Borders are uneven and have rock in between, but the bodies and beds stay where they are and as large as they are. */
+	@Test
+	void bordersOnlyMoveALittle() {
+		for (long seed : SEEDS) {
+			Geology geology = new Geology(seed);
+			Map<Rock, Double> drawn = new EnumMap<>(Rock.class);
+			Map<Rock, Double> real = new EnumMap<>(Rock.class);
+			int direct = 0;
+			int changes = 0;
+			int lost = 0;
+			for (int x = -RANGE; x < RANGE; x += 83) {
+				for (int z = -RANGE; z < RANGE; z += 83) {
+					Geology.Column column = geology.column(x, z);
+					RockVariety above = null;
+					for (int y = 90; y >= -60; y--) {
+						RockVariety variety = column.variety(y);
+						drawn.merge(column.rock(y), 1.0, Double::sum);
+						double all = variety.rocks().values().stream().mapToInt(Integer::intValue).sum();
+						variety.rocks().forEach((rock, share) -> real.merge(rock, share / all, Double::sum));
+						if (above != null && above != variety && above.rock() != variety.rock()) {
+							changes++;
+							direct += above.isMixed() || variety.isMixed() ? 0 : 1;
+						}
+
+						if (!variety.isMixed() && variety.rock() != column.rock(y) && !isNear(geology, x, y, z, variety.rock())) {
+							lost++;
+						}
+
+						above = variety;
+					}
+				}
+			}
+
+			System.out.printf("seed %d: rocks as drawn %s, as they are %s, %d of %d changes without rock in between, %d blocks far from their rock%n",
+				seed, drawn, real, direct, changes, lost);
+			for (Rock rock : Rock.values()) {
+				assertEquals(1.0, real.get(rock) / drawn.get(rock), 0.06, rock + " in world " + seed);
+			}
+
+			assertTrue(direct < changes * 0.2);
+			// Where a border hardly has a direction, a little can end up further away.
+			assertTrue(lost < changes * 0.02);
+		}
+	}
+
+	private static boolean isNear(final Geology geology, final int x, final int y, final int z, final Rock rock) {
+		for (int reach = 1; reach <= 10; reach++) {
+			for (int[] way : new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}, {1, 0, 1}, {1, 0, -1}, {-1, 0, 1}, {-1, 0, -1}}) {
+				if (geology.column(x + reach * way[0], z + reach * way[2]).rock(y + reach * way[1]) == rock) {
+					return true;
+				}
+			}
+		}
+
+		return false;
 	}
 
 	/** Minerals should make a quarry, not a vein: walk straight on and measure how long you stay in the same body. */

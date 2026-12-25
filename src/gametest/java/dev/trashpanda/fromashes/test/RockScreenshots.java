@@ -24,10 +24,11 @@ import java.util.Locale;
 
 /** Every rock side by side, what 64 blocks give, and a wall cut into a body of each mineral, from where you would stand. */
 public class RockScreenshots implements FabricClientGameTest {
-	/** From left to right, in two rows. */
+	/** From left to right, in three rows. */
 	private static final RockVariety[][] ROWS = {
 		{RockVariety.GRANITE, RockVariety.PYRITE_VEIN, RockVariety.BASALT, RockVariety.BUBBLY_BASALT, RockVariety.WEATHERED_BASALT, RockVariety.COPPER_LODE},
-		{RockVariety.LIMESTONE, RockVariety.CHALK, RockVariety.FLINTY_LIMESTONE, RockVariety.CHERT, RockVariety.SANDSTONE, RockVariety.RUSTY_SANDSTONE, RockVariety.BANDED_IRONSTONE}
+		{RockVariety.LIMESTONE, RockVariety.CHALK, RockVariety.FLINTY_LIMESTONE, RockVariety.CHERT, RockVariety.SANDSTONE, RockVariety.RUSTY_SANDSTONE, RockVariety.BANDED_IRONSTONE},
+		{RockVariety.SANDY_LIMESTONE, RockVariety.LIMY_SANDSTONE, RockVariety.BROKEN_ROCK, RockVariety.GNEISS, RockVariety.BAKED_GRANITE, RockVariety.BASALT_WITH_GRANITE}
 	};
 
 	@Override
@@ -45,12 +46,12 @@ public class RockScreenshots implements FabricClientGameTest {
 			server.runCommand("gamerule send_command_feedback false");
 			server.runCommand("gamemode spectator @a");
 			Screenshots.showHud(context, false);
-			server.runCommand("tp @a 0.5 253 -3.0 0 3");
+			server.runCommand("tp @a 0.5 254 -5.0 0 2");
 			context.waitTicks(40);
 			server.runCommand("fill -20 250 -4 20 250 20 grass_block");
 			for (int row = 0; row < ROWS.length; row++) {
 				for (int i = 0; i < ROWS[row].length; i++) {
-					int x = (row == 0 ? 7 : 8) - 3 * i;
+					int x = (row == 1 ? 8 : 7) - 3 * i;
 					server.runCommand("fill " + x + " " + (251 + 3 * row) + " 7 " + (x + 2) + " " + (253 + 3 * row) + " 7 " + BuiltInRegistries.BLOCK.getKey(GeologyBlocks.rock(ROWS[row][i])));
 				}
 			}
