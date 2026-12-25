@@ -42,7 +42,7 @@ public final class Currents implements AshesModule {
 	/** The renderer draws water that pushes less than this with the slower picture. */
 	public static final double SLOW = 0.95;
 	/** So many degrees colder it has to be for each step of speed. */
-	private static final float FREEZES_LATER = 0.16F;
+	private static final float FREEZES_LATER = 0.07F;
 
 	private static final AttachmentType<byte[]> CURRENT = AttachmentRegistry.create(Ashes.id("current"), builder -> builder
 		.persistent(Codec.BYTE_BUFFER.xmap(Currents::bytes, ByteBuffer::wrap))

@@ -38,6 +38,9 @@ public final class RiverBeds {
 	/** Caves and ravines stay this far away from rivers. From Rivers and Streams (MIT, LegendarySpy), see THIRD_PARTY.md. */
 	private static final int CAVES_AWAY = 6;
 	private static final int CAVES_BELOW = 8;
+	/** So far from the water the ground may lie below it only as far as a slope goes down. */
+	private static final double SLOPE = 6.0;
+	private static final double BARE = 0.4;
 	private static final int NO_WATER = Integer.MIN_VALUE;
 
 	private RiverBeds() {
@@ -48,12 +51,14 @@ public final class RiverBeds {
 		int fromX = chunk.getPos().getMinBlockX() - BORDER;
 		int fromZ = chunk.getPos().getMinBlockZ() - BORDER;
 		RiverMap.Water[] waters = new RiverMap.Water[SIDE * SIDE];
+		RiverMap.Water[] around = new RiverMap.Water[SIDE * SIDE];
 		boolean any = false;
 		for (int z = 0; z < SIDE; z++) {
 			for (int x = 0; x < SIDE; x++) {
 				RiverMap.Water water = land.water(fromX + x, fromZ + z);
-				if (water != null && water.depth > 0) {
-					waters[z * SIDE + x] = water;
+				if (water != null && water.edge < SLOPE) {
+					around[z * SIDE + x] = water;
+					waters[z * SIDE + x] = water.depth > 0 ? water : null;
 					any = true;
 				}
 			}
@@ -73,11 +78,9 @@ public final class RiverBeds {
 				pos.set(fromX + x, 0, fromZ + z);
 				if (waters[at] != null) {
 					bed(chunk, pos, waters[at], tops[at], geology, currents);
-				} else {
+				} else if (around[at] != null) {
 					int held = Math.max(Math.max(tops[at - 1], tops[at + 1]), Math.max(tops[at - SIDE], tops[at + SIDE]));
-					if (held > RiverMap.SEA_TOP) {
-						bank(chunk, pos, held, geology);
-					}
+					bank(chunk, pos, around[at], held, geology);
 				}
 			}
 		}
@@ -152,19 +155,34 @@ public final class RiverBeds {
 		return (int) (inside * (14.0 + 1.6 * water.half + 210.0 * water.steep));
 	}
 
-	/** Makes sure that the ground beside the water is at least as high as the water and has no holes. */
-	private static void bank(final ChunkAccess chunk, final BlockPos.MutableBlockPos pos, final int held, final Geology geology) {
+	/** Makes sure that the ground beside the water is at least as high as the water, goes down gently from there and has no holes. */
+	private static void bank(final ChunkAccess chunk, final BlockPos.MutableBlockPos pos, final RiverMap.Water water, final int held, final Geology geology) {
 		int ground = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, pos.getX(), pos.getZ());
-		if (ground < held) {
+		int least = Math.max(held, water.level - Mth.ceil((water.edge - 1.0) * 0.5));
+		if (ground < least) {
+			if (water.level <= RiverMap.SEA_TOP && (held == NO_WATER || chunk.getBlockState(pos.setY(held)).is(Blocks.WATER))) {
+				// The shore of the sea.
+				return;
+			}
+
+			Geology.Column column = geology.column(pos.getX(), pos.getZ());
 			BlockState surface = chunk.getBlockState(pos.setY(ground));
+			boolean bare = water.steep > BARE;
 			boolean grown = surface.is(Blocks.GRASS_BLOCK) || surface.is(BlockTags.DIRT);
-			Rock rock = geology.column(pos.getX(), pos.getZ()).rock(held);
-			for (int y = ground; y <= held; y++) {
-				chunk.setBlockState(pos.setY(y), grown && y < held ? GeologyBlocks.soil(rock).defaultBlockState() : surface, 0);
+			BlockState soil = GeologyBlocks.soil(column.rock(least)).defaultBlockState();
+			for (int y = Math.max(ground, chunk.getMinY()); y <= least; y++) {
+				BlockState state;
+				if (y < least - 2 || bare && !grown) {
+					state = GeologyBlocks.ground(column, y);
+				} else {
+					state = y == least ? grown ? Blocks.GRASS_BLOCK.defaultBlockState() : surface : soil;
+				}
+
+				chunk.setBlockState(pos.setY(y), state.is(BlockTags.BLOCKS_MOTION) ? state : soil, 0);
 			}
 		}
 
-		for (int y = held; y > held - TIGHT - 2; y--) {
+		for (int y = held; y > held - TIGHT - 2 && held != NO_WATER; y--) {
 			if (!isTight(chunk.getBlockState(pos.setY(y)))) {
 				chunk.setBlockState(pos, GeologyBlocks.ground(geology.column(pos.getX(), pos.getZ()), y), 0);
 			}
