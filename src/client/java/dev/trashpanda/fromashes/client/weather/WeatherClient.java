@@ -50,6 +50,7 @@ public final class WeatherClient {
 
 	private static void tick(final ClientLevel level) {
 		FarSky.tick(level);
+		FarLand.hideClouds(FarSky.isThere());
 		if (!LocalWeather.isLocal(level)) {
 			return;
 		}

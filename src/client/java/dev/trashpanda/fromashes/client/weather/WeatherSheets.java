@@ -29,6 +29,9 @@ final class WeatherSheets {
 	private static final float[] CURTAINS = {70, 105, 150, 205, 270, 350, 445, 560, 695, 855, 1_045, 1_270, 1_540, 1_860, 2_240, 2_700};
 	private static final float[] MIST_RINGS = {0, 25, 55, 90, 130, 180, 240, 310, 390, 480, 600, 740, 900, 1_100, 1_350};
 	private static final float[] MIST_LAYERS = {-3.0F, 0.0F, 3.0F, 6.0F};
+	private static final float[] MIST_WALLS = {14, 24, 36, 52, 72, 98, 130, 170, 220, 285, 370, 480, 620, 800, 1_020, 1_300};
+	/** How high the mist reaches above the land. */
+	private static final float MIST_TOP = 11.0F;
 	/** So many blocks of heavy rain hide most of what is behind them. */
 	private static final float RAIN_HIDES = 380.0F;
 	private static final float FAR = 3_100.0F;
@@ -73,6 +76,8 @@ final class WeatherSheets {
 		private final float farthest;
 		private final boolean flashes;
 		private final SkyMap.Spot spot = new SkyMap.Spot();
+		/** For each side and ring of curtains, how steeply one has to look up to see over the far land in front of it. */
+		private final float[] horizon = FarLand.isThere() ? new float[(SIDES + 1) * CURTAINS.length] : null;
 		/** The last ring and this one: x, y, z, red, green, blue, alpha for each corner. */
 		private float[] last = new float[(SIDES + 1) * 7];
 		private float[] next = new float[(SIDES + 1) * 7];
@@ -95,6 +100,10 @@ final class WeatherSheets {
 		}
 
 		private void draw(final PoseStack.Pose pose, final VertexConsumer vertices) {
+			if (this.horizon != null) {
+				this.findHorizon();
+			}
+
 			if (this.map.mostRain > 0.02F) {
 				this.curtains(pose, vertices);
 			}
@@ -106,6 +115,10 @@ final class WeatherSheets {
 			if (this.map.mostMist > 0.02F) {
 				for (float layer : MIST_LAYERS) {
 					this.mist(pose, vertices, layer);
+				}
+
+				if (FarLand.isThere()) {
+					this.mistWalls(pose, vertices);
 				}
 			}
 
@@ -129,7 +142,7 @@ final class WeatherSheets {
 					this.look(x, z);
 					float closed = FarSky.sheet(this.spot.rain, this.spot.cover, WeatherClient.here().rain);
 					float shade = this.light * (0.76F - 0.32F * this.spot.rain - 0.1F * this.spot.thunder) + this.flash(x, z);
-					this.corner(this.next, side, x, y - 14.0F * this.spot.rain, z, shade * 0.95F, shade, shade * 1.09F, 0.97F * closed * thinning, radius * 0.5F);
+					this.corner(this.next, side, x, y - 14.0F * this.spot.rain, z, shade * 0.95F, shade, shade * 1.09F, 0.97F * closed * thinning * this.seen(radius, side, y), radius * 0.5F);
 				}
 
 				this.join(pose, vertices, ring > 0);
@@ -155,6 +168,13 @@ final class WeatherSheets {
 					// Where the land is not drawn any more, a curtain that ends on it would hang in the air.
 					float gone = FarSky.smooth((radius - 0.6F * this.real) / (0.6F * this.real));
 					float bottom = (float) (this.spot.ground - 12.0 - 30.0 * gone - this.camera.y);
+					if (this.horizon != null) {
+						bottom = Math.max(bottom, this.horizon[i * (SIDES + 1) + side] * radius);
+					}
+
+					// Mountains can be higher than the clouds.
+					bottom = Math.min(bottom, top);
+
 					float lean = 0.4F * (top - bottom);
 					this.corner(this.last, side, x, bottom, z, shade * 0.95F, shade * 0.99F, shade * 1.06F, alpha * (0.85F - 0.75F * gone), radius);
 					this.corner(this.next, side, x - lean * WeatherClient.leanX(), top, z - lean * WeatherClient.leanZ(), shade * 0.92F, shade * 0.96F, shade * 1.02F, alpha, radius);
@@ -162,6 +182,60 @@ final class WeatherSheets {
 
 				this.join(pose, vertices, true);
 			}
+		}
+
+		/** Distant Horizons does not tell the game how far its land is, so everything would be drawn over it. The map knows the land well enough. */
+		private void findHorizon() {
+			for (int side = 0; side <= SIDES; side++) {
+				float steepest = Float.NEGATIVE_INFINITY;
+				for (int i = 0; i < CURTAINS.length; i++) {
+					float radius = CURTAINS[i];
+					this.horizon[i * (SIDES + 1) + side] = steepest;
+					if (radius > 0.8F * this.real) {
+						this.look(COS[side] * radius, SIN[side] * radius);
+						steepest = Math.max(steepest, (float) (this.spot.ground + 6.0 - this.camera.y) / radius);
+					}
+				}
+			}
+		}
+
+		/** Whether something is above the far land in front of it, with a soft border. */
+		private float seen(final float radius, final int side, final float y) {
+			if (this.horizon == null || radius <= CURTAINS[0]) {
+				return 1.0F;
+			}
+
+			int ring = 0;
+			while (ring + 1 < CURTAINS.length && CURTAINS[ring + 1] <= radius) {
+				ring++;
+			}
+
+			return FarSky.smooth((y / radius - this.horizon[ring * (SIDES + 1) + side] + 0.004F) / 0.012F);
+		}
+
+		/** Distant Horizons takes the fog of the game away, so the mist around the player is made of walls. */
+		private void mistWalls(final PoseStack.Pose pose, final VertexConsumer vertices) {
+			for (int i = 0; i < MIST_WALLS.length; i++) {
+				float radius = MIST_WALLS[i];
+				float depth = (i + 1 < MIST_WALLS.length ? MIST_WALLS[i + 1] : radius * 1.2F) - radius;
+				for (int level = 0; level < 2; level++) {
+					for (int side = 0; side <= SIDES; side++) {
+						float x = COS[side] * radius;
+						float z = SIN[side] * radius;
+						this.look(x, z);
+						float ground = (float) (this.spot.ground - this.camera.y);
+						float alpha = 1.0F - (float) Math.exp(-this.spot.mist * depth / 150.0F);
+						this.mistCorner(this.last, side, x, ground + (level == 0 ? -14.0F : 0.0F), z, alpha);
+						this.mistCorner(this.next, side, x, ground + (level == 0 ? 0.0F : MIST_TOP), z, level == 0 ? alpha : 0.0F);
+					}
+
+					this.join(pose, vertices, true);
+				}
+			}
+		}
+
+		private void mistCorner(final float[] ring, final int side, final float x, final float y, final float z, final float alpha) {
+			this.corner(ring, side, x, y, z, this.haze.x() * 0.9F + 0.08F, this.haze.y() * 0.9F + 0.08F, this.haze.z() * 0.9F + 0.08F, alpha, 0.0F);
 		}
 
 		private void mist(final PoseStack.Pose pose, final VertexConsumer vertices, final float layer) {
@@ -178,7 +252,7 @@ final class WeatherSheets {
 					// Close by, the air itself is misty, and a sheet would cut through the grass.
 					float near = FarSky.smooth((float) (Math.hypot(radius, 3.0 * y) - 45.0) / 100.0F);
 					float alpha = 0.34F * near * this.spot.mist * thinning * flat;
-					this.corner(this.next, side, x, y, z, this.haze.x() * 0.9F + 0.08F, this.haze.y() * 0.9F + 0.08F, this.haze.z() * 0.9F + 0.08F, alpha, 0.0F);
+					this.mistCorner(this.next, side, x, y, z, alpha);
 				}
 
 				this.join(pose, vertices, ring > 0);
