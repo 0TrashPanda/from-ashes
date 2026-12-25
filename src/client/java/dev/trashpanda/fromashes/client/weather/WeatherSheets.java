@@ -94,7 +94,7 @@ final class WeatherSheets {
 
 		float partialTicks = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		// Improved transparency and shader packs draw in ways of their own. There the heights that the weather knows have to do.
-		boolean exact = FarLand.isThere() && !minecraft.gameRenderer.useImprovedTransparency() && !ShaderPacks.inUse() && FarLand.hasDepth();
+		boolean exact = !minecraft.gameRenderer.useImprovedTransparency() && FarClouds.isExact();
 		Drawing drawing = new Drawing(exact, level, map, context.levelState().cameraRenderState.pos, context.levelState().cameraRenderState.depthFar, partialTicks);
 		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), exact ? SHEETS_BEFORE_FAR_LAND : SHEETS, drawing::draw);
 	}

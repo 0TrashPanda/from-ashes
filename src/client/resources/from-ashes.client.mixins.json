@@ -9,6 +9,7 @@
 		"ClientPacketListenerMixin",
 		"CloudRendererMixin",
 		"LivingEntityRendererMixin",
+		"OptionsMixin",
 		"SkyRendererMixin",
 		"WeatherEffectRendererMixin"
 	],

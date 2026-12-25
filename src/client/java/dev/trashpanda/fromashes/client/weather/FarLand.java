@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.client.weather;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTexture;
@@ -69,6 +70,16 @@ final class FarLand {
 		return true;
 	}
 
+	static void bind(final RenderPass pass) {
+		TextureHandle depth = Minecraft.getInstance().getTextureManager().getTexture(DEPTH);
+		pass.setUniform("Sampler0", depth.textureView(), depth.sampler());
+	}
+
+	/** Whether the player lets the mod draw clouds. */
+	static boolean wantsClouds() {
+		return THERE && Clouds.wanted();
+	}
+
 	/** From a place in its picture, 0 to 1 to each side, and the depth there, to a place before the eyes. */
 	static Matrix4f fromPicture() {
 		return new Matrix4f(Depth.FROM_PICTURE);
@@ -76,6 +87,10 @@ final class FarLand {
 
 	/** Loaded only when the mod is there. */
 	private static final class Clouds {
+		static boolean wanted() {
+			return DhApi.Delayed.configs != null && DhApi.Delayed.configs.graphics().genericRendering().cloudRenderingEnabled().getTrueValue();
+		}
+
 		/** @return whether they are hidden now */
 		static boolean hide(final boolean hide) {
 			if (DhApi.Delayed.configs == null) {

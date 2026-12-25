@@ -1,14 +1,21 @@
 package dev.trashpanda.fromashes.client.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import dev.trashpanda.fromashes.client.weather.CloudCells;
 import dev.trashpanda.fromashes.client.weather.CloudLayer;
+import dev.trashpanda.fromashes.client.weather.FarClouds;
 import dev.trashpanda.fromashes.client.weather.FarSky;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.renderer.CloudRenderer;
+import net.minecraft.client.renderer.DynamicGpuData;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -22,6 +29,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class CloudRendererMixin implements CloudLayer {
 	@Unique
 	private static final String PREPARE = "prepare(ILnet/minecraft/client/CloudStatus;FILnet/minecraft/world/phys/Vec3;JF)V";
+	@Unique
+	private static final String RENDER = "render(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/blaze3d/pipeline/RenderPipeline;)V";
 	@Shadow
 	private boolean needsRebuild;
 	@Shadow
@@ -95,6 +104,22 @@ public abstract class CloudRendererMixin implements CloudLayer {
 				layer.render(status, pass);
 			}
 		}
+	}
+
+	/** Another mod may draw land that the game knows nothing about. Then the clouds have to look for themselves whether it hides them. */
+	@ModifyVariable(method = RENDER, at = @At("HEAD"), argsOnly = true, require = 0)
+	private RenderPipeline fromAshes$beforeFarLand(final RenderPipeline vanilla) {
+		return FarClouds.pipeline(vanilla);
+	}
+
+	@WrapOperation(method = RENDER, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/DynamicGpuData;writeTransform(Lorg/joml/Matrix4f;)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;"), require = 0)
+	private GpuBufferSlice fromAshes$farLandMatrix(final DynamicGpuData uniforms, final Matrix4f modelView, final Operation<GpuBufferSlice> original) {
+		return FarClouds.isExact() ? uniforms.writeTransform(modelView, FarClouds.fromPicture()) : original.call(uniforms, modelView);
+	}
+
+	@Inject(method = RENDER, at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/RenderPass;drawIndexed(IIIII)V"), require = 0)
+	private void fromAshes$bindFarLand(final RenderPass pass, final RenderPipeline pipeline, final CallbackInfo info) {
+		FarClouds.bind(pass);
 	}
 
 	@Inject(method = "endFrame", at = @At("RETURN"))
