@@ -94,9 +94,10 @@ public final class NestBlockEntity extends BlockEntity {
 		}
 	}
 
+	/** The one that laid them. Another bird that lives here does not count. */
 	private @Nullable WildAnimal mother(final ServerLevel level) {
-		List<WildAnimal> mothers = level.getEntitiesOfClass(WildAnimal.class, new AABB(this.worldPosition).inflate(MOTHER_NEAR),
-			each -> each.getType() == this.bird && !each.isBaby() && !each.isMale() && each.isAlive());
+		List<WildBird> mothers = level.getEntitiesOfClass(WildBird.class, new AABB(this.worldPosition).inflate(MOTHER_NEAR),
+			each -> this.worldPosition.equals(each.nest()) && each.isAlive());
 		return mothers.isEmpty() ? null : mothers.getFirst();
 	}
 

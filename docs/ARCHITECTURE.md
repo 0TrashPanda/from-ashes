@@ -102,6 +102,10 @@ How rare an animal is, is the one weight in `Wildlife`. Something that only bird
 
 Measured in one world: 240 of our animals close to the player cost the server 2 ms per tick, and 3 ms while all of them flee.
 
+**A hunter** has `Habit.HUNTS`, and the entity tag `prey/<name>` says what it is after. `HuntGoal` kills, `animals.ScavengeGoal` eats the carcass like any other, `RestGoal` does naps and the winter sleep. Being near its young or a carcass makes it stand its ground (`Animals.guards`), and `ChargeGoal` lets hunters warn before they run. `prey/wolf` and `prey/wolf_weak` are for vanilla's wolves. `Habit.LONER` makes a group one mother and her young.
+
+`WildlifeCensus` travels to every kind of land and writes in the log what lives there. Run it when you change a weight or a biome tag.
+
 Kept in the save per animal: male or female, antlers, how tame it is and when it was last fed, the last day it was seen and the last year it had young. Animals that were away in unloaded land catch up when you come back.
 
 ## Textures

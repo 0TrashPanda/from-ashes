@@ -116,7 +116,8 @@ def lynx_parts():
 
 
 def spotted(s, seed, part_dark):
-    """Small uneven spots, everywhere between one and three pixels large."""
+    """How deep a place is in one of the small uneven spots: above 0 it is dark, just below it is the border."""
+    deep = -1.0
     cell = 2.6
     cx, cy, cz = (math.floor(v / cell) for v in (s.x + 40, s.y, s.z + 40))
     for dx in (-1, 0, 1):
@@ -125,9 +126,11 @@ def spotted(s, seed, part_dark):
                 key = (cx + dx, cy + dy, cz + dz, seed)
                 if chances(*key) < part_dark:
                     middle = [(c + 0.2 + 0.6 * chances(*key, axis)) * cell for c, axis in zip(key, "xyz")]
-                    if math.dist((s.x + 40, s.y, s.z + 40), middle) < 0.75 + 0.6 * chances(*key, "r"):
-                        return True
-    return False
+                    # Longer than high, and leaning one way or the other.
+                    x, y, z = (a - b for a, b in zip((s.x + 40, s.y, s.z + 40), middle))
+                    y += (chances(*key, "lean") - 0.5) * 1.6 * z
+                    deep = max(deep, 0.55 + 0.6 * chances(*key, "r") + 0.35 * (s.hair - 0.5) - math.hypot(x, 1.2 * y, 0.8 * z))
+    return deep
 
 
 def lynx_coat(fur, young=False):
@@ -159,8 +162,11 @@ def lynx_coat(fur, young=False):
             return fur[5 - (s.hair > 0.6)]
         if s.box == "paw":
             return fur[4 + (s.hair > 0.5)]
-        if spotted(s, 3, 0.3 if s.box in ("thigh", "shin") else 0.55):
+        deep = spotted(s, 3, 0.35 if s.box in ("thigh", "shin") else 0.6)
+        if deep > 0:
             return LYNX_SPOT[s.hair > 0.45]
+        if deep > -0.4:
+            return fur[0 if s.hair > 0.5 else 1]
         if s.box in ("shin", "thigh") and s.face == "side" and s.side < 1.5:
             return fur[5]
         return fur[(1 if s.face == "top" and s.side < 1.2 else 2) + (s.hair > 0.35) + (s.hair > 0.8)]
@@ -221,13 +227,15 @@ def wolverine_coat(young=False):
             return w[1 + int(2.99 * clumps(s.x + 40, s.ly, s.lz, 2.0))] if s.lz < 5 else w[0]
         if s.box in ("chest", "loin", "trunk"):
             # Two pale bands from the shoulders along the flanks, which meet at the tail.
-            top = 16.6 - 1.8 * soft(s.z / 3.0, 0, 0, "band") - (0.2 * max(0, s.z - 2)) + (1.1 if young else 0)
+            top = 17.3 - 3.2 * soft(s.z / 2.3, 0, s.x > 0, "band") - (0.2 * max(0, s.z - 2)) + (1.1 if young else 0)
             wide = 0.9 + 1.2 * soft(s.z / 2.2, 1, s.x > 0, "wide")
             inside = 1 - abs(s.y - top) / wide if s.face != "top" and s.z > -5.5 else -1
             if s.face == "back":
                 inside = 1 - abs(s.y - 14.4 - (1.0 if young else 0)) / 1.5
             if inside + 0.5 * (s.hair - 0.5) > 0:
                 return BAND[(inside > 0.3) + (s.hair > 0.6)]
+            if inside > -0.55 and s.hair > 0.45:
+                return w[4]
             return w[(2 if s.face == "top" else 1) + (s.hair > 0.4) + (s.hair > 0.85) - (s.y > 18)]
         return w[(s.hair > 0.45) + (s.y < 18)]
     return coat

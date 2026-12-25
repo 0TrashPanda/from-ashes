@@ -29,7 +29,7 @@ Made by ourselves, one group at a time. ARCHITECTURE.md says what one animal nee
 - [x] **Red deer and wild boar:** herds, antlers, rut, fawns and piglets, their prints, meat and antler tools. To be judged on look and feel before the next group starts
 - [x] **Boars tamed into farm pigs:** piglets caught and fed, three generations
 - [x] **Small game and birds:** hare, squirrel, partridge, wood pigeon, duck and goose; flight, nests, birds that leave for the winter
-- [ ] Bear, lynx, wolverine
+- [x] **Bear, lynx, wolverine:** hunting, scavenging, warnings before a charge, sleep in winter, and wolves that fit beside them
 - [ ] Aurochs, wild sheep, ibex, wild horse
 - [ ] Reindeer, musk ox, arctic hare, seal
 - [ ] Gazelle, antelope, ostrich, hyena, lion

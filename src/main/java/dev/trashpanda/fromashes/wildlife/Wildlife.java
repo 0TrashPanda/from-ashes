@@ -13,7 +13,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -45,6 +44,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -72,7 +72,7 @@ public final class Wildlife implements AshesModule {
 
 	/** Ticks between two looks at who may come back from the south. */
 	private static final int COMES_BACK = 100;
-	private static final int WATER_WITHIN = 15;
+	private static final int WATER_STEP = 3;
 	private static final List<Spawn> SPAWNS = new ArrayList<>();
 
 	public static final EntityType<WildAnimal> RED_DEER = animal("red_deer", 11, 4, 6, new Kind(
@@ -216,11 +216,13 @@ public final class Wildlife implements AshesModule {
 		return Animal.checkAnimalSpawnRules(type, level, reason, pos, random) && (!kind.has(Habit.SWIMS) || isNearWater(level, pos));
 	}
 
+	/** Looks only at its own chunk: while land is made, the ones around it belong to others. */
 	private static boolean isNearWater(final ServerLevelAccessor level, final BlockPos pos) {
-		for (int reach = 3; reach <= WATER_WITHIN; reach += 3) {
-			for (Direction way : Direction.Plane.HORIZONTAL) {
-				BlockPos column = pos.relative(way, reach);
-				if (level.hasChunkAt(column) && level.getFluidState(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).below()).is(FluidTags.WATER)) {
+		ChunkAccess chunk = level.getChunk(pos);
+		for (int x = 1; x < 16; x += WATER_STEP) {
+			for (int z = 1; z < 16; z += WATER_STEP) {
+				int y = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+				if (chunk.getFluidState(chunk.getPos().getBlockAt(x, y, z)).is(FluidTags.WATER)) {
 					return true;
 				}
 			}
