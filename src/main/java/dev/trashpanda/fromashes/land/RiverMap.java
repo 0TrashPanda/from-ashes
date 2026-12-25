@@ -28,6 +28,8 @@ public final class RiverMap {
 	/** So much land feeds the smallest stream. */
 	private static final double SPRING = 0.16 * KM2;
 	private static final int BENDS = 10;
+	/** So far from the water the land still says how high it can stand. */
+	private static final double BESIDE = 10.0;
 
 	/** The height of the land before the rivers. */
 	@FunctionalInterface
@@ -483,11 +485,13 @@ public final class RiverMap {
 				double middleZ = (this.z[at] + this.z[below]) / 2.0;
 				boolean mouth = this.isSea(below);
 				// The water lies a little lower than the land all along, and never rises again.
-				double low = Math.min(this.height[at], RiverMap.this.under(middleX, middleZ));
-				int own = Math.max(SEA_TOP, Math.min(level[at], (int) Math.floor(low) - (this.catchment[at] > 3.0 * KM2 ? 3 : 2)));
+				int under = this.catchment[at] > 3.0 * KM2 ? 3 : 2;
+				double low = Math.min(this.along(at, below, 0.0), Math.min(this.along(at, below, 0.25), this.along(at, below, 0.5)));
+				int own = Math.max(SEA_TOP, Math.min(level[at], (int) Math.floor(low) - under));
 				own = mouth ? SEA_TOP : own;
 				level[at] = own;
-				level[below] = Math.min(level[below], own);
+				// The next stretch starts halfway, so it has to fit the land from there on.
+				level[below] = Math.min(level[below], Math.min(own, Math.max(SEA_TOP, (int) Math.floor(this.along(at, below, 0.75)) - under)));
 				fed[below] = true;
 				int i = at % this.side;
 				int j = at / this.side;
@@ -526,6 +530,17 @@ public final class RiverMap {
 			}
 
 			return bends;
+		}
+
+		/** How high the land is part of the way down. On a slope the lower side counts, or the water would stand over it behind a dam. */
+		private double along(final int at, final int below, final double part) {
+			double dx = this.x[below] - this.x[at];
+			double dz = this.z[below] - this.z[at];
+			double x = this.x[at] + part * dx;
+			double z = this.z[at] + part * dz;
+			double aside = (half(this.catchment[at]) + BESIDE) / Math.sqrt(dx * dx + dz * dz);
+			double sides = Math.min(RiverMap.this.under(x - aside * dz, z + aside * dx), RiverMap.this.under(x + aside * dz, z - aside * dx));
+			return Math.min(RiverMap.this.under(x, z), sides + 1.0);
 		}
 
 		private double steep(final int at) {

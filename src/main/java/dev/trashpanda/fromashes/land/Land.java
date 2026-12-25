@@ -42,7 +42,7 @@ public final class Land {
 		public double crest;
 		/** From 0 for an old, round range to 1 for a young, sharp one. */
 		public double young;
-		/** How close to the middle of a lowland river, 1 in the water. */
+		/** 1 in the water of a river, 0 a few blocks beside it. */
 		public double river;
 		/** From 0 on a valley floor to 1 outside of the broad valleys. */
 		public double aside;
@@ -55,9 +55,8 @@ public final class Land {
 	/**
 	 * @param size how wide everything is: 2 makes continents, ranges and valleys twice as wide and the slopes half as steep
 	 * @param tall how high mountains are
-	 * @param rivers whether rivers run from the mountains to the sea. The first worlds with the big land had only creeks behind the coast
 	 */
-	public Land(final long seed, final double size, final double tall, final boolean rivers) {
+	public Land(final long seed, final double size, final double tall) {
 		this.size = size;
 		this.tall = tall;
 		this.warpX = new SlopeNoise(seed, 101);
@@ -73,7 +72,7 @@ public final class Land {
 		this.valleys = new SlopeNoise(seed, 111);
 		this.variety = new SlopeNoise(seed, 113);
 		this.gullies = new Gullies(seed, 112);
-		this.rivers = rivers ? new RiverMap(seed, size, (x, z) -> this.dry(x, z).height) : null;
+		this.rivers = new RiverMap(seed, size, (x, z) -> this.dry(x, z).height);
 	}
 
 	static double ramp(final double value, final double from, final double to) {
@@ -111,7 +110,7 @@ public final class Land {
 
 	/** The water of the rivers near a place, or null. */
 	public RiverMap.Water water(final int blockX, final int blockZ) {
-		return this.rivers == null ? null : this.rivers.at(blockX, blockZ);
+		return this.rivers.at(blockX, blockZ);
 	}
 
 	/** The lower of two heights, without an edge where they meet. */
@@ -131,9 +130,6 @@ public final class Land {
 			height = this.eroded(blockX, blockZ, height, slopeX, slopeZ, place);
 		}
 
-		double river = this.rivers != null ? 0.0 : place.river * (1.0 - ramp(height, 8.0, 16.0));
-		place.river = river;
-		height = height * (1.0 - river) - 6.0 * river;
 		place.height = SEA + (height < BENDS_FROM ? height : BENDS_FROM + BEND * (1.0 - Math.exp((BENDS_FROM - height) / BEND)));
 		place.variety = this.variety.value(blockX / 520.0, blockZ / 520.0);
 		return place;
@@ -230,7 +226,6 @@ public final class Land {
 			place.young = young;
 			place.crest = crest;
 			place.aside = ramp(course, 0.016, 0.22);
-			place.river = (1.0 - ramp(course, 0.004, 0.016)) * (1.0 - ramp(inland, 0.10, 0.25));
 		}
 
 		return height * smooth(ramp(inland, -0.005, 0.03)) + ramp(inland, 0.0, 0.01);

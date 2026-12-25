@@ -17,7 +17,7 @@ class RiverMapTest {
 	private static final int HALF = CELLS * STEP / 2;
 
 	private static Land land(final long seed) {
-		return new Land(seed, 1.0, 1.0, true);
+		return new Land(seed, 1.0, 1.0);
 	}
 
 	/** Goes up every river from the sea and the edge of the square, and keeps how long the way was. */

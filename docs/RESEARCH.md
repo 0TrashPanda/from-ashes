@@ -190,7 +190,7 @@ Alternatives that already list 26.4: Serene Seasons (beta) and Immersive Seasons
 | Pan, sluice, fish trap, flax | All work, and the water around them stays stable |
 | Speed | 1083 new chunks: 14.0 s without, 25.2 s with (1.8 times), and up to 3 s of waiting where a new region is planned |
 
-**Advice:** adapt its planner and carver with credit, and write the blocks, ice, drinking water and river banks ourselves. As a dependency its block table would have to be patched from outside, in a mod that is still at 0.1. Writing our own would repeat about 7000 lines that already work.
+**What we did:** adapted its current, its boats on steps, its slow water and the rule that water never rises above its bed, with credit in `THIRD_PARTY.md`. The course, valleys and beds are our own, because its planner makes no long rivers on the big land (see section 5).
 
 The trial also found two faults of our own. They exist without the river mod too, and both are fixed:
 
@@ -230,5 +230,15 @@ A mountain here is a summit that stands 60 blocks or more above the land around 
 New chunks take about 13% longer than before (1083 chunks, four runs of each: median 17.2 s before, 19.4 s now).
 
 **Rivers & Streams on this land.** Its planner ran over the same square without errors, also above y 320. It finds 795 km of channels on the old land and 1,561 km on the big one, but they stay short: the longest is 614 blocks before and 1,559 now. It plans regions of about 1000 blocks, and 3,822 of its streams on the big land end in a lake without a way out. So the land allows long rivers, but this planner does not make them as it is.
+
+**Our own rivers**, measured from up to 672 springs in the same square:
+
+| Seed | 42 | 7 | 1234 |
+|---|---|---|---|
+| Longest river | 10,644 | 5,848 | 6,998 |
+| From spring to sea, median | 2,028 | 1,654 | 1,950 |
+| Springs more than 3000 blocks from the sea | 239 | 125 | 183 |
+
+Making 1083 new chunks takes 21.9 s without and 22.4 s with rivers on average (six runs of each, between 18.7 and 28.4 s), so the difference is smaller than the noise. Memory is the same. The first look at a new square of 8 × 8 km takes 0.2 s.
 
 **Old worlds.** One save from before the big land was opened with the old code (four times) and with the new code (three times), each time making the same 144 new chunks. Rock and soil are the same. The runs differ only in trees, dripstone, lichen, and grass or dirt under tree trunks, and runs of the old code differ from each other in the same way.

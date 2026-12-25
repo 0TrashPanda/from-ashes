@@ -182,6 +182,13 @@ public final class RiverBeds {
 			}
 		}
 
+		if (water.steep > BARE) {
+			// Fast water carries sand away and leaves the stones.
+			for (int y = Math.max(ground, least); chunk.getBlockState(pos.setY(y)).is(Blocks.SAND); y--) {
+				chunk.setBlockState(pos, Blocks.GRAVEL.defaultBlockState(), 0);
+			}
+		}
+
 		for (int y = held; y > held - TIGHT - 2 && held != NO_WATER; y--) {
 			if (!isTight(chunk.getBlockState(pos.setY(y)))) {
 				chunk.setBlockState(pos, GeologyBlocks.ground(geology.column(pos.getX(), pos.getZ()), y), 0);

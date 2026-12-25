@@ -27,32 +27,18 @@ import java.nio.file.Path;
 public final class LandGeneration implements AshesModule {
 	public static final ResourceKey<DimensionType> DIMENSION = ResourceKey.create(Registries.DIMENSION_TYPE, Ashes.id("overworld"));
 	public static final ResourceKey<NoiseGeneratorSettings> SETTINGS = ResourceKey.create(Registries.NOISE_SETTINGS, Ashes.id("overworld"));
-	private static final String WITH_RIVERS = " rivers";
-	private static volatile Shape shape = new Shape(1.0, true);
-
-	/** What a world was made with. The first worlds with the big land had no long rivers. */
-	private record Shape(double size, boolean rivers) {
-		private static Shape read(final String text) {
-			boolean rivers = text.endsWith(WITH_RIVERS);
-			return new Shape(Double.parseDouble(rivers ? text.substring(0, text.length() - WITH_RIVERS.length()) : text), rivers);
-		}
-
-		private String written() {
-			return this.size + (this.rivers ? WITH_RIVERS : "");
-		}
-	}
+	private static volatile double size = 1.0;
 
 	@Override
 	public void initialize() {
 		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, Ashes.id("land"), LandFunction.CODEC);
 		// Before the levels are made, because they ask for the land right away.
-		ServerLifecycleEvents.SERVER_STARTING.register(server -> shape = remember(server));
+		ServerLifecycleEvents.SERVER_STARTING.register(server -> size = remember(server));
 	}
 
 	/** The land of a world. World generation and {@link #start} must use the same random source, or they would mean different worlds. */
 	static NearbyLand land(final PositionalRandomFactory random) {
-		Shape now = shape;
-		return NearbyLand.of(random.at(0, 0, 0).nextLong(), now.size, now.rivers);
+		return NearbyLand.of(random.at(0, 0, 0).nextLong(), size);
 	}
 
 	/** The land of a world that has it. */
@@ -66,18 +52,18 @@ public final class LandGeneration implements AshesModule {
 		return new ChunkPos(place[0] >> 4, place[1] >> 4);
 	}
 
-	/** Size and rivers are kept with the world, so that changing the config never tears an existing one apart. */
-	private static Shape remember(final MinecraftServer server) {
-		Shape wanted = new Shape(AshesConfig.get().landSize, true);
+	/** The size is kept with the world, so that changing the config never tears an existing one apart. */
+	private static double remember(final MinecraftServer server) {
+		double wanted = AshesConfig.get().landSize;
 		Path file = server.getWorldPath(LevelResource.ROOT).resolve("from-ashes-land-size.txt");
 		try {
 			if (Files.exists(file)) {
-				return Shape.read(Files.readString(file).trim());
+				return Double.parseDouble(Files.readString(file).trim());
 			}
 
-			Files.writeString(file, wanted.written());
+			Files.writeString(file, Double.toString(wanted));
 		} catch (IOException | NumberFormatException e) {
-			Ashes.LOGGER.error("Could not read or write {}, the land gets {}", file, wanted, e);
+			Ashes.LOGGER.error("Could not read or write {}, the land gets size {}", file, wanted, e);
 		}
 
 		return wanted;
