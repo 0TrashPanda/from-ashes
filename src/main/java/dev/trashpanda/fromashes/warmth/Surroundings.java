@@ -22,6 +22,8 @@ final class Surroundings {
 	static final TagKey<Block> STRONG_HEAT = Ashes.blockTag("strong_heat");
 	/** Things that mostly keep their heat to themselves. */
 	static final TagKey<Block> WEAK_HEAT = Ashes.blockTag("weak_heat");
+	/** Too soft for a wall, but the wind does not get past while it hangs shut. */
+	private static final TagKey<Block> KEEPS_WIND_OUT = Ashes.blockTag("keeps_wind_out");
 	private static final float STRONG = 26.0F;
 	private static final float WEAK = 9.0F;
 	private static final float MOST_HEAT = 34.0F;
@@ -42,7 +44,8 @@ final class Surroundings {
 		for (Direction direction : Direction.Plane.HORIZONTAL) {
 			for (int distance = 1; distance <= WALL_DISTANCE; distance++) {
 				cursor.setWithOffset(pos, direction.getStepX() * distance, 0, direction.getStepZ() * distance);
-				if (level.getBlockState(cursor).isFaceSturdy(level, cursor, direction.getOpposite())) {
+				BlockState state = level.getBlockState(cursor);
+				if (state.isFaceSturdy(level, cursor, direction.getOpposite()) || state.is(KEEPS_WIND_OUT) && !state.getValueOrElse(BlockStateProperties.OPEN, false)) {
 					closed++;
 					break;
 				}

@@ -45,6 +45,21 @@
       "model": "from-ashes:block/hide_frame_fleshed",
       "y": 270
     },
+    "facing=north,stage=loosened": {
+      "model": "from-ashes:block/hide_frame_loosened"
+    },
+    "facing=east,stage=loosened": {
+      "model": "from-ashes:block/hide_frame_loosened",
+      "y": 90
+    },
+    "facing=south,stage=loosened": {
+      "model": "from-ashes:block/hide_frame_loosened",
+      "y": 180
+    },
+    "facing=west,stage=loosened": {
+      "model": "from-ashes:block/hide_frame_loosened",
+      "y": 270
+    },
     "facing=north,stage=bare": {
       "model": "from-ashes:block/hide_frame_bare"
     },

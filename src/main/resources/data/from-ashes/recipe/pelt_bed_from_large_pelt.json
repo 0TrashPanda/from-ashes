@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "from-ashes:large_pelt",
+    "#from-ashes:bedding",
+    "#from-ashes:bedding",
+    "#from-ashes:bedding",
+    "#from-ashes:bedding",
+    "#from-ashes:bedding",
+    "#from-ashes:bedding"
+  ],
+  "result": {
+    "id": "from-ashes:pelt_bed"
+  }
+}

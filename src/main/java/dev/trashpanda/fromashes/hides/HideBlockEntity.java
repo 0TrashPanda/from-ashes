@@ -4,6 +4,7 @@ import dev.trashpanda.fromashes.butchering.Butchering;
 import dev.trashpanda.fromashes.climate.Drying;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.CuttingTools;
+import dev.trashpanda.fromashes.core.Rough;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -28,15 +29,13 @@ import net.minecraft.world.phys.Vec3;
 
 /** The work on a hide in a frame, and how dry it is. */
 public final class HideBlockEntity extends BlockEntity {
-	/** Per side of the hide. Holding use gives five a second. */
-	static final int STROKES = 28;
-	private static final int STROKE = 4;
-	/** So much of the work ash does. */
-	private static final int LOOSENED = 20;
-	private static final TagKey<Item> LOOSENS_HAIR = Ashes.itemTag("loosens_hair");
-	private static final int INTERVAL = 40;
+	static final int STROKE = 4;
+	/** Between two sides. */
+	static final int PAUSE = 30;
+	static final TagKey<Item> LOOSENS_HAIR = Ashes.itemTag("loosens_hair");
+	static final int INTERVAL = 40;
 	/** A third of a day, or more in the cold. */
-	private static final float DRY = 9_600.0F;
+	static final float DRY = 9_600.0F;
 
 	private int strokes;
 	private float dried;
@@ -57,6 +56,11 @@ public final class HideBlockEntity extends BlockEntity {
 		if (stage.isDone()) {
 			this.takeDown(level, player);
 		} else if (stage == HideStage.EMPTY) {
+			if (Hides.isLargeHide(held)) {
+				say(player, "too_large");
+				return true;
+			}
+
 			if (!held.is(Butchering.RAW_HIDE)) {
 				return false;
 			}
@@ -66,10 +70,10 @@ public final class HideBlockEntity extends BlockEntity {
 			level.playSound(null, this.worldPosition, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 0.8F, 0.8F);
 			say(player, "raw");
 		} else if (stage.dried() != null) {
-			player.sendOverlayMessage(Component.translatable("message.from-ashes.hides.drying", (int) (100.0F * this.dried / DRY)));
+			player.sendOverlayMessage(Component.translatable("message.from-ashes.hides.drying", Rough.progress(this.dried / DRY)));
 		} else if (held.is(CuttingTools.TAG) && stage.scraped() != null) {
 			this.scrape(level, player, held);
-		} else if (stage == HideStage.FLESHED && held.is(LOOSENS_HAIR)) {
+		} else if ((stage == HideStage.FLESHED || stage == HideStage.LOOSENED) && held.is(LOOSENS_HAIR)) {
 			this.loosen(level, player, held);
 		} else if (stage == HideStage.BARE && Hides.isTannin(held) && held.getCount() < Hides.needed(held)) {
 			say(player, "more_tannin");
@@ -83,7 +87,7 @@ public final class HideBlockEntity extends BlockEntity {
 		} else if (held.isEmpty() && player.isSecondaryUseActive()) {
 			this.takeDown(level, player);
 		} else {
-			say(player, stage.getSerializedName());
+			say(player, stage == HideStage.LOOSENED ? "loose_already" : stage.getSerializedName());
 		}
 
 		return true;
@@ -99,39 +103,48 @@ public final class HideBlockEntity extends BlockEntity {
 		this.strokes++;
 		this.setChanged();
 		if (this.strokes % 2 == 0) {
-			Vec3 middle = Vec3.atCenterOf(this.worldPosition);
-			ItemStack scraps = new ItemStack(this.stage() == HideStage.RAW ? Butchering.FAT : Butchering.RAW_HIDE);
-			level.playSound(null, this.worldPosition, SoundEvents.BRUSH_GENERIC, SoundSource.BLOCKS, 0.7F, 0.9F + 0.3F * level.getRandom().nextFloat());
-			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(scraps)), middle.x, middle.y, middle.z, 2, 0.2, 0.2, 0.2, 0.02);
+			scraps(level, this.worldPosition, this.stage() == HideStage.RAW);
 		}
 
-		if (this.strokes < STROKES) {
-			player.sendOverlayMessage(Component.translatable("message.from-ashes.hides.scraping", 100 * this.strokes / STROKES));
+		int needed = this.stage() == HideStage.LOOSENED ? HideStage.LOOSE_STROKES : HideStage.STROKES;
+		if (this.strokes < needed) {
+			player.sendOverlayMessage(Component.translatable("message.from-ashes.hides.scraping", Rough.progress(this.strokes / (float) needed)));
 			return;
 		}
 
 		CuttingTools.wear(tool, player);
 		HideStage next = this.stage().scraped();
 		// A pause, so that holding use does not go on to take the hair off unasked.
-		this.nextStroke = now + 30;
+		this.nextStroke = now + PAUSE;
 		this.become(level, next);
 		say(player, next.getSerializedName());
 	}
 
+	/** What flies off: flesh, or hair. */
+	static void scraps(final ServerLevel level, final BlockPos pos, final boolean flesh) {
+		Vec3 middle = Vec3.atCenterOf(pos);
+		ItemStack scraps = new ItemStack(flesh ? Butchering.FAT : Butchering.RAW_HIDE);
+		level.playSound(null, pos, SoundEvents.BRUSH_GENERIC, SoundSource.BLOCKS, 0.7F, 0.9F + 0.3F * level.getRandom().nextFloat());
+		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(scraps)), middle.x, middle.y, middle.z, 2, 0.2, 0.2, 0.2, 0.02);
+	}
+
 	/** Wet ash eats at the roots of the hair, and most of it comes off by itself. */
 	private void loosen(final ServerLevel level, final Player player, final ItemStack ash) {
-		if (this.strokes >= LOOSENED) {
+		if (this.stage() == HideStage.LOOSENED) {
 			say(player, "loose_already");
 			return;
 		}
 
 		ash.consume(1, player);
-		this.strokes = LOOSENED;
-		this.setChanged();
-		level.playSound(null, this.worldPosition, SoundEvents.BRUSH_GENERIC, SoundSource.BLOCKS, 0.7F, 0.6F);
-		Vec3 middle = Vec3.atCenterOf(this.worldPosition);
-		level.sendParticles(ParticleTypes.WHITE_ASH, middle.x, middle.y, middle.z, 20, 0.3, 0.3, 0.3, 0.0);
+		this.become(level, HideStage.LOOSENED);
+		ashes(level, this.worldPosition);
 		say(player, "loose");
+	}
+
+	static void ashes(final ServerLevel level, final BlockPos pos) {
+		Vec3 middle = Vec3.atCenterOf(pos);
+		level.playSound(null, pos, SoundEvents.BRUSH_GENERIC, SoundSource.BLOCKS, 0.7F, 0.6F);
+		level.sendParticles(ParticleTypes.WHITE_ASH, middle.x, middle.y, middle.z, 20, 0.3, 0.3, 0.3, 0.0);
 	}
 
 	private void takeDown(final ServerLevel level, final Player player) {
@@ -146,7 +159,7 @@ public final class HideBlockEntity extends BlockEntity {
 		this.setChanged();
 	}
 
-	private static void say(final Player player, final String message) {
+	static void say(final Player player, final String message) {
 		player.sendOverlayMessage(Component.translatable("message.from-ashes.hides." + message));
 	}
 

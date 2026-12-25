@@ -48,7 +48,7 @@ public final class FrameBlock extends BaseEntityBlock {
 			return hide.use(server, player, held) ? InteractionResult.SUCCESS : InteractionResult.PASS;
 		}
 
-		return state.getValue(STAGE) == HideStage.EMPTY && !held.is(Hides.STRETCHABLE) ? InteractionResult.PASS : InteractionResult.SUCCESS;
+		return state.getValue(STAGE) == HideStage.EMPTY && !held.is(Hides.STRETCHABLE) && !Hides.isLargeHide(held) ? InteractionResult.PASS : InteractionResult.SUCCESS;
 	}
 
 	@Override
@@ -68,7 +68,11 @@ public final class FrameBlock extends BaseEntityBlock {
 
 	@Override
 	protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
-		return state.getValue(FACING).getAxis() == Direction.Axis.Z ? ALONG_X : ALONG_Z;
+		return shape(state.getValue(FACING));
+	}
+
+	static VoxelShape shape(final Direction facing) {
+		return facing.getAxis() == Direction.Axis.Z ? ALONG_X : ALONG_Z;
 	}
 
 	@Override

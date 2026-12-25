@@ -24,6 +24,7 @@
 			"dev.trashpanda.fromashes.test.TrackingTests",
 			"dev.trashpanda.fromashes.test.TrapTests",
 			"dev.trashpanda.fromashes.test.HideTests",
+			"dev.trashpanda.fromashes.test.LargeHideTests",
 			"dev.trashpanda.fromashes.test.BedTests",
 			"dev.trashpanda.fromashes.test.PotteryTests",
 			"dev.trashpanda.fromashes.test.CookingTests",

@@ -12,6 +12,8 @@ public enum HideStage implements StringRepresentable {
 	RAW,
 	/** Clean inside, hair outside. */
 	FLESHED,
+	/** Wet ash has eaten at the roots of the hair, and it nearly falls out. */
+	LOOSENED,
 	/** No hair either. */
 	BARE,
 	DRYING_FUR,
@@ -19,8 +21,13 @@ public enum HideStage implements StringRepresentable {
 	PELT,
 	LEATHER;
 
+	/** To scrape one side of a small hide. Holding use gives five a second. */
+	static final int STROKES = 28;
+	/** The same after ash has loosened the hair. */
+	static final int LOOSE_STROKES = 8;
+
 	@Nullable HideStage scraped() {
-		return this == RAW ? FLESHED : this == FLESHED ? BARE : null;
+		return this == RAW ? FLESHED : this == FLESHED || this == LOOSENED ? BARE : null;
 	}
 
 	@Nullable HideStage greased() {

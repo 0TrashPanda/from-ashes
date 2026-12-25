@@ -41,6 +41,8 @@ import java.util.Set;
 /** Dead animals stay where they fell until somebody takes them apart, piece by piece, or drags them home. */
 public final class Butchering implements AshesModule {
 	public static final Item RAW_HIDE = Ashes.item("raw_hide", Item::new, new Item.Properties());
+	/** The hide of a large animal in one piece. */
+	public static final Item LARGE_RAW_HIDE = Ashes.item("large_raw_hide", Item::new, new Item.Properties());
 	public static final Item FAT = Ashes.item("fat", Item::new, new Item.Properties());
 	public static final Item TENDON = Ashes.item("tendon", Item::new, new Item.Properties());
 

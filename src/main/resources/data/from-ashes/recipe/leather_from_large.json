@@ -1,0 +1,12 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "misc",
+  "tool": "#from-ashes:cutting_tools",
+  "ingredients": [
+    "from-ashes:large_leather"
+  ],
+  "result": {
+    "id": "minecraft:leather",
+    "count": 3
+  }
+}

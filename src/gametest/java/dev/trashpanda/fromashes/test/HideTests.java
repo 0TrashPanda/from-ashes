@@ -69,6 +69,7 @@ public class HideTests {
 			.thenExecute(() -> {
 				use(helper, player, Fires.WOOD_ASH);
 				helper.assertTrue(player.getMainHandItem().isEmpty(), "the ash was not used");
+				stage(helper, HideStage.LOOSENED);
 				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ToolItems.KNIFE));
 			})
 			// Far less than scraping takes without it.

@@ -24,18 +24,21 @@ record Cuts(double drag, List<Cut> parts) {
 
 	/** As much as shearing gives on average. A living sheep grows it back, a dead one does not. */
 	private static final int WOOL = 2;
+	/** A skin of this many small hides comes off in one large piece. */
+	private static final int LARGE_HIDE = 3;
 	private static final Map<EntityType<?>, Cuts> OF = new HashMap<>();
 
 	static {
 		Cuts cattle = new Cuts(0.5, parts(3, Items.BEEF, 6, 3, 3, 5));
-		Cuts horse = new Cuts(0.5, parts(2, Items.BEEF, 5, 1, 4, 5));
+		Cuts horse = new Cuts(0.5, parts(3, Items.BEEF, 5, 1, 4, 5));
+		Cuts donkey = new Cuts(0.5, parts(2, Items.BEEF, 5, 1, 4, 5));
 		Cuts goat = new Cuts(0.3, parts(1, Items.MUTTON, 3, 1, 2, 3));
 		OF.put(EntityTypes.COW, cattle);
 		OF.put(EntityTypes.MOOSHROOM, cattle);
 		OF.put(EntityTypes.HORSE, horse);
-		OF.put(EntityTypes.DONKEY, horse);
-		OF.put(EntityTypes.MULE, horse);
-		OF.put(EntityTypes.LLAMA, horse);
+		OF.put(EntityTypes.DONKEY, donkey);
+		OF.put(EntityTypes.MULE, donkey);
+		OF.put(EntityTypes.LLAMA, donkey);
 		OF.put(EntityTypes.PIG, new Cuts(0.35, parts(1, Items.PORKCHOP, 4, 4, 1, 3)));
 		OF.put(EntityTypes.SHEEP, goat);
 		OF.put(EntityTypes.GOAT, goat);
@@ -46,9 +49,11 @@ record Cuts(double drag, List<Cut> parts) {
 		OF.put(EntityTypes.CHICKEN, new Cuts(0.0, List.of(new Cut(Items.FEATHER, 4), new Cut(Items.CHICKEN, 1), new Cut(Items.BONE, 1))));
 	}
 
+	/** @param hide counted in small hides. What is left over next to a large one comes from the neck and the legs */
 	private static List<Cut> parts(final int hide, final Item meat, final int meats, final int fat, final int tendons, final int bones) {
 		List<Cut> parts = new ArrayList<>();
-		parts.add(new Cut(Butchering.RAW_HIDE, hide));
+		add(parts, Butchering.LARGE_RAW_HIDE, hide / LARGE_HIDE);
+		add(parts, Butchering.RAW_HIDE, hide % LARGE_HIDE);
 		for (int left = meats; left > 0; left -= 2) {
 			parts.add(new Cut(meat, Math.min(2, left)));
 		}

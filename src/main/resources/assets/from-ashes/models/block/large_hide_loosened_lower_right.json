@@ -1,0 +1,59 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "front": "from-ashes:block/large_hide_loosened_front",
+    "back": "from-ashes:block/large_hide_loosened_back",
+    "particle": "from-ashes:block/hide_loosened_front"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7.6
+      ],
+      "to": [
+        19,
+        19,
+        8.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.25,
+            11.25,
+            16.0,
+            16.0
+          ],
+          "texture": "#front"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        0,
+        0,
+        7.6
+      ],
+      "to": [
+        19,
+        19,
+        8.4
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            8.0,
+            11.25,
+            12.75,
+            16.0
+          ],
+          "texture": "#back"
+        }
+      },
+      "shade": false
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "front": "from-ashes:block/large_hide_raw_front",
+    "back": "from-ashes:block/large_hide_raw_back",
+    "particle": "from-ashes:block/hide_raw_front",
+    "tufts": "from-ashes:block/large_hide_tufts"
+  },
+  "elements": [
+    {
+      "from": [
+        -3,
+        -3,
+        7.55
+      ],
+      "to": [
+        16,
+        16,
+        8.45
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            4.75,
+            4.75
+          ],
+          "texture": "#front"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        -3,
+        -3,
+        7.55
+      ],
+      "to": [
+        16,
+        16,
+        8.45
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            3.25,
+            0.0,
+            8.0,
+            4.75
+          ],
+          "texture": "#back"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        -3,
+        -3,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        8.899999999999999
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            3.25,
+            0.0,
+            8.0,
+            4.75
+          ],
+          "texture": "#tufts"
+        }
+      },
+      "shade": false
+    }
+  ]
+}
