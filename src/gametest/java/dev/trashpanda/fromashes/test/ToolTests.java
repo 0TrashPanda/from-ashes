@@ -42,6 +42,18 @@ public class ToolTests {
 	}
 
 	@GameTest
+	public void anythingSensibleWorks(final GameTestHelper helper) {
+		ItemStack bark = new ItemStack(Harvesting.BARK);
+		helper.assertTrue(craft(helper, bark, bark, bark).is(Harvesting.CORD), "bark is not twisted into cord");
+		CraftingInput carving = input(new ItemStack(Items.STICK), new ItemStack(ToolItems.KNIFE));
+		helper.assertTrue(craft(helper, carving).is(ToolItems.DIGGING_STICK) && left(helper, carving, ToolItems.KNIFE).getDamageValue() == 1, "a knife should carve, and only wear");
+		ItemStack shard = ToolItems.SHARD.of(material(helper, "flint"), 1);
+		helper.assertTrue(craft(helper, new ItemStack(Items.STICK), shard).is(ToolItems.DIGGING_STICK), "a shard does not carve a digging stick");
+		helper.assertTrue(craft(helper, new ItemStack(Items.BONE), shard).is(ToolItems.BONE_NEEDLE), "a shard does not carve a needle");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void furIsSewnWithANeedle(final GameTestHelper helper) {
 		ItemStack needle = craft(helper, new ItemStack(Items.BONE), new ItemStack(ToolItems.KNIFE));
 		helper.assertTrue(needle.is(ToolItems.BONE_NEEDLE), "got " + needle);

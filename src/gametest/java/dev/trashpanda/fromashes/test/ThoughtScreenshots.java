@@ -23,7 +23,7 @@ import java.util.function.Predicate;
 /** Lets a player think in a normal world, as they would see it while playing. */
 public class ThoughtScreenshots implements FabricClientGameTest {
 	/** From the start to autumn colours, and to noon. */
-	private static final int AUTUMN_NOON = 32 * 24_000 + 6_000;
+	private static final int AUTUMN_NOON = 31 * 24_000 + 6_000;
 	private static final int LOOKS = 300;
 
 	@Override
@@ -56,19 +56,15 @@ public class ThoughtScreenshots implements FabricClientGameTest {
 			world.getServer().runOnServer(minecraft -> {
 				ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
 				BlockPos middle = player.blockPosition().relative(player.getDirection(), 3);
-				for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-2, -3, -2), middle.offset(2, 2, 2))) {
-					if (player.level().getBlockState(pos).is(Blocks.GRASS_BLOCK) && pos.distManhattan(middle) < 4) {
-						player.level().setBlockAndUpdate(pos, GeologyBlocks.COPPER_STAINED_SOIL.defaultBlockState());
-						// Grass would stand in the way of the look.
-						player.level().setBlockAndUpdate(pos.above(), Blocks.AIR.defaultBlockState());
-					}
+				for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-1, -1, -1), middle.offset(1, 1, 1))) {
+					player.level().setBlockAndUpdate(pos, (pos.getY() < middle.getY() ? GeologyBlocks.COPPER_STAINED_SOIL : Blocks.AIR).defaultBlockState());
 				}
 			});
 			context.waitTicks(20);
 			world.getConnection().waitForChunksRender();
 			this.think(context, world, "green_soil", "");
 			server.runCommand("time set " + AUTUMN_NOON);
-			this.goTo(world, state -> state.is(Foliage.SHEDS), 5, -18.0F);
+			this.goTo(world, state -> state.is(Foliage.SHEDS), 5, Float.NaN);
 			context.waitTicks(200);
 			this.think(context, world, "leaves_turn", "");
 			server.runCommand("time set " + (AUTUMN_NOON + 9_000));
@@ -100,10 +96,11 @@ public class ThoughtScreenshots implements FabricClientGameTest {
 			}
 		}
 
+		context.takeScreenshot(TestScreenshotOptions.of("missing_" + name).disableCounterPrefix());
 		throw new AssertionError("no thought about " + name);
 	}
 
-	/** Stands in the open a few steps from the nearest block of this kind, and looks at it. */
+	/** Stands in the open a few steps from the nearest block of this kind. Without a tilt it looks straight at it. */
 	private void goTo(final TestSingleplayerContext world, final Predicate<BlockState> wanted, final int away, final float tilt) {
 		world.getServer().runOnServer(minecraft -> {
 			ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
@@ -121,9 +118,10 @@ public class ThoughtScreenshots implements FabricClientGameTest {
 						for (Direction direction : Direction.Plane.HORIZONTAL) {
 							BlockPos stand = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, top.relative(direction, away));
 							BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, top.relative(direction, away));
-							if (stand.equals(ground) && level.getFluidState(stand.below()).isEmpty() && Math.abs(stand.getY() - top.getY()) < 8
+							if (stand.equals(ground) && level.getFluidState(stand.below()).isEmpty() && (wanted.test(Blocks.GRASS_BLOCK.defaultBlockState()) ? stand.getY() == top.getY() + 1 : Math.abs(stand.getY() - top.getY()) < 8)
 								&& Block.isShapeFullBlock(level.getBlockState(stand.below()).getCollisionShape(level, stand.below()))) {
-								player.connection.teleport(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, direction.getOpposite().toYRot(), tilt);
+								float look = Float.isNaN(tilt) ? (float) -Math.toDegrees(Math.atan2(top.getY() - stand.getY() - 1.1, away)) : tilt;
+								player.connection.teleport(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, direction.getOpposite().toYRot(), look);
 								return;
 							}
 						}

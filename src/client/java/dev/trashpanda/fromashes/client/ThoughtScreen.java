@@ -46,6 +46,8 @@ final class ThoughtScreen extends Screen {
 
 	@Override
 	protected void repositionElements() {
+		// First, or it does not know yet how high the lines are together.
+		this.list.arrangeElements();
 		this.list.setMaxHeight(this.layout.getContentHeight());
 		this.layout.arrangeElements();
 	}

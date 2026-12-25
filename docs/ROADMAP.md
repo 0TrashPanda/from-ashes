@@ -35,6 +35,9 @@ In building order. Each step has to work and be tested before the next one start
 - [x] **Tally bone:** counting the days until winter with notches in a bone
 - [x] **Shadow post:** a noon shadow that is long in winter and short in summer, with a lower winter sun and short winter days
 
+- [x] **Thoughts:** the character says once what a new player would look up in a wiki; every failure gives a reason
+- [ ] **A second use** for everything that has only one (`one use so far` in `src/test/resources/uses.json`)
+
 ## D. Mining and the first metal
 
 - [x] 20. **Minecarts:** chest carts with bundle mechanics, linked into trains
