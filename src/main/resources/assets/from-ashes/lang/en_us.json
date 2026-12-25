@@ -462,5 +462,10 @@
   "item.from-ashes.wolverine_spawn_egg": "Wolverine Spawn Egg",
   "item.from-ashes.claw": "Claw",
   "item.from-ashes.bear_meat": "Raw Bear Meat",
-  "item.from-ashes.cooked_bear_meat": "Roast Bear Meat"
+  "item.from-ashes.cooked_bear_meat": "Roast Bear Meat",
+  "entity.from-ashes.moose": "Moose",
+  "item.from-ashes.moose_spawn_egg": "Moose Spawn Egg",
+  "block.from-ashes.moose_antler": "Moose Antler",
+  "item.from-ashes.moose_antler": "Moose Antler",
+  "item.from-ashes.antler_spade": "Antler Spade"
 }

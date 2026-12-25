@@ -11,7 +11,9 @@ public enum Posture {
 	CALL,
 	FLY,
 	CLIMB,
-	REST;
+	REST,
+	/** Up on its hind legs, for a blow with the front ones. */
+	KICK;
 
 	private static final Posture[] ALL = values();
 

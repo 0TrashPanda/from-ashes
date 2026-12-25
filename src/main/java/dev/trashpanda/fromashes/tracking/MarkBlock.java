@@ -42,6 +42,7 @@ public final class MarkBlock extends HorizontalDirectionalBlock {
 		BIRD("birds"),
 		WEBBED("webbed"),
 		BEAR("bears"),
+		MOOSE("moose"),
 		PELLETS(null),
 		DUNG(null),
 		SCAT(null);

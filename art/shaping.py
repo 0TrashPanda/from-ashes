@@ -49,6 +49,10 @@ def all_boxes(parts):
         yield from all_boxes(piece["parts"])
 
 
+def names(parts):
+    return {name for key, piece in parts.items() for name in (key, *names(piece["parts"]))}
+
+
 def lay_out(parts, width, height):
     """Gives every box its place on the texture, the tallest first."""
     own = [b for b in all_boxes(parts) if "twin" not in b]
@@ -294,7 +298,7 @@ def stride(moment, parts):
 def views(name, texture, parts, poses, image, extra):
     antlers, velvet = ["left_antler", "right_antler"], ["left_velvet", "right_velvet"]
     flight, folded = ["left_flight", "right_flight"], ["left_wing", "right_wing"]
-    stag = texture == "red_deer_male"
+    stag = "left_antler" in names(parts) and texture.endswith("_male")
     side, height = lies(parts)
     long = max(b["from"][2] + b["size"][2] for b in parts["body"]["boxes"]) - min(b["from"][2] for b in parts["body"]["boxes"])
     young = extra.get("scale", 1) < 1
@@ -312,6 +316,8 @@ def views(name, texture, parts, poses, image, extra):
     yield look([("dead", 1)], yaw=60, pitch=30, roll=-90, lift=side, aside=height)
     if "charge" in poses:
         yield look([("charge", 1)], yaw=50)
+    if "kick" in poses:
+        yield look([("kick", 1)], yaw=60)
     if "fly" in poses:
         up = {"left_flight": [0, 0, -25], "right_flight": [0, 0, 25], "left_flight_tip": [0, 0, -15], "right_flight_tip": [0, 0, 15]}
         yield look([("fly", 1), (up, 1)], folded, yaw=40, pitch=-15)

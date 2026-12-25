@@ -32,6 +32,7 @@ final class HuntGoal extends Goal {
 	private static final double REACH_FISH = 1.6;
 	private static final float SLOW_BIRD = 0.5F;
 	private static final float BITE = 40.0F;
+	private static final float BOLD = 0.25F;
 	private static final double STARTLES = 8.0;
 	private static final double FLEES = 14.0;
 
@@ -54,9 +55,14 @@ final class HuntGoal extends Goal {
 
 		this.nextLook = this.animal.tickCount + LOOK + this.animal.getRandom().nextInt(LOOK);
 		this.prey = this.animal.level().getEntitiesOfClass(LivingEntity.class, this.animal.getBoundingBox().inflate(SMELLS, 6.0, SMELLS),
-			each -> each.isAlive() && each.is(this.animal.kind().prey()) && Wildlife.MAY_HUNT.invoker().mayHunt(this.animal, each)).stream()
+			each -> each.isAlive() && this.eats(each) && Wildlife.MAY_HUNT.invoker().mayHunt(this.animal, each)).stream()
 			.sorted(Comparator.comparingDouble(this.animal::distanceToSqr)).limit(CHOICES).filter(each -> Ways.canGetTo(this.animal, each)).findFirst().orElse(null);
 		return this.prey != null;
+	}
+
+	/** The young of large animals only now and then. */
+	private boolean eats(final LivingEntity other) {
+		return other.is(this.animal.kind().prey()) || other.isBaby() && other.is(this.animal.kind().weakPrey()) && this.animal.getRandom().nextFloat() < BOLD;
 	}
 
 	@Override

@@ -1,0 +1,18 @@
+{
+  "values": [
+    "#minecraft:leaves",
+    "#minecraft:saplings",
+    "minecraft:sweet_berry_bush",
+    "minecraft:bush",
+    "minecraft:firefly_bush",
+    "minecraft:fern",
+    "minecraft:large_fern",
+    "minecraft:lily_pad",
+    "minecraft:seagrass",
+    "minecraft:tall_seagrass",
+    "minecraft:kelp",
+    "minecraft:kelp_plant",
+    "minecraft:sugar_cane",
+    "minecraft:vine"
+  ]
+}

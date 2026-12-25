@@ -10,16 +10,18 @@ import net.minecraft.world.entity.player.Player;
 
 import java.util.EnumSet;
 
-/** Runs at whoever hurt it, hits, backs off for a moment and comes again. Hunters growl first, and leave it at that when you step back. */
+/** Runs at whoever hurt it, hits, backs off for a moment and comes again. Hunters and moose threaten first, and leave it at that when you step back. */
 final class ChargeGoal extends Goal {
 	private static final int PAUSE = 35;
+	/** Ticks for which it stays up on its hind legs. */
+	private static final int KICK = 12;
 	private static final double SPEED = 1.7;
 	private static final double LOSES_INTEREST = 20.0;
 	private static final double KNOCKBACK = 0.9;
 
 	private final PathfinderMob mob;
 	private final Species species;
-	/** Ticks for which a hunter only threatens, and how close is too close for that. */
+	/** Ticks for which it only threatens, and how close is too close for that. */
 	private static final int WARNS = 50;
 	private static final double TOO_CLOSE = 3.0;
 	private static final int STEPS = 10;
@@ -27,6 +29,7 @@ final class ChargeGoal extends Goal {
 	private static final double KEEPS_AWAY = 4.0;
 
 	private int nextHit;
+	private int kicksUntil;
 	private int warnsUntil;
 	private double distance;
 
@@ -45,7 +48,7 @@ final class ChargeGoal extends Goal {
 	public void start() {
 		Player target = Animals.hates(this.mob);
 		boolean hurt = this.mob.getLastHurtByMob() == target && target != null;
-		this.warnsUntil = Animals.isHunter(this.mob) && !hurt ? this.mob.tickCount + WARNS : 0;
+		this.warnsUntil = Animals.warns(this.mob) && !hurt ? this.mob.tickCount + WARNS : 0;
 		this.distance = target == null ? 0.0 : this.mob.distanceTo(target);
 		if (this.mob instanceof WildAnimal animal) {
 			animal.setPosture(Posture.CHARGE);
@@ -57,6 +60,7 @@ final class ChargeGoal extends Goal {
 	public void stop() {
 		if (this.mob instanceof WildAnimal animal) {
 			animal.leave(Posture.CHARGE);
+			animal.leave(Posture.KICK);
 		}
 
 		this.mob.getNavigation().stop();
@@ -74,7 +78,7 @@ final class ChargeGoal extends Goal {
 		}
 
 		double now = this.mob.distanceTo(target);
-		if (now > this.species.defends() + KEEPS_AWAY) {
+		if (now > Animals.room(this.mob, this.species) + KEEPS_AWAY) {
 			Animals.calmDown(this.mob);
 			return true;
 		}
@@ -109,6 +113,11 @@ final class ChargeGoal extends Goal {
 		}
 
 		this.mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
+		if (this.kicksUntil > 0 && this.mob.tickCount >= this.kicksUntil && this.mob instanceof WildAnimal animal) {
+			this.kicksUntil = 0;
+			animal.setPosture(Posture.CHARGE);
+		}
+
 		if (this.warns(target) || this.mob.tickCount < this.nextHit) {
 			return;
 		}
@@ -122,6 +131,11 @@ final class ChargeGoal extends Goal {
 			this.nextHit = this.mob.tickCount + PAUSE;
 			this.mob.getNavigation().stop();
 			this.mob.playAmbientSound();
+			if (Animals.kicks(this.mob) && this.mob instanceof WildAnimal animal) {
+				this.kicksUntil = this.mob.tickCount + KICK;
+				animal.setPosture(Posture.KICK);
+			}
+
 			DamageSource blow = this.mob.damageSources().mobAttack(this.mob);
 			if (target.hurtServer(level, blow, this.species.damage())) {
 				target.knockback(KNOCKBACK, this.mob.getX() - target.getX(), this.mob.getZ() - target.getZ(), blow, this.species.damage(), false);

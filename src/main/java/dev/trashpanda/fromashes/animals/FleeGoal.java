@@ -123,7 +123,7 @@ final class FleeGoal extends Goal {
 		double farthest = 1.5 * this.species.open();
 		Player player = this.mob.level().getNearestPlayer(this.mob, farthest);
 		if (player != null && !player.isCreative() && !player.isSpectator() && this.notices(player, alert)) {
-			if (asleep(this.mob) || this.mob.distanceTo(player) < this.species.defends() * Animals.wildness(this.mob) && Animals.standsItsGround(this.mob)) {
+			if (asleep(this.mob) || this.mob.distanceTo(player) < Animals.room(this.mob, this.species) && Animals.standsItsGround(this.mob)) {
 				Animals.provoke(this.mob, player);
 			} else if (!Animals.guards(this.mob)) {
 				Animals.frighten(this.mob, player);

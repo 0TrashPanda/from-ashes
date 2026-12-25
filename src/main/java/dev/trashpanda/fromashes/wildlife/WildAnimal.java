@@ -27,20 +27,24 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -73,6 +77,9 @@ public class WildAnimal extends Animal {
 	private static final int CALENDAR = 100;
 	private static final double HERD = 24.0;
 	/** Apart from the first of a group, which always is one. */
+	/** One in so many. */
+	private static final int GIANTS = 14;
+	private static final double WADES_TO = 0.55;
 	private static final float MALES = 0.2F;
 	private static final float BORN_MALE = 0.4F;
 	private static final float YOUNG_IN_SPRING = 0.4F;
@@ -115,6 +122,10 @@ public class WildAnimal extends Animal {
 
 	public WildAnimal(final EntityType<? extends WildAnimal> type, final Level level) {
 		super(type, level);
+		if (this.kind().has(Habit.WADES)) {
+			this.setPathfindingMalus(PathType.WATER, 0.0F);
+			this.setPathfindingMalus(PathType.WATER_BORDER, 0.0F);
+		}
 	}
 
 	public Kind kind() {
@@ -154,8 +165,8 @@ public class WildAnimal extends Animal {
 			this.goalSelector.addGoal(5, new BerryGoal(this));
 		}
 
-		this.goalSelector.addGoal(6, new GrazeGoal(this));
-		this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.8));
+		this.goalSelector.addGoal(6, this.kind().has(Habit.BROWSES) ? new BrowseGoal(this) : new GrazeGoal(this));
+		this.goalSelector.addGoal(7, this.kind().has(Habit.WADES) ? new RandomStrollGoal(this, 0.8) : new WaterAvoidingRandomStrollGoal(this, 0.8));
 		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 	}
 
@@ -182,6 +193,11 @@ public class WildAnimal extends Animal {
 		if (this.posture() == posture) {
 			this.setPosture(Posture.CALM);
 		}
+	}
+
+	/** A male in the season of the rut. */
+	public boolean isInRut() {
+		return this.isMale() && !this.isBaby() && Seasons.now(this.level()).season() == this.kind().calls();
 	}
 
 	public boolean isMale() {
@@ -441,6 +457,7 @@ public class WildAnimal extends Animal {
 			this.hoarded = date.year() - 1;
 		}
 
+		this.grow();
 		this.growAntlers(level, date);
 		this.changeCoat(level, date);
 		this.hoard(level, date);
@@ -454,6 +471,19 @@ public class WildAnimal extends Animal {
 	/** 0 to 1, always the same for this animal, so that a herd does not do everything on the same day. */
 	final float late() {
 		return (this.getUUID().hashCode() & 0xFF) / 255.0F;
+	}
+
+	/** Females are smaller, and a few are giants for life. */
+	private void grow() {
+		boolean giant = !this.isBaby() && Math.floorMod(this.getUUID().hashCode() >> 8, GIANTS) == 0;
+		float size = (this.isMale() || this.isBaby() ? 1.0F : this.kind().female()) * (giant ? this.kind().giant() : 1.0F);
+		this.getAttribute(Attributes.SCALE).setBaseValue(size);
+	}
+
+	/** Those that wade walk on the ground until the water reaches their back. */
+	@Override
+	public double getFluidJumpThreshold() {
+		return this.kind().has(Habit.WADES) ? WADES_TO * this.getBbHeight() : super.getFluidJumpThreshold();
 	}
 
 	private void growAntlers(final ServerLevel level, final SeasonTime date) {
@@ -504,9 +534,10 @@ public class WildAnimal extends Animal {
 	/** Lies there until somebody finds it. */
 	private void shed(final ServerLevel level) {
 		Direction way = Direction.from2DDataValue(this.random.nextInt(4));
-		BlockState antler = Wildlife.ANTLER_BLOCK.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, way);
+		Item kind = Wildlife.antlerOf(this.getType());
+		BlockState antler = Block.byItem(kind).defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, way);
 		if (!this.leaveBehind(level, antler)) {
-			this.spawnAtLocation(level, new ItemStack(Wildlife.ANTLER));
+			this.spawnAtLocation(level, new ItemStack(kind));
 		}
 	}
 
@@ -522,7 +553,7 @@ public class WildAnimal extends Animal {
 			father = this;
 		}
 
-		if (herd.size() + 1 < this.kind().family() && father != null) {
+		if (herd.size() + 1 < this.kind().family() && father != null && this.random.nextFloat() < this.kind().fertile()) {
 			this.bear(level, father);
 		}
 	}

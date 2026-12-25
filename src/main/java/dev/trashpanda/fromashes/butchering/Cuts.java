@@ -41,6 +41,7 @@ record Cuts(double drag, List<Cut> parts) {
 		OF.put(EntityTypes.PIG, new Cuts(0.35, parts(1, Items.PORKCHOP, 4, 4, 1, 3)));
 		OF.put(Wildlife.WILD_BOAR, new Cuts(0.4, parts(1, Items.PORKCHOP, 5, 4, 2, 4)));
 		OF.put(Wildlife.RED_DEER, new Cuts(0.4, parts(2, Wildlife.VENISON, 6, 1, 4, 4)));
+		OF.put(Wildlife.MOOSE, new Cuts(0.75, parts(6, Wildlife.VENISON, 16, 5, 6, 8)));
 		OF.put(Wildlife.HARE, small(1, 2));
 		OF.put(Wildlife.SQUIRREL, small(1, 1));
 		OF.put(Wildlife.PARTRIDGE, bird(2, 1, 0));
@@ -95,7 +96,7 @@ record Cuts(double drag, List<Cut> parts) {
 	static Cuts of(final Mob mob) {
 		Cuts cuts = OF.get(mob.getType());
 		if (mob instanceof WildAnimal animal && animal.antlers().worth() > 0) {
-			return cuts.then(new Cut(Wildlife.ANTLER, animal.antlers().worth()));
+			return cuts.then(new Cut(Wildlife.antlerOf(mob.getType()), animal.antlers().worth()));
 		}
 
 		if (mob.getType() == Wildlife.WILD_BOAR && mob instanceof WildAnimal boar && boar.isMale() && !boar.isBaby() && boar.tameness() < 2) {
