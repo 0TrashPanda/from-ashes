@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.hides;
 
 import dev.trashpanda.fromashes.butchering.Butchering;
 import dev.trashpanda.fromashes.climate.Drying;
+import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.CuttingTools;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -10,8 +11,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
@@ -28,6 +31,9 @@ public final class HideBlockEntity extends BlockEntity {
 	/** Per side of the hide. Holding use gives five a second. */
 	static final int STROKES = 28;
 	private static final int STROKE = 4;
+	/** So much of the work ash does. */
+	private static final int LOOSENED = 20;
+	private static final TagKey<Item> LOOSENS_HAIR = Ashes.itemTag("loosens_hair");
 	private static final int INTERVAL = 40;
 	/** A third of a day, or more in the cold. */
 	private static final float DRY = 9_600.0F;
@@ -63,6 +69,8 @@ public final class HideBlockEntity extends BlockEntity {
 			player.sendOverlayMessage(Component.translatable("message.from-ashes.hides.drying", (int) (100.0F * this.dried / DRY)));
 		} else if (held.is(CuttingTools.TAG) && stage.scraped() != null) {
 			this.scrape(level, player, held);
+		} else if (stage == HideStage.FLESHED && held.is(LOOSENS_HAIR)) {
+			this.loosen(level, player, held);
 		} else if (stage == HideStage.BARE && Hides.isTannin(held) && held.getCount() < Hides.needed(held)) {
 			say(player, "more_tannin");
 		} else if (held.is(Butchering.FAT) && stage.greased() != null || stage == HideStage.BARE && Hides.isTannin(held)) {
@@ -108,6 +116,22 @@ public final class HideBlockEntity extends BlockEntity {
 		this.nextStroke = now + 30;
 		this.become(level, next);
 		say(player, next.getSerializedName());
+	}
+
+	/** Wet ash eats at the roots of the hair, and most of it comes off by itself. */
+	private void loosen(final ServerLevel level, final Player player, final ItemStack ash) {
+		if (this.strokes >= LOOSENED) {
+			say(player, "loose_already");
+			return;
+		}
+
+		ash.consume(1, player);
+		this.strokes = LOOSENED;
+		this.setChanged();
+		level.playSound(null, this.worldPosition, SoundEvents.BRUSH_GENERIC, SoundSource.BLOCKS, 0.7F, 0.6F);
+		Vec3 middle = Vec3.atCenterOf(this.worldPosition);
+		level.sendParticles(ParticleTypes.WHITE_ASH, middle.x, middle.y, middle.z, 20, 0.3, 0.3, 0.3, 0.0);
+		say(player, "loose");
 	}
 
 	private void takeDown(final ServerLevel level, final Player player) {

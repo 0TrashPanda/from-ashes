@@ -1,50 +1,72 @@
 package dev.trashpanda.fromashes.fire;
 
-import com.mojang.serialization.Codec;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
+import dev.trashpanda.fromashes.core.FireStates;
+import dev.trashpanda.fromashes.core.Rough;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
-/** Vanilla's campfire, but it is placed unlit, burns what you put on it, and goes out. */
+/** Vanilla's campfire, but it is laid piece by piece, burns what lies in it, and goes out. The {@link Pile} decides; the block only shows it. */
 public final class Campfires {
 	public static final TagKey<Item> TINDER = Ashes.itemTag("tinder");
 	/** The first spark is as good as the third in ordinary tinder. */
 	static final TagKey<Item> QUICK_TINDER = Ashes.itemTag("quick_tinder");
+	/** Fuel without the shape of wood. */
+	private static final TagKey<Item> LUMPS = Ashes.itemTag("burns_as_lump");
 
 	/** How long things burn, in ticks. The first match counts. */
 	private static final Map<TagKey<Item>, Integer> FUEL = new LinkedHashMap<>();
-	private static final AttachmentType<Hearth> HEARTH = AttachmentRegistry.createPersistent(Ashes.id("hearth"), Hearth.CODEC);
-	/** Players see this one, so their game knows that lighting will not work. */
-	private static final AttachmentType<Boolean> EMPTY = AttachmentRegistry.create(Ashes.id("campfire_empty"), builder -> builder
-		.persistent(Codec.BOOL)
-		.syncWith(ByteBufCodecs.BOOL.cast(), AttachmentSyncPredicate.all()));
-	private static final int STEP = 20;
-	/** Steps in the rain before a fire drowns, on average. */
-	private static final int RAIN_DROWNS = 45;
+	private static final int THIN_AS_A_STICK = 500;
+	private static final AttachmentType<Pile> PILE = AttachmentRegistry.createPersistent(Ashes.id("fire_pile"), Pile.CODEC);
+	/** So that holding use is breathing, not a gale. */
+	private static final AttachmentType<Long> LAST_BREATH = AttachmentRegistry.create(Ashes.id("last_breath"));
+	private static final int BREATH_TAKES = 10;
+	/** Ticks between two looks at a fire. */
+	public static final int STEP = 20;
+	/** Steps in the rain before a fire drowns, on average, for each size it has. */
+	private static final int RAIN_DROWNS = 30;
+	/** Time to add wood. */
+	private static final int ALMOST_OUT = 900;
+	private static final int THREE_LOGS = 30_300;
+	/** What lies in a fire that nobody laid. */
+	private static final Identifier PLAIN_TINDER = Ashes.id("plant_fibre");
+	private static final float CHARRED_LOG_IS_CHARCOAL = 1.0F / 3.0F;
+
+	/** For each height in sixteenths of a block. What is low is also narrow. */
+	private static final VoxelShape[] SHAPES = Stream.iterate(1, height -> height <= 10, height -> height + 1)
+		.map(height -> Block.column(height < 3 ? 10.0 : height < 7 ? 12.0 : 16.0, 0.0, height)).toArray(VoxelShape[]::new);
 
 	static {
 		FUEL.put(Ashes.itemTag("fuel/minutes_10"), 12_000);
@@ -52,7 +74,7 @@ public final class Campfires {
 		FUEL.put(Ashes.itemTag("fuel/minutes_8"), 9_600);
 		FUEL.put(Ashes.itemTag("fuel/minutes_5"), 6_000);
 		FUEL.put(Ashes.itemTag("fuel/minutes_1"), 1_500);
-		FUEL.put(Ashes.itemTag("fuel/seconds_25"), 500);
+		FUEL.put(Ashes.itemTag("fuel/seconds_25"), THIN_AS_A_STICK);
 	}
 
 	private Campfires() {
@@ -62,137 +84,352 @@ public final class Campfires {
 		return FUEL.entrySet().stream().filter(entry -> stack.is(entry.getKey())).findFirst().map(Map.Entry::getValue).orElse(0);
 	}
 
-	/** Ticks it can still burn. */
+	/** The part of a fire that it would become, or null for what does not belong in one. */
+	static Pile.@Nullable Kind kindOf(final ItemStack stack) {
+		if (stack.is(TINDER)) {
+			return Pile.Kind.TINDER;
+		}
+
+		int fuel = fuelOf(stack);
+		return fuel == 0 ? null : fuel <= THIN_AS_A_STICK ? Pile.Kind.KINDLING : stack.is(LUMPS) ? Pile.Kind.LUMP
+			: stack.is(ItemTags.LOGS) ? Pile.Kind.LOG : Pile.Kind.THIN;
+	}
+
+	/** Ticks of fuel that lie in it. */
 	public static int fuel(final CampfireBlockEntity campfire) {
-		return hearth(campfire).fuel();
+		return pile(campfire).fuel();
 	}
 
+	/** Lays it out anew, with sticks and logs that burn this long one after the other. */
 	public static void setFuel(final CampfireBlockEntity campfire, final int fuel) {
-		store(campfire, new Hearth(Math.clamp(fuel, 0, Hearth.MOST_FUEL), 0, clock(campfire)));
+		boolean lit = campfire.getBlockState().getValue(CampfireBlock.LIT);
+		store(campfire, Pile.ofItself(PLAIN_TINDER, fuel, lit, clock(campfire)));
 	}
 
-	/** Called every tick on the server, lit or not. Returns false when the fire just went out. */
+	public static Pile pile(final CampfireBlockEntity campfire) {
+		Pile pile = campfire.getAttached(PILE);
+		return pile != null ? pile : Pile.ofItself(PLAIN_TINDER, THREE_LOGS, campfire.getBlockState().getValue(CampfireBlock.LIT), clock(campfire));
+	}
+
+	/** How it looks, or null when this side does not know yet. */
+	public static @Nullable Look look(final @Nullable BlockEntity entity) {
+		if (!(entity instanceof Look.Holder holder) || !(entity instanceof CampfireBlockEntity campfire)) {
+			return null;
+		}
+
+		Look look = holder.fromAshes$look();
+		if (look == null && campfire.getLevel() instanceof ServerLevel && campfire.hasAttached(PILE)) {
+			look = Look.of(pile(campfire));
+			holder.fromAshes$look(look);
+		}
+
+		return look;
+	}
+
+	public static VoxelShape shape(final Look look) {
+		return SHAPES[Math.clamp((int) look.height(), 1, SHAPES.length) - 1];
+	}
+
+	/** Called every tick on the server, lit or not. Returns false when nothing can cook on it now. */
 	public static boolean tick(final ServerLevel level, final BlockPos pos, final BlockState state, final CampfireBlockEntity campfire) {
-		if (!AshesConfig.get().firesBurnOut || (level.getGameTime() + pos.asLong()) % STEP != 0) {
+		if (!campfire.hasAttached(PILE)) {
+			store(campfire, pile(campfire));
+		}
+
+		if ((level.getGameTime() + pos.asLong()) % STEP != 0) {
 			return true;
 		}
 
 		boolean lit = state.getValue(CampfireBlock.LIT);
-		Hearth before = hearth(campfire);
-		if (!lit && before.embers() == 0) {
-			return true;
+		Pile before = pile(campfire);
+		// Others put fires out and light them too: a shovel, a burning arrow, a command.
+		if (lit && !before.isLit()) {
+			before = before.ablaze();
+		} else if (!lit && before.isLit()) {
+			before = before.doused(0, false);
 		}
 
 		boolean rain = level.isRainingAt(pos.above());
-		Hearth after = before.after(level.getOverworldClockTime(), STEP, lit, rain);
-		boolean drowned = lit && rain && level.getRandom().nextInt(RAIN_DROWNS) == 0;
-		store(campfire, after);
-		if (!lit) {
-			if (after.embers() > 0) {
-				level.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.45, pos.getZ() + 0.5, 1, 0.15, 0.02, 0.15, 0.0);
-			}
-
+		if (!lit && !rain && before.rests() && !before.isGone() && !state.getValue(CampfireBlock.WATERLOGGED)) {
 			return true;
 		}
 
-		if (after.fuel() > 0 && !drowned) {
-			return true;
+		long now = level.getOverworldClockTime();
+		if (before.rests() || lit != pile(campfire).isLit()) {
+			before = before.at(now - STEP);
 		}
 
-		level.setBlockAndUpdate(pos, state.setValue(CampfireBlock.LIT, false));
+		boolean burns = AshesConfig.get().firesBurnOut;
+		Pile after = before.after(now, STEP, rain && burns, burns);
+		if (state.getValue(CampfireBlock.WATERLOGGED)) {
+			after = after.doused(0, false).withDamp(Pile.SOAKED);
+		} else if (lit && rain && burns && after.isLit() && level.getRandom().nextInt(RAIN_DROWNS * after.size()) == 0) {
+			after = after.doused(0, false);
+		}
+
+		boolean wentOut = lit && !after.isLit();
+		boolean drowned = wentOut && rain;
+		if (after.isGone()) {
+			store(campfire, after);
+			level.removeBlock(pos, false);
+		} else {
+			change(level, pos, campfire, after);
+		}
+
+		if (wentOut) {
+			fizzle(level, pos, drowned);
+			return false;
+		}
+
+		if (!lit && after.embers() > 0 && level.getRandom().nextInt(after.banked() ? 4 : 1) == 0) {
+			level.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.25, pos.getZ() + 0.5, after.has(Pile.Kind.TINDER) ? 4 : 1, 0.15, 0.02, 0.15, 0.0);
+		}
+
+		return true;
+	}
+
+	/** @param drowned by water, which is louder than a fire that dies by itself */
+	public static void putOut(final ServerLevel level, final BlockPos pos, final BlockState state, final boolean drowned) {
+		if (level.getBlockEntity(pos) instanceof CampfireBlockEntity campfire) {
+			Pile pile = pile(campfire);
+			change(level, pos, campfire, pile.doused(drowned ? 0 : pile.embers(), false));
+		}
+
+		fizzle(level, pos, drowned);
+	}
+
+	private static void fizzle(final ServerLevel level, final BlockPos pos, final boolean drowned) {
 		level.gameEvent(null, GameEvent.BLOCK_CHANGE, pos);
 		level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, drowned ? 0.6F : 0.25F, drowned ? 1.2F : 0.8F);
 		level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 8, 0.2, 0.1, 0.2, 0.01);
-		return false;
 	}
 
 	/** Why this campfire cannot be lit now, or null when it can. Works on both sides. */
-	static @Nullable Component problem(final Level level, final BlockPos pos) {
+	static @Nullable Component problem(final Level level, final BlockPos pos, final boolean flame) {
 		if (level.isRainingAt(pos.above())) {
 			return message("wet");
 		}
 
-		return level.getBlockEntity(pos) instanceof CampfireBlockEntity campfire && campfire.getAttachedOrElse(EMPTY, false) ? message("no_fuel") : null;
+		Look look = look(level.getBlockEntity(pos));
+		if (look == null || look.has(Pile.Kind.TINDER) || flame && look.has(Pile.Kind.KINDLING)) {
+			return null;
+		}
+
+		return message(flame && look.carriesFood() ? "no_kindling" : "no_tinder");
 	}
 
-	static void light(final Level level, final BlockPos pos, final BlockState state, final @Nullable Player player) {
-		level.setBlock(pos, state.setValue(CampfireBlock.LIT, true), Block.UPDATE_ALL_IMMEDIATE);
-		level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
-		if (level.getBlockEntity(pos) instanceof CampfireBlockEntity campfire) {
-			Hearth hearth = hearth(campfire);
-			store(campfire, new Hearth(hearth.fuel(), 0, level.getOverworldClockTime()));
+	/** How much of its usual chance a spark has in this tinder. */
+	static float luck(final Level level, final BlockPos pos) {
+		return level.getBlockEntity(pos) instanceof CampfireBlockEntity campfire ? 1.0F - 0.85F * pile(campfire).damp() / Pile.SOAKED : 1.0F;
+	}
+
+	static boolean hasQuickTinder(final Level level, final BlockPos pos) {
+		return level.getBlockEntity(pos) instanceof CampfireBlockEntity campfire
+			&& pile(campfire).pieces().stream().anyMatch(piece -> piece.kind() == Pile.Kind.TINDER && piece.full() > Pile.Tinder.PLAIN);
+	}
+
+	static void light(final Level level, final BlockPos pos, final @Nullable Player player) {
+		if (level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof CampfireBlockEntity campfire) {
+			Pile lit = pile(campfire).touched();
+			if (lit != null) {
+				change(server, pos, campfire, lit);
+				level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
+			}
 		}
 	}
 
 	/** Puts one piece on the fire. Returns false when it does not fit. */
-	static boolean feed(final ServerLevel level, final BlockPos pos, final CampfireBlockEntity campfire, final Player player, final ItemStack stack) {
-		int fuel = fuelOf(stack);
-		Hearth hearth = hearth(campfire);
-		if (!hearth.hasRoomFor(fuel)) {
-			player.sendOverlayMessage(message("full"));
+	static boolean feed(final ServerLevel level, final BlockPos pos, final CampfireBlockEntity campfire, final @Nullable Player player, final ItemStack stack) {
+		Pile.Kind kind = kindOf(stack);
+		Pile pile = pile(campfire);
+		Identifier item = BuiltInRegistries.ITEM.getKey(stack.getItem());
+		int burns = kind != Pile.Kind.TINDER ? fuelOf(stack) : stack.is(QUICK_TINDER) ? Pile.Tinder.QUICK : Pile.Tinder.PLAIN;
+		Pile more = kind == null ? null : pile.with(item, kind, burns);
+		if (more == null) {
+			if (player != null) {
+				player.sendOverlayMessage(message("full"));
+			}
+
 			return false;
 		}
 
-		store(campfire, hearth.fed(fuel));
+		change(level, pos, campfire, more);
 		stack.consume(1, player);
-		boolean lit = campfire.getBlockState().getValue(CampfireBlock.LIT);
 		float pitch = 0.9F + 0.2F * level.getRandom().nextFloat();
-		campfire.getBlockState().getSounds(level).placeSound().ifPresent(sound -> level.playSound(null, pos, sound.value(), SoundSource.BLOCKS, 0.6F, pitch));
-		if (lit) {
+		sound(level, pos, kind == Pile.Kind.TINDER ? Blocks.SHORT_GRASS : Blocks.OAK_LOG, kind == Pile.Kind.KINDLING ? pitch + 0.5F : pitch);
+		if (pile.isLit()) {
 			level.playSound(null, pos, SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS, 0.8F, pitch);
 			level.sendParticles(ParticleTypes.LAVA, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 2, 0.1, 0.0, 0.1, 0.0);
 		}
 
-		player.sendOverlayMessage(describe(campfire));
+		level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
 		return true;
 	}
 
-	/** Blows embers back to life. Returns false when they are cold. */
-	static boolean relight(final ServerLevel level, final BlockPos pos, final BlockState state, final CampfireBlockEntity campfire, final Player player, final ItemStack tinder) {
-		if (hearth(campfire).embers() == 0) {
+	private static void sound(final ServerLevel level, final BlockPos pos, final Block like, final float pitch) {
+		like.defaultBlockState().getSounds(level).placeSound().ifPresent(sound -> level.playSound(null, pos, sound.value(), SoundSource.BLOCKS, 0.6F, pitch));
+	}
+
+	/** Blows on it. Returns false when there is nothing that a breath would help. */
+	static boolean blow(final ServerLevel level, final BlockPos pos, final CampfireBlockEntity campfire, final Player player) {
+		Pile before = pile(campfire);
+		boolean lit = before.isLit();
+		boolean uncovers = !lit && before.banked();
+		boolean helps = lit ? before.hasUncaught() : before.embers() > 0 && (before.has(Pile.Kind.TINDER) || before.has(Pile.Kind.KINDLING));
+		if (!helps && !uncovers) {
 			return false;
 		}
 
-		Component problem = problem(level, pos);
-		if (problem != null) {
-			player.sendOverlayMessage(problem);
+		if (!lit && level.isRainingAt(pos.above())) {
+			player.sendOverlayMessage(message("wet"));
 			return true;
 		}
 
-		tinder.consume(1, player);
-		light(level, pos, state, player);
-		level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.4F, 1.3F);
+		long time = level.getGameTime();
+		if (Math.abs(time - player.getAttachedOrElse(LAST_BREATH, 0L)) < BREATH_TAKES) {
+			return true;
+		}
+
+		player.setAttached(LAST_BREATH, time);
+		Pile after = before.blown();
+		change(level, pos, campfire, after);
+		level.playSound(null, pos, SoundEvents.BREEZE_IDLE_GROUND, SoundSource.PLAYERS, 0.25F, 1.5F + 0.2F * level.getRandom().nextFloat());
+		level.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.2, pos.getZ() + 0.5, 6, 0.15, 0.05, 0.15, 0.02);
+		level.sendParticles(ParticleTypes.SMALL_FLAME, pos.getX() + 0.5, pos.getY() + 0.15, pos.getZ() + 0.5, 3, 0.15, 0.02, 0.15, 0.01);
+		if (!lit && after.isLit()) {
+			level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.4F, 1.3F);
+		}
+
 		return true;
 	}
 
+	/** Lays ash over it. The flames choke, and the embers keep until the morning. */
+	static boolean cover(final ServerLevel level, final BlockPos pos, final CampfireBlockEntity campfire, final Player player, final ItemStack ash) {
+		Pile pile = pile(campfire);
+		if (pile.embers() == 0 && !pile.isLit() || pile.banked()) {
+			return false;
+		}
+
+		ash.consume(1, player);
+		change(level, pos, campfire, pile.covered());
+		sound(level, pos, Blocks.SAND, 0.8F);
+		level.sendParticles(ParticleTypes.WHITE_ASH, pos.getX() + 0.5, pos.getY() + 0.4, pos.getZ() + 0.5, 20, 0.25, 0.1, 0.25, 0.0);
+		player.sendOverlayMessage(message(pile.embers() > 0 ? "banked" : "smothered"));
+		return true;
+	}
+
+	/** Takes back the piece that was laid last, and at the end the ash. Only what does not burn. */
+	static void takeApart(final ServerLevel level, final BlockPos pos, final CampfireBlockEntity campfire, final Player player) {
+		Pile pile = pile(campfire);
+		ItemStack taken;
+		Pile left;
+		if (!pile.pieces().isEmpty()) {
+			Pile.Piece last = pile.pieces().getLast();
+			taken = remains(level, last);
+			left = pile.without(last);
+		} else if (pile.embers() == 0) {
+			taken = new ItemStack(Fires.WOOD_ASH, pile.ashItems());
+			left = pile.withoutAsh();
+		} else {
+			player.sendOverlayMessage(message("hot"));
+			return;
+		}
+
+		if (!taken.isEmpty()) {
+			player.getInventory().placeItemBackInInventory(taken, Prediction.SERVER_ONLY);
+		}
+
+		level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.3F, 0.8F + 0.4F * level.getRandom().nextFloat());
+		if (left.isGone() || left.pieces().isEmpty() && left.ash() == 0 && left.embers() == 0) {
+			change(level, pos, campfire, left.withoutAsh());
+			level.removeBlock(pos, false);
+		} else {
+			change(level, pos, campfire, left);
+		}
+	}
+
+	/** What falls apart when the block is broken. */
+	public static List<ItemStack> contents(final CampfireBlockEntity campfire) {
+		List<ItemStack> drops = new ArrayList<>();
+		if (campfire.getLevel() instanceof ServerLevel level) {
+			Pile pile = pile(campfire);
+			pile.pieces().forEach(piece -> drops.add(remains(level, piece)));
+			drops.add(new ItemStack(Fires.WOOD_ASH, pile.ashItems()));
+			drops.removeIf(ItemStack::isEmpty);
+		}
+
+		return drops;
+	}
+
+	private static ItemStack remains(final ServerLevel level, final Pile.Piece piece) {
+		if (piece.isWhole() && (!piece.alight() || piece.kind().isWood())) {
+			return new ItemStack(BuiltInRegistries.ITEM.getValue(piece.item()));
+		}
+
+		// Most of a charred log is still wood or already ash.
+		return piece.kind() == Pile.Kind.LOG && piece.stage() < 3 && level.getRandom().nextFloat() < CHARRED_LOG_IS_CHARCOAL ? new ItemStack(Items.CHARCOAL) : ItemStack.EMPTY;
+	}
+
 	static Component describe(final CampfireBlockEntity campfire) {
-		Hearth hearth = hearth(campfire);
-		int minutes = Math.round(hearth.fuel() / 1200.0F);
-		if (campfire.getBlockState().getValue(CampfireBlock.LIT)) {
-			return minutes == 0 ? message("almost_out") : minutes == 1 ? message("burns_one") : message("burns", minutes);
+		Pile pile = pile(campfire);
+		if (pile.isLit()) {
+			int lasts = pile.lasts();
+			return lasts < ALMOST_OUT ? message("almost_out") : message("burns", Rough.lasting(lasts));
 		}
 
-		if (hearth.fuel() == 0) {
-			return message(hearth.embers() > 0 ? "embers_no_fuel" : "no_fuel");
+		if (pile.embers() > 0) {
+			return message(pile.banked() ? "under_ash" : "embers");
 		}
 
-		return hearth.embers() > 0 ? message("embers") : minutes <= 1 ? message("fuel_one") : message("fuel", minutes);
+		if (pile.pieces().isEmpty()) {
+			return message("cold");
+		}
+
+		boolean sticks = pile.has(Pile.Kind.KINDLING);
+		return pile.damp() > Pile.SOAKED / 4 ? message("damp") : !pile.has(Pile.Kind.TINDER) ? message("no_tinder") : !sticks ? message("no_kindling")
+			: !pile.hasWood() ? message("no_wood") : message("fuel", Rough.lasting(pile.lasts()));
 	}
 
 	static Component message(final String name, final Object... values) {
 		return Component.translatable("message.from-ashes.fire." + name, values);
 	}
 
-	private static Hearth hearth(final CampfireBlockEntity campfire) {
-		Hearth hearth = campfire.getAttached(HEARTH);
-		return hearth != null ? hearth : Hearth.fresh(clock(campfire));
+	/** Lays the first piece of a new fire. The caller has made sure that the place is free. */
+	static @Nullable CampfireBlockEntity start(final ServerLevel level, final BlockPos pos, final BlockState state) {
+		level.setBlock(pos, state, Block.UPDATE_ALL);
+		if (!(level.getBlockEntity(pos) instanceof CampfireBlockEntity campfire)) {
+			return null;
+		}
+
+		store(campfire, Pile.empty(level.getOverworldClockTime()));
+		return campfire;
 	}
 
-	private static void store(final CampfireBlockEntity campfire, final Hearth hearth) {
-		campfire.setAttached(HEARTH, hearth);
-		boolean empty = hearth.fuel() == 0;
-		if (campfire.getAttachedOrElse(EMPTY, false) != empty) {
-			campfire.setAttached(EMPTY, empty);
+	/** Keeps what became of the pile, and lets the block show it. */
+	private static void change(final ServerLevel level, final BlockPos pos, final CampfireBlockEntity campfire, final Pile changed) {
+		// A pile that rested did not keep the time.
+		Pile pile = pile(campfire).rests() && !changed.rests() ? changed.at(level.getOverworldClockTime()) : changed;
+		store(campfire, pile);
+		BlockState state = campfire.getBlockState();
+		boolean lit = pile.isLit();
+		BlockState now = state.setValue(CampfireBlock.LIT, lit).setValue(FireStates.SIZE, lit ? pile.size() : 1)
+			.setValue(FireStates.EMBERS, !lit && pile.embers() > 0 && !pile.banked());
+		if (now != state) {
+			level.setBlock(pos, now, Block.UPDATE_ALL);
+		}
+	}
+
+	private static void store(final CampfireBlockEntity campfire, final Pile pile) {
+		campfire.setAttached(PILE, pile);
+		campfire.setChanged();
+		Look look = Look.of(pile);
+		Look.Holder holder = (Look.Holder) campfire;
+		if (!look.equals(holder.fromAshes$look())) {
+			holder.fromAshes$look(look);
+			if (campfire.getLevel() instanceof ServerLevel level) {
+				BlockState state = campfire.getBlockState();
+				level.sendBlockUpdated(campfire.getBlockPos(), state, state, Block.UPDATE_ALL);
+			}
 		}
 	}
 

@@ -19,8 +19,14 @@ final class Kindling {
 		return CampfireBlock.canLight(state) || state.getBlock() instanceof Ignitable pile && pile.canIgnite(state);
 	}
 
-	static @Nullable Component problem(final Level level, final BlockPos pos) {
-		return level.getBlockState(pos).getBlock() instanceof Ignitable pile ? pile.whyNot(level, pos) : Campfires.problem(level, pos);
+	/** @param flame a torch, which also lights thin sticks. A spark needs tinder */
+	static @Nullable Component problem(final Level level, final BlockPos pos, final boolean flame) {
+		return level.getBlockState(pos).getBlock() instanceof Ignitable pile ? pile.whyNot(level, pos) : Campfires.problem(level, pos, flame);
+	}
+
+	/** A campfire is lit in the tinder that lies in it. For anything else you bring your own. */
+	static boolean hasOwnTinder(final BlockState state) {
+		return !(state.getBlock() instanceof Ignitable);
 	}
 
 	static void light(final ServerLevel level, final BlockPos pos, final @Nullable Player player) {
@@ -28,7 +34,7 @@ final class Kindling {
 		if (state.getBlock() instanceof Ignitable pile) {
 			pile.ignite(level, pos, state);
 		} else {
-			Campfires.light(level, pos, state, player);
+			Campfires.light(level, pos, player);
 		}
 	}
 }

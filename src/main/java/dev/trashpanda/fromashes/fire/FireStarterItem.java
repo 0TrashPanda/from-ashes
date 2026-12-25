@@ -68,8 +68,8 @@ public final class FireStarterItem extends Item {
 	}
 
 	private static @Nullable Component problem(final Level level, final BlockPos pos, final Player player) {
-		Component problem = Kindling.problem(level, pos);
-		return problem == null && !player.hasInfiniteMaterials() && tinder(player).isEmpty() ? Campfires.message("no_tinder") : problem;
+		Component problem = Kindling.problem(level, pos, false);
+		return problem == null && !Kindling.hasOwnTinder(level.getBlockState(pos)) && !player.hasInfiniteMaterials() && tinder(player).isEmpty() ? Campfires.message("bring_tinder") : problem;
 	}
 
 	private static ItemStack tinder(final Player player) {
@@ -141,15 +141,20 @@ public final class FireStarterItem extends Item {
 		}
 
 		int failures = player.getAttachedOrElse(FAILURES, 0);
-		if (server.getRandom().nextFloat() < Hearth.chanceToLight(this.chance, failures + (tinder(player).is(Campfires.QUICK_TINDER) ? HEAD_START : 0))) {
+		boolean laid = Kindling.hasOwnTinder(level.getBlockState(pos));
+		boolean quick = laid ? Campfires.hasQuickTinder(level, pos) : tinder(player).is(Campfires.QUICK_TINDER);
+		if (server.getRandom().nextFloat() < Campfires.luck(level, pos) * Pile.chanceToLight(this.chance, failures + (quick ? HEAD_START : 0))) {
 			player.removeAttached(FAILURES);
-			tinder(player).consume(1, player);
+			if (!laid) {
+				tinder(player).consume(1, player);
+			}
+
 			Kindling.light(server, pos, player);
 			server.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.4F, 1.3F);
 			server.sendParticles(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 0.45, pos.getZ() + 0.5, 10, 0.15, 0.1, 0.15, 0.02);
 		} else {
 			player.setAttached(FAILURES, failures + 1);
-			player.sendOverlayMessage(Campfires.message(failures < 2 ? "failed" : "failed_again"));
+			player.sendOverlayMessage(Campfires.message(Campfires.luck(level, pos) < 0.6F ? "failed_damp" : failures < 2 ? "failed" : "failed_again"));
 			server.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.15F, 1.8F);
 		}
 

@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.warmth;
 
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.core.FireStates;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -73,11 +74,15 @@ final class Surroundings {
 	}
 
 	private static float strength(final BlockState state) {
+		if (FireStates.glows(state)) {
+			return WEAK;
+		}
+
 		if (state.isAir() || !state.getValueOrElse(BlockStateProperties.LIT, true)) {
 			return 0.0F;
 		}
 
-		return state.is(STRONG_HEAT) ? STRONG : state.is(WEAK_HEAT) ? WEAK : 0.0F;
+		return state.is(STRONG_HEAT) ? STRONG * FireStates.heat(state) : state.is(WEAK_HEAT) ? WEAK : 0.0F;
 	}
 
 	/** Heat does not go through walls. */
