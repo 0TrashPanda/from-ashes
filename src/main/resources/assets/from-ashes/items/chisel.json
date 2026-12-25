@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "from-ashes:item/chisel",
+    "tints": [
+      {
+        "type": "from-ashes:material",
+        "part": "whole"
+      }
+    ]
+  }
+}

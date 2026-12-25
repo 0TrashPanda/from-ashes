@@ -23,6 +23,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -147,8 +148,17 @@ public class AshesJsonProvider implements DataProvider {
 	private static String pieces(final Extraction extraction, final RockVariety variety, final String condition) {
 		return "{'rolls':" + extraction.pieces() + condition + ",'entries':[" + extraction.of(variety).stream()
 			.map(piece -> "{'type':'minecraft:item','name':'" + BuiltInRegistries.ITEM.getKey(piece.item()) + "','weight':" + Math.round(10.0F * piece.chance())
-				+ (piece.count() == 1 ? "" : ",'modifier':{'type':'minecraft:set_count','count':" + piece.count() + "}") + "}")
+				+ modifier(piece) + "}")
 			.collect(Collectors.joining(",")) + "]}";
+	}
+
+	private static String modifier(final Extraction.Piece piece) {
+		String count = "{'type':'minecraft:set_count','count':" + piece.count() + "}";
+		if (piece.shattered() != null) {
+			return ",'modifier':[" + count + ",{'type':'from-ashes:shattered','mineral':'" + piece.shattered().name().toLowerCase(Locale.ROOT) + "'}]";
+		}
+
+		return piece.count() == 1 ? "" : ",'modifier':" + count;
 	}
 
 	void dropsItself(final String block, final String item) {

@@ -50,7 +50,7 @@ public class TwoUsesTests {
 	private static final BlockPos AT = new BlockPos(2, 1, 2);
 	private static final BlockPos NEXT = new BlockPos(4, 1, 2);
 	/** Jobs that are a tag and no recipe. */
-	private static final List<String> JOBS = List.of("temper", "loosens_hair", "whitewash", "cures_hides", "lamp_panes", "hammerstones", "arrow_points", "axe_stones", "tops_rails");
+	private static final List<String> JOBS = List.of("temper", "loosens_hair", "whitewash", "cures_hides", "lamp_panes", "chisels", "hammerstones", "arrow_points", "axe_stones", "tops_rails");
 
 	@GameTest
 	public void everythingFromTheGroundHasTwoUses(final GameTestHelper helper) {

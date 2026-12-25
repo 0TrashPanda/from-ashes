@@ -86,6 +86,7 @@ public final class Refining implements AshesModule {
 
 	@Override
 	public void initialize() {
+		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, Ashes.id("shattered"), Shattered.CODEC);
 	}
 
 	/** Lets a hammer do something to one more thing on the stone. */

@@ -52,7 +52,7 @@ public final class GeologyBlocks implements AshesModule {
 
 	static {
 		for (RockVariety variety : RockVariety.values()) {
-			Block block = Ashes.block(name(variety), Block::new, ground(variety));
+			Block block = Ashes.block(name(variety), variety == RockVariety.plain(variety.rock()) ? PlainRockBlock::new : Block::new, ground(variety));
 			ROCKS.put(variety, block);
 			blockItem(name(variety), block);
 		}
@@ -103,6 +103,11 @@ public final class GeologyBlocks implements AshesModule {
 		}
 
 		return ROCKS.entrySet().stream().filter(rock -> state.is(rock.getValue())).map(Map.Entry::getKey).findFirst().orElse(null);
+	}
+
+	/** The same, but null as well for rock that somebody built with. */
+	public static @Nullable RockVariety untouched(final BlockState state) {
+		return state.getValueOrElse(PlainRockBlock.LAID, false) ? null : variety(state);
 	}
 
 	/** The block the ground is made of at a height. Only for generating the world. */

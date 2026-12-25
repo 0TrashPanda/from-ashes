@@ -30,6 +30,7 @@ import dev.trashpanda.fromashes.material.Materials;
 import dev.trashpanda.fromashes.plants.Plants;
 import dev.trashpanda.fromashes.pottery.Pottery;
 import dev.trashpanda.fromashes.preserving.Preserving;
+import dev.trashpanda.fromashes.quarry.Quarry;
 import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.ruins.Ruins;
 import dev.trashpanda.fromashes.shadows.Shadows;
@@ -85,6 +86,7 @@ public class FromAshes implements ModInitializer {
 		new Charcoal(),
 		new Boats(),
 		new Kilns(),
+		new Quarry(),
 		new Ruins(),
 		new VanillaChanges(),
 		new AshesCommand()
