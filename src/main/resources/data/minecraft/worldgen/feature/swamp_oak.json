@@ -53,8 +53,7 @@
     },
     "taller_among_trees": 2,
     "bare": 0.45,
-    "bare_among_trees": 0.6,
-    "bends": 0.15
+    "bare_among_trees": 0.6
   },
   "trunk_provider": {
     "id": "minecraft:oak_log",

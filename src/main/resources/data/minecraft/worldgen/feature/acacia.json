@@ -49,8 +49,7 @@
     "taller_among_trees": 0,
     "bare": 0.75,
     "bare_among_trees": 0.75,
-    "forks": 0.6,
-    "bends": 0.08
+    "forks": 0.6
   },
   "trunk_provider": {
     "id": "minecraft:acacia_log",

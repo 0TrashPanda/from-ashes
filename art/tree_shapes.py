@@ -55,7 +55,7 @@ SMALL = crown(1, 3, uneven=0.25, hollows=1)
 # Wide, with heavy crooked limbs. The old ones are wider than they are tall.
 OAK = tree((5, 2, 1), (0.4, 0.6), (4, 6), [3.2, 2.8, 1.5], [0.6, 0.2], CLUMP, crooked=0.9, taller=3)
 OLD_OAK = tree((7, 2, 2), (0.3, 0.55), (6, 9), [5.0, 4.6, 3.2, 1.5], [0.7, 0.1, 0.3], CLUMP, crooked=1.0, taller=3, forks=0.35)
-SWAMP_OAK = tree((5, 2, 1), (0.45, 0.6), (4, 6), [3.4, 3.0, 2.0], [0.7, 0.2, 0.0], CLUMP, crooked=1.0, taller=2, bends=0.15)
+SWAMP_OAK = tree((5, 2, 1), (0.45, 0.6), (4, 6), [3.4, 3.0, 2.0], [0.7, 0.2, 0.0], CLUMP, crooked=1.0, taller=2)
 DARK_OAK = tree((6, 2, 1), (0.5, 0.6), (5, 7), [3.6, 3.4, 2.4], [0.7, 0.2], crown(3, 3, uneven=0.2, side_radius=2), crooked=0.7, taller=1, great=True)
 # Slim and light. Its thin twigs hang at the ends.
 BIRCH = tree((8, 3, 1), (0.3, 0.5), (5, 7), [1.6, 2.0, 1.0], [1.0, 0.4], SMALL, taller=2, hangs=(0.35, 2))
@@ -70,7 +70,7 @@ MAPLE = tree((7, 1, 1), (0.33, 0.52), (8, 10), [2.0, 3.0, 2.6, 1.4], [0.9, 0.5],
 # Narrow and pointed, often a few from one foot.
 ALDER = tree((9, 2, 1), (0.15, 0.35), (12, 15), [1.9, 1.5, 0.9, 0.5], [0.4, 0.1], SMALL, taller=2, feet=mostly((1, 3), (2, 2), (3, 1)))
 # High and bare, with a flat crown.
-PINE = tree((10, 3, 2), (0.76, 0.84), (5, 7), [2.4, 3.0, 2.4], [0.6, 0.2], crown(2, 2, 0.2, uneven=0.35, hollows=2), crooked=0.8, taller=3, bends=0.05)
+PINE = tree((10, 3, 2), (0.76, 0.84), (5, 7), [2.4, 3.0, 2.4], [0.6, 0.2], crown(2, 2, 0.2, uneven=0.35, hollows=2), crooked=0.8, taller=3)
 # Low, broad and dark, with boughs close to the ground.
 YEW = tree((4, 1, 1), (0.3, 0.4), (6, 8), [3.6, 3.2, 1.6], [0.5, 0.0], CLUMP, crooked=0.7, taller=1, feet=mostly((1, 2), (2, 2), (3, 1)))
 # The limbs go up, over and down, and from them hangs a curtain.
@@ -85,7 +85,7 @@ GREAT_SPRUCE = {"foliage_placer": {"type": "from-ashes:tiered_crown", "radius": 
 # The trunk is long and bare, and the crown an umbrella above the others.
 JUNGLE = tree((9, 4, 3), (0.8, 0.85), (4, 6), [2.6, 3.0, 2.4], [0.8, 0.3], crown(2, 2, 0.2, uneven=0.3, hollows=2), crooked=0.6, taller=2)
 # Forked and flat, as if somebody had laid plates on it.
-ACACIA = tree((5, 1, 1), (0.75, 0.75), (4, 5), [3.4, 3.0], [1.0, 0.5, 0.0], crown(2, 1, 0.5, offset=0, uneven=0.25, hollows=1), crooked=0.4, forks=0.6, bends=0.08)
+ACACIA = tree((5, 1, 1), (0.75, 0.75), (4, 5), [3.4, 3.0], [1.0, 0.5, 0.0], crown(2, 1, 0.5, offset=0, uneven=0.25, hollows=1), crooked=0.4, forks=0.6)
 
 # Fruit trees have a short trunk and a wide crown, so that a hand can reach it.
 APPLE = tree((4, 1, 0), (0.5, 0.6), (6, 7), [2.4, 2.4, 1.4], [0.8, 0.3], CLUMP, crooked=0.9, taller=1)

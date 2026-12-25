@@ -47,8 +47,7 @@
     },
     "taller_among_trees": 3,
     "bare": 0.76,
-    "bare_among_trees": 0.84,
-    "bends": 0.05
+    "bare_among_trees": 0.84
   },
   "trunk_provider": {
     "id": "from-ashes:pine_log",
