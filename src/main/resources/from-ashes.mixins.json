@@ -17,7 +17,6 @@
 		"ComposterBlockMixin",
 		"ComposterOutputMixin",
 		"ConsumableMixin",
-		"EatBlockGoalMixin",
 		"EnvironmentAttributeSystemMixin",
 		"FallingParticlesLeavesBlockMixin",
 		"FoodDataMixin",
@@ -40,7 +39,8 @@
 		"SnowLayerBlockMixin",
 		"StructurePieceMixin",
 		"StructureTemplateMixin",
-		"SweetBerryBushBlockMixin"
+		"SweetBerryBushBlockMixin",
+		"WildGrazingMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

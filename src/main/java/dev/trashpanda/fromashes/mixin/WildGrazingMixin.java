@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Wild sheep graze in the wild only. */
 @Mixin(EatBlockGoal.class)
-public abstract class EatBlockGoalMixin {
+public abstract class WildGrazingMixin {
 	@Shadow
 	@Final
 	private Mob mob;
