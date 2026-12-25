@@ -7,9 +7,9 @@ import java.util.Locale;
 /** Of a young tree, from the ground up. */
 public enum Part implements StringRepresentable {
 	/** What a cut hazel leaves in the ground. */
-	STUMP(8.0, 4.0),
-	FOOT(7.0, 16.0),
-	STEM(6.0, 16.0),
+	STUMP(7.0, 4.0),
+	FOOT(6.0, 16.0),
+	STEM(5.0, 16.0),
 	TOP(4.0, 16.0);
 
 	private final double width;
