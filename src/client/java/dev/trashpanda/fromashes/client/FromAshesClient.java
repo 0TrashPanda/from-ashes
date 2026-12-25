@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.client;
 
+import dev.trashpanda.fromashes.client.weather.WeatherClient;
 import dev.trashpanda.fromashes.baskets.FishTrapBlockEntity;
 import dev.trashpanda.fromashes.carts.CartMenu;
 import dev.trashpanda.fromashes.carts.MineCart;
@@ -64,6 +65,7 @@ public class FromAshesClient implements ClientModInitializer {
 		WildAnimalRenderer.register("brown_bear", false, false, 0, 0.9F);
 		WildAnimalRenderer.register("lynx", false, true, 0, 0.45F);
 		WildAnimalRenderer.register("wolverine", false, false, 0, 0.45F);
+		ServerSettingsClient.register();
 		BodyHud.register();
 		ThirstClient.register();
 		FoodClient.register();
@@ -75,5 +77,6 @@ public class FromAshesClient implements ClientModInitializer {
 		BushyLeaves.register();
 		GroundTextures.register();
 		Currents.shownIn(() -> Minecraft.getInstance().level);
+		WeatherClient.register();
 	}
 }

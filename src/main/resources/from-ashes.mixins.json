@@ -55,7 +55,16 @@
 		"TreeFeatureMixin",
 		"MobMixin",
 		"NaturalSpawnerMixin",
-		"WildGrazingMixin"
+		"WildGrazingMixin",
+		"BeePollinateGoalMixin",
+		"FireBlockMixin",
+		"FoxMixin",
+		"FoxSeekShelterGoalMixin",
+		"MonsterMixin",
+		"PandaMixin",
+		"ServerPlayerMixin",
+		"SleepInStormMixin",
+		"WeatherCheckMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

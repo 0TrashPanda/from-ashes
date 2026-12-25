@@ -4,9 +4,12 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"AbstractContainerScreenAccessor",
+		"AtmosphericFogMixin",
 		"AvatarRendererMixin",
 		"CampfireRendererMixin",
 		"ClientLevelMixin",
+		"ClientPacketListenerMixin",
+		"CloudRendererMixin",
 		"FirstPersonHandsMixin",
 		"FluidRendererMixin",
 		"FluidStateModelSetMixin",
@@ -14,10 +17,12 @@
 		"LivingEntityRendererMixin",
 		"LocalPlayerMixin",
 		"MinecraftMixin",
+		"OptionsMixin",
 		"PlayerModelMixin",
 		"PlayerTravelMixin",
 		"SkyRendererMixin",
-		"SpriteSourcesMixin"
+		"SpriteSourcesMixin",
+		"WeatherEffectRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

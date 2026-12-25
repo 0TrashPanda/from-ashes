@@ -19,6 +19,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `whetstone` | Grinding things into shape, and metal tools sharp again | core, material, geology, tools, thirst |
 | `harvest` | What hands can break, fibre, cord and bark, honey in a bowl | core |
 | `climate` | Seasons and temperature | core |
+| `weather` | Rain, storms, clouds, mist and wind that belong to a place and move, see [WEATHER.md](WEATHER.md) | core, climate |
 | `warmth` | Body temperature: weather, walls, fires, water and clothes | core, climate |
 | `fire` | Campfires that are laid piece by piece (`Pile` holds the rules without the game, `Campfires` puts them in the world, `Look` is what clients see), fire tools and torches that burn down | core |
 | `lamp` | The fat lamp: filling, burning by the clock, and light | core |
@@ -33,6 +34,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `shadows` | The shadow post and the rocks that mark its tip. It draws no conclusion from the shadow: no text, no number | core, climate, geology |
 | `animals` | Fleeing, charging and scavenging animals, winning their trust, and shearing | core, wounds, corpse, butchering, wildlife |
 | `shadows` | The shadow post and the rocks that mark its tip, and the hanging lodestone. It draws no conclusion from the shadow: no text, no number | core, climate, geology |
+| `shadows` | The shadow post and the rocks that mark its tip. It draws no conclusion from the shadow: no text, no number | core, climate, weather, geology |
 | `animals` | Fleeing, charging and scavenging animals, winning their trust, and shearing | core, wounds, corpse, butchering |
 | `tracking` | Footprints and blood trails | core, wounds, butchering |
 | `balance` | How many of each kind live in every area: hunting makes them rare, time brings them back | core, animals, wildlife |
@@ -73,6 +75,8 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, regrowth, ruins, trunks, whetstone, wounds, youngtrees |
 | `debug` | `/fromashes here`, `/fromashes animals` and `/fromashes survey` | core, balance, geology, climate, warmth, thirst |
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, balance, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, ruins, whetstone, wounds |
+| `debug` | `/fromashes here` and `/fromashes survey` | core, geology, climate, weather, warmth, thirst |
+| `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, land, ruins, weather, whetstone, wounds |
 
 `ModuleBoundariesTest` fails when a module uses one it should not. Change the table and the test together, and on purpose.
 

@@ -13,6 +13,7 @@ import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.core.AshesCreativeTab;
 import dev.trashpanda.fromashes.cooking.Cooking;
 import dev.trashpanda.fromashes.core.AshesModule;
+import dev.trashpanda.fromashes.core.ServerSettings;
 import dev.trashpanda.fromashes.corpse.Corpses;
 import dev.trashpanda.fromashes.debug.AshesCommand;
 import dev.trashpanda.fromashes.disease.Diseases;
@@ -48,6 +49,7 @@ import dev.trashpanda.fromashes.traps.Traps;
 import dev.trashpanda.fromashes.trunks.Trunks;
 import dev.trashpanda.fromashes.vanilla.VanillaChanges;
 import dev.trashpanda.fromashes.warmth.Warmth;
+import dev.trashpanda.fromashes.weather.LocalWeather;
 import dev.trashpanda.fromashes.whetstone.Whetstones;
 import dev.trashpanda.fromashes.wildlife.Wildlife;
 import dev.trashpanda.fromashes.woods.Woods;
@@ -60,6 +62,7 @@ import java.util.List;
 /** Puts the modules together. A new part of the mod is a new package and one line here. */
 public class FromAshes implements ModInitializer {
 	private static final List<AshesModule> MODULES = List.of(
+		new ServerSettings(),
 		new Materials(),
 		new GeologyBlocks(),
 		new Masonry(),
@@ -70,6 +73,7 @@ public class FromAshes implements ModInitializer {
 		new Whetstones(),
 		new Harvesting(),
 		new Climate(),
+		new LocalWeather(),
 		new Warmth(),
 		new Fires(),
 		new Lamps(),

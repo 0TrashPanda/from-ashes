@@ -13,6 +13,8 @@ import dev.trashpanda.fromashes.geology.RockVariety;
 import dev.trashpanda.fromashes.geology.WorldGeology;
 import dev.trashpanda.fromashes.thirst.Thirst;
 import dev.trashpanda.fromashes.warmth.Warmth;
+import dev.trashpanda.fromashes.weather.LocalWeather;
+import dev.trashpanda.fromashes.weather.Sky;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
@@ -49,6 +51,9 @@ public final class AshesCommand implements AshesModule {
 		Geology.Column column = WorldGeology.of(level).column(pos.getX(), pos.getZ());
 		StringBuilder text = new StringBuilder(String.format(Locale.ROOT, "Year %d, %s day %d, %.1f C, rock below: %s",
 			time.year(), time.season().id(), time.day(), Climate.temperature(level, pos), column.rock(pos.getY() - 1)));
+		Sky sky = LocalWeather.sky(level, pos.getX(), pos.getZ());
+		text.append(String.format(Locale.ROOT, "%n%s: clouds %.2f, rain %.2f, thunder %.2f, mist %.2f, wind %.2f to %.0f degrees from east over south",
+			sky.kind(), sky.cover, sky.rain, sky.thunder, sky.mist, sky.wind(), Math.toDegrees(Math.atan2(sky.windZ, sky.windX))));
 		if (source.getPlayer() != null) {
 			text.append(String.format(Locale.ROOT, "%nFeels like %.1f C, body warmth %.2f, wetness %.2f, water %.1f",
 				Warmth.feelsLike(source.getPlayer()), Warmth.of(source.getPlayer()), Warmth.wetness(source.getPlayer()), Thirst.of(source.getPlayer())));

@@ -6,6 +6,7 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
+			"dev.trashpanda.fromashes.test.QuietWeather",
 			"dev.trashpanda.fromashes.test.TestWorld"
 		],
 		"fabric-gametest": [
@@ -66,7 +67,8 @@
 			"dev.trashpanda.fromashes.test.BoulderTests",
 			"dev.trashpanda.fromashes.test.AdvancementTests",
 			"dev.trashpanda.fromashes.test.RegrowthTests",
-			"dev.trashpanda.fromashes.test.TrunkTests"
+			"dev.trashpanda.fromashes.test.TrunkTests",
+			"dev.trashpanda.fromashes.weather.WeatherTests"
 		],
 		"fabric-client-gametest": [
 			"dev.trashpanda.fromashes.test.WorldScreenshots",
@@ -118,7 +120,8 @@
 			"dev.trashpanda.fromashes.test.ThoughtScreenshots",
 			"dev.trashpanda.fromashes.test.RegrowthScreenshots",
 			"dev.trashpanda.fromashes.test.FirstDayScreenshots",
-			"dev.trashpanda.fromashes.test.BoulderScreenshots"
+			"dev.trashpanda.fromashes.test.BoulderScreenshots",
+			"dev.trashpanda.fromashes.test.WeatherScreenshots"
 		]
 	},
 	"depends": {

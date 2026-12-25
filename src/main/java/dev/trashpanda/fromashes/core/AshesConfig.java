@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 import net.fabricmc.loader.api.FabricLoader;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -14,6 +15,8 @@ import java.util.List;
 public final class AshesConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static AshesConfig instance;
+	/** What the server that is being played on goes by. */
+	private static volatile @Nullable AshesConfig ofServer;
 
 	/** Minecraft days per season. A year is four seasons. */
 	public int daysPerSeason = 12;
@@ -27,6 +30,8 @@ public final class AshesConfig {
 	public boolean rockShapesLand = true;
 	/** Snow falls and water freezes where it is cold at the moment, and both melt when it gets warmer. */
 	public boolean seasonalWeather = true;
+	/** Rain, storms and clouds belong to a place and move over the land. Without this it rains in the whole world at once. */
+	public boolean localWeather = true;
 	/** Crops and trees stand still in the cold, and tender crops freeze. */
 	public boolean seasonalGrowth = true;
 	/** Trees that are gone come back where a forest was, near others of their kind, and never more than there were. Cut trees leave stumps. */
@@ -110,11 +115,42 @@ public final class AshesConfig {
 	public double grindingEffort = 1.0;
 
 	public static AshesConfig get() {
+		AshesConfig server = ofServer;
+		if (server != null) {
+			return server;
+		}
+
 		if (instance == null) {
 			instance = load(FabricLoader.getInstance().getConfigDir().resolve(Ashes.MOD_ID + ".json"));
 		}
 
 		return instance;
+	}
+
+	/** Everything in it, for a player's game. */
+	String write() {
+		return GSON.toJson(this);
+	}
+
+	/** Until {@link #followNobody} a player's game goes by the settings of the server. The file of the player stays as it is. */
+	public static void follow(final String settings) {
+		try {
+			AshesConfig read = GSON.fromJson(settings, AshesConfig.class);
+			if (read != null) {
+				read.clamp();
+				ofServer = read;
+			}
+		} catch (JsonParseException e) {
+			Ashes.LOGGER.warn("Could not read the settings of the server, using the own ones", e);
+		}
+	}
+
+	public static void followNobody() {
+		ofServer = null;
+	}
+
+	public static boolean isOfServer() {
+		return ofServer != null;
 	}
 
 	static AshesConfig load(final Path path) {

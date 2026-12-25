@@ -112,7 +112,8 @@ public final class UnfiredBlockEntity extends BlockEntity {
 		if (state.getValue(UnfiredBlock.LIT)) {
 			pot.burn(level, state, now, rainWins);
 		} else if (state.getValue(UnfiredBlock.STAGE) == UnfiredBlock.Stage.WET) {
-			if (!rain) {
+			// After a long time away the weather of all that time counts, not that of now.
+			if (!rain || now - pot.clock > 2L * INTERVAL) {
 				pot.progress += Drying.since(level, pos, pot.clock, INTERVAL) * (state.getValue(UnfiredBlock.TEMPERED) ? TEMPER_HELPS : 1.0F);
 			}
 

@@ -32,6 +32,7 @@ class ModuleBoundariesTest {
 		Map.entry("whetstone", Set.of("core", "material", "geology", "tools", "thirst")),
 		Map.entry("harvest", Set.of("core")),
 		Map.entry("climate", Set.of("core")),
+		Map.entry("weather", Set.of("core", "climate")),
 		Map.entry("warmth", Set.of("core", "climate")),
 		Map.entry("fire", Set.of("core")),
 		Map.entry("lamp", Set.of("core")),
@@ -43,8 +44,8 @@ class ModuleBoundariesTest {
 		Map.entry("wildlife", Set.of("core", "climate")),
 		Map.entry("butchering", Set.of("core", "food", "wildlife")),
 		Map.entry("tally", Set.of("core")),
-		Map.entry("shadows", Set.of("core", "climate", "geology")),
-		Map.entry("animals", Set.of("core", "wounds", "corpse", "butchering", "wildlife")),
+		Map.entry("shadows", Set.of("core", "climate", "geology", "weather")),
+		Map.entry("animals", Set.of("core", "butchering", "corpse", "wildlife", "wounds")),
 		Map.entry("balance", Set.of("core", "animals", "wildlife")),
 		Map.entry("tracking", Set.of("core", "wounds", "butchering")),
 		Map.entry("traps", Set.of("core")),
@@ -70,9 +71,9 @@ class ModuleBoundariesTest {
 		Map.entry("ruins", Set.of("core", "material", "tools", "fire", "carts", "refining", "kiln")),
 		Map.entry("thoughts", Set.of("core", "climate", "warmth", "thirst", "growing", "fire")),
 		Map.entry("vanilla", Set.of("core")),
-		Map.entry("debug", Set.of("core", "balance", "geology", "climate", "warmth", "thirst")),
+		Map.entry("debug", Set.of("core", "balance", "climate", "geology", "thirst", "warmth", "weather")),
 		// Hooks into Minecraft for any module. They only pass calls on.
-		Map.entry("mixin", Set.of("core", "animals", "balance", "baskets", "biomes", "butchering", "climate", "corpse", "fire", "geology", "growing", "harvest", "land", "regrowth", "rivers", "ruins", "thoughts", "trunks", "vanilla", "whetstone", "wounds", "youngtrees"))
+		Map.entry("mixin", Set.of("core", "animals", "balance", "baskets", "biomes", "butchering", "climate", "corpse", "fire", "geology", "growing", "harvest", "land", "regrowth", "rivers", "ruins", "thoughts", "trunks", "vanilla", "weather", "whetstone", "wounds", "youngtrees"))
 	);
 
 	@Test

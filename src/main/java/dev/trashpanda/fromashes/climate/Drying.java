@@ -16,7 +16,21 @@ public final class Drying {
 	/** A night asleep counts, a month away does not need to. */
 	private static final int LONGEST_STEP = 24_000;
 
+	/** Knows the weather of the last hours. */
+	private static DryShare dryShare = (level, pos, ticks) -> level.isRainingAt(pos) ? 0.0F : 1.0F;
+
+	/** Which part of the last ticks nothing fell on a place under the open sky, from 0 to 1. */
+	@FunctionalInterface
+	public interface DryShare {
+		float of(ServerLevel level, BlockPos pos, long ticks);
+	}
+
 	private Drying() {
+	}
+
+	/** The weather tells what fell while nobody was looking. */
+	public static void afterRain(final DryShare share) {
+		dryShare = share;
 	}
 
 	/**
@@ -27,7 +41,10 @@ public final class Drying {
 	 */
 	public static float since(final ServerLevel level, final BlockPos pos, final long since, final int interval) {
 		long passed = Math.clamp(level.getOverworldClockTime() - since, interval, LONGEST_STEP);
-		return passed * speed(Climate.temperature(level, pos), level.isRainingAt(pos), isByTheFire(level, pos));
+		float celsius = Climate.temperature(level, pos);
+		boolean lookBack = passed > 2L * interval && level.canSeeSky(pos) && celsius > SnowAndIce.SNOWS_BELOW;
+		float dry = lookBack ? dryShare.of(level, pos, passed) : level.isRainingAt(pos) ? 0.0F : 1.0F;
+		return passed * dry * speed(celsius, false, isByTheFire(level, pos));
 	}
 
 	/** Progress per tick. Rain stops it, frost nearly does. */
