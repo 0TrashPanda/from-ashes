@@ -110,7 +110,7 @@ public final class KilnBlockEntity extends WorkBlockEntity {
 	/** The colour of the glow tells how hot it is, as it always has. */
 	Component describe() {
 		if (!this.getBlockState().getValue(KilnBlock.LIT) && this.fire.heat() < 100.0F) {
-			return this.fire.fuel() == 0 ? message("no_fuel") : message("ready", Math.max(1, this.fire.fuel() / 1_200));
+			return this.fire.fuel() == 0 ? message("no_fuel") : message("ready", Rough.lasting(this.fire.fuel()));
 		}
 
 		float heat = this.fire.heat();

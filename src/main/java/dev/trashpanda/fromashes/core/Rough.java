@@ -22,6 +22,15 @@ public final class Rough {
 		return word("share", part < 0.4F ? "little" : part < 0.6F ? "half" : part < 0.85F ? "most" : "almost_all");
 	}
 
+	/** The longest night, in midwinter, from sunset until it is light enough to get up. */
+	public static final int NIGHT = 15_300;
+
+	/** How long something will last, for a sentence like "it will last ...". What is promised holds, also in winter. */
+	public static Component lasting(final int ticks) {
+		return word("lasting", ticks < 2_400 ? "moment" : ticks < 5_000 ? "while" : ticks < NIGHT ? "evening" : ticks < 22_000 ? "night"
+			: ticks < 44_000 ? "day" : "days");
+	}
+
 	private static Component word(final String kind, final String word) {
 		return Component.translatable("message.from-ashes.rough." + kind + "." + word);
 	}

@@ -14,6 +14,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.AbstractBedBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -31,9 +34,16 @@ public final class Warmth implements AshesModule {
 	private static final AttachmentType<Feeling> FEELING = AttachmentRegistry.create(Ashes.id("feeling"),
 		builder -> builder.syncWith(Feeling.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 
+	/** What the bed kept in while somebody slept. They only feel the night when it is over, and then they have already got up. */
+	private static final AttachmentType<Float> BED = AttachmentRegistry.create(Ashes.id("bed"));
+	/** Beds of pelts or wool. Any other is a heap that only keeps the cold ground away. */
+	private static final TagKey<Block> WARM_BEDS = Ashes.blockTag("warm_beds");
+
 	private static final List<EquipmentSlot> CLOTHES = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
 	private static final float WARM_PIECE = 5.0F;
 	private static final float LIGHT_PIECE = 2.5F;
+	private static final float WARM_BED = 10.0F;
+	private static final float COLD_BED = 4.0F;
 	private static final int INTERVAL = 20;
 	/** A night in bed counts, but nobody freezes to death between two blinks. */
 	private static final float LONGEST_STEP = 600.0F;
@@ -90,6 +100,10 @@ public final class Warmth implements AshesModule {
 			return;
 		}
 
+		if (player.isSleeping()) {
+			player.setAttached(BED, bedWarmth(level, player));
+		}
+
 		// Spread players over the ticks. Everyone gets their frost every tick, because vanilla thaws it every tick.
 		if ((level.getGameTime() + player.getId()) % INTERVAL == 0) {
 			update(level, player);
@@ -122,6 +136,10 @@ public final class Warmth implements AshesModule {
 			}
 		}
 
+		if (!player.isSleeping()) {
+			player.removeAttached(BED);
+		}
+
 		suffer(level, player, body.warmth());
 		if (air < BREATH_VISIBLE && !player.isUnderWater() && level.getRandom().nextInt(3) == 0) {
 			Vec3 mouth = player.getEyePosition().add(player.getLookAngle().scale(0.9)).add(0.0, -0.25, 0.0);
@@ -152,8 +170,13 @@ public final class Warmth implements AshesModule {
 		}
 	}
 
+	private static float bedWarmth(final ServerLevel level, final ServerPlayer player) {
+		BlockState bed = player.getSleepingPos().map(level::getBlockState).orElse(level.getBlockState(player.blockPosition()));
+		return bed.is(WARM_BEDS) ? WARM_BED : bed.getBlock() instanceof AbstractBedBlock ? COLD_BED : 0.0F;
+	}
+
 	private static float insulation(final ServerPlayer player) {
-		float insulation = 0.0F;
+		float insulation = player.getAttachedOrElse(BED, 0.0F);
 		for (EquipmentSlot slot : CLOTHES) {
 			var piece = player.getItemBySlot(slot);
 			insulation += piece.is(WARM_CLOTHES) ? WARM_PIECE : piece.is(LIGHT_CLOTHES) ? LIGHT_PIECE : 0.0F;

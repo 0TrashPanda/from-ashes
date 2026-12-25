@@ -3,17 +3,19 @@ package dev.trashpanda.fromashes.whetstone;
 import dev.trashpanda.fromashes.core.Hints;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -25,8 +27,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-/** Too heavy to carry. Next to water you can wet it and use it as a whetstone. */
+/** Too heavy to carry. Wet, it is a whetstone: splash it when water is near, pour water on it, or wait for rain. */
 public class FlatBoulderBlock extends HorizontalDirectionalBlock {
+	/** How far you carry water in your hands before it has run out between your fingers. */
+	private static final int SPLASH = 3;
 	static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 8, 15);
 
 	public FlatBoulderBlock(final Properties properties) {
@@ -45,6 +49,17 @@ public class FlatBoulderBlock extends HorizontalDirectionalBlock {
 		}
 
 		return null;
+	}
+
+	/** Whether you can splash water on it with your hands. */
+	static boolean canSplash(final LevelReader level, final BlockPos pos) {
+		for (BlockPos near : BlockPos.betweenClosed(pos.offset(-SPLASH, -1, -SPLASH), pos.offset(SPLASH, 0, SPLASH))) {
+			if (level.getFluidState(near).is(FluidTags.WATER)) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	@Override
@@ -76,8 +91,7 @@ public class FlatBoulderBlock extends HorizontalDirectionalBlock {
 
 	@Override
 	protected InteractionResult useWithoutItem(final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hit) {
-		Direction water = waterSide(level, pos);
-		if (water == null) {
+		if (!canSplash(level, pos)) {
 			Hints.sayUnfit(player, player.getMainHandItem(), "whetstone.dry");
 			return InteractionResult.PASS;
 		}
@@ -86,11 +100,22 @@ public class FlatBoulderBlock extends HorizontalDirectionalBlock {
 			return InteractionResult.PASS;
 		}
 
-		if (!level.isClientSide()) {
-			level.setBlock(pos, Whetstones.WHETSTONE.defaultBlockState().setValue(FACING, water), Block.UPDATE_ALL);
-			level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.6F, 1.4F);
+		if (level instanceof ServerLevel server) {
+			WhetstoneBlock.splash(server, pos);
 		}
 
 		return InteractionResult.SUCCESS;
+	}
+
+	@Override
+	protected InteractionResult useItemOn(final ItemStack held, final BlockState state, final Level level, final BlockPos pos, final Player player, final InteractionHand hand, final BlockHitResult hit) {
+		return WhetstoneBlock.pour(level, pos, player, hand) ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
+	}
+
+	@Override
+	public void handlePrecipitation(final BlockState state, final Level level, final BlockPos pos, final Biome.Precipitation precipitation) {
+		if (precipitation == Biome.Precipitation.RAIN && level instanceof ServerLevel server) {
+			WhetstoneBlock.wet(server, pos);
+		}
 	}
 }

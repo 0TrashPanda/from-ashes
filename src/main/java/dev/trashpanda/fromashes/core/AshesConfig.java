@@ -86,6 +86,8 @@ public final class AshesConfig {
 	public boolean firesBurnOut = true;
 	/** Your character has a short thought the first time something matters. On a server, it also takes the server's own setting. */
 	public boolean thoughts = true;
+	/** Vanilla's advancements, which lead to iron, the Nether and the End: pop-ups, messages in the chat and their screen. */
+	public boolean vanillaAdvancements = false;
 	/** Multiplies how long shaping on a whetstone takes. */
 	public double grindingEffort = 1.0;
 

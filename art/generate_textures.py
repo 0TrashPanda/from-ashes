@@ -1347,6 +1347,53 @@ def bedding():
     return image
 
 
+def leaf_bed():
+    """The same heap with whole leaves on it, fallen in every direction and still a little green here and there."""
+    rng = random.Random("leaf bed")
+    image = bedding()
+    for colors, count in ((palette("4b3318 7a4f24 9a6a33"), 6), (palette("5a3d1c 946429 b98a45"), 6), (palette("41431f 6a6a34 878646"), 3)):
+        for _ in range(count):
+            x, y = rng.randrange(16), rng.randrange(16)
+            along, across = rng.choice((((1, 0), (0, 1)), ((0, 1), (1, 0)), ((1, 1), (1, 0)), ((1, -1), (0, 1))))
+            # Dark below, light along the middle, one pixel of stalk.
+            for step, side, shade in ((0, 0, 1), (1, 0, 2), (2, 0, 1), (1, 1, 0), (0, 1, 0), (1, -1, 1), (3, 0, 0)):
+                image.putpixel(((x + along[0] * step + across[0] * side) % 16, (y + along[1] * step + across[1] * side) % 16), colors[shade])
+    return image
+
+
+def leaf_bed_edge():
+    """Leaves and stalks that slid off the heap: seen from above, thick at the top and loose at the bottom."""
+    rng = random.Random("leaf bed edge")
+    heap = leaf_bed()
+    image = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        for y in range(rng.choice((2, 3, 3, 4, 5))):
+            image.putpixel((x, y), heap.getpixel((x, y + 5)))
+    for _ in range(5):
+        x, y = rng.randrange(15), rng.randrange(4, 7)
+        for step in range(2):
+            image.putpixel((x + step, y), heap.getpixel((x, y + step)))
+    return image
+
+
+def wet(name, glints):
+    """Water makes stone dark. On top it stands in the hollows and shines."""
+    image = Image.open(TEXTURES / f"block/{name}.png").convert("RGBA").crop((0, 0, 16, 16))
+    for x in range(16):
+        for y in range(16):
+            r, g, b, a = image.getpixel((x, y))
+            image.putpixel((x, y), (int(r * 0.52), int(g * 0.55), int(b * 0.64), a))
+    if glints:
+        rng = random.Random("wet " + name)
+        depth = noise(rng, 4, 4)
+        where = sorted(((x, y) for x in range(2, 14) for y in range(2, 14)), key=lambda at: depth(*at))[-46:]
+        for x, y in where:
+            r, g, b, a = image.getpixel((x, y))
+            shine = (x, y - 1) not in where
+            image.putpixel((x, y), (168, 186, 196, a) if shine else (int(r * 0.8 + 18), int(g * 0.8 + 28), int(b * 0.8 + 40), a))
+    return image
+
+
 def pelt_bed():
     """Left: the pelts from above, foot of the bed at the top. Right: the rolled up pelt, bare skin, grass that sticks out and hair that hangs down."""
     rng = random.Random("pelt_bed")
@@ -2597,6 +2644,10 @@ def main():
     save(from_letters(dict(zip("abcde", palette(HIDE_COLORS["leather"]))) | dict(zip("klmnop", PLANT)), WATERSKIN), "item/waterskin")
     save(bedding(), "block/pelt_bed_bedding")
     save(pelt_bed(), "block/pelt_bed")
+    save(leaf_bed(), "block/leaf_bed")
+    save(leaf_bed_edge(), "block/leaf_bed_edge")
+    save(wet("loose_sandstone", False), "block/wet_boulder")
+    save(wet("sandstone", True), "block/wet_boulder_top")
     save(worn_fur(False), "entity/equipment/humanoid/fur")
     save(worn_fur(True), "entity/equipment/humanoid_leggings/fur")
     save(worn_fur(False, PALE_FUR), "entity/equipment/humanoid/fur_dyed")

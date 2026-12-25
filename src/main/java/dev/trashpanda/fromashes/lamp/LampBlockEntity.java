@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.lamp;
 
 import dev.trashpanda.fromashes.core.AshesConfig;
+import dev.trashpanda.fromashes.core.Rough;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
@@ -24,7 +25,7 @@ public final class LampBlockEntity extends BlockEntity {
 	public static final int LUMP = 24_000;
 	static final int LUMPS = 3;
 	private static final int INTERVAL = 20;
-	private static final float TICKS_PER_MINUTE = 1_200.0F;
+	private static final int ALMOST_EMPTY = 1_800;
 
 	private int left;
 	private long clock;
@@ -93,8 +94,7 @@ public final class LampBlockEntity extends BlockEntity {
 	}
 
 	static Component describe(final int left, final boolean lit) {
-		int minutes = Math.round(left / TICKS_PER_MINUTE);
-		return left == 0 ? message("empty") : minutes <= 1 ? message("almost_empty") : message(lit ? "burns" : "left", minutes);
+		return left == 0 ? message("empty") : left < ALMOST_EMPTY ? message("almost_empty") : message(lit ? "burns" : "left", Rough.lasting(left));
 	}
 
 	static Component message(final String name, final Object... values) {

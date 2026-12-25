@@ -34,9 +34,19 @@ public class WhetstoneBlockEntity extends BlockEntity {
 	private String recipe = "";
 	private int strokes;
 	private long nextStroke;
+	private long wetUntil;
 
 	public WhetstoneBlockEntity(final BlockPos pos, final BlockState state) {
 		super(Whetstones.BLOCK_ENTITY, pos, state);
+	}
+
+	long wetUntil() {
+		return this.wetUntil;
+	}
+
+	void stayWetUntil(final long gameTime) {
+		this.wetUntil = gameTime;
+		this.setChanged();
 	}
 
 	public boolean isWorking() {
@@ -140,6 +150,7 @@ public class WhetstoneBlockEntity extends BlockEntity {
 		output.store("workpiece", ItemStack.OPTIONAL_CODEC, this.workpiece);
 		output.putString("recipe", this.recipe);
 		output.putInt("strokes", this.strokes);
+		output.putLong("wet_until", this.wetUntil);
 	}
 
 	@Override
@@ -148,5 +159,6 @@ public class WhetstoneBlockEntity extends BlockEntity {
 		this.workpiece = input.read("workpiece", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
 		this.recipe = input.getStringOr("recipe", "");
 		this.strokes = input.getIntOr("strokes", 0);
+		this.wetUntil = input.getLongOr("wet_until", 0L);
 	}
 }

@@ -47,7 +47,7 @@ public class ThoughtProvider implements DataProvider {
 		this.thought("shard", "Sharp! This cuts grass, hide and meat.", has("from-ashes:rock_shard"));
 		this.thought("fibre", "Tough stems. Twisted together, these could make cord.", has("from-ashes:plant_fibre")).unless(has("from-ashes:cord"));
 		this.thought("cord", "Strong cord. Now a stone can be tied to a stick.", has("from-ashes:cord")).unless(has("from-ashes:knife", "from-ashes:axe", "from-ashes:hammer", "from-ashes:spear"));
-		this.thought("boulder", "Flat and smooth. Kept wet, it could grind stone into shape.", sees("from-ashes:flat_boulder")).unless(has("from-ashes:celt_head", "from-ashes:knife_blade", "from-ashes:hammer_head", "from-ashes:spear_head"));
+		this.thought("boulder", "Flat and smooth. Wet, it could grind stone into shape.", sees("from-ashes:flat_boulder")).unless(has("from-ashes:celt_head", "from-ashes:knife_blade", "from-ashes:hammer_head", "from-ashes:spear_head"));
 		this.thought("tool_head", "Well shaped. Now it needs a handle and something to bind it.", has("from-ashes:celt_head", "from-ashes:knife_blade", "from-ashes:hammer_head", "from-ashes:spear_head")).unless(has("from-ashes:knife", "from-ashes:axe", "from-ashes:hammer", "from-ashes:spear"));
 
 		// Tools
@@ -70,9 +70,11 @@ public class ThoughtProvider implements DataProvider {
 		this.thought("lamp", "A small flame could live on fat in this.", has("from-ashes:fat_lamp"));
 
 		// Heat, cold and sleep
+		this.thought("first_bed", "Leaves, grass or needles in a heap. Softer than bare ground.", notice("'dark':true")).unless(has("from-ashes:leaf_bed", "from-ashes:pelt_bed"));
+		this.thought("leaf_bed", "Good for one night. It will not keep out much cold.", has("from-ashes:leaf_bed")).unless(has("from-ashes:pelt_bed"));
 		this.thought("chilly", "I am getting cold. Walls, a fire, dry clothes: anything helps.", notice("'feeling':['chilly','cold']"));
 		this.thought("hot", "Too hot. I should find shade, or water to stand in.", notice("'feeling':['hot','overheated']"));
-		this.thought("pelt", "So warm and soft. Clothes, or a bed to sleep on?", has("from-ashes:pelt")).unless(has("from-ashes:fur_hat", "from-ashes:fur_coat", "from-ashes:fur_trousers", "from-ashes:fur_boots", "from-ashes:pelt_bed"));
+		this.thought("pelt", "So warm and soft. Clothes, or a layer over my bed?", has("from-ashes:pelt")).unless(has("from-ashes:fur_hat", "from-ashes:fur_coat", "from-ashes:fur_trousers", "from-ashes:fur_boots", "from-ashes:pelt_bed"));
 		this.thought("fur", "The wind does not reach me in this.", has("from-ashes:fur_hat", "from-ashes:fur_coat", "from-ashes:fur_trousers", "from-ashes:fur_boots"));
 		this.thought("slept", "I feel better. My body mends best while I sleep.", trigger("minecraft:slept_in_bed", ""));
 
@@ -127,6 +129,7 @@ public class ThoughtProvider implements DataProvider {
 		this.thought("flax", "The threads are stuck inside. Lying in water would loosen them.", has("from-ashes:flax")).unless(has("from-ashes:retted_flax"));
 		this.thought("retted_flax", "Soft now. It wants to dry, and then be combed.", has("from-ashes:retted_flax")).unless(has("from-ashes:dried_flax", "from-ashes:flax_fibre"));
 		this.thought("flax_fibre", "Fine as hair. Spun together, it would be strong.", has("from-ashes:flax_fibre")).unless(has("minecraft:string"));
+		this.thought("wool", "Soft and greasy. Turned on a stick, it could become thread.", has("#minecraft:wool")).unless(has("minecraft:string"));
 		this.thought("string", "Fine, strong thread. Cloth, a line to fish with, rope.", has("minecraft:string"));
 		this.thought("wild_food", "Food grows here by itself. It could grow near home too.", sees("from-ashes:wild_carrots", "from-ashes:wild_potatoes", "from-ashes:wild_beetroot"));
 		this.thought("seeds", "Seeds. They want open ground, water and warm days.", has("minecraft:wheat_seeds", "minecraft:beetroot_seeds", "from-ashes:flax_seeds"));

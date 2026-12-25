@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityT
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -48,10 +49,11 @@ public final class Flax implements AshesModule {
 	public static final Item FIBRE = Ashes.item("flax_fibre", Item::new, new Item.Properties());
 	public static final Item LINEN = Ashes.item("linen", Item::new, new Item.Properties());
 	/** The short, broken fibres that stay behind in the comb are tow: good for cord and tinder. */
-	public static final Item COMB = Ashes.item("flax_comb", properties -> new HandworkItem(properties, 30, DRIED,
-		() -> List.of(new ItemStack(FIBRE), new ItemStack(Harvesting.PLANT_FIBRE)), "comb"), new Item.Properties().durability(96));
-	public static final Item SPINDLE = Ashes.item("spindle", properties -> new HandworkItem(properties, 40, FIBRE,
-		() -> List.of(new ItemStack(Items.STRING)), "spindle"), new Item.Properties().durability(192));
+	public static final Item COMB = Ashes.item("flax_comb", properties -> new HandworkItem(properties, 30, stack -> stack.is(DRIED),
+		piece -> List.of(new ItemStack(FIBRE), new ItemStack(Harvesting.PLANT_FIBRE)), "comb"), new Item.Properties().durability(96));
+	/** A fleece has more thread in it than a bundle of stalks. */
+	public static final Item SPINDLE = Ashes.item("spindle", properties -> new HandworkItem(properties, 40, stack -> stack.is(FIBRE) || stack.is(ItemTags.WOOL),
+		piece -> List.of(new ItemStack(Items.STRING, piece.is(ItemTags.WOOL) ? 2 : 1)), "spindle"), new Item.Properties().durability(192));
 	public static final Item ROPE_ITEM = Ashes.item("rope", properties -> new PickyBlockItem(ROPE, properties, "rope.no_wall"), new Item.Properties().useBlockDescriptionPrefix());
 
 	@Override

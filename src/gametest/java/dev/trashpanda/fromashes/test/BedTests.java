@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.hides.Hides;
+import dev.trashpanda.fromashes.warmth.Warmth;
 import dev.trashpanda.fromashes.wounds.Wounds;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -61,9 +62,66 @@ public class BedTests {
 		}).thenSucceed();
 	}
 
+	@GameTest(environment = "from-ashes-test:night")
+	public void aLeafBedLastsOneNightAndDoesNotRememberYou(final GameTestHelper helper) {
+		ServerPlayer player = bed(helper, Hides.LEAF_BED);
+		helper.useBlock(FOOT, player);
+		helper.assertTrue(player.isSleeping(), "nobody can sleep on it");
+		helper.assertTrue(player.getRespawnConfig() == null, "it became the place to wake up after dying");
+		player.stopSleepInBed(true, true);
+		helper.startSequence().thenIdle(2).thenExecute(() -> {
+			helper.assertBlockPresent(Blocks.AIR, FOOT);
+			helper.assertBlockPresent(Blocks.AIR, HEAD);
+			helper.assertItemEntityNotPresent(Hides.LEAF_BED_ITEM, FOOT, 3.0);
+		}).thenSucceed();
+	}
+
+	@GameTest
+	public void aLeafBedNeedsNoTableAndBecomesAPeltBed(final GameTestHelper helper) {
+		ItemStack litter = new ItemStack(Items.LEAF_LITTER);
+		ItemStack fibre = new ItemStack(Harvesting.PLANT_FIBRE);
+		ItemStack pelt = new ItemStack(Hides.PELT);
+		helper.assertTrue(craft(helper, List.of(litter, fibre, fibre, litter)).is(Hides.LEAF_BED_ITEM), "no bed of leaves and grass");
+		helper.assertTrue(craft(helper, List.of(pelt, pelt, new ItemStack(Hides.LEAF_BED_ITEM), pelt)).is(Hides.PELT_BED_ITEM), "no pelts over the leaves");
+		helper.succeed();
+	}
+
+	/** Asleep in the same cold for the same time: the pelts keep more of it out, and even leaves are better than nothing. */
+	@GameTest(environment = "from-ashes-test:night")
+	public void peltsAreWarmerThanLeaves(final GameTestHelper helper) {
+		ServerPlayer player = bed(helper, Hides.LEAF_BED);
+		// Soaked, because the air of the test world is mild.
+		Warmth.set(player, 0.0F, 1.0F);
+		float awake = Warmth.feelsLike(player);
+		helper.useBlock(FOOT, player);
+		helper.startSequence().thenIdle(2).thenExecute(() -> {
+			float leaves = Warmth.feelsLike(player);
+			player.stopSleepInBed(true, true);
+			bed(helper, Hides.PELT_BED);
+			helper.useBlock(FOOT, player);
+			helper.assertTrue(player.isSleeping(), "not in the second bed");
+			helper.assertTrue(leaves > awake + 0.8F, "leaves do not help: " + awake + " to " + leaves);
+			helper.runAfterDelay(2, () -> {
+				float pelts = Warmth.feelsLike(player);
+				helper.assertTrue(pelts > leaves + 0.8F, "leaves " + leaves + ", pelts " + pelts);
+				helper.succeed();
+			});
+		});
+	}
+
+	private static ItemStack craft(final GameTestHelper helper, final List<ItemStack> items) {
+		var input = CraftingInput.of(2, 2, items);
+		var level = helper.getLevel();
+		return level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level).map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
+	}
+
 	private static ServerPlayer bed(final GameTestHelper helper) {
+		return bed(helper, Hides.PELT_BED);
+	}
+
+	private static ServerPlayer bed(final GameTestHelper helper, final AbstractBedBlock bed) {
 		BlockPos.betweenClosed(0, 0, 0, 5, 0, 5).forEach(pos -> helper.setBlock(pos, Blocks.GRASS_BLOCK));
-		var foot = Hides.PELT_BED.defaultBlockState().setValue(AbstractBedBlock.FACING, Direction.SOUTH);
+		var foot = bed.defaultBlockState().setValue(AbstractBedBlock.FACING, Direction.SOUTH);
 		helper.setBlock(FOOT, foot);
 		helper.setBlock(HEAD, foot.setValue(AbstractBedBlock.PART, BedPart.HEAD));
 		return TestPlayers.survival(helper, new BlockPos(3, 1, 2));

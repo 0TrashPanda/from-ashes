@@ -20,7 +20,7 @@ import net.minecraft.world.level.material.PushReaction;
 
 import java.util.Map;
 
-/** Turns raw hides into pelts or leather, and those into clothes and a bed. */
+/** Turns raw hides into pelts or leather, and those into clothes and a bed. Before the first pelt there is a heap of leaves. */
 public final class Hides implements AshesModule {
 	public static final FrameBlock FRAME = Ashes.block("hide_frame", FrameBlock::new,
 		BlockBehaviour.Properties.of().noOcclusion().strength(0.6F).sound(BlockSoundSets.WOOD).pushReaction(PushReaction.IMMOVEABLE));
@@ -29,6 +29,8 @@ public final class Hides implements AshesModule {
 	);
 	public static final PeltBedBlock PELT_BED = Ashes.block("pelt_bed", PeltBedBlock::new,
 		BlockBehaviour.Properties.of().noOcclusion().strength(0.2F).sound(BlockSoundSets.WOOL).ignitedByLava().pushReaction(PushReaction.POPPED));
+	public static final LeafBedBlock LEAF_BED = Ashes.block("leaf_bed", LeafBedBlock::new,
+		BlockBehaviour.Properties.of().noOcclusion().strength(0.1F).sound(BlockSoundSets.GRASS).ignitedByLava().pushReaction(PushReaction.POPPED));
 	/** What goes into an empty frame. */
 	static final TagKey<Item> STRETCHABLE = Ashes.itemTag("stretchable");
 
@@ -45,6 +47,8 @@ public final class Hides implements AshesModule {
 	public static final Item FUR_BOOTS = clothes("fur_boots", ArmorType.BOOTS);
 
 	public static final BlockItem PELT_BED_ITEM = Ashes.item("pelt_bed", properties -> new BlockItem(PELT_BED, properties),
+		new Item.Properties().stacksTo(1).useBlockDescriptionPrefix());
+	public static final BlockItem LEAF_BED_ITEM = Ashes.item("leaf_bed", properties -> new BlockItem(LEAF_BED, properties),
 		new Item.Properties().stacksTo(1).useBlockDescriptionPrefix());
 
 	@Override

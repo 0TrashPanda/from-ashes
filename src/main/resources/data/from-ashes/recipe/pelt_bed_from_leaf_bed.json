@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "from-ashes:pelt",
+    "from-ashes:pelt",
+    "from-ashes:pelt",
+    "from-ashes:leaf_bed"
+  ],
+  "result": {
+    "id": "from-ashes:pelt_bed"
+  }
+}

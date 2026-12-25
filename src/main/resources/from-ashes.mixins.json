@@ -32,6 +32,7 @@
 		"PlayerAdvancementsMixin",
 		"PlayerMixin",
 		"PumpkinBlockMixin",
+		"ServerAdvancementManagerMixin",
 		"ServerCommonPacketListenerImplMixin",
 		"ServerLevelMixin",
 		"SnowAndFreezeFeatureMixin",

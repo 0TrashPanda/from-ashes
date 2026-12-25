@@ -42,7 +42,9 @@
 			"dev.trashpanda.fromashes.test.BoatTests",
 			"dev.trashpanda.fromashes.test.CartTests",
 			"dev.trashpanda.fromashes.test.ShadowTests",
-			"dev.trashpanda.fromashes.test.ThoughtTests"
+			"dev.trashpanda.fromashes.test.ThoughtTests",
+			"dev.trashpanda.fromashes.test.BoulderTests",
+			"dev.trashpanda.fromashes.test.AdvancementTests"
 		],
 		"fabric-client-gametest": [
 			"dev.trashpanda.fromashes.test.WorldScreenshots",

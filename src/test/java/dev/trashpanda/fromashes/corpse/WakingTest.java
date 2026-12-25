@@ -20,12 +20,12 @@ class WakingTest {
 
 	@Test
 	void bearingsAreWhereYouWouldLook() {
-		assertEquals(new Bearing(50, "north"), Bearing.of(0, -52));
-		assertEquals(new Bearing(50, "south"), Bearing.of(0, 48));
-		assertEquals(new Bearing(350, "east"), Bearing.of(340, 20));
-		assertEquals(new Bearing(80, "west"), Bearing.of(-80, 0));
-		assertEquals(new Bearing(1_400, "north_east"), Bearing.of(1_000, -1_000));
-		assertEquals(new Bearing(1_400, "south_west"), Bearing.of(-1_000, 1_000));
+		assertEquals(new Bearing("short_walk", "north"), Bearing.of(0, -52));
+		assertEquals(new Bearing("stones_throw", "south"), Bearing.of(0, 30));
+		assertEquals(new Bearing("good_walk", "east"), Bearing.of(340, 20));
+		assertEquals(new Bearing("short_walk", "west"), Bearing.of(-80, 0));
+		assertEquals(new Bearing("long_walk", "north_east"), Bearing.of(1_000, -1_000));
+		assertEquals(new Bearing("half_day", "south_west"), Bearing.of(-2_000, 2_000));
 	}
 
 	@Test

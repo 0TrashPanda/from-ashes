@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "#from-ashes:bedding"
+  },
+  "result": {
+    "id": "from-ashes:leaf_bed"
+  }
+}
