@@ -10,7 +10,7 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
-    "noticed": {
+    "urgent": {
       "conditions": {
         "effects": {
           "from-ashes:fracture": {}
@@ -21,7 +21,7 @@
   },
   "requirements": [
     [
-      "noticed",
+      "urgent",
       "known"
     ]
   ]

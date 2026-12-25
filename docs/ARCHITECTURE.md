@@ -14,7 +14,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `biomes` | Which vanilla biomes exist, and what takes the place of the others | core |
 | `tools` | Tools made of a head, a handle and a binding | core, material |
 | `knapping` | Striking shards off rocks | core, material, geology, tools |
-| `whetstone` | Grinding things into shape, and metal tools sharp again | core, material, tools, thirst |
+| `whetstone` | Grinding things into shape, and metal tools sharp again | core, material, geology, tools, thirst |
 | `harvest` | What hands can break, fibre, cord and bark, honey in a bowl | core |
 | `climate` | Seasons and temperature | core |
 | `warmth` | Body temperature: weather, walls, fires, water and clothes | core, climate |
@@ -45,7 +45,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `kiln` | The kiln and its heat, for pots and copper | core, pottery, refining |
 | `ruins` | What is left in vanilla structures, and which of them exist | core, material, tools, fire, carts, refining, kiln |
 | `growing` | When plants grow, freeze, spread and shed their leaves; rich soil and compost | core, climate |
-| `thoughts` | What the character thinks, once per player, and waiting for a quiet moment to say it | core, climate, warmth, thirst, growing |
+| `thoughts` | What the character thinks, once per player, and waiting for a quiet moment to say it | core, climate, warmth, thirst, growing, fire |
 | `vanilla` | Vanilla things that are removed or changed | core |
 | `debug` | `/fromashes here` and `/fromashes survey` | core, geology, climate, warmth, thirst |
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, ruins, thoughts, vanilla, whetstone, wounds |
@@ -91,7 +91,7 @@ Splitting is worth it once a second mod really exists. Until then one project is
 this.thought("fibre", "Tough stems. Twisted together, these could make cord.", has("from-ashes:plant_fibre")).unless(has("from-ashes:cord"));
 ```
 
-It becomes an advancement without a display in `advancement/thought`, so any trigger of vanilla works, and a data pack can add one as well: criteria whose name starts with `known` settle it silently, the others bring it up, and the text is `thought.<namespace>.<name>`. Our own trigger `from-ashes:notice` adds what vanilla does not know: what you look at, which water it is, leaves that turn, cold, thirst, sleep and the dark. Every new item, block and danger gets one, when a new player would wonder about it. An id that does not exist stops the world from loading, so run `runGameTest` after adding one.
+It becomes an advancement without a display in `advancement/thought`, so any trigger of vanilla works, and a data pack can add one as well: criteria whose name starts with `known` settle it silently, those that start with `urgent` (`.urgent()` in the provider) go first and also come while the player bleeds or freezes, the others bring it up in their turn, and the text is `thought.<namespace>.<name>`. Our own trigger `from-ashes:notice` adds what vanilla does not know: what you look at, which water it is, leaves that turn, cold, thirst, sleep, the dark and a fire that dies down. When its turn comes, `Thoughts.fits` asks once more whether it still holds: the item is still carried, the state or illness still there, the place still near. If not it is dropped, and comes up again the next time. Every new item, block and danger gets one, when a new player would wonder about it. An id that does not exist stops the world from loading, so run `runGameTest` after adding one.
 
 **A reason:** anything that can fail calls `Hints.say`. Progress, amounts and how long something lasts go through `Rough`, which turns them into words.
 

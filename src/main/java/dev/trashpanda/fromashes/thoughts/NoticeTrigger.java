@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.trashpanda.fromashes.climate.Climate;
 import dev.trashpanda.fromashes.climate.Seasons;
+import dev.trashpanda.fromashes.fire.Campfires;
 import dev.trashpanda.fromashes.growing.Foliage;
 import dev.trashpanda.fromashes.thirst.Thirst;
 import dev.trashpanda.fromashes.thirst.WaterQuality;
@@ -34,6 +35,8 @@ import java.util.Optional;
 public final class NoticeTrigger extends SimpleCriterionTrigger<NoticeTrigger.Instance> {
 	/** Further away things are too small to wonder about. */
 	private static final double SIGHT = 12.0;
+	/** Where a fire still warms you. */
+	private static final int BY_THE_FIRE = 8;
 	private static final Codec<Feeling.Level> FEELING = Codec.stringResolver(Feeling.Level::id,
 		id -> Arrays.stream(Feeling.Level.values()).filter(level -> level.id().equals(id)).findFirst().orElse(null));
 
@@ -48,10 +51,9 @@ public final class NoticeTrigger extends SimpleCriterionTrigger<NoticeTrigger.In
 			return;
 		}
 
-		ServerLevel level = player.level();
-		BlockPos head = BlockPos.containing(player.getEyePosition());
-		Senses senses = new Senses(level, blockInSight(player), Climate.temperature(level, head), Warmth.feeling(player).level(), Thirst.shown(player), level.isDarkOutside(), player.isSleeping());
-		this.trigger(player, instance -> instance.matches(senses));
+		Senses senses = Senses.of(player);
+		BlockPos seen = blockInSight(player);
+		this.trigger(player, instance -> instance.feels(senses) && instance.sees(senses.level, seen));
 	}
 
 	private static @Nullable BlockPos blockInSight(final ServerPlayer player) {
@@ -60,7 +62,12 @@ public final class NoticeTrigger extends SimpleCriterionTrigger<NoticeTrigger.In
 		return hit.getType() == HitResult.Type.BLOCK ? hit.getBlockPos() : null;
 	}
 
-	private record Senses(ServerLevel level, @Nullable BlockPos seen, float air, Feeling.Level feeling, int thirst, boolean dark, boolean asleep) {
+	private record Senses(ServerLevel level, BlockPos head, float air, Feeling.Level feeling, int thirst, boolean dark, boolean asleep) {
+		private static Senses of(final ServerPlayer player) {
+			ServerLevel level = player.level();
+			BlockPos head = BlockPos.containing(player.getEyePosition());
+			return new Senses(level, head, Climate.temperature(level, head), Warmth.feeling(player).level(), Thirst.shown(player), level.isDarkOutside(), player.isSleeping());
+		}
 	}
 
 	/** How the leaves look that a player looks at. */
@@ -92,9 +99,11 @@ public final class NoticeTrigger extends SimpleCriterionTrigger<NoticeTrigger.In
 	 * @param air    degrees Celsius
 	 * @param thirst 20 is not thirsty at all
 	 * @param asleep vanilla only tells of beds that you wake up in after dying
+	 * @param dyingFire whether a fire near the player is about to go out
 	 */
 	public record Instance(Optional<Holder<LootItemCondition>> player, Optional<BlockPredicate> seen, Optional<WaterQuality> water, Optional<Leaves> leaves,
-		MinMaxBounds.Doubles air, List<Feeling.Level> feeling, MinMaxBounds.Ints thirst, Optional<Boolean> dark, Optional<Boolean> asleep) implements SimpleCriterionTrigger.SimpleInstance {
+		MinMaxBounds.Doubles air, List<Feeling.Level> feeling, MinMaxBounds.Ints thirst, Optional<Boolean> dark, Optional<Boolean> asleep,
+		Optional<Boolean> dyingFire) implements SimpleCriterionTrigger.SimpleInstance {
 		static final Codec<Instance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			LootItemCondition.CODEC.optionalFieldOf("player").forGetter(Instance::player),
 			BlockPredicate.CODEC.optionalFieldOf("looking_at").forGetter(Instance::seen),
@@ -104,12 +113,19 @@ public final class NoticeTrigger extends SimpleCriterionTrigger<NoticeTrigger.In
 			FEELING.listOf().optionalFieldOf("feeling", List.of()).forGetter(Instance::feeling),
 			MinMaxBounds.Ints.CODEC.optionalFieldOf("thirst", MinMaxBounds.Ints.ANY).forGetter(Instance::thirst),
 			Codec.BOOL.optionalFieldOf("dark").forGetter(Instance::dark),
-			Codec.BOOL.optionalFieldOf("asleep").forGetter(Instance::asleep)
+			Codec.BOOL.optionalFieldOf("asleep").forGetter(Instance::asleep),
+			Codec.BOOL.optionalFieldOf("dying_fire").forGetter(Instance::dyingFire)
 		).apply(instance, Instance::new));
 
-		private boolean matches(final Senses senses) {
+		/** Whether it is still true a while later. What was seen counts for as long as the player stays near it, and sleep is only thought of afterwards. */
+		boolean lasts(final ServerPlayer player) {
+			return this.asleep.isPresent() || this.feels(Senses.of(player));
+		}
+
+		private boolean feels(final Senses senses) {
 			return this.air.matches(senses.air) && this.thirst.matches(senses.thirst) && (this.feeling.isEmpty() || this.feeling.contains(senses.feeling))
-				&& (this.dark.isEmpty() || this.dark.get() == senses.dark) && (this.asleep.isEmpty() || this.asleep.get() == senses.asleep) && this.sees(senses.level, senses.seen);
+				&& (this.dark.isEmpty() || this.dark.get() == senses.dark) && (this.asleep.isEmpty() || this.asleep.get() == senses.asleep)
+				&& (this.dyingFire.isEmpty() || this.dyingFire.get() == Campfires.diesDownNear(senses.level, senses.head, BY_THE_FIRE));
 		}
 
 		private boolean sees(final ServerLevel level, final @Nullable BlockPos pos) {

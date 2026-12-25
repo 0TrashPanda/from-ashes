@@ -1,6 +1,6 @@
 {
   "criteria": {
-    "noticed": {
+    "urgent": {
       "conditions": {
         "feeling": [
           "hot",
@@ -12,7 +12,7 @@
   },
   "requirements": [
     [
-      "noticed"
+      "urgent"
     ]
   ]
 }

@@ -12,6 +12,11 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.EffectsChangedTrigger;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
+import net.minecraft.advancements.triggers.PlayerTrigger;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -24,6 +29,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.LivingEntity;
 
 import java.util.Comparator;
 import java.util.HashMap;
@@ -39,19 +45,24 @@ import java.util.stream.StreamSupport;
  *
  * <p>A thought is an advancement without a display, in the folder {@code advancement/thought}, so vanilla watches for the moment and remembers per player what
  * was thought. Any criterion brings the thought up, except those whose name starts with {@code known}: they settle it in silence, because the player found out
- * already. The text is {@code thought.<namespace>.<name>}.
+ * already. One whose name starts with {@code urgent} does not wait for its turn. The text is {@code thought.<namespace>.<name>}.
  */
 public final class Thoughts implements AshesModule {
-	/** Someone with one of these has other worries. */
+	/** Someone with one of these only thinks of what is urgent. */
 	public static final TagKey<MobEffect> NO_TIME_TO_THINK = TagKey.create(Registries.MOB_EFFECT, Ashes.id("no_time_to_think"));
 	private static final String FOLDER = "thought/";
 	private static final String KNOWN = "known";
+	private static final String URGENT = "urgent";
 	private static final int STEP = 10;
 	private static final int SENSES = 20;
 	private static final int AFTER_BLOW = 160;
+	/** How far you can walk from what you saw or did, and still have it in mind. */
+	private static final int NEAR = 16;
+	/** Vanilla looks at where a player is, and at what, once a second. */
+	private static final int JUST_NOW = 60;
 
 	private static final NoticeTrigger NOTICE = Registry.register(BuiltInRegistries.TRIGGER_TYPES, Ashes.id("notice"), new NoticeTrigger());
-	private static final Map<UUID, Mind<Moment>> MINDS = new HashMap<>();
+	private static final Map<UUID, Mind<Moment, GlobalPos>> MINDS = new HashMap<>();
 	/** Set while a thought is really being thought, so that it is not queued again. */
 	private static boolean thinking;
 
@@ -85,7 +96,7 @@ public final class Thoughts implements AshesModule {
 		}
 
 		if (AshesConfig.get().thoughts && !player.isCreative() && !player.isSpectator()) {
-			mind(player).notice(new Moment(advancement.id(), criterion));
+			mind(player).notice(new Moment(advancement.id(), criterion), GlobalPos.of(player.level().dimension(), player.blockPosition()), criterion.startsWith(URGENT));
 		}
 
 		return true;
@@ -121,15 +132,36 @@ public final class Thoughts implements AshesModule {
 			NOTICE.trigger(player);
 		}
 
-		Mind<Moment> mind = mind(player);
-		mind.pass(STEP, mind.isEmpty() || isCalm(player));
-		if (!mind.isEmpty() && isCalm(player)) {
-			for (Moment moment = mind.next(); moment != null; moment = mind.next()) {
-				if (think(player, moment)) {
-					mind.thought();
-				}
+		Mind<Moment, GlobalPos> mind = mind(player);
+		Mind.Mood mood = mind.isEmpty() ? Mind.Mood.CALM : mood(player);
+		mind.pass(STEP, mood);
+		if (mood != Mind.Mood.BUSY) {
+			Moment moment = mind.next((next, where, ago) -> fits(player, next, where, ago));
+			if (moment != null && think(player, moment)) {
+				mind.thought();
 			}
 		}
+	}
+
+	/** A thought about an axe is no use once the axe is gone. */
+	private static boolean fits(final ServerPlayer player, final Moment moment, final GlobalPos where, final int ago) {
+		AdvancementHolder advancement = player.level().getServer().getAdvancements().get(moment.thought);
+		Criterion<?> criterion = advancement == null ? null : advancement.value().criteria().get(moment.criterion);
+		if (criterion == null) {
+			return false;
+		}
+
+		return switch (criterion.triggerInstance()) {
+			case InventoryChangeTrigger.TriggerInstance items -> items.items().stream().allMatch(item -> player.getInventory().contains(stack -> item.test(stack)));
+			case EffectsChangedTrigger.TriggerInstance effects -> effects.effects().isEmpty() || effects.effects().get().matches((LivingEntity) player);
+			case NoticeTrigger.Instance noticed -> noticed.lasts(player) && (noticed.asleep().isPresent() || isNear(player, where));
+			case PlayerTrigger.TriggerInstance _ -> ago <= JUST_NOW;
+			default -> isNear(player, where);
+		};
+	}
+
+	private static boolean isNear(final ServerPlayer player, final GlobalPos where) {
+		return where.isCloseEnough(player.level().dimension(), player.blockPosition(), NEAR);
 	}
 
 	private static boolean think(final ServerPlayer player, final Moment moment) {
@@ -150,24 +182,27 @@ public final class Thoughts implements AshesModule {
 		}
 
 		if (ServerPlayNetworking.canSend(player, Thought.TYPE)) {
-			ServerPlayNetworking.send(player, new Thought(moment.thought));
+			ServerPlayNetworking.send(player, new Thought(moment.thought, moment.criterion.startsWith(URGENT)));
 		}
 
 		return true;
 	}
 
-	/** No thoughts while you fight, bleed, freeze, burn, drown, fall or sleep. */
-	private static boolean isCalm(final ServerPlayer player) {
+	/** No thoughts while you fight, burn, drown, fall or sleep, and only urgent ones while you bleed or freeze. */
+	private static Mind.Mood mood(final ServerPlayer player) {
+		if (!player.isAlive() || player.isSleeping() || player.isOnFire() || player.isUnderWater() || player.fallDistance >= 3.0
+			|| player.getLastHurtByMob() != null && player.tickCount - player.getLastHurtByMobTimestamp() <= AFTER_BLOW
+			|| player.getLastHurtMob() != null && player.tickCount - player.getLastHurtMobTimestamp() <= AFTER_BLOW) {
+			return Mind.Mood.BUSY;
+		}
+
 		Feeling.Level feeling = Warmth.feeling(player).level();
-		return player.isAlive() && !player.isSleeping() && !player.isOnFire() && !player.isUnderWater() && player.fallDistance < 3.0
-			&& feeling != Feeling.Level.FREEZING && feeling != Feeling.Level.OVERHEATED
-			&& player.getActiveEffects().stream().noneMatch(effect -> effect.getEffect().is(NO_TIME_TO_THINK))
-			&& player.getLastDamageSource() == null
-			&& (player.getLastHurtByMob() == null || player.tickCount - player.getLastHurtByMobTimestamp() > AFTER_BLOW)
-			&& (player.getLastHurtMob() == null || player.tickCount - player.getLastHurtMobTimestamp() > AFTER_BLOW);
+		boolean worried = feeling == Feeling.Level.FREEZING || feeling == Feeling.Level.OVERHEATED || player.getLastDamageSource() != null
+			|| player.getActiveEffects().stream().anyMatch(effect -> effect.getEffect().is(NO_TIME_TO_THINK));
+		return worried ? Mind.Mood.WORRIED : Mind.Mood.CALM;
 	}
 
-	private static Mind<Moment> mind(final ServerPlayer player) {
+	private static Mind<Moment, GlobalPos> mind(final ServerPlayer player) {
 		return MINDS.computeIfAbsent(player.getUUID(), id -> new Mind<>());
 	}
 
@@ -179,10 +214,14 @@ public final class Thoughts implements AshesModule {
 	private record Moment(Identifier thought, String criterion) {
 	}
 
-	/** Think this now. */
-	public record Thought(Identifier id) implements CustomPacketPayload {
+	/**
+	 * Think this now.
+	 *
+	 * @param urgent does not wait until the last one has faded
+	 */
+	public record Thought(Identifier id, boolean urgent) implements CustomPacketPayload {
 		public static final Type<Thought> TYPE = new Type<>(Ashes.id("thought"));
-		static final StreamCodec<RegistryFriendlyByteBuf, Thought> CODEC = StreamCodec.composite(Identifier.STREAM_CODEC, Thought::id, Thought::new);
+		static final StreamCodec<RegistryFriendlyByteBuf, Thought> CODEC = StreamCodec.composite(Identifier.STREAM_CODEC, Thought::id, ByteBufCodecs.BOOL, Thought::urgent, Thought::new);
 
 		@Override
 		public Type<Thought> type() {

@@ -49,7 +49,7 @@ import java.util.function.Predicate;
  */
 public class FirstDayScreenshots implements FabricClientGameTest {
 	private static final int LOOKS = 400;
-	/** Two thoughts have 25 seconds between them, and more than one can come first. */
+	/** Two thoughts have 12 seconds between them, and more than one can come first. */
 	private static final int PATIENCE = 1_750;
 
 	private final List<String> problems = new ArrayList<>();
@@ -175,6 +175,8 @@ public class FirstDayScreenshots implements FabricClientGameTest {
 		}));
 		this.use();
 		this.shot("words_fire_first");
+		this.expect("dying_fire", () -> { });
+		this.shot("dying_fire");
 		for (String logs : List.of("1", "2")) {
 			this.give("oak_log " + logs);
 			this.context.waitTicks(5);

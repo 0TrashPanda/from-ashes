@@ -1,6 +1,6 @@
 {
   "criteria": {
-    "noticed": {
+    "urgent": {
       "conditions": {
         "effects": {
           "from-ashes:infection": {}
@@ -11,7 +11,7 @@
   },
   "requirements": [
     [
-      "noticed"
+      "urgent"
     ]
   ]
 }

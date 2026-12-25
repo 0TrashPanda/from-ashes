@@ -18,6 +18,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -29,6 +30,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /** Vanilla's campfire, but it is placed unlit, burns what you put on it, and goes out. */
 public final class Campfires {
@@ -64,6 +66,16 @@ public final class Campfires {
 	/** Ticks it can still burn. */
 	public static int fuel(final CampfireBlockEntity campfire) {
 		return hearth(campfire).fuel();
+	}
+
+	/** Whether a fire this close is about to go out. */
+	public static boolean diesDownNear(final ServerLevel level, final BlockPos pos, final int distance) {
+		return ChunkPos.rangeClosed(ChunkPos.containing(pos.offset(-distance, 0, -distance)), ChunkPos.containing(pos.offset(distance, 0, distance)))
+			.map(chunk -> level.getChunkSource().getChunkNow(chunk.x(), chunk.z()))
+			.filter(Objects::nonNull)
+			.flatMap(chunk -> chunk.getBlockEntities().values().stream())
+			.anyMatch(entity -> entity instanceof CampfireBlockEntity campfire && campfire.getBlockPos().closerThan(pos, distance)
+				&& campfire.getBlockState().getValue(CampfireBlock.LIT) && AshesConfig.get().firesBurnOut && fuel(campfire) < ALMOST_OUT);
 	}
 
 	public static void setFuel(final CampfireBlockEntity campfire, final int fuel) {

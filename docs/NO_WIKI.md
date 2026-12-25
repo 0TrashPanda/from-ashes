@@ -12,7 +12,7 @@ Everything in the mod was held against the six rules in chapter 1 of DESIGN.md, 
 | 4 | Starts on limestone or sandstone: no granite or basalt, so nothing to strike with | Stuck until they walked to other rock | Flint strikes flint. It breaks more often |
 | 5 | Tears grass by hand, gets no fibre | Silent | Thought: something sharp would cut |
 | 6 | Does not know what cord is made of, or for | Recipe book only | Thoughts for fibre and cord, bark works too |
-| 7 | Needs an axe head: must find a flat boulder beside water | Dry boulders did nothing, silently | Message and thought. Any boulder within three blocks of water can be splashed by hand, others need a bowl, a waterskin or rain |
+| 7 | Needs an axe head: must find a flat boulder beside water | Dry boulders did nothing, silently | Message and thought. Any boulder within three blocks of water can be splashed by hand, others need a bowl, a waterskin or rain. Some boulders lie away from water |
 | 8 | Has a digging stick, but not why | Nothing | Thought: loose ground, clay by the water |
 | 9 | Has planks, needs a table for bigger things | Nothing | Thought |
 | 10 | Uses a fire drill on the ground or on wood | Silent | "Lay a campfire first." |
@@ -24,7 +24,7 @@ Everything in the mod was held against the six rules in chapter 1 of DESIGN.md, 
 
 ## 2. Bigger things
 
-Done since the first version: any wet boulder grinds, a bed of leaves for the first night, no word from vanilla's advancements, times and distances in words, and wool on the spindle.
+Done since the first version: any wet boulder grinds, a bed of leaves for the first night, no word from vanilla's advancements or about new recipes, times and distances in words, and wool on the spindle.
 
 | # | What | Rule | Proposal | Size |
 |---|---|---|---|---|

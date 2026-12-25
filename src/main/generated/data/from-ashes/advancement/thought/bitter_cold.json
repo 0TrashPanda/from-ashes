@@ -15,7 +15,7 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
-    "noticed": {
+    "urgent": {
       "conditions": {
         "air": {
           "max": -5.0
@@ -26,7 +26,7 @@
   },
   "requirements": [
     [
-      "noticed",
+      "urgent",
       "known"
     ]
   ]
