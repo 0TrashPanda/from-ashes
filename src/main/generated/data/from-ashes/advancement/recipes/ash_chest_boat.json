@@ -1,11 +1,21 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_boat": {
+    "has_ash_boat": {
       "conditions": {
         "items": [
           {
-            "items": "#minecraft:boats"
+            "items": "from-ashes:ash_boat"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_chest": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:chest"
           }
         ]
       },
@@ -21,7 +31,8 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_boat"
+      "has_ash_boat",
+      "has_chest"
     ]
   ],
   "rewards": {

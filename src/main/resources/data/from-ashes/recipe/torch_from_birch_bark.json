@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:stick",
+    "from-ashes:birch_bark"
+  ],
+  "result": {
+    "id": "from-ashes:torch"
+  }
+}

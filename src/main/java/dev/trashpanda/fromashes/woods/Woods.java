@@ -1,6 +1,9 @@
 package dev.trashpanda.fromashes.woods;
 
+import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesModule;
+import dev.trashpanda.fromashes.material.Materials;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.material.MapColor;
 
 import java.util.ArrayList;
@@ -26,6 +29,19 @@ public final class Woods implements AshesModule {
 	public static final Wood MAPLE = wood("maple", MapColor.SAND, MapColor.COLOR_GRAY);
 	public static final Wood ALDER = wood("alder", MapColor.COLOR_ORANGE, MapColor.COLOR_BLACK);
 	public static final Wood YEW = wood("yew", MapColor.TERRACOTTA_ORANGE, MapColor.TERRACOTTA_RED);
+
+	/** Lights at once, even when nothing else will. */
+	public static final Item BIRCH_BARK = Ashes.item("birch_bark", Item::new, new Item.Properties());
+	/** The inner bark of the lime: long and soft, so it needs no spinning. */
+	public static final Item LIME_BAST = Ashes.item("lime_bast", Item::new, new Item.Properties());
+	// Split from the trunk along the grain. They make a better handle than a stick from the ground, and a bow in one piece.
+	public static final Item ASH_STAVE = stave("ash");
+	public static final Item YEW_STAVE = stave("yew");
+	public static final Item YEW_BOW = Ashes.item("yew_bow", YewBowItem::new, new Item.Properties().durability(512));
+
+	private static Item stave(final String wood) {
+		return Ashes.item(wood + "_stave", Item::new, new Item.Properties().stacksTo(16).delayedHolderComponent(Materials.MATERIAL, Materials.key(wood)));
+	}
 
 	private static Wood wood(final String name, final MapColor color, final MapColor bark) {
 		return add(new Wood(name, color, bark, false));

@@ -3,7 +3,7 @@
   "tool": "from-ashes:spear",
   "head": "from-ashes:spear_head",
   "handle": {
-    "ingredient": "minecraft:stick",
+    "ingredient": "#from-ashes:handles",
     "material": "from-ashes:wood"
   },
   "binding": {

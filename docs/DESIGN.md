@@ -430,6 +430,10 @@ The mod's name does not have to be part of the lore. It means starting with noth
   | Wild rose | hips to eat | tea against scurvy |
   | Willow bark | tea that eases a fever | tanning |
   | Bark | brown dye | tanning |
+  | Birch bark | torches and tinder that catches quickly | tanning |
+  | Lime bast | cord | baskets |
+  | Ash stave | handles | bow |
+  | Yew stave | the best bow | handles |
   | Acorn | food in a stew | tanning, bait for boars |
   | Walnut | food that keeps | oil; its hulls dye brown and tan |
   | Hazelnut | food that keeps | oil |
@@ -477,6 +481,12 @@ The mod's name does not have to be part of the lore. It means starting with noth
   | Maple | forests, hills, meadows | round crown, red in autumn, cream wood |
   | Alder | only within four blocks of water, also in swamps and in the north | narrow, dark bark, orange wood |
   | Yew | rare, in forests and on hills | low, broad and dark, green all year, red wood with light streaks |
+
+  Every wood does for everything. A few are better for something, which nobody has to know and anyone can notice:
+  - *Bark* taken off with a stone axe: birch bark catches fire quickly (like cattail fluff, it is worth two failed attempts), makes a torch and tans hides. The bast of a lime is a cord by itself, and is woven like willow. A willow gives willow bark. All others give plain bark.
+  - *Staves*, split from an ash or yew log with a hammer. As a handle they last longer than a stick, if the binding is as good: tendon, not cord. With one bowstring an ash stave is a bow that lasts longer, and a yew stave a yew bow, whose arrows fly a quarter faster.
+  - *Fire:* a log of oak, beech, ash, yew, olive or fruitwood burns for eight minutes, other logs for five.
+  - *Willow leaves* drop shoots now and then, next to the low willows that can be cut every year.
 
 - **Boats:** no longer made of planks. Lay two logs of the same wood end to end on the ground, and hold use with an axe on top of them: five strokes, and the axe gets no deeper. Light the hollow with any fire tool or a torch. It burns for a quarter of a day and goes out by itself; rain puts it out earlier, but then it can be lit again and goes on where it was. Five more strokes scrape out the charred wood, and the boat is done. Breaking it halfway leaves only sticks. A raft needs no fire, because bamboo is hollow already: three blocks of bamboo and two ropes. A chest still fits in both; it holds less than a mine cart and goes only where there is water.
 - **Rope:** tie it to the top of a wall and use more rope on it to let it down as far as you like. Sneak and use it with an empty hand to pull it up again. It can be made of rough cord or of string.

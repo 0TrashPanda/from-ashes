@@ -86,6 +86,29 @@
         }
       ],
       "rolls": 1
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:inverted",
+        "term": {
+          "type": "minecraft:any_of",
+          "terms": [
+            "minecraft:tool/can_shear",
+            "minecraft:tool/can_silk_touch"
+          ]
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:willow_shoots",
+          "condition": {
+            "type": "minecraft:random_chance",
+            "chance": 0.15
+          }
+        }
+      ]
     }
   ],
   "random_sequence": "from-ashes:blocks/willow_leaves"

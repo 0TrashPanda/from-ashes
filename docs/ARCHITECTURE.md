@@ -38,7 +38,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `baskets` | Willow, baskets, the gathering basket and fish traps | core, climate, food |
 | `flax` | Growing flax, soaking, combing and spinning it; rope and linen | core, climate, harvest, preserving |
 | `plants` | Wild plants to gather and to start a field with, field crops, and planting trees from their fruit | core, growing, cooking, refining, preserving |
-| `woods` | The wood of trees that vanilla does not have, and all that is made of it | core |
+| `woods` | The wood of trees that vanilla does not have, and all that is made of it | core, material |
 | `carts` | Mine carts, trains and rails | core, geology |
 | `refining` | Crushing chunks, sorting the mineral out, and hammering copper | core, material, geology, tools |
 | `boats` | Hollowing two logs into a boat, with an axe and with fire | core |

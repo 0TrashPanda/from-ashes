@@ -21,11 +21,11 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
-    "has_stick": {
+    "has_handles": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:stick"
+            "items": "#from-ashes:handles"
           }
         ]
       },
@@ -41,9 +41,9 @@
   "requirements": [
     [
       "has_the_recipe",
+      "has_handles",
       "has_cord",
-      "has_hammer_head",
-      "has_stick"
+      "has_hammer_head"
     ]
   ],
   "rewards": {
