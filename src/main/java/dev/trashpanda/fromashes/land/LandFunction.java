@@ -63,18 +63,20 @@ public record LandFunction(Field field) implements DensityFunction {
 				return (place.height - 128.0) / 128.0;
 			}
 		},
-		/** How much of the small shapes in the ground is flattened out. Young crests keep some overhangs. */
-		FACTOR("factor", 1.0F, 8.0F) {
+		/** How much of the small shapes in the ground is flattened out. Young crests keep some overhangs, river banks fit the water. */
+		FACTOR("factor", 1.0F, 16.0F) {
 			@Override
 			double from(final Land.Place place) {
-				return 8.0 - 4.0 * place.uplift * place.young * place.crest;
+				double river = place.water == null ? 0.0 : 1.0 - Land.ramp(place.water.edge, 4.0, 40.0);
+				return 8.0 - 4.0 * place.uplift * place.young * place.crest * (1.0 - river) + 8.0 * river;
 			}
 		},
 		/** How much of the steps and plateaus of the rock below shows. On the crests of great ranges ice and frost have the last word. */
 		STEPS("steps", 0.0F, 1.0F) {
 			@Override
 			double from(final Land.Place place) {
-				return 1.0 - 0.75 * Land.ramp(place.height, 150.0, 300.0);
+				double river = place.water == null ? 1.0 : Land.ramp(place.water.edge, 8.0, 90.0);
+				return river * (1.0 - 0.75 * Land.ramp(place.height, 150.0, 300.0));
 			}
 		},
 		CONTINENTS("continents", -1.2F, 1.0F) {

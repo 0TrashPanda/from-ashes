@@ -49,6 +49,7 @@
 			"dev.trashpanda.fromashes.test.LandformTests",
 			"dev.trashpanda.fromashes.test.GroundTests",
 			"dev.trashpanda.fromashes.test.LandTests",
+			"dev.trashpanda.fromashes.test.RiverTests",
 			"dev.trashpanda.fromashes.test.GrowingTests",
 			"dev.trashpanda.fromashes.test.RefiningTests",
       "dev.trashpanda.fromashes.test.CopperTests",

@@ -13,6 +13,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `geology` | Rocks, soils, minerals and world generation | core, material |
 | `biomes` | Which vanilla biomes exist, and what takes the place of the others | core |
 | `land` | Continents, mountain ranges and valleys of new worlds | core |
+| `rivers` | Cutting the beds, falls and banks of the rivers into new ground, and their current | core, geology, land, climate, thirst |
 | `tools` | Tools made of a head, a handle and a binding | core, material |
 | `knapping` | Striking shards off rocks | core, material, geology, tools |
 | `whetstone` | Grinding things into shape, and metal tools sharp again | core, material, tools, thirst |
@@ -59,6 +60,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, land, ruins, whetstone, wounds |
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, ruins, whetstone, wounds, youngtrees |
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, ruins, thoughts, vanilla, whetstone, wounds |
+| `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, land, rivers, ruins, whetstone, wounds |
 
 `ModuleBoundariesTest` fails when a module uses one it should not. Change the table and the test together, and on purpose.
 
@@ -77,6 +79,8 @@ Splitting is worth it once a second mod really exists. Until then one project is
 - **Rock shapes the land, never the other way round.** `Landforms` only reads the region and the beds from `Geology`. `LandformFunction` adds its result to vanilla's `offset` (the height of the land), and `depth` and `preliminary_surface_level` use that sum, so ground, soil and water move together. Amplified worlds are left alone.
 - **The land is one calculation.** `Land` works out the height of a place, and also how far inland, how high in a range and how close to a river it is. It does not touch Minecraft. `LandFunction` hands these numbers to world generation as `from-ashes:land`, and `LandClimate` turns them into the numbers vanilla picks biomes by, so mountain biomes are always on mountains.
 - **Old worlds keep their terrain.** A world stores the names of its dimension type and noise settings. New worlds get `from-ashes:overworld` for both, through our copy of the world type `minecraft:normal`; older ones say `minecraft:overworld`, and those files must never use the big land (`LandTests` checks it). The size of the land is kept in `from-ashes-land-size.txt` in the world's folder. The files of the big land are written by `scripts/big_land.py` from vanilla's, so do not edit them by hand. A change to `Land` moves the terrain of worlds that already have it, so after a release it needs a new name.
+- **Rivers are part of the land.** `RiverMap` works out where they run from the land alone: rain falls on a net of points and runs down to the sea. It does this one square at a time, and looks as far around as it needs until nothing outside can change the result, so chunks and threads never have to agree on anything. `Land` lays the valleys, so biomes, soil and Distant Horizons see them too; `RiverBeds` cuts the water, the falls and tight banks into each new chunk.
+- **A current is kept with its chunk.** River water is made of still blocks, which cannot tell where they run. `Currents` keeps the direction and speed of each column with the chunk. Boats, items, ice and drinking water ask it. What a player builds or digs later does not change it.
 - **Many threads ask at once.** Distant Horizons generates land on its own threads. Code that world generation calls may not keep state, except per thread.
 - **Properties, not special cases.** A tool looks at its material's numbers. Nothing in the code says "if obsidian".
 - **Data before code.** Materials, recipes and tags are JSON, so a modpack can change them.

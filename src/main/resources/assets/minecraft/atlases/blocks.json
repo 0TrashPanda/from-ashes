@@ -26,6 +26,9 @@
       "type": "from-ashes:leaf_sprays",
       "textures": "/snow",
       "shape": "from-ashes:snow"
+    },
+    {
+      "type": "from-ashes:slow_water"
     }
   ]
 }

@@ -53,7 +53,7 @@
       "label": "Temperature"
     },
     {
-      "function": "minecraft:overworld/vegetation",
+      "function": "from-ashes:big_land/vegetation",
       "label": "Vegetation"
     },
     {
@@ -115,7 +115,7 @@
     "final_density": "from-ashes:big_land/final_density",
     "ridges": "from-ashes:big_land/ridges",
     "temperature": "from-ashes:big_land/temperature",
-    "vegetation": "minecraft:overworld/vegetation"
+    "vegetation": "from-ashes:big_land/vegetation"
   },
   "sea_level": 63,
   "spawn_target": []

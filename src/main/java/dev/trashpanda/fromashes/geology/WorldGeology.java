@@ -19,7 +19,11 @@ public final class WorldGeology {
 	}
 
 	public static Geology of(final ServerLevel level) {
-		RandomState random = level.getChunkSource().randomState();
+		return of(level.getChunkSource().randomState());
+	}
+
+	/** While ground is being made, when there is no level to ask. */
+	public static Geology of(final RandomState random) {
 		return CACHE.computeIfAbsent(random, state -> of(state.getOrCreateRandomFactory(RANDOM)));
 	}
 

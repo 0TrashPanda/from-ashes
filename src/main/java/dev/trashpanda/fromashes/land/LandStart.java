@@ -7,7 +7,9 @@ package dev.trashpanda.fromashes.land;
 final class LandStart {
 	private static final int APART = 48;
 	private static final int[] REACH = {2_500, 6_000};
-	private static final int TO_THE_RIVER = 110;
+	/** Between these distances from the water, and so much land has to drain into it, or it is just a brook. */
+	private static final double[] TO_THE_RIVER = {30.0, 120.0};
+	private static final double RIVER = 1.0E6;
 	private static final int AROUND = 260;
 
 	private LandStart() {
@@ -44,12 +46,11 @@ final class LandStart {
 			return Double.NEGATIVE_INFINITY;
 		}
 
-		int river = 0;
+		double river = here.water != null && here.water.edge > TO_THE_RIVER[0] && here.water.edge < TO_THE_RIVER[1] ? 0.5 + 0.5 * Land.ramp(here.water.catchment, 0.0, RIVER) : 0.0;
 		int ground = 0;
 		double highest = 0.0;
 		for (int i = 0; i < 8; i++) {
 			double angle = Math.PI * i / 4.0;
-			river = Math.max(river, land.at(x + (int) (TO_THE_RIVER * Math.cos(angle)), z + (int) (TO_THE_RIVER * Math.sin(angle))).river > 0.6 ? 1 : 0);
 			double height = land.at(x + (int) (AROUND * Math.cos(angle)), z + (int) (AROUND * Math.sin(angle))).height - Land.SEA;
 			ground += height > 0.0 ? 1 : 0;
 			highest = Math.max(highest, height);

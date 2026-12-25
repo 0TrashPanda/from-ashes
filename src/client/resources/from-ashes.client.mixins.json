@@ -7,13 +7,16 @@
 		"AvatarRendererMixin",
 		"ClientLevelMixin",
 		"FirstPersonHandsMixin",
+		"FluidRendererMixin",
+		"FluidStateModelSetMixin",
 		"LeavesBlockMixin",
 		"LivingEntityRendererMixin",
 		"LocalPlayerMixin",
 		"MinecraftMixin",
 		"PlayerModelMixin",
 		"PlayerTravelMixin",
-		"SkyRendererMixin"
+		"SkyRendererMixin",
+		"SpriteSourcesMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

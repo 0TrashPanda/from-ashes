@@ -81,12 +81,12 @@ class LandTest {
 		for (long seed : SEEDS) {
 			everywhere(new Land(seed, 1.0, 1.0), place -> {
 				assertEquals(place.inland > 0.0, LandClimate.continents(place) > -0.19, "coast at " + place.inland);
-				if (place.height > 330.0) {
+				if (place.height > 330.0 && place.river == 0.0) {
 					assertTrue(LandClimate.erosion(place) < -0.375, "no mountain biome at " + place.height);
 				}
 
-				if (place.height > Land.SEA + 90.0) {
-					assertTrue(Math.abs(LandClimate.ridges(place)) > 0.05, "a river on a mountain");
+				if (place.height > Land.SEA + 90.0 && place.river == 0.0) {
+					assertTrue(Math.abs(LandClimate.ridges(place)) > 0.05, "a river biome without a river");
 				}
 			});
 		}

@@ -190,7 +190,7 @@ Alternatives that already list 26.4: Serene Seasons (beta) and Immersive Seasons
 | Pan, sluice, fish trap, flax | All work, and the water around them stays stable |
 | Speed | 1083 new chunks: 14.0 s without, 25.2 s with (1.8 times), and up to 3 s of waiting where a new region is planned |
 
-**Advice:** adapt its planner and carver with credit, and write the blocks, ice, drinking water and river banks ourselves. As a dependency its block table would have to be patched from outside, in a mod that is still at 0.1. Writing our own would repeat about 7000 lines that already work.
+**What we did:** adapted its current, its boats on steps, its slow water and the rule that water never rises above its bed, with credit in `THIRD_PARTY.md`. The course, valleys and beds are our own, because its planner makes no long rivers on the big land (see section 5).
 
 The trial also found two faults of our own. They exist without the river mod too, and both are fixed:
 
@@ -231,4 +231,39 @@ New chunks take about 13% longer than before (1083 chunks, four runs of each: me
 
 **Rivers & Streams on this land.** Its planner ran over the same square without errors, also above y 320. It finds 795 km of channels on the old land and 1,561 km on the big one, but they stay short: the longest is 614 blocks before and 1,559 now. It plans regions of about 1000 blocks, and 3,822 of its streams on the big land end in a lake without a way out. So the land allows long rivers, but this planner does not make them as it is.
 
-**Old worlds.** One save from before the big land was opened with the old code (four times) and with the new code (three times), each time making the same 144 new chunks. Rock and soil are the same. The runs differ only in trees, dripstone, lichen, and grass or dirt under tree trunks, and runs of the old code differ from each other in the same way.
+**Our own rivers**, measured from up to 672 springs in the same square:
+
+| Seed | 42 | 7 | 1234 |
+|---|---|---|---|
+| Longest river | 10,644 | 5,848 | 6,998 |
+| From spring to sea, median | 2,028 | 1,654 | 1,950 |
+| Springs more than 3000 blocks from the sea | 239 | 125 | 183 |
+
+Making 1083 new chunks takes 21.9 s without and 22.4 s with rivers on average (six runs of each, between 18.7 and 28.4 s), so the difference is smaller than the noise. Memory is the same. The first look at a new square of 8 × 8 km takes 0.2 s.
+
+### Climates and their neighbours
+
+Five seeds, 20 × 40 km each (one whole round from hot to cold and back), one look every 16 blocks. Distances are walks over land from the start to patches of at least 200 × 200 blocks, median and furthest.
+
+| | Share with vanilla's table | Share now | Walk before | Walk now |
+|---|---|---|---|---|
+| Snowy plains and taiga | 29% | 30% | 2,221, 2,775 | 2,221, 2,775 |
+| Desert | 14.3% | 12.8% | 4,873, 6,844 | 4,619, 6,274 |
+| Badlands | 3.4% | 3.1% | 6,531, 13,005 | 5,581, 7,540 |
+| Savanna | 6.1% | 10.4% | | |
+| Jungle of any kind | 5.1% | 7.4% | 2,821, 4,017 | 3,135, 11,805 |
+
+Kilometres of border for each seed:
+
+| Border | Vanilla's table | Now |
+|---|---|---|
+| Thick jungle beside cool forest | 133 | 0 |
+| Mangroves beside desert | 81 | 22 (by the sea) |
+| Desert or badlands beside jungle | 54 | 0 |
+| Badlands beside cool forest | 33 | 0 |
+| Desert beside forest | 12 | 0.3 |
+| Cherry grove beside savanna | 9 | 0 |
+
+With the same fine pattern of rain as in cool land, desert would shrink to 5% in patches of at most 4 km². The largest deserts are now 17 to 46 km². The price: one of the five seeds has its nearest jungle 11.8 km away.
+
+The game tests set `blocksFromHotToCold` to the largest number, which turns north and south off: who measures biomes inside a game test finds no desert and hardly any snow.

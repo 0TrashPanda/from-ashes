@@ -27,6 +27,11 @@ final class LandClimate {
 			return 0.7;
 		}
 
+		if (place.river > 0.25) {
+			// Vanilla knows no rivers in high mountains.
+			return Math.max(-0.15, along(above, HEIGHT, EROSION));
+		}
+
 		return along(above, HEIGHT, EROSION) + 0.12 * place.variety * (1.0 - Land.ramp(above, 70.0, 130.0));
 	}
 

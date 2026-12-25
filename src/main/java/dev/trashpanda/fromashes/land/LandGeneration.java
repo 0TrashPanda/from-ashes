@@ -41,9 +41,14 @@ public final class LandGeneration implements AshesModule {
 		return NearbyLand.of(random.at(0, 0, 0).nextLong(), size);
 	}
 
+	/** The land of a world that has it. */
+	public static Land of(final RandomState random) {
+		return land(random.getOrCreateRandomFactory(LandFunction.RANDOM)).land();
+	}
+
 	/** Where a new world starts. */
 	public static ChunkPos start(final RandomState random) {
-		int[] place = LandStart.find(land(random.getOrCreateRandomFactory(LandFunction.RANDOM)).land());
+		int[] place = LandStart.find(of(random));
 		return new ChunkPos(place[0] >> 4, place[1] >> 4);
 	}
 

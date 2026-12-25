@@ -10,6 +10,8 @@ public final class Land {
 	/** Above this height over the sea mountains grow more slowly, so none reaches the top of the world. */
 	private static final double BENDS_FROM = 330.0;
 	private static final double BEND = 80.0;
+	/** From how close below the side of a river valley it already bends the ground. */
+	private static final double SOFT = 6.0;
 
 	private final double size;
 	private final double tall;
@@ -26,6 +28,7 @@ public final class Land {
 	private final SlopeNoise valleys;
 	private final SlopeNoise variety;
 	private final Gullies gullies;
+	private final RiverMap rivers;
 
 	/** What the land is like at one place. */
 	public static final class Place {
@@ -39,12 +42,14 @@ public final class Land {
 		public double crest;
 		/** From 0 for an old, round range to 1 for a young, sharp one. */
 		public double young;
-		/** How close to the middle of a lowland river, 1 in the water. */
+		/** 1 in the water of a river, 0 a few blocks beside it. */
 		public double river;
 		/** From 0 on a valley floor to 1 outside of the broad valleys. */
 		public double aside;
 		/** From -1 to 1, to give places of the same shape a different look. */
 		public double variety;
+		/** The closest river, or null when none is near. */
+		public RiverMap.Water water;
 	}
 
 	/**
@@ -67,6 +72,7 @@ public final class Land {
 		this.valleys = new SlopeNoise(seed, 111);
 		this.variety = new SlopeNoise(seed, 113);
 		this.gullies = new Gullies(seed, 112);
+		this.rivers = new RiverMap(seed, size, (x, z) -> this.dry(x, z).height);
 	}
 
 	static double ramp(final double value, final double from, final double to) {
@@ -78,6 +84,43 @@ public final class Land {
 	}
 
 	public Place at(final int blockX, final int blockZ) {
+		Place place = this.dry(blockX, blockZ);
+		RiverMap.Water water = this.water(blockX, blockZ);
+		if (water == null) {
+			return place;
+		}
+
+		place.water = water;
+		if (place.height > water.valley - SOFT) {
+			double part = 1.0 - smooth(ramp(water.edge, 110.0, RiverMap.REACH));
+			double lower = soft(place.height, water.valley);
+			// Beside the water the ground stays dry.
+			lower = water.edge > 0.0 ? Math.max(lower, Math.min(place.height, water.bank + 1.4)) : lower;
+			place.height -= part * (place.height - lower);
+		}
+
+		// Low ground beside the water is a natural dam, or the river would run out of its bed.
+		if (water.level > RiverMap.SEA_TOP && water.edge > 0.0) {
+			place.height = Math.max(place.height, water.bank + 1.5 - 0.35 * Math.max(0.0, water.edge - 4.0));
+		}
+
+		place.river = 1.0 - ramp(water.edge, -1.0, 3.0);
+		return place;
+	}
+
+	/** The water of the rivers near a place, or null. */
+	public RiverMap.Water water(final int blockX, final int blockZ) {
+		return this.rivers.at(blockX, blockZ);
+	}
+
+	/** The lower of two heights, without an edge where they meet. */
+	private static double soft(final double height, final double most) {
+		double near = Math.max(0.0, SOFT - Math.abs(height - most)) / SOFT;
+		return Math.min(height, most) - near * near * 1.5;
+	}
+
+	/** The land without its rivers. */
+	Place dry(final int blockX, final int blockZ) {
 		Place place = new Place();
 		double height = this.smoothLand(blockX, blockZ, place);
 		if (height > 0.0) {
@@ -87,9 +130,6 @@ public final class Land {
 			height = this.eroded(blockX, blockZ, height, slopeX, slopeZ, place);
 		}
 
-		double river = place.river * (1.0 - ramp(height, 8.0, 16.0));
-		place.river = river;
-		height = height * (1.0 - river) - 6.0 * river;
 		place.height = SEA + (height < BENDS_FROM ? height : BENDS_FROM + BEND * (1.0 - Math.exp((BENDS_FROM - height) / BEND)));
 		place.variety = this.variety.value(blockX / 520.0, blockZ / 520.0);
 		return place;
@@ -186,7 +226,6 @@ public final class Land {
 			place.young = young;
 			place.crest = crest;
 			place.aside = ramp(course, 0.016, 0.22);
-			place.river = (1.0 - ramp(course, 0.004, 0.016)) * (1.0 - ramp(inland, 0.10, 0.25));
 		}
 
 		return height * smooth(ramp(inland, -0.005, 0.03)) + ramp(inland, 0.0, 0.01);
