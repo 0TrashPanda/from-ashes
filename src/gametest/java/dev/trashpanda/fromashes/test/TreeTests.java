@@ -6,6 +6,7 @@ import dev.trashpanda.fromashes.plants.FruitTree;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -92,5 +93,43 @@ public class TreeTests {
 		}
 
 		helper.succeed();
+	}
+
+	/** Alder and willow keep to the water, and where it is too cold a forest is what it was. */
+	@GameTest(maxTicks = 400)
+	public void treesStandWhereTheyGrow(final GameTestHelper helper) {
+		Set<Block> dry = this.trees(helper, 80, false);
+		Set<Block> wet = this.trees(helper, 80, true);
+		Set<Block> high = this.trees(helper, 220, false);
+		helper.assertTrue(dry.contains(log("beech")) && dry.contains(Blocks.OAK_LOG), "beech and oak do not mix: " + dry);
+		helper.assertTrue(!dry.contains(log("alder")) && !dry.contains(log("willow")), "alder or willow without water");
+		helper.assertTrue(wet.contains(log("alder")) && wet.contains(log("willow")), "no alder and willow at the water: " + wet);
+		helper.assertTrue(!high.contains(log("beech")) && high.contains(Blocks.OAK_LOG), "beech in the cold: " + high);
+		helper.succeed();
+	}
+
+	private static Block log(final String wood) {
+		return BuiltInRegistries.BLOCK.getValue(Ashes.id(wood + "_log"));
+	}
+
+	private Set<Block> trees(final GameTestHelper helper, final int y, final boolean wet) {
+		ServerLevel level = helper.getLevel();
+		Feature forest = level.registryAccess().lookupOrThrow(Registries.FEATURE).getValueOrThrow(ResourceKey.create(Registries.FEATURE, Identifier.withDefaultNamespace("trees_birch_and_oak_leaf_litter")));
+		RandomSource random = RandomSource.create(27);
+		Set<Block> logs = new HashSet<>();
+		// Far apart, because each kind stands in groups.
+		for (int i = 0; i < 150; i++) {
+			BlockPos pos = new BlockPos(helper.absolutePos(BlockPos.ZERO).getX() + 40 * (i % 12), y, 40 * (i / 12) - 240);
+			for (BlockPos near : BlockPos.betweenClosed(pos.offset(-3, 0, -3), pos.offset(3, 14, 3))) {
+				level.setBlock(near, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+			}
+
+			level.setBlock(pos.below(), Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+			level.setBlock(pos.offset(3, -1, 0), (wet ? Blocks.WATER : Blocks.STONE).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+			forest.place(level, level.getChunkSource().getGenerator(), random, pos);
+			logs.add(level.getBlockState(pos).getBlock());
+		}
+
+		return logs;
 	}
 }

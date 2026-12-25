@@ -154,7 +154,7 @@ public final class Plants implements AshesModule {
 	public static final ForestTree PINE = ForestTree.evergreen("pine", 0xFF7FA56E, POOR_GROUND);
 	public static final ForestTree BEECH = ForestTree.create("beech", 0xFF6BA645, 0xFFD08443);
 	public static final ForestTree ASH = ForestTree.create("ash", 0xFF92BC5C, 0xFFE8DA66);
-	public static final ForestTree WILLOW = ForestTree.create("willow", 0xFFA9BF7A, 0xFFDCCB62);
+	public static final ForestTree WILLOW = ForestTree.create("willow", 0xFFAFD46A, 0xFFE4D25C);
 	/** The linden, not the fruit. */
 	public static final ForestTree LIME = ForestTree.create("lime", 0xFF86C250, 0xFFF0D44E);
 	public static final ForestTree MAPLE = ForestTree.create("maple", 0xFF62A548, 0xFFE0602F);
