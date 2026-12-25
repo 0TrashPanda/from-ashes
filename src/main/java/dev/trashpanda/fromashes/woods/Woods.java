@@ -16,10 +16,13 @@ public final class Woods implements AshesModule {
 	public static final Wood FRUITWOOD = wood("fruitwood", MapColor.TERRACOTTA_ORANGE, MapColor.COLOR_BROWN);
 	/** Not vanilla's, which is a pink garden tree. */
 	public static final Wood SWEET_CHERRY = wood("sweet_cherry", MapColor.TERRACOTTA_RED, MapColor.TERRACOTTA_PURPLE);
-	public static final Wood DATE_PALM = wood("date_palm", MapColor.DIRT, MapColor.PODZOL);
+	public static final Wood DATE_PALM = add(new Wood("date_palm", MapColor.DIRT, MapColor.PODZOL, true));
 
 	private static Wood wood(final String name, final MapColor color, final MapColor bark) {
-		Wood wood = new Wood(name, color, bark);
+		return add(new Wood(name, color, bark, false));
+	}
+
+	private static Wood add(final Wood wood) {
 		ALL.add(wood);
 		return wood;
 	}

@@ -30,7 +30,7 @@ import java.util.stream.Stream;
 public class WoodJsonProvider implements DataProvider {
 	private static final Pattern BIRCH = Pattern.compile("minecraft:((?:block/|item/|blocks/)?(?:potted_|stripped_)?)birch_");
 	/** Files that belong to the tree and not to its wood, or that we do without. */
-	private static final Pattern NOT_WOOD = Pattern.compile("birch_(leaves|sapling|hanging_sign|wall_hanging_sign|boat_)|potted_");
+	private static final Pattern NOT_WOOD = Pattern.compile("birch_(leaves|sapling|boat_)|potted_");
 	private static final List<String> STRIPPED = List.of("log", "wood");
 
 	private final FabricPackOutput output;
@@ -48,6 +48,10 @@ public class WoodJsonProvider implements DataProvider {
 			this.copy(folder);
 		}
 
+		Woods.all().stream().filter(Wood::slim).forEach(wood -> {
+			this.slim(wood.name() + "_log");
+			this.slim("stripped_" + wood.name() + "_log");
+		});
 		this.tags();
 		this.stripping("data/minecraft/block_transformer/axe.json", "data/minecraft/block_transformer/axe.json", "");
 		this.stripping("data/minecraft/block_transformer/axe.json", "data/from-ashes/block_transformer/strip_bark.json", "from-ashes:gameplay/strip_bark");
@@ -81,6 +85,19 @@ public class WoodJsonProvider implements DataProvider {
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
+	}
+
+	/** The models have the shapes of SlimLogBlock. */
+	private void slim(final String log) {
+		this.files.put("assets/from-ashes/models/block/" + log + ".json", JsonParser.parseString("""
+			{"parent": "from-ashes:block/slim_log", "textures": {"side": "from-ashes:block/%1$s", "end": "from-ashes:block/%1$s_top"}}
+			""".formatted(log)));
+		this.files.put("assets/from-ashes/models/block/" + log + "_horizontal.json", JsonParser.parseString("""
+			{"parent": "from-ashes:block/slim_log_lying", "textures": {"side": "from-ashes:block/%1$s", "end": "from-ashes:block/%1$s_top"}}
+			""".formatted(log)));
+		this.files.put("assets/from-ashes/blockstates/" + log + ".json", JsonParser.parseString("""
+			{"variants": {"axis=y": {"model": "from-ashes:block/%1$s"}, "axis=z": {"model": "from-ashes:block/%1$s_horizontal"}, "axis=x": {"model": "from-ashes:block/%1$s_horizontal", "y": 90}}}
+			""".formatted(log)));
 	}
 
 	/** Wherever vanilla lists something of birch, ours is listed too. */

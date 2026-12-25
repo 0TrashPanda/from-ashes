@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.boats.BoatWood;
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.flax.Flax;
 import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.tools.ToolItems;
 import dev.trashpanda.fromashes.woods.Wood;
@@ -53,7 +54,7 @@ public class WoodTests {
 	@GameTest
 	public void ourWoodsHaveTheTagsOfBirch(final GameTestHelper helper) {
 		for (Wood wood : Woods.all()) {
-			helper.assertTrue(all(wood).size() == 16, wood.name() + " has " + all(wood).size() + " blocks");
+			helper.assertTrue(all(wood).size() == 18, wood.name() + " has " + all(wood).size() + " blocks");
 			for (Block block : all(wood)) {
 				String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
 				Block birch = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name.replace(wood.name(), "birch")));
@@ -93,6 +94,7 @@ public class WoodTests {
 			craft(helper, block(wood.name() + "_fence_gate").asItem(), Items.STICK, planks, Items.STICK, Items.STICK, planks, Items.STICK);
 			craft(helper, block(wood.name() + "_sign").asItem(), planks, planks, planks, planks, planks, planks, null, Items.STICK);
 			craft(helper, block(wood.name() + "_shelf").asItem(), stripped, stripped, stripped, null, null, null, stripped, stripped, stripped);
+			craft(helper, block(wood.name() + "_hanging_sign").asItem(), Flax.ROPE_ITEM, null, Flax.ROPE_ITEM, stripped, stripped, stripped, stripped, stripped, stripped);
 			craft(helper, Items.STICK, planks, null, null, planks);
 			craft(helper, BuiltInRegistries.ITEM.getValue(Ashes.id("woodpile")), wood.log().asItem(), wood.log().asItem(), wood.log().asItem());
 			craft(helper, BuiltInRegistries.ITEM.getValue(Ashes.id(wood.name() + "_chest_boat")), Items.CHEST, BuiltInRegistries.ITEM.getValue(Ashes.id(wood.name() + "_boat")));
@@ -148,6 +150,8 @@ public class WoodTests {
 			helper.setBlock(PLACE.below(), Blocks.STONE);
 			helper.setBlock(PLACE, block(wood.name() + "_sign"));
 			helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(PLACE)) != null, wood.name() + " sign has no text");
+			helper.setBlock(PLACE, block(wood.name() + "_hanging_sign"));
+			helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(PLACE)) != null, wood.name() + " hanging sign has no text");
 			helper.setBlock(PLACE, block(wood.name() + "_shelf"));
 			helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(PLACE)) != null, wood.name() + " shelf holds nothing");
 		}
