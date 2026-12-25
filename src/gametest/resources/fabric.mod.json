@@ -32,6 +32,7 @@
 			"dev.trashpanda.fromashes.test.FlaxTests",
 			"dev.trashpanda.fromashes.test.PlantTests",
 			"dev.trashpanda.fromashes.test.WoodTests",
+			"dev.trashpanda.fromashes.test.TreeTests",
 			"dev.trashpanda.fromashes.test.ToolTests",
 			"dev.trashpanda.fromashes.test.TallyTests",
 			"dev.trashpanda.fromashes.test.BiomeTests",
@@ -73,7 +74,9 @@
       "dev.trashpanda.fromashes.test.RuinsScreenshots",
 			"dev.trashpanda.fromashes.test.CartScreenshots",
 			"dev.trashpanda.fromashes.test.RailScreenshots",
-			"dev.trashpanda.fromashes.test.ShadowScreenshots"
+			"dev.trashpanda.fromashes.test.ShadowScreenshots",
+			"dev.trashpanda.fromashes.test.TreeScreenshots",
+			"dev.trashpanda.fromashes.test.TreeSpeed"
 		]
 	},
 	"depends": {

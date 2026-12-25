@@ -17,7 +17,8 @@
     },
     "offset": 1,
     "height": 4,
-    "widest": 0.5
+    "widest": 0.5,
+    "uneven": 0.3
   },
   "trunk_placer": {
     "type": "minecraft:straight_trunk_placer",
