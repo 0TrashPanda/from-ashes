@@ -1,10 +1,14 @@
 package dev.trashpanda.fromashes.youngtrees;
 
 import com.mojang.serialization.MapCodec;
+import dev.trashpanda.fromashes.core.Ashes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -17,6 +21,11 @@ record YoungTreeFeature() implements Feature {
 	private static final int SEEDS_FALL = 10;
 	private static final int LOOKS = 6;
 	private static final int APART = 2;
+	/** Saplings of trees that only stand by the water. Their seeds fall further than that, but come to nothing. */
+	private static final TagKey<Block> STANDS_BY_WATER = Ashes.blockTag("stands_by_water");
+	/** As for the tall ones, in their placed features. */
+	private static final int WATER_NEAR = 4;
+	private static final int WATER_BELOW = 3;
 	/** Under tall trees most of them do not get enough light. */
 	private static final float DIES_IN_THE_SHADE = 0.65F;
 
@@ -33,7 +42,7 @@ record YoungTreeFeature() implements Feature {
 		}
 
 		YoungTree kind = parent(level, random, pos);
-		return kind != null && kind.sapling().defaultBlockState().canSurvive(level, pos) && hasRoom(level, pos) && YoungTrees.place(level, pos, kind, random, false);
+		return kind != null && kind.sapling().defaultBlockState().canSurvive(level, pos) && hasRoom(level, pos) && hasWater(level, pos, kind) && YoungTrees.place(level, pos, kind, random, false);
 	}
 
 	private static @Nullable YoungTree parent(final WorldGenLevel level, final RandomSource random, final BlockPos pos) {
@@ -58,5 +67,19 @@ record YoungTreeFeature() implements Feature {
 		}
 
 		return true;
+	}
+
+	private static boolean hasWater(final WorldGenLevel level, final BlockPos pos, final YoungTree kind) {
+		if (!kind.sapling().defaultBlockState().is(STANDS_BY_WATER)) {
+			return true;
+		}
+
+		for (BlockPos near : BlockPos.betweenClosed(pos.offset(-WATER_NEAR, -WATER_BELOW, -WATER_NEAR), pos.offset(WATER_NEAR, 0, WATER_NEAR))) {
+			if (level.getFluidState(near).is(FluidTags.WATER)) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 }

@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.test;
 
+import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.material.Materials;
 import dev.trashpanda.fromashes.tools.ToolItems;
 import dev.trashpanda.fromashes.tools.ToolParts;
@@ -10,6 +11,7 @@ import dev.trashpanda.fromashes.youngtrees.YoungTrees;
 import dev.trashpanda.fromashes.youngtrees.YoungTrunkBlock;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,6 +27,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.phys.AABB;
 
 import java.util.List;
@@ -116,6 +119,35 @@ public class YoungTreeTests {
 
 		meadow(helper, YoungTree.OAK);
 		clean(level, helper.absolutePos(BlockPos.ZERO).atY(150));
+		helper.succeed();
+	}
+
+	/** The seeds of a willow fall on dry land too, but only those by the water become trees. */
+	@GameTest
+	public void youngWillowsStandByTheWater(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		Feature youngTree = level.registryAccess().lookupOrThrow(Registries.FEATURE).getValueOrThrow(Ashes.key(Registries.FEATURE, "young_tree"));
+		for (YoungTree kind : new YoungTree[]{YoungTree.WILLOW, YoungTree.ALDER, YoungTree.BEECH}) {
+			for (boolean wet : new boolean[]{false, true}) {
+				BlockPos root = meadow(helper, kind);
+				for (BlockPos pos : BlockPos.betweenClosed(root.offset(-REACH, 10, -REACH), root.offset(REACH, 10, REACH))) {
+					level.setBlock(pos, kind.leaves().defaultBlockState().setValue(LeavesBlock.PERSISTENT, true), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+				}
+
+				if (wet) {
+					level.setBlock(root.offset(4, -1, 0), Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+				}
+
+				for (int tries = 0; tries < 60 && level.getBlockState(root).isAir(); tries++) {
+					youngTree.place(level, level.getChunkSource().getGenerator(), level.getRandom(), root);
+				}
+
+				boolean grew = level.getBlockState(root).is(YoungTrees.TRUNK);
+				helper.assertTrue(grew == (wet || kind == YoungTree.BEECH), kind + (wet ? " by the water: " : " on dry land: ") + grew);
+			}
+		}
+
+		meadow(helper, YoungTree.OAK);
 		helper.succeed();
 	}
 
