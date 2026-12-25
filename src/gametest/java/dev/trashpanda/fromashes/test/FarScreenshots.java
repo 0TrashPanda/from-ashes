@@ -112,7 +112,8 @@ public class FarScreenshots implements FabricClientGameTest {
 	}
 
 	private void take(final ClientGameTestContext context, final String name) {
-		context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix().withSize(1920, 1080));
+		context.takeScreenshot(System.getenv("ASHES_FAR_WINDOW") == null ? TestScreenshotOptions.of(name).disableCounterPrefix().withSize(1920, 1080) : TestScreenshotOptions.of(name).disableCounterPrefix());
+		Ashes.LOGGER.info("{}: {} frames per second", name, context.computeOnClient(client -> client.getFps()));
 	}
 
 	/** In seconds of the real clock, because the other mod works at its own pace. */

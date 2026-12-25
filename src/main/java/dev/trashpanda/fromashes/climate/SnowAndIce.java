@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -37,7 +38,7 @@ public final class SnowAndIce {
 	private static final int TICKS_PER_VISIT = 3;
 
 	private static final float SNOWS_BELOW = 2.0F;
-	private static final float FREEZES_BELOW = -1.0F;
+	public static final float FREEZES_BELOW = -1.0F;
 	private static final float MELTS_ABOVE = 2.0F;
 	/** The surface of frozen peaks is partly made of the same ice that winter makes on water. */
 	private static final TagKey<Biome> BUILT_OF_ICE = TagKey.create(Registries.BIOME, Ashes.id("built_of_ice"));
@@ -257,9 +258,20 @@ public final class SnowAndIce {
 		return random.nextFloat() < (celsius - MELTS_ABOVE) / (MELTS_FAST - MELTS_ABOVE);
 	}
 
+	/** Whether the surface of a biome is partly ice. */
+	@SuppressWarnings("unchecked")
+	public static boolean isBuiltOfIce(final Holder<?> biome) {
+		return ((Holder<Biome>) biome).is(BUILT_OF_ICE);
+	}
+
+	/** The temperature of a day at any date, without a world to ask. For land that is far away. */
+	public static float allDay(final SeasonTime time, final int z, final int y) {
+		return ClimateMath.dayAverage(ClimateMath.latitude(z, AshesConfig.get().blocksFromHotToCold), time.warmth(), y);
+	}
+
 	/** Whether ice is ground that belongs to a mountain, and not water that froze. It outlasts every summer. */
 	public static boolean isGround(final ServerLevel level, final BlockPos ice) {
-		return level.getBiome(ice).is(BUILT_OF_ICE) && !isPond(level, ice);
+		return isBuiltOfIce(level.getBiome(ice)) && !isPond(level, ice);
 	}
 
 	/** Whether water would lie still here as part of something deeper, instead of running down the slope. */

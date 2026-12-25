@@ -30,6 +30,7 @@ class ModuleBoundariesTest {
 		Map.entry("whetstone", Set.of("core", "material", "tools")),
 		Map.entry("harvest", Set.of("core")),
 		Map.entry("climate", Set.of("core")),
+		Map.entry("far", Set.of("core", "climate")),
 		Map.entry("warmth", Set.of("core", "climate")),
 		Map.entry("fire", Set.of("core")),
 		Map.entry("lamp", Set.of("core")),

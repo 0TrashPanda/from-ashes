@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.client;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import dev.trashpanda.fromashes.climate.SeasonTime;
 import dev.trashpanda.fromashes.climate.Seasons;
 import dev.trashpanda.fromashes.core.Ashes;
@@ -31,9 +32,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
+import java.io.IOException;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 /**
@@ -60,9 +65,12 @@ public final class LeafSeasons {
 	private static final ExtraModelKey<BlockStateModel> GREEN_POPLAR = ExtraModelKey.create();
 	private static final List<Block> POPLARS = List.of(Blocks.RED_POPLAR_LEAVES, Blocks.ORANGE_POPLAR_LEAVES, Blocks.YELLOW_POPLAR_LEAVES);
 
+	private static final Set<BlockTintSource> OURS = new HashSet<>();
+	private static final Map<ExtraModelKey<BlockStateModel>, Integer> FAR_COLORS = new ConcurrentHashMap<>();
+
 	/** Read by the threads that build chunks. Null outside the overworld. */
 	private static volatile @Nullable SeasonTime shown;
-	private static @Nullable ClientLevel level;
+	private static volatile @Nullable ClientLevel level;
 	private static long step;
 	/** Chunks still to draw again, as a position in a square around the player. */
 	private static int redraw = Integer.MAX_VALUE;
@@ -121,13 +129,21 @@ public final class LeafSeasons {
 		}
 	}
 
-	private static boolean changes(final SeasonTime time) {
+	static @Nullable SeasonTime shown() {
+		return shown;
+	}
+
+	static @Nullable ClientLevel level() {
+		return level;
+	}
+
+	static boolean changes(final SeasonTime time) {
 		return AshesConfig.get().seasonalLeaves && (time.season().ordinal() >= 2 || time.season().ordinal() == 0 && time.progress() < 0.45F);
 	}
 
 	private static void registerColors() {
 		ColorResolverRegistry.register(EVERGREEN);
-		BlockColorRegistry.register(List.of(new BlockTintSource() {
+		color(new BlockTintSource() {
 			@Override
 			public int color(final BlockState state) {
 				return 0xFF48B518;
@@ -139,10 +155,10 @@ public final class LeafSeasons {
 				int color = ARGB.opaque(level.getBlockTint(pos, EVERGREEN));
 				return time == null ? color : ARGB.srgbLerp(0.75F * Foliage.withered(time, pos.getZ()), color, FADED_GRASS);
 			}
-		}), Blocks.VINE);
-		BlockColorRegistry.register(List.of(leaves(BIRCH_SUMMER, BIRCH_AUTUMN)), Blocks.BIRCH_LEAVES);
-		BlockColorRegistry.register(List.of(leaves(WHITE, CHERRY_AUTUMN)), Blocks.CHERRY_LEAVES);
-		BlockColorRegistry.register(List.of(new BlockTintSource() {
+		}, Blocks.VINE);
+		color(leaves(BIRCH_SUMMER, BIRCH_AUTUMN), Blocks.BIRCH_LEAVES);
+		color(leaves(WHITE, CHERRY_AUTUMN), Blocks.CHERRY_LEAVES);
+		color(new BlockTintSource() {
 			@Override
 			public int color(final BlockState state) {
 				return 0xFF48B518;
@@ -155,9 +171,9 @@ public final class LeafSeasons {
 				int color = BiomeColors.getAverageFoliageColor(level, pos);
 				return time == null ? color : ARGB.srgbLerp(0.8F * Foliage.at(time, pos).turned(), color, DARK_OAK_AUTUMN);
 			}
-		}), Blocks.DARK_OAK_LEAVES);
+		}, Blocks.DARK_OAK_LEAVES);
 		// Vanilla's poplars wear their autumn colours all year. Here they are green until it is autumn.
-		BlockColorRegistry.register(List.of(new BlockTintSource() {
+		color(new BlockTintSource() {
 			@Override
 			public int color(final BlockState state) {
 				return WHITE;
@@ -167,7 +183,12 @@ public final class LeafSeasons {
 			public int colorInWorld(final BlockState state, final BlockAndTintGetter level, final BlockPos pos) {
 				return isGreen(pos) ? BIRCH_SUMMER : WHITE;
 			}
-		}), POPLARS.toArray(Block[]::new));
+		}, POPLARS.toArray(Block[]::new));
+	}
+
+	private static void color(final BlockTintSource source, final Block... blocks) {
+		OURS.add(source);
+		BlockColorRegistry.register(List.of(source), blocks);
 	}
 
 	private static BlockTintSource leaves(final int summer, final int autumn) {
@@ -185,7 +206,61 @@ public final class LeafSeasons {
 		};
 	}
 
-	private static boolean isGreen(final BlockPos pos) {
+	static boolean isPoplar(final Block block) {
+		return POPLARS.contains(block);
+	}
+
+	/** Whether a colour is made here, and not by the biome alone. */
+	static boolean isOurs(final @Nullable BlockTintSource source) {
+		return source != null && OURS.contains(source);
+	}
+
+	/** The colour of a bare crown from far away. */
+	static int twigs(final Block leaves) {
+		ExtraModelKey<BlockStateModel> key = BARE.get(leaves);
+		return key == null ? 0 : FAR_COLORS.computeIfAbsent(key, LeafSeasons::average);
+	}
+
+	/** And of a poplar that is still green. */
+	static int greenPoplar() {
+		return ARGB.multiply(FAR_COLORS.computeIfAbsent(GREEN_POPLAR, LeafSeasons::average), BIRCH_SUMMER);
+	}
+
+	/** The average of what can be seen of a texture. */
+	private static int average(final ExtraModelKey<BlockStateModel> key) {
+		var client = Minecraft.getInstance();
+		BlockStateModel model = client.getModelManager().getModel(key);
+		if (model != null) {
+			var file = model.particleMaterial().sprite().contents().name().withPath(path -> "textures/" + path + ".png");
+			try (var stream = client.getResourceManager().open(file); var image = NativeImage.read(stream)) {
+				long red = 0;
+				long green = 0;
+				long blue = 0;
+				int seen = 0;
+				for (int x = 0; x < image.getWidth(); x++) {
+					for (int y = 0; y < image.getHeight(); y++) {
+						int pixel = image.getPixel(x, y);
+						if (ARGB.alpha(pixel) > 0) {
+							red += ARGB.red(pixel);
+							green += ARGB.green(pixel);
+							blue += ARGB.blue(pixel);
+							seen++;
+						}
+					}
+				}
+
+				if (seen > 0) {
+					return ARGB.color((int) (red / seen), (int) (green / seen), (int) (blue / seen));
+				}
+			} catch (IOException e) {
+				Ashes.LOGGER.warn("No colour for far trees in {}", file, e);
+			}
+		}
+
+		return 0xFF5A4C3C;
+	}
+
+	static boolean isGreen(final BlockPos pos) {
 		SeasonTime time = shown;
 		return time != null && AshesConfig.get().seasonalLeaves && Foliage.at(time, pos).turned() < 0.5F;
 	}

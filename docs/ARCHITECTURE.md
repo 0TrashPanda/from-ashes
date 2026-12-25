@@ -18,6 +18,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `whetstone` | Grinding things into shape, and metal tools sharp again | core, material, tools |
 | `harvest` | What hands can break, fibre, cord and bark, honey in a bowl | core |
 | `climate` | Seasons and temperature | core |
+| `far` | The season in the far land of Distant Horizons, if that mod is there | core, climate |
 | `warmth` | Body temperature: weather, walls, fires, water and clothes | core, climate |
 | `fire` | Campfires with fuel, fire tools and torches that burn down | core |
 | `lamp` | The fat lamp: filling, burning by the clock, and light | core |

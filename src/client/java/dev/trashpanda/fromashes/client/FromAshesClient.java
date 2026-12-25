@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.client;
 
+import dev.trashpanda.fromashes.far.FarLand;
 import dev.trashpanda.fromashes.baskets.FishTrapBlockEntity;
 import dev.trashpanda.fromashes.carts.CartMenu;
 import dev.trashpanda.fromashes.carts.MineCart;
@@ -56,6 +57,10 @@ public class FromAshesClient implements ClientModInitializer {
 		DyeClient.register();
 		LeafSeasons.register();
 		SnowAround.register();
+		if (FarLand.isDrawn()) {
+			FarSeasons.register();
+		}
+
 		GroundTextures.register();
 	}
 }

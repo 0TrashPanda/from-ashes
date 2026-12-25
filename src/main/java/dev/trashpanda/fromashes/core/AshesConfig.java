@@ -27,6 +27,8 @@ public final class AshesConfig {
 	public boolean rockShapesLand = true;
 	/** Snow falls and water freezes where it is cold at the moment, and both melt when it gets warmer. */
 	public boolean seasonalWeather = true;
+	/** With Distant Horizons: the far land shows the season too, instead of the one in which it was first seen. */
+	public boolean seasonalFarLand = true;
 	/** Crops and trees stand still in the cold, and tender crops freeze. */
 	public boolean seasonalGrowth = true;
 	/** Leaves turn in autumn and fall before winter. */
