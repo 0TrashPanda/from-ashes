@@ -157,7 +157,7 @@ record Grove(long seen, List<Tree> wild, List<Tree> planted) {
 	}
 
 	/** Finds every trunk that grows out of the ground. What somebody builds is of logs, and those are other blocks. */
-	private static List<Tree> survey(final ServerLevel level, final LevelChunk chunk) {
+	static List<Tree> survey(final ServerLevel level, final LevelChunk chunk) {
 		List<Tree> trees = new ArrayList<>();
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (int x = 0; x < 16; x++) {

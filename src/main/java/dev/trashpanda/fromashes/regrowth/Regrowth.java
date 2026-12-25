@@ -295,6 +295,11 @@ public final class Regrowth implements AshesModule {
 		Grove.of(level, chunk);
 	}
 
+	/** What stands there now, young and tall. */
+	public static int count(final ServerLevel level, final LevelChunk chunk) {
+		return Grove.survey(level, chunk).size();
+	}
+
 	public static void forget(final LevelChunk chunk) {
 		Grove.forget(chunk);
 	}

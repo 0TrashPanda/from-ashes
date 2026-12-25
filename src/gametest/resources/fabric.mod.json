@@ -79,6 +79,7 @@
 			"dev.trashpanda.fromashes.test.RailScreenshots",
 			"dev.trashpanda.fromashes.test.ShadowScreenshots",
 			"dev.trashpanda.fromashes.test.TreeScreenshots",
+			"dev.trashpanda.fromashes.test.RegrowthScreenshots",
 			"dev.trashpanda.fromashes.test.TreeSpeed"
 		]
 	},
