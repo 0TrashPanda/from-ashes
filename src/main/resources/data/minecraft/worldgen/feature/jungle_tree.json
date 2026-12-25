@@ -16,23 +16,12 @@
   ],
   "foliage_placer": {
     "type": "from-ashes:round_crown",
-    "radius": {
-      "type": "minecraft:weighted_list",
-      "distribution": [
-        {
-          "data": 2,
-          "weight": 2
-        },
-        {
-          "data": 3,
-          "weight": 1
-        }
-      ]
-    },
-    "offset": 1,
-    "height": 4,
-    "widest": 0.4,
-    "uneven": 0.3
+    "radius": 2,
+    "offset": 0,
+    "height": 2,
+    "widest": 0.2,
+    "uneven": 0.3,
+    "hollows": 2
   },
   "foliage_provider": {
     "id": "minecraft:jungle_leaves",
@@ -47,20 +36,30 @@
     "type": "minecraft:two_layers_feature_size"
   },
   "trunk_placer": {
-    "type": "from-ashes:branching_trunk",
-    "base_height": 4,
-    "height_rand_a": 8,
-    "height_rand_b": 0,
-    "boughs": {
-      "type": "minecraft:uniform",
-      "min_inclusive": 0,
-      "max_inclusive": 1
+    "type": "from-ashes:limbed_trunk",
+    "base_height": 9,
+    "height_rand_a": 4,
+    "height_rand_b": 3,
+    "limbs": {
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 4,
+        "max_inclusive": 6
+      },
+      "lengths": [
+        2.6,
+        3.0,
+        2.4
+      ],
+      "rise": [
+        0.8,
+        0.3
+      ],
+      "crooked": 0.6
     },
-    "reach": {
-      "type": "minecraft:uniform",
-      "min_inclusive": 1,
-      "max_inclusive": 2
-    }
+    "taller_among_trees": 2,
+    "bare": 0.8,
+    "bare_among_trees": 0.85
   },
   "trunk_provider": {
     "id": "minecraft:jungle_log",

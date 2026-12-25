@@ -4,18 +4,18 @@
   "decorators": [
     {
       "type": "from-ashes:hanging_twigs",
-      "chance": 0.55,
-      "longest": 4
+      "chance": 0.75,
+      "longest": 6
     }
   ],
   "foliage_placer": {
     "type": "from-ashes:round_crown",
-    "radius": 3,
-    "offset": 1,
-    "height": 3,
-    "widest": 0.3,
-    "uneven": 0.25,
-    "hollows": 2
+    "radius": 1,
+    "offset": 0,
+    "height": 2,
+    "widest": 0.0,
+    "uneven": 0.2,
+    "hollows": 0
   },
   "foliage_provider": {
     "id": "from-ashes:willow_leaves",
@@ -30,28 +30,34 @@
     "type": "minecraft:two_layers_feature_size"
   },
   "trunk_placer": {
-    "type": "from-ashes:branching_trunk",
-    "base_height": 4,
+    "type": "from-ashes:limbed_trunk",
+    "base_height": 7,
     "height_rand_a": 1,
     "height_rand_b": 1,
-    "boughs": {
-      "type": "minecraft:weighted_list",
-      "distribution": [
-        {
-          "data": 2,
-          "weight": 2
-        },
-        {
-          "data": 3,
-          "weight": 1
-        }
-      ]
+    "limbs": {
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 11,
+        "max_inclusive": 14
+      },
+      "lengths": [
+        3.6,
+        3.8,
+        3.0,
+        1.6
+      ],
+      "rise": [
+        1.2,
+        0.8,
+        0.0,
+        -0.8
+      ],
+      "crooked": 0.4
     },
-    "reach": {
-      "type": "minecraft:uniform",
-      "min_inclusive": 1,
-      "max_inclusive": 2
-    }
+    "taller_among_trees": 1,
+    "bare": 0.42,
+    "bare_among_trees": 0.5,
+    "forks": 0.4
   },
   "trunk_provider": {
     "id": "from-ashes:willow_log",

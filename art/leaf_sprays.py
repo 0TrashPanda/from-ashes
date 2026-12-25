@@ -39,6 +39,28 @@ BROAD = [(along, across) for along in (-1, 0, 1, 2) for across in (-1, 0, 1) if 
 NEEDLE = [(-2, 0), (-1, 0), (0, 0), (1, 0), (2, 0), (3, 0), (0, 1), (-1, -1)]
 
 
+def strands(seed, count, leaf):
+    """Long twigs that hang from the top to the bottom, with narrow leaves to both sides. What leaves it below comes back above."""
+    rng = random.Random(f"strands {seed}")
+    image = Image.new("RGBA", (SIZE, SIZE))
+
+    def dot(x, y, shade):
+        image.putpixel((int(x) % SIZE, int(y) % SIZE), (shade, shade, shade, 255))
+
+    for i in range(count):
+        x = 3 + (SIZE - 6) * (i + 0.5) / count + rng.uniform(-1, 1)
+        light = rng.randint(185, 250)
+        phase = rng.uniform(0, 6)
+        for y in range(SIZE):
+            at = x + 0.8 * math.sin(phase + y * 2 * math.pi / SIZE)
+            dot(at, y, light - 45)
+            if (y + i) % 3 == 0:
+                side = 1 if (y // 3 + i) % 2 else -1
+                for step in range(1, leaf + 1):
+                    dot(at + side * (1 + step // 2), y + step, min(255, light + 4 * step))
+    return image
+
+
 def frond():
     """The leaf of a palm from its root, at the bottom, to its tip: a rib with leaflets that point outwards. Each half hangs down on its side."""
     rng = random.Random("frond")
@@ -99,6 +121,8 @@ def twigs(name):
 if __name__ == "__main__":
     save(spray("leaves", 46, 12.8, BROAD), "leaf_spray/leaves")
     save(spray("airy", 25, 13.2, BROAD), "leaf_spray/airy")
+    save(strands("willow", 7, 4), "leaf_spray/strands")
+    save(strands("birch", 5, 2), "leaf_spray/thin_strands")
     save(frond(), "block/palm_frond")
     save(spray("needles", 60, 12.0, NEEDLE), "leaf_spray/needles")
     save(spray("snow", 40, 10.5, BROAD), "leaf_spray/snow")

@@ -38,6 +38,20 @@
       "type": "from-ashes:leaf_sprays",
       "textures": "/snow",
       "shape": "from-ashes:snow"
+    },
+    {
+      "type": "from-ashes:leaf_sprays",
+      "textures": "willow_leaves",
+      "shape": "from-ashes:strands",
+      "light": 1.25,
+      "kind": "strand"
+    },
+    {
+      "type": "from-ashes:leaf_sprays",
+      "textures": "birch_leaves",
+      "shape": "from-ashes:thin_strands",
+      "light": 2.1,
+      "kind": "strand"
     }
   ]
 }

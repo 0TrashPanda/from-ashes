@@ -27,12 +27,14 @@ import java.util.Optional;
  * @param textures how the names of the block textures end that get a spray
  * @param shape    a picture in {@code textures/leaf_spray}: what is left of the leaves, and how light they are
  * @param light    makes a dark texture lighter
+ * @param kind     what it is for, so that one texture can have more than one
  */
-record LeafSprays(String textures, Identifier shape, float light) implements SpriteSource {
+record LeafSprays(String textures, Identifier shape, float light, String kind) implements SpriteSource {
 	static final MapCodec<LeafSprays> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 		Codec.STRING.fieldOf("textures").forGetter(LeafSprays::textures),
 		Identifier.CODEC.fieldOf("shape").forGetter(LeafSprays::shape),
-		Codec.floatRange(0.0F, 4.0F).optionalFieldOf("light", 1.0F).forGetter(LeafSprays::light)
+		Codec.floatRange(0.0F, 4.0F).optionalFieldOf("light", 1.0F).forGetter(LeafSprays::light),
+		Codec.STRING.optionalFieldOf("kind", "spray").forGetter(LeafSprays::kind)
 	).apply(instance, LeafSprays::new));
 	/** The mipmaps of vanilla's leaves: from far away the gaps are dark, not see-through. */
 	private static final TextureMetadataSection FAR_AWAY = new TextureMetadataSection(false, false, MipmapStrategy.DARK_CUTOUT, 0.0F);
@@ -42,7 +44,11 @@ record LeafSprays(String textures, Identifier shape, float light) implements Spr
 
 	/** The spray of a texture. */
 	static Identifier of(final Identifier texture) {
-		return Ashes.id("spray/" + texture.getNamespace() + "/" + texture.getPath());
+		return of(texture, "spray");
+	}
+
+	static Identifier of(final Identifier texture, final String kind) {
+		return Ashes.id(kind + "/" + texture.getNamespace() + "/" + texture.getPath());
 	}
 
 	@Override
@@ -54,7 +60,7 @@ record LeafSprays(String textures, Identifier shape, float light) implements Spr
 		}
 
 		resources.listResources(FOLDER, file -> file.getPath().endsWith(this.textures + ".png")).forEach((file, leaves) -> {
-			Identifier id = of(TEXTURE_ID_CONVERTER.fileToId(file));
+			Identifier id = of(TEXTURE_ID_CONVERTER.fileToId(file), this.kind);
 			output.add(id, (DiscardableLoader) loader -> this.cut(id, leaves, outline.get()));
 		});
 	}

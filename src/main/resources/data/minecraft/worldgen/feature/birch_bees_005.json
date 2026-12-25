@@ -5,28 +5,21 @@
     {
       "type": "minecraft:beehive",
       "probability": 0.05
+    },
+    {
+      "type": "from-ashes:hanging_twigs",
+      "chance": 0.35,
+      "longest": 2
     }
   ],
   "foliage_placer": {
     "type": "from-ashes:round_crown",
-    "radius": {
-      "type": "minecraft:weighted_list",
-      "distribution": [
-        {
-          "data": 1,
-          "weight": 1
-        },
-        {
-          "data": 2,
-          "weight": 4
-        }
-      ]
-    },
-    "offset": 2,
-    "height": 6,
-    "widest": 0.3,
+    "radius": 1,
+    "offset": 0,
+    "height": 3,
+    "widest": 0.4,
     "uneven": 0.25,
-    "hollows": 5
+    "hollows": 1
   },
   "foliage_provider": {
     "id": "minecraft:birch_leaves",
@@ -41,10 +34,30 @@
     "type": "minecraft:two_layers_feature_size"
   },
   "trunk_placer": {
-    "type": "minecraft:straight_trunk_placer",
-    "base_height": 5,
-    "height_rand_a": 2,
-    "height_rand_b": 0
+    "type": "from-ashes:limbed_trunk",
+    "base_height": 8,
+    "height_rand_a": 3,
+    "height_rand_b": 1,
+    "limbs": {
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 5,
+        "max_inclusive": 7
+      },
+      "lengths": [
+        1.6,
+        2.0,
+        1.0
+      ],
+      "rise": [
+        1.0,
+        0.4
+      ],
+      "crooked": 0.3
+    },
+    "taller_among_trees": 2,
+    "bare": 0.3,
+    "bare_among_trees": 0.5
   },
   "trunk_provider": {
     "id": "minecraft:birch_log",

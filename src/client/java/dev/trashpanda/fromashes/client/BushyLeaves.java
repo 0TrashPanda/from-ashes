@@ -69,16 +69,20 @@ public final class BushyLeaves {
 	/** With so many sides in the air a block of leaves is on its own. */
 	private static final int LOOSE = 4;
 	private static final float SMALLER = 0.62F;
+	/** Twigs that hang are drawn a little longer than their block, so that they go on in the next one. */
+	private static final float STRAND = 1.12F;
+	private static final float SWAYS = 0.16F;
 
 	/** What the models of leaves are made of, looked up once for each. */
 	private static final Map<BlockStateModel, Look> LOOKS = new ConcurrentHashMap<>();
 	private static final Map<Block, TextureAtlasSprite> BARK = new ConcurrentHashMap<>();
 
 	/**
-	 * @param sprays leaves, and what lies over them such as blossom
-	 * @param hung   what has no spray, such as fruit
+	 * @param sprays  leaves, and what lies over them such as blossom
+	 * @param hung    what has no spray, such as fruit
+	 * @param strands leaves on long twigs, for the trees that have them
 	 */
-	private record Look(List<Layer> sprays, List<Layer> hung) {
+	private record Look(List<Layer> sprays, List<Layer> hung, List<Layer> strands) {
 	}
 
 	private record Layer(TextureAtlasSprite sprite, int tint) {
@@ -125,7 +129,11 @@ public final class BushyLeaves {
 	}
 
 	private static @Nullable TextureAtlasSprite spray(final Identifier texture) {
-		Identifier id = LeafSprays.of(texture);
+		return spray(texture, "spray");
+	}
+
+	private static @Nullable TextureAtlasSprite spray(final Identifier texture, final String kind) {
+		Identifier id = LeafSprays.of(texture, kind);
 		TextureAtlasSprite sprite = sprite(id);
 		return sprite.contents().name().equals(id) ? sprite : null;
 	}
@@ -138,11 +146,16 @@ public final class BushyLeaves {
 
 		List<BlockStateModelPart> parts = new ArrayList<>();
 		model.collectParts(RandomSource.create(0L), parts);
-		Look look = new Look(new ArrayList<>(), new ArrayList<>());
+		Look look = new Look(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
 		for (BlockStateModelPart part : parts) {
 			for (BakedQuad quad : part.getQuads(Direction.NORTH)) {
 				TextureAtlasSprite plain = quad.materialInfo().sprite();
 				TextureAtlasSprite spray = spray(plain.contents().name());
+				TextureAtlasSprite strand = spray(plain.contents().name(), "strand");
+				if (strand != null) {
+					look.strands.add(new Layer(strand, quad.materialInfo().tintIndex()));
+				}
+
 				(spray == null ? look.hung : look.sprays).add(new Layer(spray == null ? plain : spray, quad.materialInfo().tintIndex()));
 			}
 		}
@@ -280,10 +293,17 @@ public final class BushyLeaves {
 				}
 			}
 
-			if (open == 0) {
+			boolean hangs = !look.strands.isEmpty() && (open & 1 << Direction.DOWN.ordinal()) != 0;
+			if (!look.strands.isEmpty() && state.getValue(LeavesBlock.DISTANCE) > 1 && Twigs.from(level, pos, state) == Direction.UP) {
+				strands(emitter, pos, look, 0.5F);
+			} else if (open == 0) {
 				inside(emitter, level, pos, state, random, leaves, cull);
 			} else {
 				tuft(emitter, pos, look, open);
+				if (hangs) {
+					strands(emitter, pos, look, 0.1F);
+				}
+
 				if (state.getValue(LeavesBlock.DISTANCE) <= SEEN) {
 					Direction from = Twigs.from(level, pos, state);
 					branch(emitter, level, pos, state, from);
@@ -353,6 +373,22 @@ public final class BushyLeaves {
 		for (int spray = 0; spray < 2; spray++) {
 			for (Layer layer : look.sprays) {
 				emit(emitter, layer, middle, new Vector3f(tuft[spray * 2]).mul(SMALLER), new Vector3f(tuft[spray * 2 + 1]).mul(SMALLER), hash >>> 5 + spray * 3, grey(0.95F), grey(0.72F));
+			}
+		}
+	}
+
+	/** Twigs that hang straight down, with their leaves along them. */
+	private static void strands(final QuadEmitter emitter, final BlockPos pos, final Look look, final float height) {
+		// The same all the way down, so that they are long twigs and not a pile of short ones.
+		int column = hash(pos.atY(0));
+		int hash = hash(pos);
+		for (int strand = 0; strand < 2; strand++) {
+			float turn = Mth.PI * (part(column, strand * 8) + 0.5F + 0.5F * strand);
+			Vector3f middle = new Vector3f(0.5F + part(column, 4 + strand * 6) * 2.0F * SWAYS, height, 0.5F + part(column, 10 + strand * 6) * 2.0F * SWAYS);
+			Vector3f right = new Vector3f(Mth.cos(turn), 0.0F, Mth.sin(turn));
+			Vector3f up = new Vector3f(part(hash, strand * 5) * 0.12F, STRAND * 0.5F, part(hash, 7 + strand * 5) * 0.12F);
+			for (Layer layer : look.strands) {
+				emit(emitter, layer, middle, right, up, hash >>> strand & 4, grey(1.0F), grey(0.88F));
 			}
 		}
 	}
