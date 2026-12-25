@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_stick": {
+    "has_planks": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:stick"
+            "items": "from-ashes:willow_planks"
           }
         ]
       },
@@ -16,23 +16,12 @@
         "recipes": "from-ashes:willow_sign"
       },
       "trigger": "minecraft:recipe_unlocked"
-    },
-    "has_willow_planks": {
-      "conditions": {
-        "items": [
-          {
-            "items": "from-ashes:willow_planks"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
     }
   },
   "requirements": [
     [
       "has_the_recipe",
-      "has_willow_planks",
-      "has_stick"
+      "has_planks"
     ]
   ],
   "rewards": {

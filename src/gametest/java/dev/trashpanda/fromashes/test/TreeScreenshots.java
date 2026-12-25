@@ -3,12 +3,16 @@ package dev.trashpanda.fromashes.test;
 import dev.trashpanda.fromashes.climate.SnowAndIce;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
+import dev.trashpanda.fromashes.trunks.Quarter;
+import dev.trashpanda.fromashes.trunks.TrunkBlock;
+import dev.trashpanda.fromashes.trunks.Trunks;
 import dev.trashpanda.fromashes.youngtrees.YoungTree;
 import dev.trashpanda.fromashes.youngtrees.YoungTrees;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -19,13 +23,18 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.function.Predicate;
 
 /**
  * Trees at eye level: every kind side by side, and the same places in real forests through the year.
@@ -43,7 +52,7 @@ public class TreeScreenshots implements FabricClientGameTest {
 		{"from-ashes:lime_tree", "from-ashes:maple_tree", "from-ashes:alder_tree", "from-ashes:yew_tree", "from-ashes:holm_oak_tree", "from-ashes:laurel_tree"}
 	};
 	private static final int APART = 10;
-	private static final int YOUNG_AT_ONCE = 21;
+	private static final int YOUNG_AT_ONCE = 14;
 	static final String[] FORESTS = {"forest", "birch_forest", "dark_forest", "taiga", "river", "swamp"};
 
 	private static boolean wants(final String name, final List<String> all) {
@@ -59,7 +68,7 @@ public class TreeScreenshots implements FabricClientGameTest {
 		AshesConfig.get().blocksFromHotToCold = new AshesConfig().blocksFromHotToCold;
 		AshesConfig.get().bushyLeaves = !"true".equals(System.getenv("ASHES_PLAIN"));
 		List<String> seasons = Arrays.stream(SEASONS).map(season -> season[0]).toList();
-		List<String> scenes = List.of("row", "young", "forest", "birch_forest", "dark_forest", "taiga", "river", "swamp");
+		List<String> scenes = List.of("row", "young", "outlines", "forest", "birch_forest", "dark_forest", "taiga", "river", "swamp");
 		try (var world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(settings -> {
 			settings.setSeed("42");
 			settings.setAllowCommands(true);
@@ -94,6 +103,10 @@ public class TreeScreenshots implements FabricClientGameTest {
 
 			if (wants("young", scenes)) {
 				this.young(context, world, seasons);
+			}
+
+			if (wants("outlines", scenes)) {
+				this.outlines(context, world, seasons);
 			}
 
 			for (String forest : FORESTS) {
@@ -188,6 +201,55 @@ public class TreeScreenshots implements FabricClientGameTest {
 		server.runCommand("fill -45 219 -12 45 229 14 air");
 	}
 
+	/** What the game marks when a player looks at the wood, the leaves and the litter of an oak. */
+	private void outlines(final ClientGameTestContext context, final TestSingleplayerContext world, final List<String> seasons) {
+		var server = world.getServer();
+		this.plant(context, world, new String[]{"oak", "birch", "from-ashes:beech_tree", "dark_oak"});
+		server.runCommand("setblock 0 219 -6 leaf_litter[segment_amount=1]");
+		server.runCommand("setblock 1 219 -6 leaf_litter[segment_amount=3]");
+		server.runCommand("gamemode creative @a");
+		server.runCommand("attribute @p minecraft:gravity base set 0");
+		Map<String, Predicate<BlockState>> looks = new LinkedHashMap<>();
+		looks.put("trunk", state -> state.is(Trunks.TRUNK) && state.getValue(TrunkBlock.QUARTER) == Quarter.WHOLE);
+		looks.put("great", state -> state.is(Trunks.TRUNK) && state.getValue(TrunkBlock.QUARTER) != Quarter.WHOLE);
+		looks.put("near", state -> state.getBlock() instanceof LeavesBlock && state.getValue(LeavesBlock.DISTANCE) == 1);
+		looks.put("far", state -> state.getBlock() instanceof LeavesBlock && state.getValue(LeavesBlock.DISTANCE) == 3);
+		looks.put("litter", state -> state.is(Blocks.LEAF_LITTER));
+		for (String[] season : SEASONS) {
+			if (!wants(season[0], seasons)) {
+				continue;
+			}
+
+			server.runCommand("tp @a 0.5 222 -26 0 -7");
+			this.season(context, world, season);
+			looks.forEach((name, wanted) -> {
+				server.runOnServer(minecraft -> lookAt(minecraft.getPlayerList().getPlayers().getFirst(), wanted));
+				context.waitTicks(20);
+				shot(context, "outline_" + name + "_" + season[0]);
+			});
+		}
+
+		server.runCommand("gamemode spectator @a");
+		server.runCommand("attribute @p minecraft:gravity base reset");
+		server.runCommand("fill -45 219 -12 45 249 14 air");
+	}
+
+	private static void lookAt(final ServerPlayer player, final Predicate<BlockState> wanted) {
+		ServerLevel level = player.level();
+		for (BlockPos pos : BlockPos.betweenClosed(-45, 219, -12, 45, 240, 14)) {
+			BlockState state = level.getBlockState(pos);
+			if (!wanted.test(state) || !level.getBlockState(pos.north()).isAir() || !level.getBlockState(pos.north(2)).isAir() || !level.getBlockState(pos.north(3)).isAir()) {
+				continue;
+			}
+
+			Vec3 middle = Vec3.atLowerCornerOf(pos).add(state.getShape(level, pos).toAabbs().getFirst().getCenter());
+			Vec3 eye = Vec3.atCenterOf(pos).add(0.4, state.is(Blocks.LEAF_LITTER) ? 1.5 : 0.3, -2.4);
+			player.connection.teleport(eye.x, eye.y - player.getEyeHeight(), eye.z, 0.0F, 0.0F);
+			player.lookAt(EntityAnchorArgument.Anchor.EYES, middle);
+			return;
+		}
+	}
+
 	private void plant(final ClientGameTestContext context, final TestSingleplayerContext world, final String[] trees) {
 		var server = world.getServer();
 		server.runCommand("tp @a 0.5 222 -26 0 -7");
@@ -271,6 +333,8 @@ public class TreeScreenshots implements FabricClientGameTest {
 		return switch (forest) {
 			case "dark_forest" -> "62.5 67 35.5 270.0";
 			case "taiga" -> "862.5 127 -746.5 180.0";
+			case "forest" -> "294.5 78 -307.5 180.0";
+			case "birch_forest" -> "-2482.5 95 2177.5 270.0";
 			default -> "";
 		};
 	}

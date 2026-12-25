@@ -4,7 +4,6 @@ import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.youngtrees.Part;
 import dev.trashpanda.fromashes.youngtrees.YoungTrunkBlock;
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
-import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableQuadView;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -13,13 +12,17 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
 
 /** The bark of the grown tree on a thin trunk, so that no kind of tree needs a model of its own. */
 final class YoungTrunkModel extends WrapperBlockStateModel {
+	private static final int SIDES = 6;
+
 	private final BlockState log;
 	private final Part part;
 
@@ -36,24 +39,23 @@ final class YoungTrunkModel extends WrapperBlockStateModel {
 
 	@Override
 	public void emitQuads(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random, final Predicate<@Nullable Direction> cull) {
-		Material.Baked bark = this.particleMaterial();
-		float edge = (float) (0.5 - this.part.width() / 32.0);
+		BlockState above = level.getBlockState(pos.above());
+		float radius = radius(this.part);
+		float foot = YoungTrunkBlock.standsOnGround(state) ? radius * Limbs.FLARE : radius;
 		float height = (float) this.part.height() / 16.0F;
-		for (Direction side : Direction.Plane.HORIZONTAL) {
-			emitter.square(side, edge, 0.0F, 1.0F - edge, height, edge);
-			emitter.materialBake(bark, MutableQuadView.BAKE_LOCK_UV);
-			emitter.color(-1, -1, -1, -1);
-			emitter.cullFace(null);
-			emitter.emit();
+		float top = above.is(state.getBlock()) ? radius(above.getValue(YoungTrunkBlock.PART)) : above.getBlock() instanceof LeavesBlock && this.part != Part.STUMP ? Limbs.TIP : radius;
+		Limbs.limb(emitter, this.particleMaterial().sprite(), new Vector3f(0.5F, 0.0F, 0.5F), new Vector3f(0.5F, height, 0.5F), foot, top, SIDES);
+		if (YoungTrunkBlock.standsOnGround(state)) {
+			Limbs.snow(emitter, level, pos);
 		}
 
-		if (!level.getBlockState(pos.above()).is(state.getBlock())) {
-			emitter.square(Direction.UP, edge, edge, 1.0F - edge, 1.0F - edge, 1.0F - height);
-			emitter.materialBake(new Material.Baked(BushyLeaves.sprite(Ashes.id("block/pole_end")), false), MutableQuadView.BAKE_LOCK_UV);
-			emitter.color(-1, -1, -1, -1);
-			emitter.cullFace(null);
-			emitter.emit();
+		if (top == radius && !above.is(state.getBlock())) {
+			Limbs.cut(emitter, BushyLeaves.sprite(Ashes.id("block/pole_end")), height, top, SIDES, true);
 		}
+	}
+
+	private static float radius(final Part part) {
+		return (float) part.width() / 32.0F;
 	}
 
 	@Override

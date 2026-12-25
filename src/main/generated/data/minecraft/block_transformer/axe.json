@@ -827,6 +827,19 @@
               }
             }
           }
+        },
+        {
+          "if_true": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "from-ashes:trunk"
+          },
+          "then": {
+            "type": "minecraft:copy_properties",
+            "source": {
+              "id": "from-ashes:stripped_trunk",
+              "properties": {}
+            }
+          }
         }
       ]
     },

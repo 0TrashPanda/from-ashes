@@ -37,6 +37,7 @@ import dev.trashpanda.fromashes.thirst.Thirst;
 import dev.trashpanda.fromashes.tools.ToolItems;
 import dev.trashpanda.fromashes.tracking.Tracking;
 import dev.trashpanda.fromashes.traps.Traps;
+import dev.trashpanda.fromashes.trunks.Trunks;
 import dev.trashpanda.fromashes.vanilla.VanillaChanges;
 import dev.trashpanda.fromashes.warmth.Warmth;
 import dev.trashpanda.fromashes.whetstone.Whetstones;
@@ -81,6 +82,7 @@ public class FromAshes implements ModInitializer {
 		new Woods(),
 		new Plants(),
 		new YoungTrees(),
+		new Trunks(),
 		new Growing(),
 		new Carts(),
 		new Refining(),

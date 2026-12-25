@@ -1,17 +1,7 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_rope": {
-      "conditions": {
-        "items": [
-          {
-            "items": "from-ashes:rope"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
-    "has_stripped_date_palm_log": {
+    "has_stripped_log": {
       "conditions": {
         "items": [
           {
@@ -31,8 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_rope",
-      "has_stripped_date_palm_log"
+      "has_stripped_log"
     ]
   ],
   "rewards": {

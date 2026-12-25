@@ -3,9 +3,6 @@
   "below_trunk_provider": "minecraft:soil_beneath_tree",
   "decorators": [
     {
-      "type": "from-ashes:leafy_wood"
-    },
-    {
       "type": "minecraft:pale_moss",
       "ground_probability": 0.8,
       "leaves_probability": 0.15,
@@ -35,10 +32,21 @@
     "upper_size": 2
   },
   "trunk_placer": {
-    "type": "minecraft:dark_oak_trunk_placer",
+    "type": "from-ashes:branching_trunk",
     "base_height": 6,
     "height_rand_a": 2,
-    "height_rand_b": 1
+    "height_rand_b": 1,
+    "boughs": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 2,
+      "max_inclusive": 4
+    },
+    "reach": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 1,
+      "max_inclusive": 2
+    },
+    "great": true
   },
   "trunk_provider": {
     "id": "minecraft:pale_oak_log",

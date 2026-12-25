@@ -1,11 +1,7 @@
 {
   "type": "minecraft:tree",
   "below_trunk_provider": "minecraft:soil_beneath_tree",
-  "decorators": [
-    {
-      "type": "from-ashes:leafy_wood"
-    }
-  ],
+  "decorators": [],
   "ignore_vines": true,
   "minimum_size": {
     "type": "minecraft:two_layers_feature_size"

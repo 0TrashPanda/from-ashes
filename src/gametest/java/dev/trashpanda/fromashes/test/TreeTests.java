@@ -4,6 +4,10 @@ import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.plants.ForestTree;
 import dev.trashpanda.fromashes.plants.FruitTree;
+import dev.trashpanda.fromashes.trunks.BoughBlock;
+import dev.trashpanda.fromashes.trunks.From;
+import dev.trashpanda.fromashes.trunks.LivingWood;
+import dev.trashpanda.fromashes.trunks.Trunks;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,6 +29,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
 
@@ -69,7 +74,11 @@ public class TreeTests {
 
 				int lowest = crown.stream().mapToInt(BlockPos::getY).min().orElseThrow();
 				for (BlockPos log : wood) {
-					helper.assertTrue(log.getY() < lowest || !level.getBlockState(log.above()).isAir() || tree.getPath().startsWith("hazel"), tree + " has a bare top");
+					BlockState state = level.getBlockState(log);
+					helper.assertTrue(Trunks.is(state), tree + " has a log as thick as a block");
+					if (log.getY() >= lowest) {
+						openEnd(level, log, state).ifPresent(end -> helper.fail(tree + " has wood with an open end to the " + end));
+					}
 				}
 
 				logs += wood.size();
@@ -82,6 +91,14 @@ public class TreeTests {
 					for (Direction side : Direction.values()) {
 						if (loose.remove(pos.relative(side))) {
 							held.add(pos.relative(side));
+						}
+					}
+
+					// A bough knows what it grew on, also over an edge.
+					for (BlockPos bough : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+						BlockState state = level.getBlockState(bough);
+						if (state.is(Trunks.BOUGH) && state.getValue(BoughBlock.FROM).of(bough).equals(pos) && loose.remove(bough)) {
+							held.add(bough.immutable());
 						}
 					}
 				}
@@ -132,6 +149,25 @@ public class TreeTests {
 		helper.succeed();
 	}
 
+	/** Where the end of the wood can be seen, because no wood and no leaves are in front of it. */
+	private static Optional<Direction> openEnd(final ServerLevel level, final BlockPos log, final BlockState wood) {
+		if (wood.is(Trunks.TRUNK)) {
+			return level.getBlockState(log.above()).isAir() ? Optional.of(Direction.UP) : Optional.empty();
+		}
+
+		// A bough is open if nothing grows on it, and it looks out of the leaves on the side away from its root.
+		for (BlockPos next : BlockPos.betweenClosed(log.offset(-1, -1, -1), log.offset(1, 1, 1))) {
+			BlockState state = level.getBlockState(next);
+			if (state.is(Trunks.BOUGH) && state.getValue(BoughBlock.FROM).of(next).equals(log)) {
+				return Optional.empty();
+			}
+		}
+
+		From from = wood.getValue(BoughBlock.FROM);
+		return Direction.stream().filter(side -> side.getStepX() * from.x() + side.getStepY() * from.y() + side.getStepZ() * from.z() < 0 && side != Direction.DOWN)
+			.filter(side -> level.getBlockState(log.relative(side)).isAir()).findFirst();
+	}
+
 	private static Block log(final String wood) {
 		return BuiltInRegistries.BLOCK.getValue(Ashes.id(wood + "_log"));
 	}
@@ -155,7 +191,8 @@ public class TreeTests {
 			level.setBlock(pos.below(), Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
 			level.setBlock(pos.offset(3, -1, 0), (wet ? Blocks.WATER : Blocks.STONE).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 			forest.place(level, level.getChunkSource().getGenerator(), random, pos);
-			logs.add(level.getBlockState(pos).getBlock());
+			BlockState foot = level.getBlockState(pos);
+			logs.add(Trunks.is(foot) ? foot.getValue(LivingWood.KIND).log() : foot.getBlock());
 		}
 
 		return logs;

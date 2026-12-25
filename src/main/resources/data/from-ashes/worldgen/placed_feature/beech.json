@@ -4,9 +4,6 @@
     "below_trunk_provider": "minecraft:soil_beneath_tree",
     "decorators": [
       {
-        "type": "from-ashes:leafy_wood"
-      },
-      {
         "type": "minecraft:place_on_ground",
         "block_state_provider": {
           "type": "minecraft:weighted",

@@ -105,18 +105,18 @@ public enum YoungTree implements StringRepresentable {
 			leaves.add(new Vec3i(0, 1, 0));
 			switch (this) {
 				case ROUND -> {
-					around(leaves, 0, 0.9F, random);
-					around(leaves, trunk > 2 ? -1 : 1, 0.35F, random);
+					around(leaves, 0, 1.0F, random);
+					around(leaves, trunk > 2 ? -1 : 1, 0.7F, random);
 				}
 				case SLIM -> {
 					leaves.add(new Vec3i(0, 2, 0));
-					around(leaves, 0, 0.6F, random);
-					around(leaves, -1, 0.45F, random);
+					around(leaves, 0, 0.9F, random);
+					around(leaves, -1, 0.75F, random);
 				}
 				case CONE -> {
-					around(leaves, 0, 0.35F, random);
+					around(leaves, 0, 0.6F, random);
 					for (int layer = -1; layer > -trunk; layer--) {
-						around(leaves, layer, 0.95F, random);
+						around(leaves, layer, 1.0F, random);
 					}
 				}
 				case BUSH -> {
@@ -140,8 +140,14 @@ public enum YoungTree implements StringRepresentable {
 	}
 
 	/** Null for leaves that belong to no such tree. */
-	static @Nullable YoungTree of(final BlockState leaves) {
+	public static @Nullable YoungTree of(final BlockState leaves) {
 		return BY_LEAVES.get(leaves.getBlock());
+	}
+
+	/** For a tree with these leaves and this wood. Some have the wood of a kind and other leaves, such as an azalea. */
+	public static @Nullable YoungTree of(final BlockState leaves, final Block log) {
+		YoungTree kind = of(leaves);
+		return kind != null && kind.log == log ? kind : Arrays.stream(values()).filter(other -> other.log == log).findFirst().orElse(null);
 	}
 
 	/** False for a sapling that is grown up at once, such as an azalea or one of another mod. */
@@ -185,6 +191,11 @@ public enum YoungTree implements StringRepresentable {
 
 	int growsOneIn() {
 		return this.growsOneIn;
+	}
+
+	/** A palm has nothing but its trunk and its fronds. */
+	public boolean hasTwigs() {
+		return this.crown != Crown.PALM;
 	}
 
 	/** Grows again from what is left in the ground, with many straight rods. */

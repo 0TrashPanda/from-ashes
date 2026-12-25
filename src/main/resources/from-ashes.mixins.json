@@ -23,6 +23,7 @@
 		"IceBlockMixin",
 		"ItemEntityMixin",
 		"LavaFluidMixin",
+		"LeavesBlockMixin",
 		"LevelMixin",
 		"LiquidBlockMixin",
 		"LivingEntityMixin",
@@ -38,6 +39,7 @@
 		"StructurePieceMixin",
 		"StructureTemplateMixin",
 		"SweetBerryBushBlockMixin",
+		"TreeFeatureMixin",
 		"TreeGrowerMixin"
 	],
 	"injectors": {

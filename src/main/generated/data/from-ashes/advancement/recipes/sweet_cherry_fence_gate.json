@@ -1,17 +1,7 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_stick": {
-      "conditions": {
-        "items": [
-          {
-            "items": "minecraft:stick"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
-    "has_sweet_cherry_planks": {
+    "has_planks": {
       "conditions": {
         "items": [
           {
@@ -31,8 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_sweet_cherry_planks",
-      "has_stick"
+      "has_planks"
     ]
   ],
   "rewards": {

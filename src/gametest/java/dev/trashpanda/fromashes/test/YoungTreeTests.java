@@ -6,6 +6,7 @@ import dev.trashpanda.fromashes.tools.ToolItems;
 import dev.trashpanda.fromashes.tools.ToolParts;
 import dev.trashpanda.fromashes.youngtrees.Part;
 import dev.trashpanda.fromashes.youngtrees.PoleBlock;
+import dev.trashpanda.fromashes.trunks.Trunks;
 import dev.trashpanda.fromashes.youngtrees.YoungTree;
 import dev.trashpanda.fromashes.youngtrees.YoungTrees;
 import dev.trashpanda.fromashes.youngtrees.YoungTrunkBlock;
@@ -114,7 +115,7 @@ public class YoungTreeTests {
 			}
 
 			helper.assertTrue(count(level, root, YoungTrees.TRUNK) == 0, kind + " is still young");
-			helper.assertTrue(count(level, root, kind.log()) >= 2, kind + " has no trunk");
+			helper.assertTrue(count(level, root, Trunks.TRUNK) + count(level, root, Trunks.BOUGH) >= 2, kind + " has no trunk");
 		}
 
 		meadow(helper, YoungTree.OAK);
