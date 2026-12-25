@@ -60,6 +60,8 @@ public class FarScreenshots implements FabricClientGameTest {
 			client.options.simulationDistance().set(NEAR);
 			client.options.cloudStatus().set(CloudStatus.OFF);
 		});
+		// A picture larger than the window shows blue and speckled patches in the land of the other mod, so the window itself is large.
+		context.getInput().resizeWindow(1600, 900);
 		var config = DhApi.Delayed.configs;
 		config.graphics().chunkRenderDistance().setValue(FAR);
 		config.graphics().fog().enableDhFog().setValue(false);
@@ -112,7 +114,7 @@ public class FarScreenshots implements FabricClientGameTest {
 	}
 
 	private void take(final ClientGameTestContext context, final String name) {
-		context.takeScreenshot(System.getenv("ASHES_FAR_WINDOW") == null ? TestScreenshotOptions.of(name).disableCounterPrefix().withSize(1920, 1080) : TestScreenshotOptions.of(name).disableCounterPrefix());
+		context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix());
 		Ashes.LOGGER.info("{}: {} frames per second", name, context.computeOnClient(client -> client.getFps()));
 	}
 

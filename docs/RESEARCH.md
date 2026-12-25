@@ -218,7 +218,7 @@ A bald spot appeared wherever something stood in the snow, because a block has r
 | A snow state on every block | Simple to read | Eight times as many states for every plant and fence; needs a change to every vanilla block, and leaves out other mods |
 | Own snow blocks that remember what is in them, as [Snow! Real Magic](https://github.com/Snownee/SnowRealMagic) does (MIT) | Works, well tested by many players | The plant is no longer itself: growth, drops, tags and other mods must all be passed on |
 | Only draw it | Cheap | Nothing to dig, walk on or hear. In a dense meadow there is no snow nearby to copy |
-| **Snow kept beside the block, in the chunk** | Every block stays itself; plants of other mods work; old worlds need no change | Snow must be asked for in one place, and shapes, digging, steps and drawing each need a hook |
+| **Snow kept beside the block, in the chunk** | Every block stays itself; plants of other mods work | Snow must be asked for in one place, and shapes, digging, steps and drawing each need a hook |
 
 We chose the last one. No code of Snow! Real Magic is used. Measured on a busy PC: asking a plant for its shape takes about 30 ns, against 13 to 15 ns for stone, which is not asked; looking at one column takes 1.2 µs, and each chunk near a player gets one such look about every 16 ticks. New winter land by a flower forest had 32 covered places per chunk, which is 130 bytes.
 

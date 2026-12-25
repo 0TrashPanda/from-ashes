@@ -191,10 +191,6 @@ public final class SnowAndIce {
 			sift(level, column, snowing);
 		}
 
-		if (!chunk.hasAttached(SnowCover.COVERS)) {
-			firstCovers(level, chunk, last != null);
-		}
-
 		SnowCover.Changes covers = new SnowCover.Changes(level, chunk);
 		thaw(level, column, covers);
 		if (snowing) {
@@ -203,34 +199,6 @@ public final class SnowAndIce {
 
 		covers.finish();
 		SeasonEvents.COLUMN.invoker().tick(level, column);
-	}
-
-	/** Land from before snow could lie around things. If it is white now, the holes in the snow are filled. */
-	private static void firstCovers(final ServerLevel level, final LevelChunk chunk, final boolean old) {
-		SnowCover.Changes covers = new SnowCover.Changes(level, chunk);
-		if (old) {
-			fill(level, chunk, covers);
-		}
-
-		covers.finish();
-	}
-
-	private static void fill(final ServerLevel level, final LevelChunk chunk, final SnowCover.Changes covers) {
-		boolean lies = false;
-		for (int x = 0; x < 16; x++) {
-			for (int z = 0; z < 16; z++) {
-				lies |= level.getBlockState(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, chunk.getPos().getBlockAt(x, 0, z))).is(Blocks.SNOW);
-			}
-		}
-
-		settling = true;
-		try {
-			for (int i = 0; i < 256 && lies; i++) {
-				cover(level, chunk.getPos().getBlockAt(i & 15, 0, i >> 4), 1, covers);
-			}
-		} finally {
-			settling = false;
-		}
 	}
 
 	/** Rain or snow by the temperature of the moment. A dry biome stays dry. */

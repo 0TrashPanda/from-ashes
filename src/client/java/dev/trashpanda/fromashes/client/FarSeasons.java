@@ -1,7 +1,6 @@
 package dev.trashpanda.fromashes.client;
 
 import com.seibel.distanthorizons.api.DhApi;
-import com.seibel.distanthorizons.api.interfaces.block.IDhApiBlockStateWrapper;
 import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiBlockColorOverrideEvent;
 import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiBlockStateWrapperCreatedEvent;
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiEventParam;
@@ -27,7 +26,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LevelLightEngine;
@@ -60,7 +58,7 @@ final class FarSeasons extends DhApiBlockColorOverrideEvent {
 	private static @Nullable SeasonTime drawn;
 
 	private enum Kind {
-		LEAVES, TRUNK, WATER, ICE, THIN_SNOW, GROUND, PLANT, OTHER
+		LEAVES, TRUNK, WATER, ICE, GROUND, PLANT, OTHER
 	}
 
 	private record Look(Kind kind, boolean sheds, boolean poplar, @Nullable BlockTintSource tint, boolean ours) {
@@ -128,7 +126,7 @@ final class FarSeasons extends DhApiBlockColorOverrideEvent {
 		Block block = state.getBlock();
 		boolean leaves = block instanceof LeavesBlock || state.is(BlockTags.LEAVES);
 		Kind kind = leaves ? Kind.LEAVES : state.is(BlockTags.LOGS) ? Kind.TRUNK : state.is(Blocks.ICE) ? Kind.ICE : !state.getFluidState().isEmpty() ? Kind.WATER
-			: state.is(Blocks.SNOW) && state.getValue(SnowLayerBlock.LAYERS) <= 3 ? Kind.THIN_SNOW : state.isSolidRender() || state.is(Blocks.FARMLAND) || state.is(Blocks.DIRT_PATH) ? Kind.GROUND
+			: state.isSolidRender() || state.is(Blocks.FARMLAND) || state.is(Blocks.DIRT_PATH) ? Kind.GROUND
 			: SnowCover.holds(state) ? Kind.PLANT : Kind.OTHER;
 		BlockTintSource tint = Minecraft.getInstance().getBlockColors().getTintSource(state, 0);
 		return new Look(kind, state.is(Foliage.SHEDS), LeafSeasons.isPoplar(block), tint, LeafSeasons.isOurs(tint));
@@ -201,12 +199,9 @@ final class FarSeasons extends DhApiBlockColorOverrideEvent {
 					return open && state.getFluidState().isSource() && this.freezes() ? ICE : color;
 				}
 				case ICE -> {
+					// Only the ice of a mountain is stored. Snow does not stay on it up close either.
 					this.open = false;
-					return open && !this.freezes() && !SnowAndIce.isBuiltOfIce((Holder<?>) place.getBiomeWrapper().getWrappedMcObject()) ? this.below(place, Blocks.WATER.defaultBlockState(), color) : color;
-				}
-				case THIN_SNOW -> {
-					// Land that was stored before the season was kept out of it.
-					return open && this.snow() < 0.5F ? ARGB.color(0, this.below(place, null, color)) : color;
+					return color;
 				}
 				case GROUND -> {
 					this.open = false;
@@ -219,30 +214,6 @@ final class FarSeasons extends DhApiBlockColorOverrideEvent {
 					return color;
 				}
 			}
-		}
-
-		/** The colour that shows when something is taken away: that of the given block, or of what is stored under this one. */
-		private int below(final EventParam place, final @Nullable BlockState instead, final int otherwise) {
-			IDhApiBlockStateWrapper block = null;
-			if (instead != null) {
-				block = DhApi.Delayed.wrapperFactory.getBlockStateWrapper(new Object[]{instead}, place.getLevelWrapper());
-			} else {
-				this.measure(place);
-				int y = this.pos.getY() - place.getLevelWrapper().getMinHeight();
-				for (DhApiTerrainDataPoint point : place.getDataSource().getApiDataPointColumn(this.columnX(), this.columnZ())) {
-					if (point.topYBlockPos <= y && !point.blockStateWrapper.isAir()) {
-						block = point.blockStateWrapper;
-						break;
-					}
-				}
-			}
-
-			if (block == null) {
-				return otherwise;
-			}
-
-			var plain = place.getLevelWrapper().getBlockColorPreApi(block, place.getBiomeWrapper(), this.pos.getX(), this.pos.getY() - 1, this.pos.getZ(), place.getDataSource());
-			return plain.success ? plain.payload.getRGB() : otherwise;
 		}
 
 		private int columnX() {
