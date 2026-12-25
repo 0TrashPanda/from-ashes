@@ -8,6 +8,7 @@ import dev.trashpanda.fromashes.trunks.TrunkBlock;
 import dev.trashpanda.fromashes.trunks.Trunks;
 import dev.trashpanda.fromashes.trunks.Twigs;
 import dev.trashpanda.fromashes.youngtrees.YoungTree;
+import dev.trashpanda.fromashes.regrowth.Regrowth;
 import dev.trashpanda.fromashes.youngtrees.YoungTrees;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier;
@@ -103,6 +104,10 @@ public final class BushyLeaves {
 
 				if (baking.state().is(YoungTrees.TRUNK)) {
 					return new YoungTrunkModel(model, baking.state());
+				}
+
+				if (baking.state().is(Regrowth.STUMP)) {
+					return new StumpModel(model, baking.state());
 				}
 
 				return baking.state().is(Blocks.SNOW) && baking.state().getValue(SnowLayerBlock.LAYERS) == 1 ? new SnowOnLeaves(model) : model;
@@ -256,6 +261,10 @@ public final class BushyLeaves {
 			super(leaves);
 		}
 
+		private BlockStateModel now(final BlockState state, final BlockPos pos) {
+			return this.wrapped instanceof LeafSeasons.Leaves seasonal ? seasonal.now(state, pos) : this.wrapped;
+		}
+
 		@Override
 		public void emitQuads(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random, final Predicate<@Nullable Direction> cull) {
 			String wood = LeafSeasons.bareWood(state, pos);
@@ -264,7 +273,7 @@ public final class BushyLeaves {
 				return;
 			}
 
-			BlockStateModel leaves = this.wrapped instanceof LeafSeasons.Leaves seasonal ? seasonal.now(state, pos) : this.wrapped;
+			BlockStateModel leaves = this.now(state, pos);
 			Look look = isOn() ? look(leaves) : null;
 			if (look == null || look.sprays.isEmpty()) {
 				this.wrapped.emitQuads(emitter, level, pos, state, random, cull);
@@ -353,6 +362,24 @@ public final class BushyLeaves {
 		for (int spray = 0; spray < 2; spray++) {
 			for (Layer layer : look.sprays) {
 				emit(emitter, layer, middle, new Vector3f(tuft[spray * 2]).mul(SMALLER), new Vector3f(tuft[spray * 2 + 1]).mul(SMALLER), hash >>> 5 + spray * 3, grey(0.95F), grey(0.72F));
+			}
+		}
+	}
+
+	/** Small tufts of the leaves of some tree, for what has leaves and is no leaf block. */
+	static void sprigs(final QuadEmitter emitter, final BlockPos pos, final BlockState leaves, final List<Vector3f> middles, final float size) {
+		if (LeafSeasons.bareWood(leaves, pos) != null || !(Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(leaves) instanceof Leaves model)) {
+			return;
+		}
+
+		Look look = look(model.now(leaves, pos));
+		int hash = hash(pos);
+		for (int i = 0; i < middles.size(); i++) {
+			Vector3f[] tuft = TUFTS[hash + i * 17 & VARIANTS - 1];
+			for (int spray = 0; spray < 2; spray++) {
+				for (Layer layer : look.sprays) {
+					emit(emitter, layer, middles.get(i), new Vector3f(tuft[spray * 2]).mul(size), new Vector3f(tuft[spray * 2 + 1]).mul(size), hash >>> i, grey(1.0F), grey(0.8F));
+				}
 			}
 		}
 	}

@@ -201,6 +201,11 @@ public enum YoungTree implements StringRepresentable {
 		return this.crown == Crown.BUSH;
 	}
 
+	/** A stump of these sends up new shoots. Conifers, palms and mangroves die when they are cut. */
+	public boolean sproutsFromStump() {
+		return this.crown != Crown.CONE && this.crown != Crown.PALM && this != MANGROVE;
+	}
+
 	@Override
 	public String getSerializedName() {
 		return this.name().toLowerCase(Locale.ROOT);

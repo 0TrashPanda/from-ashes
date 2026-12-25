@@ -27,6 +27,10 @@ public final class AshesConfig {
 	public boolean seasonalWeather = true;
 	/** Crops and trees stand still in the cold, and tender crops freeze. */
 	public boolean seasonalGrowth = true;
+	/** Trees that are gone come back where a forest was, near others of their kind, and never more than there were. Cut trees leave stumps. */
+	public boolean forestsGrowBack = true;
+	/** Too many animals on little land eat the grass down to the bare earth. It grows back when they are fewer. */
+	public boolean pasturesWearOut = true;
 	/** Leaves turn in autumn and fall before winter. */
 	public boolean seasonalLeaves = true;
 	/** Leaves are ragged tufts and bare trees have fine twigs, instead of cubes. Each player's own choice. */

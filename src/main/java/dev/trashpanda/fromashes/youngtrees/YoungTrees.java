@@ -4,6 +4,8 @@ import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesModule;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.EventFactory;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -54,11 +56,23 @@ public final class YoungTrees implements AshesModule {
 	/** Long, straight and as thick as a finger. They bend, so they are as good for baskets as willow. */
 	public static final Item HAZEL_RODS = Ashes.item("hazel_rods", Item::new, new Item.Properties().compostable(ContextIntProviders.COMPOSTABLE_LOW));
 
+	/** A sapling became a young tree. */
+	public static final Event<Sprouted> SPROUTED = EventFactory.createArrayBacked(Sprouted.class, listeners -> (level, foot, kind) -> {
+		for (Sprouted listener : listeners) {
+			listener.sprouted(level, foot, kind);
+		}
+	});
+
 	private static final int QUIETLY = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 	/** How far the crown of a young tree reaches from its trunk. */
 	private static final int CROWN = 2;
 	/** The leaves of a tall tree next to it stay. */
 	private static final int NEIGHBOURS = 4;
+
+	@FunctionalInterface
+	public interface Sprouted {
+		void sprouted(ServerLevel level, BlockPos foot, YoungTree kind);
+	}
 
 	/** Trees only grow on the server thread. */
 	private static boolean growingUp;
@@ -78,7 +92,13 @@ public final class YoungTrees implements AshesModule {
 
 	/** @return false where there is no room */
 	public static boolean sprout(final ServerLevel level, final BlockPos pos, final BlockState sapling, final RandomSource random) {
-		return place(level, pos, YoungTree.from(sapling, random), random, true);
+		YoungTree kind = YoungTree.from(sapling, random);
+		if (!place(level, pos, kind, random, true)) {
+			return false;
+		}
+
+		SPROUTED.invoker().sprouted(level, pos, kind);
+		return true;
 	}
 
 	/**
@@ -87,7 +107,7 @@ public final class YoungTrees implements AshesModule {
 	 * @param pos           of the lowest block, whatever is there now
 	 * @param throughLeaves whether it finds its way up between the leaves of others
 	 */
-	static boolean place(final LevelAccessor level, final BlockPos pos, final YoungTree kind, final RandomSource random, final boolean throughLeaves) {
+	public static boolean place(final LevelAccessor level, final BlockPos pos, final YoungTree kind, final RandomSource random, final boolean throughLeaves) {
 		int wanted = random.nextIntBetweenInclusive(kind.shortest(), kind.tallest());
 		int room = 0;
 		while (room < wanted && isFree(level.getBlockState(pos.above(room + 1)), throughLeaves)) {

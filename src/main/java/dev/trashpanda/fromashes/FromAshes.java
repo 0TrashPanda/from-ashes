@@ -30,6 +30,7 @@ import dev.trashpanda.fromashes.plants.Plants;
 import dev.trashpanda.fromashes.pottery.Pottery;
 import dev.trashpanda.fromashes.preserving.Preserving;
 import dev.trashpanda.fromashes.refining.Refining;
+import dev.trashpanda.fromashes.regrowth.Regrowth;
 import dev.trashpanda.fromashes.ruins.Ruins;
 import dev.trashpanda.fromashes.shadows.Shadows;
 import dev.trashpanda.fromashes.tally.TallyBones;
@@ -84,6 +85,7 @@ public class FromAshes implements ModInitializer {
 		new YoungTrees(),
 		new Trunks(),
 		new Growing(),
+		new Regrowth(),
 		new Carts(),
 		new Refining(),
 		new Charcoal(),

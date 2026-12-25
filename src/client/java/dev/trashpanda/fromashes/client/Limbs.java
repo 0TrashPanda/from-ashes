@@ -158,7 +158,7 @@ final class Limbs {
 		}
 	}
 
-	private static TextureAtlasSprite rings(final BlockState log) {
+	static TextureAtlasSprite rings(final BlockState log) {
 		List<BlockStateModelPart> parts = new ArrayList<>();
 		BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(log);
 		model.collectParts(RandomSource.create(0L), parts);
@@ -173,6 +173,59 @@ final class Limbs {
 		}
 
 		return model.particleMaterial().sprite();
+	}
+
+	static void quarter(final QuadEmitter emitter, final TextureAtlasSprite bark, final Quarter quarter, final float foot, final float top, final float height, final @Nullable TextureAtlasSprite end, final @Nullable TextureAtlasSprite under) {
+		// Round from the south to the east, the north and the west.
+		int first = switch (quarter) {
+			case WHOLE, SOUTH_EAST -> 0;
+			case NORTH_EAST -> 1;
+			case NORTH_WEST -> 2;
+			case SOUTH_WEST -> 3;
+		};
+		float[] sin = new float[QUARTER + 1];
+		float[] cos = new float[QUARTER + 1];
+		for (int i = 0; i <= QUARTER; i++) {
+			float angle = Mth.HALF_PI * (first + (float) i / QUARTER);
+			sin[i] = Mth.sin(angle);
+			cos[i] = Mth.cos(angle);
+		}
+
+		float x = quarter.cornerX();
+		float z = quarter.cornerZ();
+		for (int i = 0; i < QUARTER; i++) {
+			int color = shade((sin[i] + sin[i + 1]) / 2.0F, 0.0F, (cos[i] + cos[i + 1]) / 2.0F);
+			float u = (float) i / QUARTER;
+			float v = u + 1.0F / QUARTER;
+			corner(emitter, 0, x + sin[i] * top, height, z + cos[i] * top, bark, u, 1.0F - height, color);
+			corner(emitter, 1, x + sin[i] * foot, 0.0F, z + cos[i] * foot, bark, u, 1.0F, color);
+			corner(emitter, 2, x + sin[i + 1] * foot, 0.0F, z + cos[i + 1] * foot, bark, v, 1.0F, color);
+			corner(emitter, 3, x + sin[i + 1] * top, height, z + cos[i + 1] * top, bark, v, 1.0F - height, color);
+			done(emitter);
+		}
+
+		if (end != null) {
+			end(emitter, end, x, height, z, sin, cos, top, true);
+		}
+
+		if (under != null) {
+			end(emitter, under, x, 0.0F, z, sin, cos, foot, false);
+		}
+	}
+
+	/** The corner that the four share is the middle of the rings. */
+	private static void end(final QuadEmitter emitter, final TextureAtlasSprite rings, final float x, final float y, final float z, final float[] sin, final float[] cos, final float radius, final boolean up) {
+		int color = BushyLeaves.grey(up ? 1.0F : 0.5F);
+		for (int[] quad : new int[][]{{-1, 0, 1, 2}, {-1, 2, 3, 3}}) {
+			for (int i = 0; i < 4; i++) {
+				int at = quad[up ? i : 3 - i];
+				float east = at < 0 ? 0.0F : sin[at];
+				float south = at < 0 ? 0.0F : cos[at];
+				corner(emitter, i, x + east * radius, y, z + south * radius, rings, 0.5F + 0.45F * east, 0.5F + 0.45F * south, color);
+			}
+
+			done(emitter);
+		}
 	}
 
 	private static boolean isGreat(final BlockState wood) {
@@ -241,7 +294,7 @@ final class Limbs {
 			}
 
 			if (quarter != Quarter.WHOLE) {
-				quarter(emitter, bark, quarter, foot, top, end, under);
+				Limbs.quarter(emitter, bark, quarter, foot, top, 1.0F, end, under);
 				return;
 			}
 
@@ -261,59 +314,6 @@ final class Limbs {
 
 			if (under != null) {
 				cut(emitter, under, 0.0F, foot, ROUND, false);
-			}
-		}
-
-		private static void quarter(final QuadEmitter emitter, final TextureAtlasSprite bark, final Quarter quarter, final float foot, final float top, final @Nullable TextureAtlasSprite end, final @Nullable TextureAtlasSprite under) {
-			// Round from the south to the east, the north and the west.
-			int first = switch (quarter) {
-				case WHOLE, SOUTH_EAST -> 0;
-				case NORTH_EAST -> 1;
-				case NORTH_WEST -> 2;
-				case SOUTH_WEST -> 3;
-			};
-			float[] sin = new float[QUARTER + 1];
-			float[] cos = new float[QUARTER + 1];
-			for (int i = 0; i <= QUARTER; i++) {
-				float angle = Mth.HALF_PI * (first + (float) i / QUARTER);
-				sin[i] = Mth.sin(angle);
-				cos[i] = Mth.cos(angle);
-			}
-
-			float x = quarter.cornerX();
-			float z = quarter.cornerZ();
-			for (int i = 0; i < QUARTER; i++) {
-				int color = shade((sin[i] + sin[i + 1]) / 2.0F, 0.0F, (cos[i] + cos[i + 1]) / 2.0F);
-				float u = (float) i / QUARTER;
-				float v = u + 1.0F / QUARTER;
-				corner(emitter, 0, x + sin[i] * top, 1.0F, z + cos[i] * top, bark, u, 0.0F, color);
-				corner(emitter, 1, x + sin[i] * foot, 0.0F, z + cos[i] * foot, bark, u, 1.0F, color);
-				corner(emitter, 2, x + sin[i + 1] * foot, 0.0F, z + cos[i + 1] * foot, bark, v, 1.0F, color);
-				corner(emitter, 3, x + sin[i + 1] * top, 1.0F, z + cos[i + 1] * top, bark, v, 0.0F, color);
-				done(emitter);
-			}
-
-			if (end != null) {
-				end(emitter, end, x, 1.0F, z, sin, cos, top, true);
-			}
-
-			if (under != null) {
-				end(emitter, under, x, 0.0F, z, sin, cos, foot, false);
-			}
-		}
-
-		/** The corner that the four share is the middle of the rings. */
-		private static void end(final QuadEmitter emitter, final TextureAtlasSprite rings, final float x, final float y, final float z, final float[] sin, final float[] cos, final float radius, final boolean up) {
-			int color = BushyLeaves.grey(up ? 1.0F : 0.5F);
-			for (int[] quad : new int[][]{{-1, 0, 1, 2}, {-1, 2, 3, 3}}) {
-				for (int i = 0; i < 4; i++) {
-					int at = quad[up ? i : 3 - i];
-					float east = at < 0 ? 0.0F : sin[at];
-					float south = at < 0 ? 0.0F : cos[at];
-					corner(emitter, i, x + east * radius, y, z + south * radius, rings, 0.5F + 0.45F * east, 0.5F + 0.45F * south, color);
-				}
-
-				done(emitter);
 			}
 		}
 	}
