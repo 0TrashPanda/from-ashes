@@ -31,7 +31,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `animals` | Fleeing, charging and scavenging animals, winning their trust, and shearing | core, wounds, corpse, butchering |
 | `tracking` | Footprints and blood trails | core, wounds, butchering |
 | `traps` | Snares, covered pits, stakes, and bait | core |
-| `hides` | Scraping and drying hides, pelts, leather, fur clothes and the pelt bed | core, climate, butchering |
+| `hides` | Scraping and drying hides in a small and a large frame (`Lashing` makes the large one from four poles, `Quarters` holds its rules without the game), pelts, leather, fur clothes, the pelt bed and hangings | core, climate, butchering, youngtrees |
 | `pottery` | Building, drying and firing clay pots; jars | core, climate, thirst |
 | `cooking` | The cooking pot: stews, dye baths, boiled water, salt; flour, dough and bread | core, thirst, food, pottery, refining |
 | `preserving` | The drying rack, smoking and salting | core, climate, thirst, food |
@@ -100,7 +100,7 @@ Splitting is worth it once a second mod really exists. Until then one project is
 
 ## Textures
 
-`art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), `art/plant_textures.py` puts wild plants together from stalks, leaves and flowers, `art/crop_textures.py` redraws vanilla's crops in the same hand, `art/fire_textures.py` draws tinder, embers and ash, and `art/vanilla_textures.py` redraws other vanilla ones that clash. They explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
+`art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), `art/plant_textures.py` puts wild plants together from stalks, leaves and flowers, `art/crop_textures.py` redraws vanilla's crops in the same hand, `art/fire_textures.py` draws tinder, embers and ash, `art/hide_textures.py` draws hides and writes the models and blockstates of the frames and hangings, and `art/vanilla_textures.py` redraws other vanilla ones that clash. They explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
 
 ## Checks
 

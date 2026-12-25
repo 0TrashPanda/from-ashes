@@ -16,13 +16,15 @@ from PIL import Image, ImageDraw
 from generate_textures import FUR, HIDE_COLORS, PLANT, TEXTURES, palette, save
 
 ASSETS = TEXTURES.parent
+# Windings with a shadow between them.
+CORD = palette("5a4d30 a08c5c c2ae7c")
 ASH = palette("6d6a62 8b887f a5a298 bcb9ae")
 STAGES = ("raw", "fleshed", "loosened", "bare", "drying_fur", "drying_bare", "pelt", "leather")
 # What each stage looks like on the flesh side and on the hair side.
 FRONT = {"raw": "raw", "fleshed": "fleshed", "loosened": "fleshed", "bare": "bare", "drying_fur": "greased", "drying_bare": "greased", "pelt": "tanned", "leather": "leather"}
 BACK = {"raw": "fur", "fleshed": "fur", "loosened": "ashed", "bare": "bare", "drying_fur": "wet_fur", "drying_bare": "greased", "pelt": "fluffy", "leather": "leather"}
 # How far the edge runs in between two cords, and how much smaller the hide is, in sixteenths of a small frame.
-SHAPES = {"raw": (0.3, 0.0), "fleshed": (1.0, 0.2), "loosened": (1.0, 0.2), "bare": (1.0, 0.2), "drying_fur": (1.7, 0.0), "drying_bare": (1.7, 0.0), "pelt": (1.4, 0.8), "leather": (1.6, 1.0)}
+SHAPES = {"raw": (0.3, 0.0), "fleshed": (1.0, 0.2), "loosened": (1.0, 0.2), "bare": (1.0, 0.2), "drying_fur": (1.7, 0.0), "drying_bare": (1.7, 0.0), "pelt": (1.4, 0.4), "leather": (1.6, 0.6)}
 # Flesh lies on clean skin and hair on bare skin, so they are in front where they meet.
 LIFT = {"raw": 0.20, "fleshed": 0.10, "loosened": 0.15, "bare": 0.05, "drying_fur": 0.20, "drying_bare": 0.10, "pelt": 0.0, "leather": 0.0}
 
@@ -65,7 +67,7 @@ def outline(size, stage):
         length = math.hypot(dx, dy)
         return point[0] + dx / length * by, point[1] + dy / length * by
 
-    held = [(towards_middle(skin, shrunk * (0.7 if size == 16 else 1.3)), pole) for skin, pole in ties(size)]
+    held = [(towards_middle(skin, -0.7 * (size > 16) + shrunk * (0.7 if size == 16 else 1.3)), pole) for skin, pole in ties(size)]
     edge = []
     for i, (skin, _) in enumerate(held):
         after = held[(i + 1) % len(held)][0]
@@ -145,7 +147,7 @@ def draw_fur(image, skin, kind, size):
     middle = size / 2 - 0.5
     for x, y in skin:
         side = abs(x - middle) / (size / 2)
-        value = 0.55 * side + 0.60 * blotches(x, y) - (0.22 if abs(x - middle) < size / 12 else 0.0)
+        value = 0.55 * side + 0.60 * blotches(x, y) - ((0.22 if size > 16 else 0.10) if abs(x - middle) < size / 12 else 0.0)
         image.putpixel((x, y), colors[1 if value < 0.26 else 2 if value < 0.52 else 3 if value < 0.80 else 4])
     for x, y in sorted(skin):
         if rng.random() < 0.20:
@@ -211,7 +213,7 @@ def quarters(picture, back):
             for _ in range(2):
                 line, reach = [], 1.5
                 for _ in range(size):
-                    reach = max(0.0, min(3.0, reach + rng.uniform(-1.3, 1.3)))
+                    reach = max(0.0, min(3.0, reach + rng.uniform(-2.2, 2.2)))
                     line.append(round(reach))
                 seams.append(line)
             for x in range(size):
@@ -228,7 +230,7 @@ def lashing():
     image = Image.new("RGBA", (16, 16))
     for x in range(16):
         for y in range(16):
-            image.putpixel((x, y), PLANT[(5, 4, 3, 1)[(x + 2 * y) % 4 if (x // 4 + y // 4) % 2 else (2 * y - x) % 4]])
+            image.putpixel((x, y), CORD[(x + y) % 3])
     return image
 
 

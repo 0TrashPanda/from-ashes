@@ -23,9 +23,11 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import java.util.List;
@@ -59,7 +61,7 @@ public class HideScreenshots implements FabricClientGameTest {
 							large(level, new BlockPos(side == Direction.NORTH ? 8 - 3 * i : 7 - 3 * i, GROUND, 4), side, STAGES[first + i]);
 						}
 					});
-					shot(context, world, "large_" + (half + 1) + (side == Direction.NORTH ? "_flesh_side" : "_hair_side"), 4.0, 1.2, -2.8, 0, 3, 50, 1800, 620);
+					shot(context, world, "large_" + (half + 1) + (side == Direction.NORTH ? "_flesh_side" : "_hair_side"), 3.5, 1.1, -1.4, 0, 0, 30, 1800, 470);
 				}
 			}
 
@@ -69,14 +71,14 @@ public class HideScreenshots implements FabricClientGameTest {
 					small(level, new BlockPos(8 - i, GROUND + 2, 4), Direction.SOUTH, STAGES[i]);
 				}
 			});
-			shot(context, world, "small_all", 5.0, 1.5, -1.6, 0, 0, 50, 1800, 800);
+			shot(context, world, "small_all", 5.0, 1.5, -2.2, 0, 0, 34, 1800, 800);
 			build(world, level -> {
 				large(level, new BlockPos(6, GROUND, 4), Direction.NORTH, HideStage.PELT);
 				small(level, new BlockPos(4, GROUND, 4), Direction.NORTH, HideStage.PELT);
 				small(level, new BlockPos(3, GROUND, 4), Direction.SOUTH, HideStage.PELT);
 				large(level, new BlockPos(1, GROUND, 4), Direction.SOUTH, HideStage.PELT);
 			});
-			shot(context, world, "large_and_small", 3.9, 1.3, 0.2, 0, 5, 60, 1600, 800);
+			shot(context, world, "large_and_small", 3.9, 1.2, -1.4, 0, 1, 32, 1600, 650);
 
 			// Every quarter as far as it is, from four poles to a finished side.
 			build(world, level -> {
@@ -85,31 +87,31 @@ public class HideScreenshots implements FabricClientGameTest {
 				large(level, new BlockPos(5, GROUND, 4), Direction.NORTH, HideStage.EMPTY);
 				put(level, new BlockPos(2, GROUND, 4), Direction.NORTH, 0b1111, HideStage.RAW, HideStage.RAW, HideStage.RAW, HideStage.RAW);
 			});
-			shot(context, world, "large_building", 5.6, 1.2, -2.8, 0, 3, 50, 1800, 620);
+			shot(context, world, "large_building", 6.5, 1.1, -1.4, 0, 0, 30, 1800, 470);
 			build(world, level -> {
 				put(level, new BlockPos(8, GROUND, 4), Direction.NORTH, 0b1111, HideStage.RAW, HideStage.RAW, HideStage.FLESHED, HideStage.RAW);
 				put(level, new BlockPos(5, GROUND, 4), Direction.NORTH, 0b1111, HideStage.RAW, HideStage.FLESHED, HideStage.FLESHED, HideStage.FLESHED);
 				put(level, new BlockPos(2, GROUND, 4), Direction.NORTH, 0b1111, HideStage.FLESHED, HideStage.DRYING_FUR, HideStage.FLESHED, HideStage.DRYING_FUR);
 				put(level, new BlockPos(-1, GROUND, 4), Direction.NORTH, 0b1111, HideStage.BARE, HideStage.BARE, HideStage.DRYING_BARE, HideStage.BARE);
 			});
-			shot(context, world, "large_half_done_flesh_side", 4.0, 1.2, -2.8, 0, 3, 50, 1800, 620);
+			shot(context, world, "large_half_done_flesh_side", 3.5, 1.1, -1.4, 0, 0, 30, 1800, 470);
 			build(world, level -> {
 				put(level, new BlockPos(7, GROUND, 4), Direction.SOUTH, 0b1111, HideStage.FLESHED, HideStage.LOOSENED, HideStage.FLESHED, HideStage.LOOSENED);
 				put(level, new BlockPos(4, GROUND, 4), Direction.SOUTH, 0b1111, HideStage.FLESHED, HideStage.FLESHED, HideStage.BARE, HideStage.FLESHED);
 				put(level, new BlockPos(1, GROUND, 4), Direction.SOUTH, 0b1111, HideStage.LOOSENED, HideStage.BARE, HideStage.BARE, HideStage.BARE);
 				put(level, new BlockPos(-2, GROUND, 4), Direction.SOUTH, 0b1111, HideStage.DRYING_FUR, HideStage.FLESHED, HideStage.FLESHED, HideStage.FLESHED);
 			});
-			shot(context, world, "large_half_done_hair_side", 4.0, 1.2, -2.8, 0, 3, 50, 1800, 620);
+			shot(context, world, "large_half_done_hair_side", 3.5, 1.1, -1.4, 0, 0, 30, 1800, 470);
 			for (HideStage stage : new HideStage[]{HideStage.RAW, HideStage.PELT, HideStage.LEATHER}) {
 				for (Direction side : new Direction[]{Direction.NORTH, Direction.SOUTH}) {
 					build(world, level -> large(level, new BlockPos(side == Direction.NORTH ? 4 : 3, GROUND, 4), side, stage));
-					shot(context, world, "close_" + stage.getSerializedName() + (side == Direction.NORTH ? "_flesh_side" : "_hair_side"), 5.3, 1.6, 1.2, 25, 14, 60, 1400, 1000);
+					shot(context, world, "close_" + stage.getSerializedName() + (side == Direction.NORTH ? "_flesh_side" : "_hair_side"), 5.4, 1.6, 1.0, 22, 11, 48, 1400, 1000);
 				}
 			}
 
 			hut(world);
 			shot(context, world, "hut_with_hangings", 7.6, 1.9, -1.6, 32, 9, 60, 1600, 900);
-			shot(context, world, "hut_from_inside", 4.0, 1.7, 8.3, 180, 10, 80, 1600, 900);
+			shot(context, world, "hut_from_inside", 3.6, 1.7, 8.7, 180, 16, 80, 1600, 900);
 			inventory(context, world);
 		}
 	}
@@ -139,6 +141,9 @@ public class HideScreenshots implements FabricClientGameTest {
 			hanging(level, new BlockPos(4, GROUND, 4), Hides.LEATHER_HANGING, false);
 			hanging(level, new BlockPos(3, GROUND, 4), Hides.FUR_HANGING, true);
 			hanging(level, new BlockPos(2, GROUND, 4), Hides.FUR_HANGING, false);
+			BlockState bed = Hides.PELT_BED.defaultBlockState().setValue(AbstractBedBlock.FACING, Direction.SOUTH);
+			level.setBlock(new BlockPos(5, GROUND, 6), bed, QUIETLY);
+			level.setBlock(new BlockPos(5, GROUND, 7), bed.setValue(AbstractBedBlock.PART, BedPart.HEAD), QUIETLY);
 			large(level, new BlockPos(9, GROUND, 5), Direction.NORTH, HideStage.RAW);
 			large(level, new BlockPos(0, GROUND, 5), Direction.SOUTH, HideStage.DRYING_FUR);
 		});
@@ -166,7 +171,7 @@ public class HideScreenshots implements FabricClientGameTest {
 		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 		server.runCommand("execute as @p at @s run tp @s ~ ~ ~ 160 5");
 		context.waitTicks(20);
-		context.takeScreenshot(TestScreenshotOptions.of("fur_worn").disableCounterPrefix());
+		context.takeScreenshot(TestScreenshotOptions.of("fur_worn").disableCounterPrefix().withSize(1400, 900));
 		context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
 	}
 
