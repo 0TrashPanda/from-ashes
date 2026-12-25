@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -31,12 +30,14 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 /**
  * Keeps wild animals in balance. Every area remembers how many of each kind it has, compared with what nature has there. Killing makes them
@@ -57,6 +58,8 @@ public final class Balance implements AshesModule {
 	/** Nobody sees animals appear or vanish closer than this. */
 	private static final double UNSEEN = 56.0;
 	private static final int TRIES = 12;
+	/** Along each side of an area, to see whom the ground suits. */
+	private static final int SPOTS = 4;
 	/** Farther than this, somebody may see it when looking there. */
 	private static final double FAR = 176.0;
 	private static final double IN_VIEW = 0.4;
@@ -69,6 +72,8 @@ public final class Balance implements AshesModule {
 
 	private static final Set<Mob> LOADED = new HashSet<>();
 	private static final Map<Long, Long> SEEN = new HashMap<>();
+	/** Herds that have their home in each area. */
+	private static final Map<Long, Map<EntityType<?>, Integer>> HERDS = new HashMap<>();
 
 	@Override
 	public void initialize() {
@@ -81,9 +86,13 @@ public final class Balance implements AshesModule {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			LOADED.clear();
 			SEEN.clear();
+			HERDS.clear();
 			Nature.forget();
 		});
-		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> Nature.forget());
+		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
+			HERDS.clear();
+			Nature.forget();
+		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			// What hunters take is part of the balance already.
 			if (entity instanceof Mob mob && entity.level() instanceof ServerLevel level && isWildlife(mob.getType()) && isWild(mob)
@@ -153,10 +162,19 @@ public final class Balance implements AshesModule {
 	public static String describe(final ServerLevel level, final BlockPos pos) {
 		long area = Stocks.area(pos);
 		Map<EntityType<?>, Double> now = Stocks.of(level).now(level, area);
-		StringBuilder text = new StringBuilder("Animals of this area: how common, herds, alive here");
-		Nature.of(level, area).kinds().entrySet().stream().sorted(Map.Entry.comparingByKey((one, two) -> EntityType.getKey(one).compareTo(EntityType.getKey(two))))
-			.forEach(each -> text.append(String.format(Locale.ROOT, "%n%s: %.2f, %d, %d", BuiltInRegistries.ENTITY_TYPE.getKey(each.getKey()).getPath(), now.get(each.getKey()), each.getValue().herds(),
-				alive(level, area, each.getKey(), 0).size())));
+		StringBuilder text = new StringBuilder("Animals of this area: how common, herds, alive; and in all the loaded land around: usual, alive");
+		Map<EntityType<?>, Double> usual = new TreeMap<>(Comparator.comparing(EntityType::getKey));
+		for (int x = -4; x <= 4; x++) {
+			for (int z = -4; z <= 4; z++) {
+				long next = Stocks.next(area, x, z);
+				if (isLoaded(level, next)) {
+					Nature.of(level, next).kinds().forEach((kind, count) -> usual.merge(kind, expected(level, next, kind, count), Double::sum));
+				}
+			}
+		}
+
+		usual.forEach((kind, there) -> text.append(String.format(Locale.ROOT, "%n%s: %.2f, %d, %d; %.0f, %d", EntityType.getKey(kind).getPath(), now.getOrDefault(kind, 1.0),
+			isLoaded(level, area) ? herds(level, area).getOrDefault(kind, 0) : 0, alive(level, area, kind, 0).size(), there, alive(level, area, kind, 4).size())));
 		return text.toString();
 	}
 
@@ -174,6 +192,30 @@ public final class Balance implements AshesModule {
 		}
 
 		return true;
+	}
+
+	/** Ducks need water and nobody lives in the sea, so it depends on the ground. Only for areas that are loaded. */
+	private static Map<EntityType<?>, Integer> herds(final ServerLevel level, final long area) {
+		return HERDS.computeIfAbsent(area, key -> {
+			Map<EntityType<?>, Integer> herds = new HashMap<>();
+			Nature.of(level, area).kinds().forEach((kind, count) -> {
+				int suits = 0;
+				for (int spot = 0; count.walks() && spot < SPOTS * SPOTS; spot++) {
+					int step = (1 << Stocks.SIZE) / SPOTS;
+					suits += fits(level, kind, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+						new BlockPos((ChunkPos.getX(area) << Stocks.SIZE) + step * (spot % SPOTS) + step / 2, 0, (ChunkPos.getZ(area) << Stocks.SIZE) + step * (spot / SPOTS) + step / 2))) ? 1 : 0;
+				}
+
+				// A herd that finds no room in one place looks once more.
+				double misses = 1.0 - (double) suits / (SPOTS * SPOTS);
+				herds.put(kind, count.herds(area, kind, 1.0 - misses * misses));
+			});
+			return herds;
+		});
+	}
+
+	private static double expected(final ServerLevel level, final long area, final EntityType<?> kind, final Nature.Count count) {
+		return herds(level, area).getOrDefault(kind, 0) * count.group() * Stocks.of(level).last(area, kind);
 	}
 
 	/** Compares who is there with who should be, and lets some come or go. */
@@ -196,7 +238,7 @@ public final class Balance implements AshesModule {
 			double stock = now.get(kind);
 			if (Nature.hunts(kind, nature) && stock < HUNGRY_LAND && level.getRandom().nextFloat() < WALKS_OFF) {
 				walkOff(level, area, kind, count);
-			} else if (count.herds() > 0 && level.getRandom().nextFloat() < WALKS_IN && isMissing(level, area, kind, count, stock)) {
+			} else if (herds(level, area).getOrDefault(kind, 0) > 0 && level.getRandom().nextFloat() < WALKS_IN && isMissing(level, area, kind, count)) {
 				walkIn(level, area, kind, (int) Math.max(1, Math.round(count.group() * Math.min(1.0, stock))));
 				return;
 			}
@@ -204,8 +246,8 @@ public final class Balance implements AshesModule {
 	}
 
 	/** Herds wander over the borders, so the land around has to have room for them too. */
-	private static boolean isMissing(final ServerLevel level, final long area, final EntityType<?> kind, final Nature.Count count, final double stock) {
-		if (alive(level, area, kind, 0).size() > count.expected(stock) - 0.5 * count.group()) {
+	private static boolean isMissing(final ServerLevel level, final long area, final EntityType<?> kind, final Nature.Count count) {
+		if (alive(level, area, kind, 0).size() > expected(level, area, kind, count) - 0.5 * count.group()) {
 			return false;
 		}
 
@@ -216,7 +258,7 @@ public final class Balance implements AshesModule {
 				long next = Stocks.next(area, x, z);
 				if (isLoaded(level, next)) {
 					for (Map.Entry<EntityType<?>, Nature.Count> each : Nature.of(level, next).kinds().entrySet()) {
-						double there = each.getValue().expected(Stocks.of(level).last(next, each.getKey()));
+						double there = expected(level, next, each.getKey(), each.getValue());
 						all += there;
 						room += each.getKey() == kind ? there : 0.0;
 					}

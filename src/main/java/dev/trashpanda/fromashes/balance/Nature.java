@@ -22,19 +22,19 @@ import java.util.Map;
  */
 record Nature(Map<EntityType<?>, Count> kinds) {
 	/**
-	 * @param most   average number in an area of this kind of land
+	 * @param most   average number in an area where all the ground suits them
 	 * @param group  average size of a herd
-	 * @param herds  how many herds have their home in this very area
 	 * @param walks  on land, and stays. Others come and go by vanilla's own rules
 	 */
-	record Count(double most, double group, int herds, boolean walks) {
+	record Count(double most, double group, boolean walks) {
 		/** How much one of them matters. */
 		double share() {
 			return 1.0 / Math.max(FEW, Math.max(this.most, HERDS * this.group));
 		}
 
-		double expected(final double stock) {
-			return this.herds * this.group * stock;
+		/** How many herds have their home in this very area, when this part of all places suits them. */
+		int herds(final long area, final EntityType<?> type, final double suits) {
+			return this.walks ? Nature.herds(area, EntityType.getKey(type).hashCode(), suits * this.most / this.group) : 0;
 		}
 	}
 
@@ -45,8 +45,6 @@ record Nature(Map<EntityType<?>, Count> kinds) {
 	/** Where to look for them: caves have biomes of their own. */
 	private static final int[] DEPTHS = {0, 45, 90};
 	private static final int CHUNKS = 64;
-	/** Of the herds that new land wants to place, about this many find room. */
-	private static final double FINDS_ROOM = 0.4;
 	private static final List<MobCategory> OTHERS = List.of(MobCategory.AMBIENT, MobCategory.AXOLOTLS, MobCategory.WATER_CREATURE, MobCategory.WATER_AMBIENT, MobCategory.UNDERGROUND_WATER_CREATURE);
 
 	private static final Map<Long, Nature> KNOWN = new HashMap<>();
@@ -67,7 +65,7 @@ record Nature(Map<EntityType<?>, Count> kinds) {
 			BlockPos pos = new BlockPos((ChunkPos.getX(area) << Stocks.SIZE) + spot[0], level.getSeaLevel() + 1, (ChunkPos.getZ(area) << Stocks.SIZE) + spot[1]);
 			MobSpawnSettings settings = level.environmentAttributes().getValue(EnvironmentAttributes.NATURAL_MOB_SPAWNS, pos);
 			float chance = level.environmentAttributes().getValue(EnvironmentAttributes.CREATURE_WORLD_GEN_SPAWN_PROBABILITY, pos);
-			double herds = CHUNKS * chance / (1.0 - Math.min(0.9, chance)) * FINDS_ROOM;
+			double herds = CHUNKS * chance / (1.0 - Math.min(0.9, chance));
 			var walkers = settings.getMobsToSpawn(MobCategory.CREATURE).unwrap();
 			double all = walkers.stream().mapToInt(each -> each.weight()).sum();
 			walkers.forEach(each -> {
@@ -83,7 +81,7 @@ record Nature(Map<EntityType<?>, Count> kinds) {
 		}
 
 		Map<EntityType<?>, Count> kinds = new HashMap<>();
-		sums.forEach((type, sum) -> kinds.put(type, new Count(sum[0], sum[1], herds(area, EntityType.getKey(type).hashCode(), sum[1] == 0.0 ? 0.0 : sum[0] / sum[1]), sum[1] > 0.0)));
+		sums.forEach((type, sum) -> kinds.put(type, new Count(sum[0], sum[1], sum[1] > 0.0)));
 		return new Nature(Map.copyOf(kinds));
 	}
 

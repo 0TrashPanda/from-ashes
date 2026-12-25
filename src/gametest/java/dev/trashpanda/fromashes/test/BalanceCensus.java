@@ -40,7 +40,7 @@ public class BalanceCensus implements FabricClientGameTest {
 			context.runOnClient(client -> client.options.renderDistance().set(14));
 			server.runCommand("gamemode spectator @a");
 			server.runCommand("gamerule spawn_monsters false");
-			for (String land : new String[] {"forest", "plains", "taiga"}) {
+			for (String land : new String[] {"plains", "taiga"}) {
 				server.runOnServer(minecraft -> {
 					ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
 					var biome = ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(land));
@@ -50,7 +50,9 @@ public class BalanceCensus implements FabricClientGameTest {
 				});
 				context.waitTicks(900);
 				report(server, land + " new");
-				for (int day = 1; day <= 2; day++) {
+				for (int day = 1; day <= 4; day++) {
+					// Every other day without it, to see what it costs.
+					AshesConfig.get().animalsInBalance = day % 2 == 0;
 					pass(context, server);
 					report(server, land + " after " + day + " quiet days");
 				}
@@ -61,7 +63,7 @@ public class BalanceCensus implements FabricClientGameTest {
 				});
 				context.waitTicks(40);
 				report(server, land + " all killed");
-				for (int day = 1; day <= 24; day++) {
+				for (int day = 1; day <= 18; day++) {
 					pass(context, server);
 					if (day % 6 == 0) {
 						report(server, land + " " + day + " days later");
@@ -92,7 +94,7 @@ public class BalanceCensus implements FabricClientGameTest {
 			ServerPlayer player = minecraft.getPlayerList().getPlayers().getFirst();
 			Map<String, Integer> here = new TreeMap<>();
 			player.level().getEntities(EntityTypeTest.forClass(Animal.class), Animal::isAlive).forEach(animal -> here.merge(animal.getType().toShortString(), 1, Integer::sum));
-			Ashes.LOGGER.info("Balance {}: {} | {}", when, here, Balance.describe(player.level(), player.blockPosition()).replaceAll("\\R[^:]+: 1\\.00, 0, 0", "").replaceAll("\\R", "; "));
+			Ashes.LOGGER.info("Balance {}: {} | {}", when, here, Balance.describe(player.level(), player.blockPosition()).replaceAll("\\R[^:]+: 1\\.00, 0, 0; 0, 0", "").replaceAll("\\R", "; "));
 		});
 	}
 }
