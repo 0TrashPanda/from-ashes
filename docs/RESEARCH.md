@@ -196,3 +196,35 @@ The trial also found two faults of our own. They exist without the river mod too
 
 - Our rocks were missing from `minecraft:blocks_motion_no_leaves`, so the game did not see bare rock as ground and no snow lay on it.
 - The summer thaw melted the ice blocks that belong to frozen peaks, and water ran down the whole mountain.
+
+### Distant Horizons
+
+[Distant Horizons](https://gitlab.com/distant-horizons-team/distant-horizons) 3.5.0 for Fabric 26.4.1, LGPL-3.0. A player installs it as a mod of its own; we do not ship it and use none of its code. Tried in a throwaway test game with a view of 256 chunks.
+
+| Question | Found |
+|---|---|
+| Runs together? | Yes, without errors |
+| How does it make far land? | It runs our own terrain and ground rules, first a fast rough surface, then real chunks. So rocks, soils and high snow are ours |
+| Threads | It makes land on many threads at once. The code of ours that it calls (rocks, landforms, climate, biomes) keeps no shared state that changes, found by reading it. Seasonal catch-up only runs for chunks that are really loaded |
+| Speed | 200 to 390 chunks a second on the big land, with 14 threads |
+| Seasons | Known gap: poplar leaves are red and yellow far away in summer too, because our client changes the leaves in a way it does not see. Its interface has an event for block colours that could fix this |
+
+## 5. The size of the land
+
+Seed 42, 16,384 × 16,384 blocks, measured on the height of the ground. "Rivers" are the paths that rain would take, from half a square kilometre of land upwards; no river code is behind them.
+
+| `landSize` | before | 0.7 | **1.0** | 1.5 |
+|---|---|---|---|---|
+| Land | 51% | 73% | 69% | 56% |
+| Mountains | 177 | 52 | 22 | 8 |
+| Foot to summit, median and most | 140, 288 | 336, 636 | 356, 700 | 356, 560 |
+| Height above the foot, median and most | 76, 144 | 220, 399 | 229, 380 | 120, 244 |
+| Average slope from foot to summit, median | 29° | 31° | 31° | 23° |
+| Highest summit | y 229 | y 479 | y 474 | y 420 |
+| Rivers over 1000 and over 3000 blocks | 12, 1 | 27, 14 | 17, 7 | 17, 5 |
+| Longest river | 4,420 | 14,628 | 18,240 | 16,029 |
+| Way to the sea, median | 190 | 1,582 | 1,858 | 3,177 |
+
+A mountain here is a summit that stands 60 blocks or more above the land around it, and its foot is where the walk down first stops falling, taken over 16 directions. A mountain on a range is so measured to the next pass or valley. Summits within 1500 blocks of the edge are left out. With 1.5 only eight mountains fit in the square, so its numbers say little about the size of mountains in general.
+
+New chunks take about 13% longer than before (1083 chunks, four runs of each: median 17.2 s before, 19.4 s now).
