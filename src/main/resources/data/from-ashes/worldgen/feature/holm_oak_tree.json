@@ -12,7 +12,7 @@
   },
   "trunk_placer": {
     "type": "from-ashes:branching_trunk",
-    "base_height": 3,
+    "base_height": 4,
     "height_rand_a": 1,
     "height_rand_b": 1,
     "boughs": {
@@ -54,7 +54,7 @@
       ]
     },
     "offset": 1,
-    "height": 5,
+    "height": 4,
     "widest": 0.35,
     "uneven": 0.12,
     "hollows": 1,

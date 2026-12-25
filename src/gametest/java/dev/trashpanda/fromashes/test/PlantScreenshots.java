@@ -4,7 +4,6 @@ import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.growing.Stage;
 import dev.trashpanda.fromashes.growing.YearlyPlant;
-import dev.trashpanda.fromashes.growing.YearlyPlantBlock;
 import dev.trashpanda.fromashes.plants.FruitLeavesBlock;
 import dev.trashpanda.fromashes.plants.FruitTree;
 import dev.trashpanda.fromashes.plants.Plants;
@@ -36,6 +35,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** Looks for each wild plant in a normal world, counts how rare it is, and stands in front of it. */
 public class PlantScreenshots implements FabricClientGameTest {
@@ -55,6 +55,7 @@ public class PlantScreenshots implements FabricClientGameTest {
 		new Find(Plants.WILD_LENTILS, "wild_lentils", SUMMER, SOUTH), new Find(Plants.WILD_YAM, "wild_yam", SUMMER, SOUTH), new Find(Plants.KALE, "kale", WINTER),
 		new Find(Plants.BILBERRY, "bilberry", LATE_SUMMER), new Find(Plants.LINGONBERRY, "lingonberry", AUTUMN), new Find(Plants.HEATHER, "heather", LATE_SUMMER),
 		new Find(Plants.ICELAND_MOSS, "iceland_moss", WINTER), new Find(Plants.ALOE, "aloe", SUMMER, SOUTH), new Find(Plants.CATTAIL, "cattail", AUTUMN),
+		new Find(Plants.COMMON_REED, "common_reed", WINTER), new Find(Plants.HOLM_OAK.leaves(), "holm_oak_trees", AUTUMN, SOUTH), new Find(Plants.LAUREL.leaves(), "laurel_trees", AUTUMN, SOUTH),
 		new Find(Plants.APPLE.leaves(), "apple_trees", AUTUMN), new Find(Plants.HAZEL.leaves(), "hazel_trees", AUTUMN),
 		new Find(Plants.PEAR.leaves(), "pear_trees", AUTUMN), new Find(Plants.CHERRY.leaves(), "cherry_trees", SUMMER), new Find(Plants.PLUM.leaves(), "plum_trees", LATE_SUMMER),
 		new Find(Plants.WALNUT.leaves(), "walnut_trees", AUTUMN), new Find(Plants.FIG.leaves(), "fig_trees", LATE_SUMMER, SOUTH), new Find(Plants.OLIVE.leaves(), "olive_trees", LATE_AUTUMN, SOUTH),
@@ -82,6 +83,10 @@ public class PlantScreenshots implements FabricClientGameTest {
 		}
 	}
 
+	private static Stream<Find> wanted() {
+		return FINDS.stream().filter(find -> WANTED.isEmpty() || WANTED.contains(find.name()));
+	}
+
 	@Override
 	public void runTest(final ClientGameTestContext context) {
 		if (!Screenshots.wanted(this)) {
@@ -105,13 +110,12 @@ public class PlantScreenshots implements FabricClientGameTest {
 			this.stages(context, world);
 			this.sideBySide(context, world);
 			this.trees(context, world);
+			this.hut(context, world);
 			server.runCommand("fill -8 218 -4 8 220 10 air");
 			server.runCommand("gamerule random_tick_speed 3");
-			for (Find find : FINDS) {
-				if (WANTED.isEmpty() || WANTED.contains(find.name())) {
-					server.runCommand("time set " + find.time());
-					this.show(context, world, find);
-				}
+			for (Find find : wanted().toList()) {
+				server.runCommand("time set " + find.time());
+				this.show(context, world, find);
 			}
 		}
 	}
@@ -119,7 +123,7 @@ public class PlantScreenshots implements FabricClientGameTest {
 	/** Every stage of every plant that follows the year, a row for each. */
 	private void stages(final ClientGameTestContext context, final TestSingleplayerContext world) {
 		var server = world.getServer();
-		List<Block> plants = FINDS.stream().map(Find::plant).filter(plant -> plant instanceof YearlyPlantBlock).toList();
+		List<Block> plants = wanted().filter(find -> !find.isTree()).map(Find::plant).filter(plant -> plant instanceof YearlyPlant).toList();
 		server.runCommand("tp @a 0 220 -4 0 32");
 		context.waitTicks(20);
 		for (int first = 0; first < plants.size(); first += ROWS) {
@@ -144,7 +148,7 @@ public class PlantScreenshots implements FabricClientGameTest {
 	/** All of them in their season, at eye level, to see whether they can be told apart. */
 	private void sideBySide(final ClientGameTestContext context, final TestSingleplayerContext world) {
 		var server = world.getServer();
-		List<BlockState> plants = FINDS.stream().filter(find -> !find.isTree()).map(find -> find.plant().defaultBlockState()).map(plant -> plant.hasProperty(YearlyPlant.STAGE) ? plant.setValue(YearlyPlant.STAGE, Stage.RIPE) : plant).toList();
+		List<BlockState> plants = wanted().filter(find -> !find.isTree()).map(find -> find.plant().defaultBlockState()).map(plant -> plant.hasProperty(YearlyPlant.STAGE) ? plant.setValue(YearlyPlant.STAGE, Stage.RIPE) : plant).toList();
 		for (int first = 0; first < plants.size(); first += ABREAST) {
 			server.runCommand("fill -8 218 -4 8 218 10 grass_block");
 			server.runCommand("fill -8 219 -4 8 220 10 air");
@@ -160,6 +164,32 @@ public class PlantScreenshots implements FabricClientGameTest {
 			world.getConnection().waitForChunksRender();
 			context.takeScreenshot(TestScreenshotOptions.of("side_by_side_" + first / ABREAST).disableCounterPrefix().withSize(1280, 720));
 		}
+	}
+
+	/** A roof of reeds. */
+	private void hut(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		var server = world.getServer();
+		if (!WANTED.isEmpty() && !WANTED.contains("common_reed")) {
+			return;
+		}
+
+		server.runCommand("fill -16 218 -8 16 218 10 grass_block");
+		server.runCommand("fill -2 219 3 2 220 7 from-ashes:holm_oak_planks hollow");
+		server.runCommand("fill -2 221 3 2 221 7 air");
+		server.runCommand("fill 0 219 3 0 220 3 air");
+		for (int step = 0; step < 3; step++) {
+			server.runCommand("fill -3 " + (221 + step) + " " + (2 + step) + " 3 " + (221 + step) + " " + (2 + step) + " from-ashes:thatch_stairs[facing=south]");
+			server.runCommand("fill -3 " + (221 + step) + " " + (8 - step) + " 3 " + (221 + step) + " " + (8 - step) + " from-ashes:thatch_stairs[facing=north]");
+		}
+
+		server.runCommand("fill -3 224 5 3 224 5 from-ashes:thatch_slab");
+		server.runCommand("fill -2 221 4 -2 222 6 from-ashes:thatch keep");
+		server.runCommand("fill 2 221 4 2 222 6 from-ashes:thatch keep");
+		server.runCommand("tp @a 4.5 219 -3.5 30 -8");
+		context.waitTicks(20);
+		world.getConnection().waitForChunksRender();
+		context.takeScreenshot(TestScreenshotOptions.of("thatch").disableCounterPrefix().withSize(1280, 720));
+		server.runCommand("fill -4 219 0 4 226 10 air");
 	}
 
 	/** A tree of each kind in blossom, with green fruit and with ripe fruit. */
