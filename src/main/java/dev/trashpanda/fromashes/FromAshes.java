@@ -122,6 +122,6 @@ public class FromAshes implements ModInitializer {
 	public void onInitialize() {
 		AshesConfig.get();
 		MODULES.forEach(AshesModule::initialize);
-		AshesCreativeTab.register(ToolItems.SHARD);
+		AshesCreativeTab.register();
 	}
 }

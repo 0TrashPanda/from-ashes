@@ -4,6 +4,7 @@ import dev.trashpanda.fromashes.climate.SnowCover;
 import dev.trashpanda.fromashes.trunks.BoughBlock;
 import dev.trashpanda.fromashes.trunks.From;
 import dev.trashpanda.fromashes.trunks.LivingWood;
+import dev.trashpanda.fromashes.trunks.LyingTrunkBlock;
 import dev.trashpanda.fromashes.trunks.Quarter;
 import dev.trashpanda.fromashes.trunks.TrunkBlock;
 import dev.trashpanda.fromashes.trunks.Trunks;
@@ -128,6 +129,27 @@ final class Limbs {
 		}
 	}
 
+	/** The end of a trunk that lies on the ground. */
+	private static void face(final QuadEmitter emitter, final TextureAtlasSprite rings, final Direction side, final float high, final float radius) {
+		int color = BushyLeaves.grey(side.getAxis() == Direction.Axis.X ? 0.6F : 0.8F);
+		float edge = radius / Mth.cos(Mth.PI / ROUND);
+		boolean alongX = side.getAxis() == Direction.Axis.X;
+		boolean ahead = side.getAxisDirection() == Direction.AxisDirection.POSITIVE;
+		for (int second = 1; second < ROUND - 1; second += 2) {
+			int[] quad = {0, second, second + 1, second + 2};
+			for (int i = 0; i < 4; i++) {
+				float angle = Mth.TWO_PI * (quad[ahead == alongX ? i : 3 - i] + 0.5F) / ROUND;
+				float across = Mth.sin(angle);
+				float up = Mth.cos(angle);
+				float x = alongX ? ahead ? 1.0F : 0.0F : 0.5F + across * edge;
+				float z = alongX ? 0.5F + across * edge : ahead ? 1.0F : 0.0F;
+				corner(emitter, i, x, high + up * edge, z, rings, 0.5F + 0.45F * across, 0.5F - 0.45F * up, color);
+			}
+
+			done(emitter);
+		}
+	}
+
 	/** Snow around it lies up to the bark, where the ground would show as a square hole. */
 	static void snow(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos) {
 		// Around a thin one the snow is really there, and drawn with it.
@@ -244,7 +266,11 @@ final class Limbs {
 	}
 
 	static WrapperBlockStateModel model(final BlockStateModel model, final BlockState wood) {
-		return wood.getBlock() instanceof BoughBlock ? new Bough(model, wood) : new Trunk(model, wood);
+		return switch (wood.getBlock()) {
+			case BoughBlock _ -> new Bough(model, wood);
+			case LyingTrunkBlock _ -> new Lying(model, wood);
+			default -> new Trunk(model, wood);
+		};
 	}
 
 	/** In the bark of its log, so no kind of tree needs a model of its own. */
@@ -321,6 +347,33 @@ final class Limbs {
 			if (under != null) {
 				cut(emitter, under, 0.0F, foot, ROUND, false);
 			}
+		}
+	}
+
+	private static final class Lying extends Wood {
+		private Lying(final BlockStateModel model, final BlockState trunk) {
+			super(model, trunk);
+		}
+
+		@Override
+		public void emitQuads(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random, final Predicate<@Nullable Direction> cull) {
+			Direction ahead = Direction.fromAxisAndDirection(state.getValue(LyingTrunkBlock.AXIS), Direction.AxisDirection.POSITIVE);
+			float back = this.end(emitter, level, pos, state, ahead.getOpposite());
+			float front = this.end(emitter, level, pos, state, ahead);
+			Vector3f from = new Vector3f(0.5F - 0.5F * ahead.getStepX(), back, 0.5F - 0.5F * ahead.getStepZ());
+			Vector3f to = new Vector3f(0.5F + 0.5F * ahead.getStepX(), front, 0.5F + 0.5F * ahead.getStepZ());
+			limb(emitter, this.particleMaterial().sprite(), from, to, back, front, ROUND);
+		}
+
+		/** Returns how thick it is there. As it lies on the ground, that is also how high its middle is. */
+		private float end(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final Direction side) {
+			BlockState next = level.getBlockState(pos.relative(side));
+			if (next.is(state.getBlock()) && next.getValue(LyingTrunkBlock.AXIS) == side.getAxis()) {
+				return (radius(state) + radius(next)) / 2.0F;
+			}
+
+			face(emitter, rings(this.log), side, radius(state), radius(state));
+			return radius(state);
 		}
 	}
 

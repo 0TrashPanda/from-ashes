@@ -22,7 +22,7 @@ import java.util.Optional;
  * The wood of a tree that grew. It is as thick as it is far from its last twig. It gives the logs of its kind, and those are full blocks:
  * what somebody builds from them is a wall.
  */
-public abstract sealed class LivingWood extends Block permits TrunkBlock, BoughBlock {
+public abstract sealed class LivingWood extends Block permits TrunkBlock, LyingTrunkBlock, BoughBlock {
 	public static final EnumProperty<YoungTree> KIND = EnumProperty.create("kind", YoungTree.class);
 
 	/** Up to this a hand can break it, with patience. */

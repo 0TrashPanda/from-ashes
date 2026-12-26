@@ -79,6 +79,13 @@ public record LandFunction(Field field) implements DensityFunction {
 				return river * (1.0 - 0.75 * Land.ramp(place.height, 150.0, 300.0));
 			}
 		},
+		/** 1 where the ground must have no caverns that open beside the water, -1 where the river does not matter. */
+		RIVER_GROUND("river_ground", -1.0F, 1.0F) {
+			@Override
+			double from(final Land.Place place) {
+				return place.water == null ? -1.0 : 1.0 - 2.0 * Land.ramp(place.water.edge, 16.0, 64.0);
+			}
+		},
 		CONTINENTS("continents", -1.2F, 1.0F) {
 			@Override
 			double from(final Land.Place place) {

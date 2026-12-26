@@ -25,8 +25,13 @@ public final class RiverMap {
 	private static final int[] MARGINS = {64, 96, 144, 256};
 	private static final int KEPT = 256;
 	private static final double KM2 = 1.0E6;
-	/** So much land feeds the smallest stream. */
+	/** So much land feeds a river. From there it is followed up to where it springs. */
 	private static final double SPRING = 0.16 * KM2;
+	/** A river comes from hills at least this high, unless the land it drains is very large. */
+	private static final double HILLS = Land.SEA + 55.0;
+	private static final double LARGE = 6.0 * KM2;
+	/** A rill that can still be followed: narrower than this it would fall apart into puddles. */
+	private static final double RILL = 0.8;
 	private static final int BENDS = 10;
 	/** So far from the water the land still says how high it can stand. */
 	private static final double BESIDE = 10.0;
@@ -317,6 +322,11 @@ public final class RiverMap {
 		private final boolean[] sure;
 		private final boolean[] whole;
 		private final double[] catchment;
+		/** The highest land that drains through each point, and the point above it from where that comes, or -1. */
+		private final double[] rise;
+		private final int[] up;
+		/** Where a river runs, from its spring on. */
+		private final boolean[] river;
 		private final int[] order;
 
 		private Net(final int fromI, final int fromJ, final int side) {
@@ -331,6 +341,9 @@ public final class RiverMap {
 			this.sure = new boolean[points];
 			this.whole = new boolean[points];
 			this.catchment = new double[points];
+			this.rise = new double[points];
+			this.up = new int[points];
+			this.river = new boolean[points];
 			this.order = new int[points];
 			for (int j = 0; j < side; j++) {
 				for (int i = 0; i < side; i++) {
@@ -344,6 +357,7 @@ public final class RiverMap {
 
 			this.run();
 			this.gather();
+			this.spring();
 		}
 
 		private long random(final int i, final int j) {
@@ -433,15 +447,40 @@ public final class RiverMap {
 				this.whole[at] = i > 0 && j > 0 && i < this.side - 1 && j < this.side - 1;
 			}
 
+			Arrays.fill(this.up, -1);
 			for (int o = this.order.length - 1; o >= 0; o--) {
 				int at = this.order[o];
 				this.catchment[at] += rain;
+				this.rise[at] = Math.max(this.rise[at], this.height[at]);
 				int below = this.down[at];
 				if (below >= 0) {
+					if (this.rise[at] > this.rise[below]) {
+						this.rise[below] = this.rise[at];
+						this.up[below] = at;
+					}
+
 					this.catchment[below] += this.catchment[at];
 					this.whole[below] &= this.whole[at];
 				}
 			}
+		}
+
+		/** Every river starts as a rill high up, below the crest that its water comes from. */
+		private void spring() {
+			for (int at = 0; at < this.river.length; at++) {
+				if (!this.isFed(at)) {
+					continue;
+				}
+
+				this.river[at] = true;
+				for (int above = this.up[at]; above >= 0 && !this.isFed(above) && this.up[above] >= 0; above = this.up[above]) {
+					this.river[above] = true;
+				}
+			}
+		}
+
+		private boolean isFed(final int at) {
+			return !this.isSea(at) && this.down[at] >= 0 && this.catchment[at] >= SPRING && (this.rise[at] >= HILLS || this.catchment[at] >= LARGE);
 		}
 
 		private boolean isSea(final int at) {
@@ -453,8 +492,23 @@ public final class RiverMap {
 			for (int j = from; j < to; j++) {
 				for (int i = from; i < to; i++) {
 					int at = j * this.side + i;
-					if (!this.isSea(at) && (!this.sure[at] || !this.whole[at])) {
+					if (this.isSea(at)) {
+						continue;
+					}
+
+					if (!this.sure[at]) {
 						return false;
+					}
+
+					// Whether a rill runs here is decided further down, where it is a river.
+					for (int below = at; below >= 0 && !this.isSea(below); below = this.down[below]) {
+						if (!this.whole[below]) {
+							return false;
+						}
+
+						if (this.isFed(below)) {
+							break;
+						}
 					}
 				}
 			}
@@ -463,7 +517,7 @@ public final class RiverMap {
 		}
 
 		private boolean isRiver(final int at) {
-			return !this.isSea(at) && this.catchment[at] >= SPRING && this.down[at] >= 0;
+			return this.river[at];
 		}
 
 		/** All bends of the rivers from a point of the net on, over a square with its border. */
@@ -502,7 +556,7 @@ public final class RiverMap {
 				double steep = this.steep(at);
 				double half = half(this.catchment[at]);
 				if (!fed[at]) {
-					bends.add(this.bend(this.x[at], this.z[at], (this.x[at] + middleX) / 2.0, (this.z[at] + middleZ) / 2.0, middleX, middleZ, own, own, 0.8, half, steep, steep, this.catchment[at]));
+					bends.add(this.bend(this.x[at], this.z[at], (this.x[at] + middleX) / 2.0, (this.z[at] + middleZ) / 2.0, middleX, middleZ, own, own, RILL, half, steep, steep, this.catchment[at]));
 				}
 
 				if (mouth) {
@@ -572,7 +626,7 @@ public final class RiverMap {
 
 	/** Half the width of a river that drains so much land: 3 blocks wide for a stream, over 30 for a great river. */
 	private static double half(final double catchment) {
-		return Math.min(18.0, 3.4 * Math.sqrt(catchment / KM2));
+		return Math.clamp(3.4 * Math.sqrt(catchment / KM2), RILL, 18.0);
 	}
 
 	/** The land at a place of the bent map. */

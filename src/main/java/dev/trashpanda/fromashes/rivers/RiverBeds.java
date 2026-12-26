@@ -36,9 +36,13 @@ public final class RiverBeds {
 	private static final int HEADROOM = 14;
 	/** How thick the ground under and beside the water is at least, where there would be a cave. */
 	private static final int TIGHT = 4;
-	/** Caves and ravines stay this far away from rivers. From Rivers and Streams (MIT, LegendarySpy), see THIRD_PARTY.md. */
-	private static final int CAVES_AWAY = 6;
+	/**
+	 * Caves and ravines stay deep below the ground up to this far from rivers, or the water would run along the top of a wall. After
+	 * Rivers and Streams (MIT, LegendarySpy), see THIRD_PARTY.md.
+	 */
+	private static final int CAVES_AWAY = 48;
 	private static final int CAVES_BELOW = 8;
+	private static final double GOES_DOWN = 0.35;
 	/** So far from the water the ground may lie below it only as far as a slope goes down. */
 	private static final double SLOPE = 6.0;
 	private static final double BARE = 0.4;
@@ -69,6 +73,8 @@ public final class RiverBeds {
 			return;
 		}
 
+		// Nobody has measured the new ground yet.
+		Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG));
 		int[] tops = tops(waters);
 		Currents.Writer currents = new Currents.Writer();
 		Geology geology = WorldGeology.of(random);
@@ -232,7 +238,8 @@ public final class RiverBeds {
 				}
 
 				any = true;
-				int floor = water.level - CAVES_BELOW - Mth.ceil(water.half * 0.3);
+				// There is no ground yet. It goes down from the water no faster than this.
+				int floor = water.level - CAVES_BELOW - Mth.ceil(water.half * 0.3 + GOES_DOWN * Math.max(0.0, water.edge));
 				// Also for the columns beside it, which may belong to a stream that falls in from higher up.
 				for (int besideZ = Math.max(0, z - 1); besideZ <= Math.min(15, z + 1); besideZ++) {
 					for (int besideX = Math.max(0, x - 1); besideX <= Math.min(15, x + 1); besideX++) {

@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.growing.Foliage;
+import dev.trashpanda.fromashes.regrowth.Regrowth;
 import dev.trashpanda.fromashes.trunks.BoughBlock;
 import dev.trashpanda.fromashes.trunks.Growth;
 import dev.trashpanda.fromashes.trunks.LivingWood;
@@ -12,7 +13,10 @@ import dev.trashpanda.fromashes.youngtrees.YoungTrees;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -53,6 +57,37 @@ public class TrunkTests {
 
 		AABB slim = trunk(YoungTree.OAK, 3).getCollisionShape(level, pos, CollisionContext.withPosition(null, 0.0)).bounds();
 		helper.assertTrue(Math.abs(slim.getXsize() - 6.0 / 16.0) < 0.001, "a slim trunk is " + slim);
+		helper.succeed();
+	}
+
+	/** What a storm threw down lies on the ground, and gives the logs of its kind. */
+	@GameTest
+	public void aFallenTreeLiesOnTheGround(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos floor = helper.absolutePos(new BlockPos(0, 1, 0));
+		for (BlockPos pos : BlockPos.betweenClosed(floor, floor.offset(7, 0, 7))) {
+			level.setBlockAndUpdate(pos, Blocks.GRASS_BLOCK.defaultBlockState());
+		}
+
+		BlockPos stump = helper.absolutePos(new BlockPos(3, 2, 3));
+		var feature = level.registryAccess().lookupOrThrow(Registries.FEATURE).getOrThrow(ResourceKey.create(Registries.FEATURE, Identifier.withDefaultNamespace("fallen_birch_tree"))).value();
+		boolean placed = false;
+		for (int seed = 0; seed < 40 && !placed; seed++) {
+			placed = feature.place(level, level.getChunkSource().getGenerator(), RandomSource.create(seed), stump);
+		}
+
+		helper.assertTrue(placed && level.getBlockState(stump).is(Regrowth.STUMP), "no fallen tree but " + level.getBlockState(stump));
+		int lying = 0;
+		for (BlockPos pos : BlockPos.betweenClosed(stump.offset(-9, 0, -9), stump.offset(9, 0, 9))) {
+			BlockState state = level.getBlockState(pos);
+			if (state.is(Trunks.LYING)) {
+				lying++;
+				helper.assertTrue(!Trunks.is(state) && state.getShape(level, pos).max(Direction.Axis.Y) < 1.0, "it lies there as a whole block");
+				helper.assertTrue(Block.getDrops(state, level, pos, null, null, ItemStack.EMPTY).getFirst().is(Items.BIRCH_LOG), "it gives no birch");
+			}
+		}
+
+		helper.assertTrue(lying >= 3, "only " + lying + " blocks of trunk");
 		helper.succeed();
 	}
 

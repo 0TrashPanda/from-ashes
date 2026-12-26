@@ -168,7 +168,8 @@ final class FarSeasons extends DhApiBlockColorOverrideEvent {
 			Look look = look(state);
 			this.blended = look.ours ? -1 : place.getTintColorAsInt();
 			int color = place.getColorAsInt();
-			if (look.tint != null && (look.ours || place.getTintColorAsInt() != -1)) {
+			// The game asks somewhere else for the blue of water, and Distant Horizons already has it.
+			if (look.tint != null && look.kind != Kind.WATER && (look.ours || place.getTintColorAsInt() != -1)) {
 				int tint = look.tint.colorInWorld(state, this, this.pos);
 				color = ARGB.color(ARGB.alpha(color), ARGB.multiply(ARGB.opaque(place.getBaseColorAsInt()), ARGB.opaque(tint)));
 			}

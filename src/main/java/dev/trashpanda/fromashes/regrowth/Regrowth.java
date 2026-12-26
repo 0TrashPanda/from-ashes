@@ -17,6 +17,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -66,6 +68,7 @@ public final class Regrowth implements AshesModule {
 
 	@Override
 	public void initialize() {
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, Ashes.id("fallen_tree"), FallenTree.CODEC);
 		Grove.register();
 		Pasture.register();
 		Traces.register();

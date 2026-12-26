@@ -294,11 +294,14 @@ public final class Wildlife implements AshesModule {
 	private record Herd(int weight, int fewest, int most) {
 	}
 
-	/** Vanilla's animals that look like those of a farm. Each lives in the biomes of the tag with its name, in place of vanilla's numbers. */
+	/** Vanilla's animals of the farm and the open land, which are rare. Each lives in the biomes of the tag with its name, in place of vanilla's numbers. */
 	private static final Map<EntityType<?>, Herd> FARM_ANIMALS = Map.of(
-		EntityTypes.SHEEP, new Herd(6, 3, 5),
-		EntityTypes.COW, new Herd(5, 2, 4),
-		EntityTypes.CHICKEN, new Herd(6, 2, 4)
+		EntityTypes.SHEEP, new Herd(2, 3, 5),
+		EntityTypes.COW, new Herd(2, 2, 4),
+		EntityTypes.CHICKEN, new Herd(3, 2, 4),
+		EntityTypes.HORSE, new Herd(1, 3, 5),
+		EntityTypes.DONKEY, new Herd(1, 1, 2),
+		EntityTypes.RABBIT, new Herd(2, 1, 2)
 	);
 
 	private static EntityDimensions size(final float width, final float height, final float eyes) {

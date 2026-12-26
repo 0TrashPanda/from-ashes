@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes.client;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.plants.Plants;
+import dev.trashpanda.fromashes.trunks.LivingWood;
 import dev.trashpanda.fromashes.trunks.Quarter;
 import dev.trashpanda.fromashes.trunks.TrunkBlock;
 import dev.trashpanda.fromashes.trunks.Trunks;
@@ -107,7 +108,11 @@ public final class BushyLeaves {
 					return new WillowTwigs(model);
 				}
 
-				if (Trunks.is(baking.state())) {
+				if (baking.state().is(Blocks.BEE_NEST)) {
+					return new NestModel(model, baking.state());
+				}
+
+				if (baking.state().getBlock() instanceof LivingWood) {
 					return Limbs.model(model, baking.state());
 				}
 

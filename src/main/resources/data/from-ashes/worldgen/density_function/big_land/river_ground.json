@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:add",
+  "left": {
+    "type": "minecraft:cache",
+    "input": {
+      "type": "from-ashes:land",
+      "field": "river_ground"
+    }
+  },
+  "right": {
+    "type": "minecraft:mul",
+    "left": "from-ashes:big_land/depth",
+    "right": -6.0
+  }
+}

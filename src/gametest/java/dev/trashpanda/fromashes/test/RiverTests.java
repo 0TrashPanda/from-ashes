@@ -18,16 +18,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.PalettedContainerFactory;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
-
-import java.util.EnumSet;
 
 /** Rivers are cut into new ground so that their water stays where it is. */
 public class RiverTests {
 	private static final long SEED = 42L;
 
-	/** Even in ground that is far too low, or has a hollow right under it. */
+	/** Even in ground that is far too low or too high, or has a hollow right under it. */
 	@GameTest
 	public void bedsHoldTheirWater(final GameTestHelper helper) {
 		RegistryAccess registries = helper.getLevel().registryAccess();
@@ -54,7 +51,7 @@ public class RiverTests {
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (int x = at.getMinBlockX(); x <= at.getMaxBlockX(); x++) {
 			for (int z = at.getMinBlockZ(); z <= at.getMaxBlockZ(); z++) {
-				int top = (int) land.at(x, z).height - 1 - (kind == 1 ? 6 : 0);
+				int top = (int) land.at(x, z).height - 1 + (kind == 1 ? -6 : kind == 0 ? 6 : 0);
 				for (int y = 0; y <= top; y++) {
 					// The third kind is full of holes.
 					chunk.setBlockState(pos.set(x, y, z), (kind == 2 && y < top - 2 && y % 4 != 0 ? Blocks.CAVE_AIR : Blocks.STONE).defaultBlockState(), 0);
@@ -62,7 +59,7 @@ public class RiverTests {
 			}
 		}
 
-		Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG));
+		// As in the game, where nobody has measured the ground at this point.
 		RiverBeds.cut(chunk, random);
 		int columns = 0;
 		for (int x = at.getMinBlockX(); x <= at.getMaxBlockX(); x++) {
@@ -78,6 +75,7 @@ public class RiverTests {
 					helper.assertTrue(state.is(Blocks.WATER) && state.getFluidState().isSource(), "no water at " + pos + ": " + state);
 				}
 
+				helper.assertTrue(!chunk.getBlockState(pos.set(x, water.level + 1, z)).is(BlockTags.BLOCKS_MOTION), "the river is under a roof at " + pos);
 				helper.assertTrue(chunk.getBlockState(pos.set(x, water.level - water.depth, z)).is(BlockTags.BLOCKS_MOTION), "no bed at " + pos);
 				for (Direction side : Direction.Plane.HORIZONTAL) {
 					pos.set(x, water.level, z).move(side);

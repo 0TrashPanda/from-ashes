@@ -18,6 +18,7 @@ import dev.trashpanda.fromashes.tools.ToolItems;
 import dev.trashpanda.fromashes.vanilla.VanillaChanges;
 import dev.trashpanda.fromashes.whetstone.WhetstoneBlockEntity;
 import dev.trashpanda.fromashes.whetstone.Whetstones;
+import dev.trashpanda.fromashes.core.AshesCreativeTab;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
@@ -46,6 +47,14 @@ import java.util.Optional;
 
 /** The first steps of the stone age, played in a real world. */
 public class StoneAgeTests {
+	/** In the creative menu every item has its place, among others of its sort. */
+	@GameTest
+	public void everyItemHasAPlaceInTheCreativeMenu(final GameTestHelper helper) {
+		helper.assertTrue(AshesCreativeTab.unplaced().isEmpty(), "Without a place in CreativeOrder: " + AshesCreativeTab.unplaced());
+		helper.assertTrue(AshesCreativeTab.unknown().isEmpty(), "No such item: " + AshesCreativeTab.unknown());
+		helper.succeed();
+	}
+
 	private static final BlockPos POS = new BlockPos(3, 2, 3);
 
 	@GameTest
