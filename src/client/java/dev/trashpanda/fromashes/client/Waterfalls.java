@@ -14,7 +14,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ParticleStatus;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -301,18 +300,20 @@ final class Waterfalls {
 		}
 	}
 
-	/** The rush of air of an elytra, deep and slow, sounds like much water. */
+	/** One sound for all the water around, on the side where most of it falls. */
 	private static final class Roar extends AbstractTickableSoundInstance {
 		private final ClientLevel level;
+		/** From the ears to the water, 1 long when all of it is on one side. */
+		private Vec3 side = Vec3.ZERO;
 
 		private Roar(final ClientLevel level) {
-			super(SoundEvents.ELYTRA_FLYING, SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
+			super(Currents.FALLING_WATER, SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
 			this.level = level;
 			this.looping = true;
 			this.delay = 0;
 			this.volume = 0.001F;
-			this.pitch = 0.55F;
-			this.relative = true;
+			this.pitch = 0.8F;
+			// As loud as worked out here, but from its place.
 			this.attenuation = Attenuation.NONE;
 		}
 
@@ -332,20 +333,38 @@ final class Waterfalls {
 			Vec3 ears = client.gameRenderer.mainCamera().position();
 			double closest = HEARD;
 			int water = 0;
+			Vec3 pull = Vec3.ZERO;
+			double pulls = 0.0;
 			for (Foot foot : feet) {
-				closest = Math.min(closest, Math.sqrt(foot.pos.distToCenterSqr(ears)));
+				double away = Math.sqrt(foot.pos.distToCenterSqr(ears));
+				closest = Math.min(closest, away);
+				double loud = foot.height / (4.0 + away * away);
+				pull = pull.add(Vec3.atCenterOf(foot.pos).subtract(ears).scale(loud / (1.0 + away)));
+				pulls += loud;
 				water += foot.height;
 			}
 
 			for (Rapid rapid : rapids) {
-				closest = Math.min(closest, Math.sqrt(rapid.over.distToCenterSqr(ears)) + 20.0);
+				double away = Math.sqrt(rapid.over.distToCenterSqr(ears));
+				closest = Math.min(closest, away + 20.0);
+				double loud = 0.2 / (4.0 + away * away);
+				pull = pull.add(Vec3.atCenterOf(rapid.over).subtract(ears).scale(loud / (1.0 + away)));
+				pulls += loud;
 			}
 
 			water += rapids.size() / 8;
 			float near = (float) (1.0 - closest / HEARD);
-			float much = Math.min(1.0F, 0.25F + water / 160.0F);
-			this.volume += (0.55F * much * near * near - this.volume) * 0.08F;
-			this.pitch = 0.75F - 0.2F * much;
+			float much = Math.min(1.0F, 0.45F + water / 90.0F);
+			this.volume += (0.9F * much * near * near - this.volume) * 0.08F;
+			this.pitch = 1.0F - 0.3F * much;
+			if (pulls > 0.0) {
+				this.side = this.side.lerp(pull.scale(1.0 / pulls), 0.25);
+			}
+
+			// In the middle of it, it is all around.
+			this.x = ears.x + 4.0 * this.side.x;
+			this.y = ears.y + 4.0 * this.side.y;
+			this.z = ears.z + 4.0 * this.side.z;
 		}
 	}
 }

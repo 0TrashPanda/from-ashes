@@ -15,6 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.BlockGetter;
@@ -45,6 +46,8 @@ public final class Currents implements AshesModule {
 	public static final int BRISK = 90;
 	private static final double HARDEST = 1.5;
 	/** Hangs over the foot of a waterfall. */
+	/** In one channel, or the game could not say where it comes from. */
+	public static final SoundEvent FALLING_WATER = Registry.register(BuiltInRegistries.SOUND_EVENT, Ashes.id("falling_water"), SoundEvent.createVariableRangeEvent(Ashes.id("falling_water")));
 	public static final SimpleParticleType MIST = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Ashes.id("mist"), FabricParticleTypes.simple());
 	/** So many degrees colder it has to be for each step of speed. */
 	private static final float FREEZES_LATER = 0.07F;

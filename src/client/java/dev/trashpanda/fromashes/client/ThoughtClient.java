@@ -28,7 +28,9 @@ import java.util.List;
 
 /** Shows a thought for a few seconds, low on the screen and above the messages, and keeps the old ones for {@link ThoughtScreen}. */
 final class ThoughtClient {
-	private static final KeyMapping KEY = new KeyMapping("key.from-ashes.thoughts", InputConstants.KEY_J, KeyMapping.Category.GAMEPLAY);
+	/** A group of its own, because among the keys of the game nobody finds it. */
+	private static final KeyMapping.Category KEYS = KeyMapping.Category.register(Ashes.id("keys"));
+	private static final KeyMapping KEY = new KeyMapping("key.from-ashes.thoughts", InputConstants.KEY_J, KEYS);
 	/** Above the message line, which vanilla draws at 68. */
 	private static final int ABOVE_BOTTOM = 84;
 	private static final int WIDEST = 280;

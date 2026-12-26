@@ -1,4 +1,10 @@
 {
+  "falling_water": {
+    "subtitle": "subtitles.from-ashes.falling_water",
+    "sounds": [
+      "from-ashes:falling_water"
+    ]
+  },
   "mine_cart_creak": {
     "subtitle": "subtitles.from-ashes.mine_cart_creak",
     "sounds": [
