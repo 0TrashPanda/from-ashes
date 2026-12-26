@@ -69,6 +69,7 @@
 			"dev.trashpanda.fromashes.test.RegrowthTests",
 			"dev.trashpanda.fromashes.test.TrunkTests",
 			"dev.trashpanda.fromashes.weather.WeatherTests",
+			"dev.trashpanda.fromashes.test.TimeCommandTests",
 			"dev.trashpanda.fromashes.test.SnowTests"
 		],
 		"fabric-client-gametest": [

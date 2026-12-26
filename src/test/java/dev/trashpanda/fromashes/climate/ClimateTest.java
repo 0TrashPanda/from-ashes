@@ -25,6 +25,22 @@ class ClimateTest {
 	}
 
 	@Test
+	void theNextSeasonIsAlwaysAhead() {
+		long clock = 30L * DAY + 500;
+		for (Season first : Season.values()) {
+			for (Season season : Season.values()) {
+				for (int day : new int[]{1, 7, 12}) {
+					long ahead = SeasonTime.until(clock, 12, first, season, day);
+					SeasonTime then = SeasonTime.at(clock + ahead, 12, first);
+					assertEquals(season, then.season());
+					assertEquals(day, then.day());
+					assertTrue(ahead > 0 && ahead <= 48L * DAY && ahead % DAY == 0, "within a year, at the same time of day");
+				}
+			}
+		}
+	}
+
+	@Test
 	void midsummerIsWarmestAndMidwinterColdest() {
 		assertEquals(1.0F, SeasonTime.at(18L * DAY, 12, Season.SPRING).warmth(), 1.0E-4F);
 		assertEquals(-1.0F, SeasonTime.at(42L * DAY, 12, Season.SPRING).warmth(), 1.0E-4F);

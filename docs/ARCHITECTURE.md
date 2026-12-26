@@ -75,7 +75,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, ruins, thoughts, vanilla, whetstone, wounds |
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, land, rivers, ruins, whetstone, wounds |
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, regrowth, ruins, trunks, whetstone, wounds, youngtrees |
-| `debug` | `/fromashes here`, `/fromashes animals` and `/fromashes survey` | core, balance, geology, climate, warmth, thirst |
+| `debug` | Seasons and years in `/time`; `/fromashes here`, `/fromashes animals` and `/fromashes survey` | core, balance, geology, climate, warmth, thirst |
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, balance, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, ruins, whetstone, wounds |
 | `debug` | `/fromashes here` and `/fromashes survey` | core, geology, climate, weather, warmth, thirst |
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, land, ruins, weather, whetstone, wounds |

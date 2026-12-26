@@ -34,6 +34,7 @@ import java.util.Map;
 public final class AshesCommand implements AshesModule {
 	@Override
 	public void initialize() {
+		CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> dispatcher.register(TimeCommands.build()));
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> dispatcher.register(Commands.literal("fromashes")
 			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.then(Commands.literal("here").executes(AshesCommand::here))
