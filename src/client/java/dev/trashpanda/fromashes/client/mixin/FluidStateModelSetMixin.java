@@ -1,9 +1,8 @@
 package dev.trashpanda.fromashes.client.mixin;
 
-import dev.trashpanda.fromashes.client.SlowWater;
+import dev.trashpanda.fromashes.client.RiverWater;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.FluidStateModelSet;
-import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.sprite.MaterialBaker;
 import net.minecraft.world.level.material.Fluid;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,7 +15,7 @@ import java.util.Map;
 @Mixin(FluidStateModelSet.class)
 public abstract class FluidStateModelSetMixin {
 	@Inject(method = "bake", at = @At("HEAD"))
-	private static void fromAshes$slowWater(final MaterialBaker materials, final CallbackInfoReturnable<Map<Fluid, FluidModel>> info) {
-		SlowWater.baked = materials.get(new Material(SlowWater.SPRITE), () -> "Slow water");
+	private static void fromAshes$riverWater(final MaterialBaker materials, final CallbackInfoReturnable<Map<Fluid, FluidModel>> info) {
+		RiverWater.bake(materials);
 	}
 }

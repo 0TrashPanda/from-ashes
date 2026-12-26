@@ -48,6 +48,8 @@ public final class RiverBeds {
 	private static final double BARE = 0.4;
 	/** Floods reach so high over the water. */
 	private static final int SHORE = 2;
+	/** Where it falls. */
+	private static final int RAPID = 230;
 	private static final int NO_WATER = Integer.MIN_VALUE;
 
 	private RiverBeds() {
@@ -141,7 +143,7 @@ public final class RiverBeds {
 			return;
 		}
 
-		currents.add(pos.getX(), pos.getZ(), water.level, water.flowX, water.flowZ, speed(water));
+		currents.add(pos.getX(), pos.getZ(), water, speed(water));
 		int over = Math.max(top, Math.min(ground, water.level + HEADROOM));
 		for (int y = over; y > bottom; y--) {
 			BlockState state;
@@ -174,7 +176,8 @@ public final class RiverBeds {
 	/** Faster where it is steep, in the middle, and in great rivers. */
 	private static int speed(final RiverMap.Water water) {
 		double inside = Math.clamp(0.35 - water.edge / 5.0, 0.35, 1.0);
-		return (int) (inside * (14.0 + 1.6 * water.half + 210.0 * water.steep));
+		double calm = inside * (14.0 + 1.6 * water.half + 340.0 * water.steep);
+		return (int) Math.max(calm, calm + (RAPID - calm) * water.rush);
 	}
 
 	/** Makes sure that the ground beside the water is at least as high as the water, goes down gently from there and has no holes. */

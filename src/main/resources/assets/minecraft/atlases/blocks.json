@@ -40,9 +40,6 @@
       "shape": "from-ashes:snow"
     },
     {
-      "type": "from-ashes:slow_water"
-    },
-    {
       "type": "from-ashes:leaf_sprays",
       "textures": "birch_leaves",
       "shape": "from-ashes:thin_strands",

@@ -171,6 +171,38 @@ class RiverMapTest {
 		}
 	}
 
+	/** Where two rivers meet, the higher one has to come down before they touch. Otherwise its whole side would be a wall of water. */
+	@Test
+	void noRiverStandsOverAnother() {
+		for (long seed : SEEDS) {
+			Land land = land(seed);
+			int[] walls = new int[41];
+			IntStream.range(0, CELLS).parallel().forEach(j -> {
+				for (int i = 0; i < CELLS; i++) {
+					int x = i * STEP - HALF;
+					int z = j * STEP - HALF;
+					RiverMap.Water here = land.water(x, z);
+					if (here == null || here.edge > 0.0) {
+						continue;
+					}
+
+					for (int side = 0; side < 2; side++) {
+						RiverMap.Water next = land.water(x + side, z + 1 - side);
+						if (next != null && next.edge <= 0.0) {
+							RiverMap.Water upper = here.level > next.level ? here : next;
+							double across = (side == 1 ? upper.flowX : upper.flowZ) * (upper == here ? 1.0 : -1.0);
+							int fall = across > 0.4 ? 0 : Math.min(40, Math.abs(here.level - next.level));
+							synchronized (walls) {
+								walls[fall]++;
+							}
+						}
+					}
+				}
+			});
+			assertEquals(0, Arrays.stream(walls, 4, walls.length).sum(), "water that stands over other water, by height " + Arrays.toString(walls));
+		}
+	}
+
 	@Test
 	void waterStaysInItsBed() {
 		for (long seed : SEEDS) {

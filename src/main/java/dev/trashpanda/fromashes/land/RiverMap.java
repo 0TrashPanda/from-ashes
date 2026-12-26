@@ -3,7 +3,9 @@ package dev.trashpanda.fromashes.land;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.PriorityQueue;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -17,6 +19,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class RiverMap {
 	/** The highest block of the sea's water. */
 	public static final int SEA_TOP = Land.SEA - 1;
+	/** The picture of moving water starts anew after so many blocks. */
+	public static final double PICTURE = 8.0;
 	/** Further from the water than this, a river does not change the land. */
 	static final double REACH = 150.0;
 	private static final int TILE = 64;
@@ -34,6 +38,10 @@ public final class RiverMap {
 	private static final double RILL = 0.8;
 	private static final double WIDEST = 45.0;
 	private static final int BENDS = 10;
+	/** A river that comes from higher land falls into the valley of another one at least this far from its water. */
+	private static final double GORGE = 8.0;
+	/** Less than this is a rapid. */
+	private static final int FALL = 4;
 	/** Low land with fewer points than this is a hollow that a river runs through, and not the sea. */
 	private static final int SMALLEST_SEA = 32;
 	/** Land that is hardly lower than the sea is a flat that a river still has to cross. */
@@ -60,12 +68,86 @@ public final class RiverMap {
 		private final double[] wide = new double[BENDS + 1];
 		/** The water at each of these points. It never rises. */
 		private final int[] level = new int[BENDS + 1];
+		/** Which way it runs at each point, and how far down that is. Two bends that follow each other agree where they touch. */
+		private final double[] wayX = new double[BENDS + 1];
+		private final double[] wayZ = new double[BENDS + 1];
+		private final double[] down = new double[BENDS + 1];
 		private double steepFrom;
 		private double steepTo;
 		private double catchment;
+		/** The part where all of it falls at once, or -1. */
+		private int fall = -1;
 
 		private double widest() {
 			return Arrays.stream(this.wide).max().getAsDouble();
+		}
+
+		private double steep(final double along) {
+			return this.steepFrom + (this.steepTo - this.steepFrom) * along;
+		}
+
+		/** Measures it, once its points stay where they are. */
+		private void measure(final double fromX, final double fromZ, final double toX, final double toZ) {
+			for (int i = 0; i <= BENDS; i++) {
+				double dx = i == 0 ? fromX : i == BENDS ? toX : this.x[i + 1] - this.x[i - 1];
+				double dz = i == 0 ? fromZ : i == BENDS ? toZ : this.z[i + 1] - this.z[i - 1];
+				double length = Math.max(1.0E-9, Math.hypot(dx, dz));
+				this.wayX[i] = dx / length;
+				this.wayZ[i] = dz / length;
+				this.down[i] = i == 0 ? 0.0 : this.down[i - 1] + Math.hypot(this.x[i] - this.x[i - 1], this.z[i] - this.z[i - 1]);
+			}
+		}
+
+		/** Says where a place is in the picture of the water, which bends with the river. Whole pictures fit into each bend. */
+		private void place(final Water water, final int part, final double atX, final double atZ) {
+			double from = (atX - this.x[part]) * this.wayX[part] + (atZ - this.z[part]) * this.wayZ[part];
+			double to = (this.x[part + 1] - atX) * this.wayX[part + 1] + (this.z[part + 1] - atZ) * this.wayZ[part + 1];
+			double inPart = from + to > 1.0E-6 ? Math.clamp(from / (from + to), -1.0, 2.0) : 0.5;
+			double pictures = Math.max(1.0, Math.rint(this.down[BENDS] / PICTURE));
+			water.along = (this.down[part] + inPart * (this.down[part + 1] - this.down[part])) / Math.max(1.0E-9, this.down[BENDS]) * pictures * PICTURE;
+			double dx = this.x[part + 1] - this.x[part];
+			double dz = this.z[part + 1] - this.z[part];
+			water.across = (dx * (atZ - this.z[part]) - dz * (atX - this.x[part])) / Math.max(1.0E-9, Math.hypot(dx, dz));
+		}
+
+		/** Blocks to its water, below 0 in it. */
+		private double edge(final double atX, final double atZ) {
+			double edge = Double.POSITIVE_INFINITY;
+			for (int i = 0; i < BENDS; i++) {
+				double along = this.along(i, atX, atZ);
+				edge = Math.min(edge, this.edge(i, along, atX, atZ));
+			}
+
+			return edge;
+		}
+
+		/** How far down one part the closest point is, from 0 to 1. */
+		private double along(final int part, final double atX, final double atZ) {
+			double dx = this.x[part + 1] - this.x[part];
+			double dz = this.z[part + 1] - this.z[part];
+			return Math.clamp(((atX - this.x[part]) * dx + (atZ - this.z[part]) * dz) / Math.max(1.0E-9, dx * dx + dz * dz), 0.0, 1.0);
+		}
+
+		private double edge(final int part, final double along, final double atX, final double atZ) {
+			double middleX = this.x[part] + along * (this.x[part + 1] - this.x[part]);
+			double middleZ = this.z[part] + along * (this.z[part + 1] - this.z[part]);
+			return Math.hypot(atX - middleX, atZ - middleZ) - this.wide(part, along);
+		}
+
+		private double wide(final int part, final double along) {
+			return this.wide[part] + (this.wide[part + 1] - this.wide[part]) * along;
+		}
+
+		/** How high another river may be at a place, so that it does not stand over this one or over the floor of its valley. */
+		private double most(final double atX, final double atZ, final double half) {
+			double most = Double.POSITIVE_INFINITY;
+			for (int i = 0; i < BENDS; i++) {
+				double along = this.along(i, atX, atZ);
+				double edge = this.edge(i, along, atX, atZ);
+				most = Math.min(most, this.level[along > 0.5 ? i + 1 : i] + (edge <= half ? 0.0 : valley(edge, this.wide(i, along), this.steep((i + along) / BENDS))));
+			}
+
+			return most;
 		}
 	}
 
@@ -85,11 +167,16 @@ public final class RiverMap {
 		public double steep;
 		/** How much land the river drains, in square blocks. */
 		public double catchment;
+		/** From 1 at a waterfall to 0 where its water has come to rest. */
+		public double rush;
 		/** The highest the ground may be here, so that the river lies in a valley. */
 		public double valley = Double.POSITIVE_INFINITY;
 		/** Where the water goes, as a vector of length 1. */
 		public double flowX;
 		public double flowZ;
+		/** Blocks down the river and to its right, for the picture of the water. Only good modulo {@link RiverMap#PICTURE}. */
+		public double along;
+		public double across;
 	}
 
 	private final Ground ground;
@@ -189,10 +276,11 @@ public final class RiverMap {
 			}
 
 			water = water == null ? new Water() : water;
-			double steep = bend.steepFrom + (bend.steepTo - bend.steepFrom) * (part + inPart) / BENDS;
+			double steep = bend.steep((part + inPart) / BENDS);
 			// It comes down one block at a time.
 			int drop = bend.level[part] - bend.level[part + 1];
-			int level = bend.level[part] - Math.clamp((int) Math.floor(inPart * drop + 0.5), 0, drop);
+			boolean falls = part == bend.fall;
+			int level = bend.level[part] - (falls ? inPart < 0.5 ? 0 : drop : Math.clamp((int) Math.floor(inPart * drop + 0.5), 0, drop));
 			// Only the bank itself follows the steps of the water. Further away the valley goes down evenly.
 			double even = bend.level[part] - drop * inPart;
 			double bank = level - 0.4 + (even - level + 0.4) * Land.smooth(Land.ramp(edge, 1.0, 14.0));
@@ -206,13 +294,20 @@ public final class RiverMap {
 				water.bank = bank;
 				water.steep = steep;
 				water.catchment = bend.catchment;
+				double fromFall = bend.fall < 0 ? Double.POSITIVE_INFINITY : bend.down[part] + inPart * (bend.down[part + 1] - bend.down[part]) - 0.5 * (bend.down[bend.fall] + bend.down[bend.fall + 1]);
+				water.rush = fromFall < 0.0 ? 1.0 - Land.ramp(-fromFall, 3.0, 14.0) : 1.0 - Land.ramp(fromFall, 5.0, 45.0);
 				double dx = bend.x[part + 1] - bend.x[part];
 				double dz = bend.z[part + 1] - bend.z[part];
 				double length = Math.max(1.0E-9, Math.sqrt(dx * dx + dz * dz));
 				water.flowX = dx / length;
 				water.flowZ = dz / length;
+				bend.place(water, part, x, z);
 				double middle = Math.clamp(1.0 + edge / half, 0.0, 1.0);
 				water.depth = edge < 0.0 ? (int) Math.round(1.0 + deepest(half) * (1.0 - middle * middle)) : 0;
+				if (water.depth > 0 && falls && inPart >= 0.5) {
+					// Under a waterfall there is a pool.
+					water.depth += (int) Math.round(Math.min(4.0, drop / 4.0) * (1.0 - middle * middle));
+				}
 			}
 		}
 
@@ -631,6 +726,7 @@ public final class RiverMap {
 				}
 			}
 
+			Map<Integer, List<Bend>> meetings = new TreeMap<>();
 			// The bends that come from the points above, now that all levels are known.
 			for (int at = 0; at < points; at++) {
 				int next = this.down[at];
@@ -647,12 +743,54 @@ public final class RiverMap {
 				int below = this.down[next];
 				double half = half(this.catchment[at]);
 				double grown = half(this.catchment[next]);
-				bends.add(this.bend((this.x[at] + this.x[next]) / 2.0, (this.z[at] + this.z[next]) / 2.0, this.x[next], this.z[next],
+				Bend bend = this.bend((this.x[at] + this.x[next]) / 2.0, (this.z[at] + this.z[next]) / 2.0, this.x[next], this.z[next],
 					(this.x[next] + this.x[below]) / 2.0, (this.z[next] + this.z[below]) / 2.0, level[at], level[next],
-					half, main[next] == at ? grown : Math.min(grown, 1.4 * half + 0.5), this.steep(at), this.steep(next), this.catchment[next]));
+					half, main[next] == at ? grown : Math.min(grown, 1.4 * half + 0.5), this.steep(at), this.steep(next), this.catchment[next]);
+				bends.add(bend);
+				meetings.computeIfAbsent(next, k -> new ArrayList<>()).add(bend);
+			}
+
+			for (List<Bend> meeting : meetings.values()) {
+				// The second time for those that had to wait for another one to come down.
+				for (int time = 0; time < 2 && meeting.size() > 1; time++) {
+					for (Bend bend : meeting) {
+						meet(bend, meeting);
+					}
+				}
 			}
 
 			return bends;
+		}
+
+		/** Rivers that meet have to be equally high before they touch, or the whole side of the higher one would be a wall of water. It comes down in one fall. */
+		private static void meet(final Bend bend, final List<Bend> meeting) {
+			int[] level = bend.level.clone();
+			int first = BENDS + 1;
+			int touch = BENDS;
+			for (int i = 1; i <= BENDS; i++) {
+				double most = level[i];
+				for (Bend other : meeting) {
+					if (other != bend) {
+						double wide = bend.wide[i] + GORGE;
+						most = Math.min(most, other.most(bend.x[i], bend.z[i], wide));
+						touch = i < touch && other.edge(bend.x[i], bend.z[i]) <= wide ? i : touch;
+					}
+				}
+
+				level[i] = Math.max(bend.level[BENDS], Math.min(level[i - 1], (int) Math.floor(most)));
+				first = first > BENDS && bend.level[i] - level[i] >= 2 ? i : first;
+			}
+
+			// Where it would stand over the valley it is already as low as where they meet.
+			for (int i = first; i < touch; i++) {
+				level[i] = level[touch];
+			}
+
+			System.arraycopy(level, 0, bend.level, 0, level.length);
+			if (first <= BENDS) {
+				int part = Math.min(first, touch) - 1;
+				bend.fall = level[part] - level[part + 1] >= FALL ? part : -1;
+			}
 		}
 
 		/** How high the land is part of the way down. On a slope the lower side counts, or the water would stand over it behind a dam. */
@@ -736,6 +874,7 @@ public final class RiverMap {
 			}
 
 			this.wind(bend, Math.max(wideFrom, wideTo));
+			bend.measure(x1 - x0, z1 - z0, x2 - x1, z2 - z1);
 			// The ends are the same for the next bend. Between them it follows the ground, as a stream has not dug deep.
 			int under = under(catchment);
 			bend.level[0] = Math.max(from, to);

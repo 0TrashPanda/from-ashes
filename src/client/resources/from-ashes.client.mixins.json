@@ -22,7 +22,6 @@
 		"PlayerModelMixin",
 		"PlayerTravelMixin",
 		"SkyRendererMixin",
-		"SpriteSourcesMixin",
 		"WeatherEffectRendererMixin"
 	],
 	"injectors": {
