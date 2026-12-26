@@ -23,14 +23,6 @@ public record SeasonTime(Season season, float progress, int day, int year) {
 		);
 	}
 
-	/** How long until the next time that it is this day of a season, at the same time of day. Never 0, and never back. */
-	public static long until(final long clock, final int daysPerSeason, final Season first, final Season season, final int day) {
-		long year = 4L * daysPerSeason;
-		long today = Math.max(0L, clock) / TICKS_PER_DAY + (long) first.ordinal() * daysPerSeason;
-		long days = Math.floorMod((long) season.ordinal() * daysPerSeason + day - 1 - today, year);
-		return (days == 0 ? year : days) * TICKS_PER_DAY;
-	}
-
 	/** Seasons since the start of spring, 0 to 4. */
 	public float inYear() {
 		return this.season.ordinal() + this.progress;

@@ -57,11 +57,9 @@ public final class Climate implements AshesModule {
 
 	/** When and where this is, for whoever builds or tests: the date, and whether the cold comes from the season or from the land. */
 	public static List<String> describe(final Level level, final BlockPos pos) {
-		SeasonTime time = Seasons.now(level);
-		String season = time.season().id();
 		float average = ClimateMath.yearAverage(latitude(pos), pos.getY());
 		return List.of(
-			String.format(Locale.ROOT, "Season: %s, day %d of %d, year %d", season, time.day(), AshesConfig.get().daysPerSeason, time.year()),
+			Seasons.date(level),
 			String.format(Locale.ROOT, "Climate: %s land, %.0f C now, winter %.0f C, summer %.0f C", ClimateMath.land(average), temperature(level, pos),
 				ClimateMath.dayAverage(latitude(pos), -1.0F, pos.getY()), ClimateMath.dayAverage(latitude(pos), 1.0F, pos.getY())));
 	}

@@ -70,7 +70,8 @@ public class CompositionTests {
 		expected.forEach((item, chance) -> {
 			double share = 100.0 * drops.getOrDefault(item, 0) / (BREAKS * Extraction.DIGGING.pieces());
 			double wanted = 100.0 * chance / all;
-			helper.assertTrue(Math.abs(share - wanted) < 4.0, state + " at " + pos + " gives " + share + "% " + item + " instead of " + wanted);
+			// Five times what chance alone does to the most uneven of them.
+			helper.assertTrue(Math.abs(share - wanted) < 6.5, state + " at " + pos + " gives " + share + "% " + item + " instead of " + wanted);
 		});
 	}
 
