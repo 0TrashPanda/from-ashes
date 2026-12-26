@@ -22,6 +22,22 @@ In building order. Each step has to work and be tested before the next one start
 - [x] 11. **Traps:** snares and covered pits
 - [x] 12. **Hides:** scraping, tanning, warm clothing, waterskins
 
+### Animals of our own
+
+Made by ourselves, one group at a time. ARCHITECTURE.md says what one animal needs.
+
+- [x] **Red deer and wild boar:** herds, antlers, rut, fawns and piglets, their prints, meat and antler tools. To be judged on look and feel before the next group starts
+- [x] **Boars tamed into farm pigs:** piglets caught and fed, three generations
+- [x] **Small game and birds:** hare, squirrel, partridge, wood pigeon, duck and goose; flight, nests, birds that leave for the winter
+- [x] **Bear, lynx, wolverine:** hunting, scavenging, warnings before a charge, sleep in winter, and wolves that fit beside them
+- [x] **Animals in balance:** hunted kinds get rare and come back, hunters follow their prey, droppings, fewer farm animals in the wild
+- [ ] Aurochs, wild sheep, ibex, wild horse
+- [ ] Reindeer, musk ox, arctic hare, seal
+- [ ] Gazelle, antelope, ostrich, hyena, lion
+- [ ] Beaver, otter, heron, eel, pike, trout
+- [ ] Crow, owl, eagle, frog, hedgehog, butterflies
+- [ ] Much later: rare ice age animals, such as mammoths
+
 ## C. Crafts
 
 - [x] 13. **Pottery:** shaping clay, drying, pit firing; pots, jugs and bowls
@@ -32,8 +48,12 @@ In building order. Each step has to work and be tested before the next one start
 - [x] 18. **More tools:** spear, bow and arrows, bone needles and awls, tendon bindings, splitting logs with an axe
 - [x] 19. **Growing:** crops, wild plants and trees that follow the seasons; snow in winter; rich soil and compost
 - [x] **Boats:** two logs hollowed out with an axe and fire; rafts of bamboo and rope
+- [ ] **Dragging a boat over land:** by hand like a cart, with the same `hauling` module. Easier on snow, ice, sand and mud, harder on grass and rock or with a chest in it; push it into the water and it floats. Comes after the cart has been tried in the game
 - [x] **Tally bone:** counting the days until winter with notches in a bone
 - [x] **Shadow post:** a noon shadow that is long in winter and short in summer, with a lower winter sun and short winter days
+
+- [x] **Thoughts:** the character says once what a new player would look up in a wiki; every failure gives a reason
+- [ ] **A second use** for everything that has only one (`one use so far` in `src/test/resources/uses.json`)
 
 ## D. Mining and the first metal
 

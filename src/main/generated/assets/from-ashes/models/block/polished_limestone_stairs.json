@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "from-ashes:block/polished_limestone",
+    "side": "from-ashes:block/polished_limestone",
+    "top": "from-ashes:block/polished_limestone"
+  }
+}

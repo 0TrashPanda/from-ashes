@@ -1,0 +1,52 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:limestone_chunk",
+          "weight": 262
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:limestone_dust",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:sandstone_chunk",
+          "weight": 267
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:sandstone_dust",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:granite_chunk",
+          "weight": 352
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:granite_dust",
+          "weight": 48
+        }
+      ],
+      "rolls": 3
+    }
+  ]
+}

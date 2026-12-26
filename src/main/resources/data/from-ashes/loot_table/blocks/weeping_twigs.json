@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:willow_shoots",
+          "condition": {
+            "type": "minecraft:random_chance",
+            "chance": 0.2
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/weeping_twigs"
+}

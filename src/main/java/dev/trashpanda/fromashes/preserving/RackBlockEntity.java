@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.preserving;
 
 import dev.trashpanda.fromashes.climate.Drying;
 import dev.trashpanda.fromashes.core.BlockNoises;
+import dev.trashpanda.fromashes.core.Rough;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
@@ -94,7 +95,7 @@ public final class RackBlockEntity extends BlockEntity {
 		if (!taken && furthest >= 0) {
 			if (!player.isSecondaryUseActive()) {
 				player.sendOverlayMessage(Component.translatable(this.isSmoked(level) ? "message.from-ashes.rack.smoking" : "message.from-ashes.rack.drying",
-					100 * this.progress[furthest] / NEEDED));
+					Rough.progress(this.progress[furthest] / (float) NEEDED)));
 				return;
 			}
 

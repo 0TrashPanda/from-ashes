@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_small_game": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:small_game"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:cooked_small_game"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_small_game"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:cooked_small_game"
+    ]
+  }
+}

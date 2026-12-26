@@ -40,6 +40,14 @@ class ClimateTest {
 	}
 
 	@Test
+	void landIsNamedAfterTheWholeYearAndNotTheSeason() {
+		assertEquals("cold", ClimateMath.land(ClimateMath.yearAverage(-1, 64)));
+		assertEquals("mild", ClimateMath.land(ClimateMath.yearAverage(0, 64)));
+		assertEquals("hot", ClimateMath.land(ClimateMath.yearAverage(1, 64)));
+		assertEquals("cold", ClimateMath.land(ClimateMath.yearAverage(0, 200)), "high mountains are cold as well");
+	}
+
+	@Test
 	void winterFreezesTheStartButNotTheSouth() {
 		long noon = 6_000;
 		assertTrue(ClimateMath.temperature(0, -1, 64, noon) < 3);

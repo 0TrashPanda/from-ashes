@@ -5,6 +5,7 @@
     "#minecraft:saplings",
     "#minecraft:wooden_slabs",
     "#minecraft:wooden_buttons",
-    "#minecraft:wooden_pressure_plates"
+    "#minecraft:wooden_pressure_plates",
+    "from-ashes:hazel_rods"
   ]
 }

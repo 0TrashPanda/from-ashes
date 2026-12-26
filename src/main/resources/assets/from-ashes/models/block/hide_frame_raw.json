@@ -4,8 +4,10 @@
     "stick": "from-ashes:block/trap_stick",
     "bar": "from-ashes:block/trap_bar",
     "particle": "from-ashes:block/trap_stick",
-    "front": "from-ashes:block/hide_raw",
-    "back": "from-ashes:block/hide_fur"
+    "cord": "from-ashes:block/lashing",
+    "front": "from-ashes:block/hide_raw_front",
+    "back": "from-ashes:block/hide_raw_back",
+    "tufts": "from-ashes:block/hide_tufts"
   },
   "elements": [
     {
@@ -283,6 +285,278 @@
     {
       "from": [
         0,
+        0.8,
+        6.2
+      ],
+      "to": [
+        2.2,
+        3.2,
+        9.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            2.4
+          ],
+          "texture": "#cord"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            2.4
+          ],
+          "texture": "#cord"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            2.4
+          ],
+          "texture": "#cord"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            2.4
+          ],
+          "texture": "#cord"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.0
+          ],
+          "texture": "#cord"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.0
+          ],
+          "texture": "#cord"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        12.8,
+        6.2
+      ],
+      "to": [
+        2.2,
+        15.2,
+        9.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            2.4
+          ],
+          "texture": "#cord"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            2.4
+          ],
+          "texture": "#cord"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            2.4
+          ],
+          "texture": "#cord"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            2.4
+          ],
+          "texture": "#cord"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.0
+          ],
+          "texture": "#cord"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.2,
+            3.0
+          ],
+          "texture": "#cord"
+        }
+      }
+    },
+    {
+      "from": [
+        13.8,
+        0.8,
+        6.2
+      ],
+      "to": [
+        16,
+        3.2,
+        9.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.0,
+            2.4
+          ],
+          "texture": "#cord"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            2.4
+          ],
+          "texture": "#cord"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.0,
+            2.4
+          ],
+          "texture": "#cord"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            2.4
+          ],
+          "texture": "#cord"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2.0,
+            3.0
+          ],
+          "texture": "#cord"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.0,
+            3.0
+          ],
+          "texture": "#cord"
+        }
+      }
+    },
+    {
+      "from": [
+        13.8,
+        12.8,
+        6.2
+      ],
+      "to": [
+        16,
+        15.2,
+        9.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2.0,
+            2.4
+          ],
+          "texture": "#cord"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            2.4
+          ],
+          "texture": "#cord"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2.0,
+            2.4
+          ],
+          "texture": "#cord"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            2.4
+          ],
+          "texture": "#cord"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2.0,
+            3.0
+          ],
+          "texture": "#cord"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            2.0,
+            3.0
+          ],
+          "texture": "#cord"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
         0,
         7.75
       ],
@@ -291,7 +565,6 @@
         16,
         8.25
       ],
-      "shade": false,
       "faces": {
         "north": {
           "uv": [
@@ -301,7 +574,22 @@
             16
           ],
           "texture": "#front"
-        },
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        0,
+        0,
+        7.75
+      ],
+      "to": [
+        16,
+        16,
+        8.25
+      ],
+      "faces": {
         "south": {
           "uv": [
             0,
@@ -311,7 +599,32 @@
           ],
           "texture": "#back"
         }
-      }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        8.8
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tufts"
+        }
+      },
+      "shade": false
     }
   ]
 }

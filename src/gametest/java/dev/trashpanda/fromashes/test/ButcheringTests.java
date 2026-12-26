@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -22,6 +23,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Map;
 
 public class ButcheringTests {
 	@GameTest(maxTicks = 500)
@@ -46,11 +49,34 @@ public class ButcheringTests {
 			.thenExecute(() -> {
 				helper.assertTrue(cow.isRemoved(), "something is left");
 				var inventory = player.getInventory();
-				helper.assertTrue(inventory.countItem(Butchering.RAW_HIDE) == 3 && inventory.countItem(Items.BEEF) == 6 && inventory.countItem(Butchering.TENDON) == 3
+				helper.assertTrue(inventory.countItem(Butchering.LARGE_RAW_HIDE) == 1 && inventory.countItem(Butchering.RAW_HIDE) == 0 && inventory.countItem(Items.BEEF) == 6 && inventory.countItem(Butchering.TENDON) == 3
 					&& inventory.countItem(Butchering.FAT) == 3 && inventory.countItem(Items.BONE) == 5, "parts are missing");
 				helper.assertTrue(player.getMainHandItem().getDamageValue() > 0, "the knife does not wear");
 			})
 			.thenSucceed();
+	}
+
+	/** Three small hides from one animal are one large one. A pig, a sheep or a donkey has no skin that large. */
+	@GameTest(maxTicks = 200)
+	public void largeAnimalsGiveOneLargeHide(final GameTestHelper helper) {
+		Map<EntityType<? extends Mob>, int[]> hides = Map.of(EntityTypes.COW, new int[]{1, 0}, EntityTypes.HORSE, new int[]{1, 0}, EntityTypes.POLAR_BEAR, new int[]{1, 1},
+			EntityTypes.DONKEY, new int[]{0, 2}, EntityTypes.PIG, new int[]{0, 1}, EntityTypes.GOAT, new int[]{0, 1});
+		var sequence = helper.startSequence();
+		hides.forEach((type, expected) -> {
+			ServerPlayer player = field(helper, new BlockPos(1, 1, 1));
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ToolItems.KNIFE));
+			Mob animal = helper.spawnWithNoFreeWill(type, new BlockPos(3, 1, 3));
+			animal.kill(helper.getLevel());
+			// Two parts: enough for both kinds of hide.
+			helper.onEachTick(() -> {
+				if (!animal.isRemoved() && player.getInventory().countItem(Butchering.LARGE_RAW_HIDE) + player.getInventory().countItem(Butchering.RAW_HIDE) < expected[0] + expected[1]) {
+					use(player, animal);
+				}
+			});
+			sequence.thenWaitUntil(() -> helper.assertTrue(player.getInventory().countItem(Butchering.LARGE_RAW_HIDE) == expected[0]
+				&& player.getInventory().countItem(Butchering.RAW_HIDE) == expected[1], "the wrong hides from " + type));
+		});
+		sequence.thenSucceed();
 	}
 
 	@GameTest(maxTicks = 100)

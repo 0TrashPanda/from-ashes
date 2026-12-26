@@ -1,20 +1,25 @@
 package dev.trashpanda.fromashes.client;
 
+import dev.trashpanda.fromashes.client.weather.WeatherClient;
 import dev.trashpanda.fromashes.baskets.FishTrapBlockEntity;
 import dev.trashpanda.fromashes.carts.CartMenu;
 import dev.trashpanda.fromashes.carts.MineCart;
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.far.FarLand;
 import dev.trashpanda.fromashes.kiln.KilnBlockEntity;
 import dev.trashpanda.fromashes.preserving.RackBlockEntity;
 import dev.trashpanda.fromashes.refining.CrushingStoneBlockEntity;
 import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.refining.SluiceBlockEntity;
+import dev.trashpanda.fromashes.rivers.Currents;
 import dev.trashpanda.fromashes.shadows.ShadowMarkBlockEntity;
 import dev.trashpanda.fromashes.shadows.ShadowPostBlockEntity;
+import dev.trashpanda.fromashes.tools.ThrownSpear;
 import dev.trashpanda.fromashes.traps.TrapBlockEntity;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSources;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -48,13 +53,40 @@ public class FromAshesClient implements ClientModInitializer {
 		EntityRendererProvider<MineCart> cart = MineCartRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, Ashes.id("mine_cart"), cart);
 		ModelLayerRegistry.registerModelLayer(MineCartRenderer.LAYER, MineCartRenderer::createLayer);
+		EntityRendererProvider<ThrownSpear> spear = ThrownSpearRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, Ashes.id("thrown_spear"), spear);
 		MenuScreens.ScreenConstructor<CartMenu, CartScreen> cartScreen = CartScreen::new;
 		Registry.register(BuiltInClientRegistries.MENU_SCREEN, Ashes.id("mine_cart"), cartScreen);
+		HaulingClient.register();
+		WildAnimalRenderer.register("red_deer", true, false, 0, 0.7F);
+		WildAnimalRenderer.register("wild_boar", false, false, 2, 0.65F);
+		WildAnimalRenderer.register("hare", false, true, 0, 0.25F);
+		WildAnimalRenderer.register("squirrel", false, true, 0, 0.18F);
+		WildAnimalRenderer.register("partridge", false, false, 0, 0.22F);
+		WildAnimalRenderer.register("wood_pigeon", false, false, 0, 0.2F);
+		WildAnimalRenderer.register("duck", true, false, 0, 0.25F);
+		WildAnimalRenderer.register("goose", false, false, 0, 0.35F);
+		WildAnimalRenderer.register("brown_bear", false, false, 0, 0.9F);
+		WildAnimalRenderer.register("lynx", false, true, 0, 0.45F);
+		WildAnimalRenderer.register("wolverine", false, false, 0, 0.45F);
+		ServerSettingsClient.register();
 		BodyHud.register();
 		ThirstClient.register();
 		FoodClient.register();
 		DyeClient.register();
+		PlantsClient.register();
+		WoodsClient.register();
+		ThoughtClient.register();
 		LeafSeasons.register();
+		BushyLeaves.register();
+		SnowAround.register();
+		Waterfalls.register();
+		if (FarLand.isDrawn()) {
+			FarSeasons.register();
+		}
+
 		GroundTextures.register();
+		Currents.shownIn(() -> Minecraft.getInstance().level);
+		WeatherClient.register();
 	}
 }

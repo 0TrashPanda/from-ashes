@@ -1,0 +1,32 @@
+{
+  "criteria": {
+    "known": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "from-ashes:smoked_meat",
+              "from-ashes:smoked_fish"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "noticed": {
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "from-ashes:drying_rack"
+        }
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "requirements": [
+    [
+      "noticed",
+      "known"
+    ]
+  ]
+}

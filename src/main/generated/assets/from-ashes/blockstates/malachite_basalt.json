@@ -1,16 +1,16 @@
 {
   "variants": {
     "amount=1": {
-      "model": "from-ashes:block/ground/malachite_basalt_1"
+      "model": "from-ashes:block/ground/weathered_basalt"
     },
     "amount=2": {
-      "model": "from-ashes:block/ground/malachite_basalt_2"
+      "model": "from-ashes:block/ground/weathered_basalt"
     },
     "amount=3": {
-      "model": "from-ashes:block/ground/malachite_basalt_3"
+      "model": "from-ashes:block/ground/green_copper_rock"
     },
     "amount=4": {
-      "model": "from-ashes:block/ground/malachite_basalt_4"
+      "model": "from-ashes:block/ground/green_copper_rock"
     }
   }
 }

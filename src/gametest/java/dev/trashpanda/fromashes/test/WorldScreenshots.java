@@ -84,18 +84,17 @@ public class WorldScreenshots implements FabricClientGameTest {
 			this.quarry(context, world, Mineral.HEMATITE);
 			this.quarry(context, world, Mineral.MALACHITE);
 
-			// A wall of every rock and concentration, from close by and from far away.
-			String[] rows = {"flint_limestone", "hematite_sandstone", "native_copper_basalt", "malachite_basalt", "pyrite_granite"};
-			String[] plain = {"limestone", "sandstone", "basalt", "basalt", "granite"};
+			// A wall of every rock, from close by and from far away. The plain one runs along the left of each.
+			String[][] rows = {{"limestone", "chalk", "flinty_limestone", "chert"}, {"sandstone", "rusty_sandstone", "banded_ironstone"}, {"granite", "pyrite_vein"},
+				{"basalt", "bubbly_basalt", "copper_lode", "weathered_basalt"}};
 			server.runCommand("execute as @a at @s run tp @s 0 220 -6 0 0");
 			context.waitTicks(20);
 			server.runCommand("fill -12 218 -40 12 218 4 grass_block");
 			for (int row = 0; row < rows.length; row++) {
 				int y = 219 + row * 2;
-				server.runCommand("fill -10 " + y + " 4 9 " + (y + 1) + " 4 from-ashes:" + plain[row]);
-				for (int amount = 1; amount <= 4; amount++) {
-					int x = -10 + amount * 4;
-					server.runCommand("fill " + x + " " + y + " 4 " + (x + 3) + " " + (y + 1) + " 4 from-ashes:" + rows[row] + "[amount=" + amount + "]");
+				for (int i = 0; i < 5; i++) {
+					int x = 6 - i * 4;
+					server.runCommand("fill " + x + " " + y + " 4 " + (x + 3) + " " + (y + 1) + " 4 from-ashes:" + rows[row][i % rows[row].length]);
 				}
 			}
 
@@ -104,7 +103,7 @@ public class WorldScreenshots implements FabricClientGameTest {
 				server.runCommand("fill " + (-9 + i * 3) + " 218 -3 " + (-7 + i * 3) + " 218 1 from-ashes:" + ground[i]);
 			}
 
-			String[] loose = {"limestone", "sandstone", "granite", "basalt", "obsidian", "flint", "hematite", "native_copper", "malachite", "pyrite"};
+			String[] loose = {"limestone", "sandstone", "granite", "basalt", "obsidian", "flint", "hematite", "native_copper", "malachite", "pyrite", "quartz"};
 			for (int i = 0; i < loose.length; i++) {
 				server.runCommand("setblock " + (-9 + i * 2) + " 219 -1 from-ashes:loose_" + loose[i]);
 			}

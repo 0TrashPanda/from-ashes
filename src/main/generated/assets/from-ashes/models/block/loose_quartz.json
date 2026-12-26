@@ -1,0 +1,7 @@
+{
+  "parent": "from-ashes:block/rock",
+  "textures": {
+    "0": "from-ashes:block/loose_quartz",
+    "particle": "from-ashes:block/loose_quartz"
+  }
+}

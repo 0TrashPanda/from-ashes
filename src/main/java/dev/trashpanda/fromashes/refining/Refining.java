@@ -3,12 +3,12 @@ package dev.trashpanda.fromashes.refining;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesModule;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
+import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.Rock;
 import dev.trashpanda.fromashes.material.Materials;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -48,17 +48,30 @@ public final class Refining implements AshesModule {
 		new Item.Properties().useBlockDescriptionPrefix().stacksTo(16));
 
 	private static final Map<Refinable, CrushedItem> CRUSHED = new EnumMap<>(Refinable.class);
+	private static final Map<Rock, DustItem> DUST = new EnumMap<>(Rock.class);
 
 	static {
 		for (Refinable mineral : Refinable.values()) {
-			CRUSHED.put(mineral, Ashes.item("crushed_" + mineral.name().toLowerCase(Locale.ROOT), properties -> new CrushedItem(properties, mineral),
-				new Item.Properties().stacksTo(32)));
+			if (mineral.isMixed()) {
+				CRUSHED.put(mineral, Ashes.item("crushed_" + mineral.name().toLowerCase(Locale.ROOT), properties -> new CrushedItem(properties, mineral),
+					new Item.Properties().stacksTo(32)));
+			}
+		}
+
+		for (Rock rock : Rock.values()) {
+			DUST.put(rock, Ashes.item(rock.name().toLowerCase(Locale.ROOT) + "_dust", properties -> new DustItem(properties, rock), new Item.Properties()));
 		}
 	}
 
 	public static final Item MALACHITE = Ashes.item("malachite", Item::new, new Item.Properties());
 	public static final Item RED_OCHRE = Ashes.item("red_ochre", Item::new, new Item.Properties());
 	public static final Item PYRITE_CRYSTALS = Ashes.item("pyrite_crystals", Item::new, new Item.Properties());
+	public static final Item QUARTZ = Ashes.item("quartz", Item::new, new Item.Properties());
+	public static final Item CALCITE = Ashes.item("calcite", Item::new, new Item.Properties());
+	public static final Item MICA = Ashes.item("mica", Item::new, new Item.Properties());
+	public static final Item MAGNETITE = Ashes.item("magnetite", Item::new, new Item.Properties());
+	/** Limestone or calcite that has been through a hot fire. */
+	public static final Item LIME = Ashes.item("lime", Item::new, new Item.Properties());
 	/** Rock without anything in it. */
 	public static final Item GRIT = Ashes.item("grit", Item::new, new Item.Properties());
 
@@ -73,6 +86,7 @@ public final class Refining implements AshesModule {
 
 	@Override
 	public void initialize() {
+		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, Ashes.id("shattered"), Shattered.CODEC);
 	}
 
 	/** Lets a hammer do something to one more thing on the stone. */
@@ -85,43 +99,45 @@ public final class Refining implements AshesModule {
 	}
 
 	/** What is left once the rock is gone. */
-	public static Item clean(final Refinable mineral) {
+	public static Item clean(final Mineral mineral) {
 		return switch (mineral) {
+			case FLINT -> Items.FLINT;
 			case NATIVE_COPPER -> Items.COPPER_NUGGET;
 			case MALACHITE -> MALACHITE;
 			case HEMATITE -> RED_OCHRE;
 			case PYRITE -> PYRITE_CRYSTALS;
+			case QUARTZ -> QUARTZ;
+			case CALCITE -> CALCITE;
+			case MICA -> MICA;
+			case MAGNETITE -> MAGNETITE;
 		};
+	}
+
+	/** A mineral in small bits. Some still have to be sorted from the rock, the others are easy to tell. */
+	public static Item bits(final Mineral mineral) {
+		Refinable refinable = Refinable.of(mineral);
+		return refinable.isMixed() ? crushed(refinable) : clean(mineral);
+	}
+
+	/** Rock that fell to dust, with its traces. */
+	public static DustItem dust(final Rock rock) {
+		return DUST.get(rock);
 	}
 
 	/** Null for what is not worth striking: flint and obsidian are for knapping. */
 	public static @Nullable Strike strike(final ItemStack stack) {
-		Refinable mineral = mineralIn(stack);
-		if (mineral != null) {
-			return new Strike(1, mineral.blows(), crushed(mineral), PIECES);
+		for (Refinable mineral : Refinable.values()) {
+			if (mineral.blows() > 0 && stack.is(GeologyBlocks.chunk(mineral.mineral()))) {
+				return new Strike(1, mineral.blows(), bits(mineral.mineral()), PIECES);
+			}
 		}
 
 		for (Rock rock : Rock.values()) {
 			if (stack.is(GeologyBlocks.chunk(rock))) {
-				return new Strike(1, Refinable.ROCK_BLOWS, GRIT, PIECES);
+				return new Strike(1, Refinable.ROCK_BLOWS, dust(rock), PIECES);
 			}
 		}
 
 		return OTHERS.get(stack.getItem());
-	}
-
-	/** One crushed piece: either the clean mineral or grit. */
-	public static ItemStack sort(final Refinable mineral, final Method method, final RandomSource random) {
-		return new ItemStack(random.nextInt(100) < mineral.yield(method) ? clean(mineral) : GRIT);
-	}
-
-	private static @Nullable Refinable mineralIn(final ItemStack chunk) {
-		for (Refinable mineral : Refinable.values()) {
-			if (chunk.is(GeologyBlocks.chunk(mineral.mineral()))) {
-				return mineral;
-			}
-		}
-
-		return null;
 	}
 }

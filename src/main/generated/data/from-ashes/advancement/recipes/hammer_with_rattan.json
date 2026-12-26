@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_hammer_head": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:hammer_head"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_handles": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#from-ashes:handles"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_rattan": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:rattan"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:hammer_with_rattan"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_handles",
+      "has_hammer_head",
+      "has_rattan"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:hammer_with_rattan"
+    ]
+  }
+}

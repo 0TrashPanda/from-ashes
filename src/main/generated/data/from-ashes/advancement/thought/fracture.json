@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "known": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:splint"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "urgent": {
+      "conditions": {
+        "effects": {
+          "from-ashes:fracture": {}
+        }
+      },
+      "trigger": "minecraft:effects_changed"
+    }
+  },
+  "requirements": [
+    [
+      "urgent",
+      "known"
+    ]
+  ]
+}

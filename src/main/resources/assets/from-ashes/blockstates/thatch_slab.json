@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "from-ashes:block/thatch_slab"
+    },
+    "type=double": {
+      "model": "from-ashes:block/thatch"
+    },
+    "type=top": {
+      "model": "from-ashes:block/thatch_slab_top"
+    }
+  }
+}

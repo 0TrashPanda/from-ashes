@@ -1,0 +1,130 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:granite_chunk",
+          "weight": 362
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:granite_dust",
+          "weight": 49
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "native_copper"
+            }
+          ],
+          "name": "from-ashes:granite_dust",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_native_copper",
+          "weight": 18
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "pyrite"
+            }
+          ],
+          "name": "from-ashes:granite_dust",
+          "weight": 40
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:pyrite_chunk",
+          "weight": 267
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_pyrite",
+          "weight": 89
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "quartz"
+            }
+          ],
+          "name": "from-ashes:granite_dust",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:quartz_chunk",
+          "weight": 107
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:quartz",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "mica"
+            }
+          ],
+          "name": "from-ashes:granite_dust",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:mica",
+          "weight": 16
+        }
+      ],
+      "rolls": 3
+    }
+  ]
+}

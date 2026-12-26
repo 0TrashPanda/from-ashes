@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=resting": {
+      "model": "from-ashes:block/common_reed_cut"
+    },
+    "stage=young": {
+      "model": "from-ashes:block/common_reed_green"
+    },
+    "stage=bloom": {
+      "model": "from-ashes:block/common_reed_bloom"
+    },
+    "stage=green": {
+      "model": "from-ashes:block/common_reed_green"
+    },
+    "stage=ripe": {
+      "model": "from-ashes:block/common_reed_ripe"
+    },
+    "stage=picked": {
+      "model": "from-ashes:block/common_reed_cut"
+    }
+  }
+}

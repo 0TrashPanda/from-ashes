@@ -17,7 +17,7 @@ class WarmthMathTest {
 	private static final float CAMPFIRE = 26.0F;
 
 	private static float settles(final float season, final long time, final float shelter, final float heat, final float wetness, final float clothes) {
-		return WarmthMath.settlesAt(WarmthMath.feelsLike(ClimateMath.temperature(0, season, 64, time), shelter, heat, wetness, clothes, false));
+		return WarmthMath.settlesAt(WarmthMath.feelsLike(ClimateMath.temperature(0, season, 64, time), shelter, heat, wetness, clothes, 0.0F));
 	}
 
 	@Test
@@ -44,9 +44,9 @@ class WarmthMathTest {
 	@Test
 	void summerIsComfortableAndTheSouthIsNot() {
 		assertEquals(0.0F, settles(1, NOON, 0, 0, 0, NO_CLOTHES));
-		float south = WarmthMath.feelsLike(ClimateMath.temperature(1, 1, 64, NOON), 0, 0, 0, 0, false);
+		float south = WarmthMath.feelsLike(ClimateMath.temperature(1, 1, 64, NOON), 0, 0, 0, 0, 0.0F);
 		assertTrue(WarmthMath.settlesAt(south) > 0.3F);
-		assertTrue(WarmthMath.settlesAt(WarmthMath.feelsLike(ClimateMath.temperature(1, 1, 64, NOON), 0, 0, 1, 0, false)) < 0.1F, "a swim cools you down");
+		assertTrue(WarmthMath.settlesAt(WarmthMath.feelsLike(ClimateMath.temperature(1, 1, 64, NOON), 0, 0, 1, 0, 0.0F)) < 0.1F, "a swim cools you down");
 	}
 
 	@Test

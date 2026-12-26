@@ -5,16 +5,105 @@
       "rolls": 1,
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "from-ashes:bark",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 2
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "from-ashes:birch_bark",
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min": 1,
+                  "max": 2
+                }
+              },
+              "condition": {
+                "type": "minecraft:any_of",
+                "terms": [
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "#minecraft:birch_logs"
+                  },
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "from-ashes:trunk",
+                    "state": {
+                      "kind": "birch"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "from-ashes:lime_bast",
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min": 1,
+                  "max": 2
+                }
+              },
+              "condition": {
+                "type": "minecraft:any_of",
+                "terms": [
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "#from-ashes:lime_logs"
+                  },
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "from-ashes:trunk",
+                    "state": {
+                      "kind": "lime"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "from-ashes:willow_bark",
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min": 1,
+                  "max": 2
+                }
+              },
+              "condition": {
+                "type": "minecraft:any_of",
+                "terms": [
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "#from-ashes:willow_logs"
+                  },
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "from-ashes:trunk",
+                    "state": {
+                      "kind": "willow"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "from-ashes:bark",
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min": 1,
+                  "max": 2
+                }
+              }
             }
-          }
+          ]
         }
       ]
     }

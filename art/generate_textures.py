@@ -26,27 +26,29 @@ def palette(text):
 # From dark to light.
 ROCKS = {
     "limestone": palette("8f8c84 9d9a90 a9a69b b3b0a4 bebbae c9c6b9"),
-    "sandstone": palette("95805f a38e6b ae9a76 b8a581 c2b08d ccbc9a"),
+    "sandstone": palette("8a5a41 99674a a77454 b38060 be8e6d c99d7d"),
     "granite": palette("565253 7a706e 8f7f7a 9d8b84 a69b96 b8b0aa"),
     "basalt": palette("393a40 434449 4c4d52 55565a 5f6063 6b6b6c"),
 }
 MINERALS = {
     "flint": palette("55555a 626166 6f6e72 7d7c7e d0cdc0"),
-    "hematite": palette("7f6048 8b684c 957356 9f7d5f a98a69"),
+    "hematite": palette("5a3a33 66443a 724e43 7f594c 93705f"),
     "native_copper": palette("44443f 63503f 7d5f4c 936e58 ab866d"),
     "malachite": palette("3d4a45 47584f 53695e 62796c 768b7e"),
     "pyrite": palette("62543f 7a694a 927e56 ab9666 c8b586"),
+    "quartz": palette("a19d99 b1ada8 c0bcb6 cdcac4 dbd8d3"),
+    "calcite": palette("9e998e b0aba0 c0bcb0 cfccc1 dedbd2"),
 }
 SOILS = {
-    # What each rock weathers into: red clay, sand, grit with quartz in it, and dark crumbly earth.
-    "limestone": palette("5a392c 6a4433 784e3a 855842 92644c 9c7058"),
-    "sandstone": palette("79664a 8a7555 978161 a28c6b ad9878 b9a688"),
-    "granite": palette("5a4b3d 6c5b4a 7a6855 877560 96856f b0a698"),
-    "basalt": palette("352a24 41342c 4c3d33 57473b 635244 716154"),
+    # What each rock weathers into, always darker and browner than the rock: red clay, warm sandy loam, grey-brown grit, and dark crumbly earth.
+    "limestone": palette("422419 532f22 643b2b 734735 815341 90614e"),
+    "sandstone": palette("4c3423 5e422d 6f5038 7e5d43 8c6a4f 9a785c"),
+    "granite": palette("3c2f25 4c3c2f 5c4a3a 6b5745 7a6552 897562"),
+    "basalt": palette("231b17 30261f 3c3029 483a32 54453c 615148"),
 }
 CHUNKS = {
     "limestone": palette("55524b 77746a 928f84 a9a69a bebbaf d3d0c5"),
-    "sandstone": palette("5a4b34 7f6b4c 9c8763 b29d78 c5b28e d8c8a8"),
+    "sandstone": palette("52301f 754a33 97664a ad7a5b c2916f d8ae8e"),
     "granite": palette("403a3b 645a5a 82756f 998b84 ada099 c8beb7"),
     "basalt": palette("1f2025 313238 43444a 55565b 696a6d 838384"),
     "obsidian": palette("0d0b12 17141f 221d2e 30293f 483f5b 756a8b"),
@@ -55,6 +57,7 @@ CHUNKS = {
     "native_copper": palette("33241f 543a30 755242 926a54 b0866c cfab90"),
     "malachite": palette("1c2923 2e4138 405a4d 547263 6d8b7b 93aa9b"),
     "pyrite": palette("2f2519 51432b 776540 9b8556 bca66e e0ce9d"),
+    "quartz": palette("58545a 827e83 a7a3a5 c4c1c0 dad8d5 f2f0ed"),
 }
 GREY = palette("3c3a40 625f66 89868b adabae d0cecf f4f3f1")
 PLANT = palette("38391f 55572f 716f3f 8b8852 a5a06a bdb688")
@@ -212,54 +215,71 @@ FLECKS = {
 }
 
 
-# Pixels of mineral in rock that holds a trace, some, a lot, and mostly mineral.
-AMOUNTS = (12, 38, 92, 158)
 # How far a fleck spreads sideways compared to up and down.
 SPREAD = {"flint": (1.7, 1.0), "hematite": (4.0, 0.9), "native_copper": (1.0, 1.0), "malachite": (1.2, 1.2), "pyrite": (1.3, 1.1)}
 
 
-def with_mineral(name, host, amount):
-    """The rock with its flecks thinned out, or grown together, until they cover the wanted number of pixels. For items and bits:
-    the block itself is drawn by ground_textures.py."""
-    image = rock(host)
-    colors = ROCKS[host]
-    flecks = {(x, y): char for y, row in enumerate(FLECKS[name].split()) for x, char in enumerate(row) if char != "."}
-    rng = random.Random(zlib.crc32(name.encode()))
-    clumps, fine = noise(rng, 4, 2), noise(rng, 2, 1)
-    wide, tall = SPREAD[name]
+def earth(name, size=16):
+    """Loose earth: soft clods of all sizes with crumbs between them, a small stone here and there, and a bit of root. No beds and no glitter, or
+    it looks like rock. The clods are lit from above and only a little lighter or darker than each other."""
+    colors = SOILS[name]
+    rng = random.Random(zlib.crc32((name + " earth").encode()))
+    cell = 4
+    across = size // cell
+    clods = {(cx, cy): ((cx + rng.random()) * cell, (cy + rng.random()) * cell, rng.uniform(0.75, 1.35), rng.gauss(0, 0.5)) for cx in range(across) for cy in range(across)}
 
-    def distance(pos, other):
-        dx, dy = ((a - b + 8) % 16 - 8 for a, b in zip(pos, other))
-        return ((dx / wide) ** 2 + (dy / tall) ** 2) ** 0.5
+    def shade(x, y):
+        near = []
+        for dx in range(-2, 3):
+            for dy in range(-2, 3):
+                cx, cy = x // cell + dx, y // cell + dy
+                px, py, wide, tone = clods[cx % across, cy % across]
+                px, py = px + (cx - cx % across) * cell, py + (cy - cy % across) * cell
+                near.append((math.hypot(x + 0.5 - px, (y + 0.5 - py) * 1.15) / wide, tone, y + 0.5 - py + 0.4 * (x + 0.5 - px)))
+        near.sort()
+        (first, tone, side), second = near[0], near[1]
+        gap = second[0] - first
+        # Dark where two clods meet, light on top of each.
+        return tone - 0.22 * side - (1.3 if gap < 0.5 else 0.45 if gap < 1.0 else 0)
 
-    cells = [(x, y) for y in range(16) for x in range(16)]
-    if amount <= len(flecks):
-        # Whole flecks, starting from a few spread over the block.
-        starts = ((4, 3), (11, 12), (3, 11), (12, 5))
-        order = sorted(flecks, key=lambda pos: min(distance(pos, start) + i * 1.5 for i, start in enumerate(starts)))
-    else:
-        order = sorted(cells, key=lambda pos: min(distance(pos, fleck) for fleck in flecks) - 1.6 * clumps(*pos) - 0.6 * fine(*pos)
-                       - (9 if pos in flecks else 0))
-    chosen = set(order[:amount])
-    grown = quantize({pos: clumps(*pos) + 0.8 * fine(*pos) for pos in cells}, MINERALS[name][:4], (14, 34, 34, 18))
-    for pos in chosen:
-        x, y = pos
-        if amount <= len(flecks) + 4 and pos in flecks:
-            image.putpixel(pos, MINERALS[name][int(flecks[pos]) - 1])
-        elif name == "flint" and any(((x + dx) % 16, (y + dy) % 16) not in chosen for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0))):
-            image.putpixel(pos, MINERALS[name][4])
-        elif (x, (y - 1) % 16) not in chosen and fine(x, y) > 0.55:
-            image.putpixel(pos, MINERALS[name][4])
-        else:
-            image.putpixel(pos, grown.getpixel(pos))
+    values = {(x, y): shade(x, y) + rng.gauss(0, 0.32) for x in range(size) for y in range(size)}
+    order = sorted(values, key=values.get)
+    image = Image.new("RGBA", (size, size))
+    limits, done = [], 0
+    for share in (7, 20, 31, 26, 13, 3):
+        done += share / 100 * len(order)
+        limits.append(done)
+    for i, pos in enumerate(order):
+        image.putpixel(pos, colors[next((k for k, limit in enumerate(limits) if i < limit), 5)])
+
+    def mixed(color, other, part):
+        return tuple(round(a * part + b * (1 - part)) for a, b in zip(color, other))
+
+    blocks = (size // 16) ** 2
+    stone = [mixed(ROCKS[name][k], colors[3], 0.55) for k in (1, 3, 5)]
+    for _ in range(max(1, blocks * 5 // 4)):
+        x, y, wide = rng.randrange(size), rng.randrange(size), rng.choice((2, 2, 3))
+        for dx in range(wide):
+            image.putpixel(((x + dx) % size, y), stone[2 if dx < wide - 1 else 1])
+            image.putpixel(((x + dx) % size, (y + 1) % size), stone[1 if dx == 0 else 0])
+        for dx in range(wide):
+            image.putpixel(((x + dx) % size, (y + 2) % size), colors[0])
+    root = mixed(palette("a98f6c")[0], colors[4], 0.45)
+    for _ in range(blocks // 2):
+        x, y, way = rng.randrange(size), rng.randrange(size), rng.choice((-1, 1))
+        for _ in range(rng.randint(4, 7)):
+            image.putpixel((x % size, y % size), root)
+            x, y = (x + way, y) if rng.random() < 0.55 else (x + rng.choice((0, way)), y + 1)
     return image
 
 
 def soil(rock_name):
-    """Pebbly and clumped like vanilla dirt, so the two go together."""
-    fine = {"limestone": ((2, 2, 0.8), (2, 1, 0.5), (1, 1, 0.6)), "sandstone": ((4, 2, 0.4), (2, 1, 0.5), (1, 1, 0.7))}
-    shares = (9, 18, 27, 26, 15, 5)
-    return layered(rock_name + "_soil", SOILS[rock_name], shares, fine.get(rock_name, ((2, 2, 0.5), (2, 1, 0.5), (1, 1, 0.8))))
+    return earth(rock_name)
+
+
+def shade_of(colors, pixel):
+    """The nearest of the colours, by brightness."""
+    return min(range(len(colors)), key=lambda k: abs(sum(colors[k][:3]) - sum(pixel[:3])))
 
 
 def stained_soil(rock_name, stains, amount):
@@ -269,7 +289,7 @@ def stained_soil(rock_name, stains, amount):
     clumps, runs = noise(rng, 4, 4), noise(rng, 2, 1)
     where = {(x, y): 0.8 * clumps(x, y) + runs(x, y) for x in range(16) for y in range(16)}
     for pos in sorted(where, key=where.get)[-amount:]:
-        image.putpixel(pos, stains[min(colors.index(image.getpixel(pos)), len(stains) - 1)])
+        image.putpixel(pos, stains[min(shade_of(colors, image.getpixel(pos)), len(stains) - 1)])
     return image
 
 
@@ -297,6 +317,8 @@ def loose(name):
         return quantize(values, palette("1b1822 221e2b 282432 302b3b 3a3447 4d465c"), (8, 20, 30, 27, 11, 4))
     if name == "flint":
         return quantize(values, palette("38373a 424144 4c4b4e 565558 636265 7c7a7b"), (8, 20, 30, 27, 11, 4))
+    if name == "quartz":
+        return quantize(values, palette("8a8685 9b9795 aba7a4 bab6b2 c8c5c0 d8d5d0"), (8, 20, 30, 27, 11, 4))
     if name == "hematite":
         return quantize(values, palette("4c3631 5a4039 664a41 71544a 7e6156 917468"), (8, 20, 30, 27, 11, 4))
     return quantize(values, ROCKS[name], (8, 20, 28, 26, 13, 5))
@@ -345,6 +367,52 @@ def drawn(colors, text):
     return image
 
 
+def wide_noise(rng, cell, size=64):
+    """Smooth noise that tiles, for pictures of 4 by 4 blocks."""
+    n = size // cell
+    grid = [[rng.random() for _ in range(n)] for _ in range(n)]
+
+    def at(x, y):
+        x0, y0 = int(x // cell), int(y // cell)
+        tx, ty = (x % cell) / cell, (y % cell) / cell
+        tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+        top = grid[y0 % n][x0 % n] * (1 - tx) + grid[y0 % n][(x0 + 1) % n] * tx
+        low = grid[(y0 + 1) % n][x0 % n] * (1 - tx) + grid[(y0 + 1) % n][(x0 + 1) % n] * tx
+        return top * (1 - ty) + low * ty
+
+    return at
+
+
+def soot():
+    """Lies on rock next to a fire, over 4 by 4 blocks. How dark it is depends on the heat, see HotRockRenderer."""
+    rng = random.Random("soot")
+    clouds, spots = wide_noise(rng, 16), wide_noise(rng, 4)
+    image = Image.new("RGBA", (64, 64))
+    for x in range(64):
+        for y in range(64):
+            thick = 0.5 + 0.6 * clouds(x, y) + 0.35 * (spots(x, y) - 0.5) + 0.12 * (rng.random() - 0.5)
+            image.putpixel((x, y), (20, 16, 14, round(255 * min(0.95, max(0.0, thick)))))
+    return image
+
+
+def embers():
+    """The glow in the cracks of hot rock: thin lines where two kinds of noise meet, with a dull red around them."""
+    rng = random.Random("embers")
+    first, second, patches = wide_noise(rng, 16), wide_noise(rng, 8), wide_noise(rng, 32)
+    image = Image.new("RGBA", (64, 64))
+    for x in range(64):
+        for y in range(64):
+            crack = min(abs(first(x, y) - 0.5), abs(second(x, y) - 0.5) * 0.8)
+            strength = min(1.0, 0.45 + patches(x, y))
+            if crack < 0.03:
+                image.putpixel((x, y), (255, 170, 66, round(250 * strength)))
+            elif crack < 0.07:
+                image.putpixel((x, y), (236, 96, 26, round(215 * strength)))
+            else:
+                image.putpixel((x, y), (188, 46, 14, round(120 * strength * max(0.0, 1.0 - 2.2 * crack))))
+    return image
+
+
 def chunk(name):
     colors = CHUNKS[name]
     if name in ("limestone", "sandstone"):
@@ -368,7 +436,7 @@ def chunk(name):
             (1, [(9, 10), (14, 9), (12, 13), (8, 14)]),
         ], 0.27 if name == "granite" else 0.14, name)
         return image
-    if name in ("flint", "obsidian"):
+    if name in ("flint", "obsidian", "quartz"):
         # Glassy: large clean flakes and a bright edge.
         return carve(colors, [
             (2, [(2, 9), (4, 4), (8, 1), (12, 3), (14, 8), (13, 13), (8, 15), (4, 14)]),
@@ -848,6 +916,72 @@ BARK_COLORS = dict(zip("abcde", palette("2a2018 453427 5c4735 745b44 8c7258"))) 
 NEEDLE_COLORS = dict(zip("abcdef", palette("1c2b1d 263c27 335034 446843 5b8355 7da070"))) | dict(zip("ghi", WOOD[1:4][::-1]))
 
 
+BAST = """
+        ................
+        ....abca........
+        ...abdecba......
+        ...acdaadca.....
+        ..abda..acda....
+        ..acda...adca...
+        ..abdca..acda...
+        ...acdcaacdba...
+        ....abddddba....
+        .....addedca....
+        ....abdcacdba...
+        ...abdca..acda..
+        ...acda....adca.
+        ..abda......acba
+        ..aca........aca
+        ..aa..........aa"""
+BAST_COLORS = dict(zip("abcde", palette("7a5f3c a98a58 c7a873 dcc292 ecd9b2")))
+STAVES = {"ash": palette("7d6d4c b0a07a d0c39c e6dcbe"), "yew": palette("54230f 8e4426 b5643f dca26b")}
+
+
+def stave(colors):
+    """Split wood, as long as a man: straight, with the light sapwood along one side."""
+    image = Image.new("RGBA", (16, 16))
+    for step in range(14):
+        x, y = 1 + step, 14 - step
+        for dx, dy, shade in ((0, 0, 2 if step % 5 else 1), (0, -1, 3), (1, 0, 1), (1, 1, 0)):
+            if 0 <= x + dx < 16 and 0 <= y + dy < 16 and (step < 13 or dx == 0):
+                image.putpixel((x + dx, y + dy), colors[shade])
+    return image
+
+
+def bow(colors, bend, pull):
+    """Held as vanilla's: the ends at the top right and the bottom left, the arrow points to the top left."""
+    image = Image.new("RGBA", (16, 16))
+    string = palette("cfc6b4")[0]
+    back = 1.5 if pull is None else 2.2 + pull / 8
+    ends = ((14 - back + 1.5, back - 0.5), (back - 0.5, 14 - back + 1.5))
+
+    def line(start, end, color):
+        for step in range(33):
+            image.putpixel(tuple(round(a + (b - a) * step / 32) for a, b in zip(start, end)), color)
+
+    if pull is None:
+        line(*ends, string)
+    else:
+        for end in ends:
+            line(end, (pull, pull), string)
+    for step in range(65):
+        t = step / 64
+        x, y = (ends[0][i] * (1 - t) ** 2 + 2 * bend * t * (1 - t) + ends[1][i] * t ** 2 for i in (0, 1))
+        grip = abs(t - 0.5) < 0.09
+        image.putpixel((round(x), round(y)), colors[2])
+        image.putpixel((round(x + 0.7), round(y + 0.7)), colors[0] if grip else colors[1])
+        if abs(t - 0.5) < 0.38:
+            image.putpixel((round(x - 0.7), round(y - 0.7)), colors[1] if grip else colors[3])
+    if pull is not None:
+        line((pull, pull), (max(0, pull - 11), max(0, pull - 11)), WOOD[3])
+        tip = round(max(0, pull - 12))
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (2, 1), (1, 2)):
+            image.putpixel((tip + dx, tip + dy), palette("6f747a 9aa0a6")[(dx + dy) % 2])
+        for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)):
+            image.putpixel((round(pull) + dx, round(pull) + dy), palette("d8d4cb")[0])
+    return image
+
+
 def from_letters(colors, text):
     image = Image.new("RGBA", (16, 16))
     for y, row in enumerate(text.split()):
@@ -1052,6 +1186,42 @@ def lamp_wick(lit):
 
 # One stride, walking up: 0 is deep, 1 the edge.
 MARKS = {
+    # Narrow and pointed, one foot almost in front of the other.
+    "deer": """
+        ................
+        ........0..0....
+        ........0..0....
+        .......00..00...
+        .......00..00...
+        .......001100...
+        ........1..1....
+        ................
+        ................
+        ...0..0.........
+        ...0..0.........
+        ..00..00........
+        ..00..00........
+        ..001100........
+        ...1..1.........
+        ................""",
+    # Short and wide, with the two small toes behind it.
+    "boar": """
+        ................
+        .........00.00..
+        ........000.000.
+        ........000.000.
+        ........000.000.
+        .........11.11..
+        ........0.....0.
+        .......0.......0
+        ................
+        ..00.00.........
+        .000.000........
+        .000.000........
+        .000.000........
+        ..11.11.........
+        .0.....0........
+        0.......0.......""",
     "hoof": """
         ................
         ................
@@ -1086,6 +1256,127 @@ MARKS = {
         .0000...........
         .1001...........
         ................""",
+    # Broad feet with the marks of long claws ahead of them.
+    "bear": """
+        .........0.0.0..
+        ................
+        ........00.0.00.
+        ........0000000.
+        .........00000..
+        ........1000001.
+        ........1000001.
+        .........11111..
+        .0.0.0..........
+        ................
+        00.0.00.........
+        0000000.........
+        .00000..........
+        .10001..........
+        .10001..........
+        ..111...........""",
+    # The long hind feet land in front of the small front feet.
+    "hare": """
+        ................
+        ......0...0.....
+        .....00...00....
+        .....00...00....
+        .....00...00....
+        .....10...01....
+        ......1...1.....
+        ................
+        ................
+        ................
+        .......00.......
+        .......01.......
+        ................
+        .......0........
+        .......01.......
+        ................""",
+    "bird": """
+        ................
+        ..........0.....
+        ..........0.....
+        ........0.0.0...
+        ........0.0.0...
+        .........000....
+        ..........0.....
+        ..........1.....
+        ................
+        ....0...........
+        ....0...........
+        ..0.0.0.........
+        ..0.0.0.........
+        ...000..........
+        ....0...........
+        ....1...........""",
+    "webbed": """
+        ................
+        .........0.0.0..
+        .........01010..
+        .........01110..
+        .........01110..
+        ..........010...
+        ..........010...
+        ...........0....
+        ..0.0.0.........
+        ..01010.........
+        ..01110.........
+        ..01110.........
+        ...010..........
+        ...010..........
+        ....0...........
+        ................""",
+    "pellets": """
+        ................
+        ................
+        ......0.........
+        .....10.0.......
+        .......001......
+        ....00..10.0....
+        ....01.....01...
+        ......00........
+        ...0..01..00....
+        .......0..10....
+        .....0..0.......
+        .....10....0....
+        ........01......
+        ........0.......
+        ................
+        ................""",
+    "dung": """
+        ................
+        ................
+        ................
+        .....111........
+        ....100011......
+        ...10001001.....
+        ..1001100001....
+        ..1010011001....
+        ..10100101001...
+        ..1001000100 1..
+        ...100111001....
+        ...1000000011...
+        ....11000011....
+        ......11111.....
+        ................
+        ................""".replace("0 1", "01"),
+    "scat": """
+        ................
+        ................
+        ................
+        .........00.....
+        ........0110....
+        .......0110.....
+        ....0..0100.....
+        ...010..00......
+        ...0110.........
+        ....0110..00....
+        .....010.0110...
+        .....00.01100...
+        .........00.....
+        ................
+        ................
+        ................""",
     "blood": """
         ................
         .....1..........
@@ -1106,13 +1397,254 @@ MARKS = {
 }
 
 
+DROPPINGS = {"pellets": "2c2118 4d3a29", "dung": "3f3020 5c4830", "scat": "2a211b 54463a"}
+
+
 def mark(kind, faded):
     """Darkens the ground instead of covering it, so it fits on every soil and on snow."""
     if kind == "blood":
         colors = [(92, 20, 16, 235), (128, 30, 24, 235)] if not faded else [(84, 34, 24, 140), (96, 44, 32, 110)]
+    elif kind in DROPPINGS:
+        colors = [color[:3] + (255 if not faded else 170,) for color in palette(DROPPINGS[kind])]
     else:
         colors = [(30, 26, 22, 130), (30, 26, 22, 80)] if not faded else [(30, 26, 22, 70), (30, 26, 22, 40)]
     return from_letters(dict(zip("01", colors)), MARKS[kind])
+
+
+ANTLER = palette("3f3022 6b543d 8f7657 b49d7c d6c5a4 efe4cc")
+ANTLER_LETTERS = dict(zip("abcdef", ANTLER))
+ANTLER_ITEM = """
+        ................
+        ...........a....
+        .....a....afa...
+        ....afa...aea...
+        ....aeda.aeda...
+        a....adeaeda..a.
+        fa....aedda..afa
+        aea...aeda..aea.
+        .aea..aeca.aea..
+        ..adaaadcaada...
+        ...adddccdca....
+        ....aaadcca.....
+        .....aacca......
+        ....abcba.......
+        ...abbba........
+        ....aaa........."""
+# A thick end to strike with, wrapped where the hand goes.
+ANTLER_HAMMER = """
+        ................
+        .........aaa....
+        ........aefda...
+        ........aeedda..
+        .......aedddca..
+        .......addccba..
+        ......addccba...
+        .....aedcaaa....
+        ....aedcba......
+        ...qedcba.......
+        ..qpedba........
+        ..apqda.........
+        .aeqpa..........
+        aedca...........
+        adca............
+        .aa............."""
+HAUNCH = """
+        ................
+        ................
+        ........aaaa....
+        ......aaddeea...
+        .....adeccdfea..
+        ....adccbccdfa..
+        ...adccbbccdda..
+        ..adcbbccccdea..
+        ..aebccfccddaa..
+        .adfcccccddeaa..
+        .aedfccddeeaa...
+        .aaeefeeedaaa...
+        ..aaaddddaaa....
+        ....aaaaaa......
+        ................
+        ................"""
+# A plucked bird, legs up.
+FOWL = """
+        ................
+        ................
+        ..........aa....
+        ........aafga...
+        .......aefga....
+        ....aaaaeea.....
+        ...addddccaa....
+        ..adeeedddccaa..
+        .adeffeedddcfga.
+        .adeffeeddcceea.
+        .acdeeeddcccaa..
+        .abcdddddccba...
+        ..abccccccba....
+        ...abbbbbba.....
+        ....aaaaaa......
+        ................"""
+# A skinned hind leg with a bit of the back.
+SMALL_GAME = """
+        ................
+        ................
+        ................
+        ....aaaa........
+        ..aaddeeaa......
+        .adeeffeddaa....
+        .adeffeddccba...
+        .acdeedddccba...
+        ..accddccccba...
+        ...aabccccba....
+        .....abbcdca....
+        ......aaabdca...
+        .........abdfa..
+        ..........agga..
+        ...........aa...
+        ................"""
+EGG = """
+        ................
+        ................
+        ................
+        ......aaaa......
+        .....adeeda.....
+        ....adeffeda....
+        ....adeffedca...
+        ...addeeeddca...
+        ...addeedddca...
+        ...addddddcca...
+        ...acddddccba...
+        ....acccccba....
+        ....abbccbba....
+        .....aabbaa.....
+        .......aa.......
+        ................"""
+TUSK = """
+        ................
+        ................
+        .........aa.....
+        ........afea....
+        ........aeda....
+        ........aeda....
+        ........aeda....
+        .......aedca....
+        .......aedca....
+        ......aeddca....
+        .....aeddca.....
+        ...aaeddcba.....
+        ..acdddcba......
+        ..abcccba.......
+        ...abbaa........
+        ....aa.........."""
+# A big piece from the shoulder, dark, with a thick white rim.
+BEAR_MEAT = """
+        ................
+        ................
+        .....aaaaaa.....
+        ...aagfffgfaa...
+        ..agfeeddeefga..
+        .agfeddccddefga.
+        .afeddccbccddfa.
+        .afedccbccddefa.
+        .agfedccddgdefa.
+        ..afeddcdggdfga.
+        ..agfeeddddefa..
+        ...aagfeeefga...
+        .....aagffaa....
+        .......aaaa.....
+        ................
+        ................"""
+CLAW_ITEM = """
+        ................
+        ................
+        ....aaaa........
+        ...affeeaaa.....
+        ...afeeeedda....
+        ....aaeeeddda...
+        .....accddddca..
+        ......aabdddca..
+        ........abddcba.
+        .........addcba.
+        ..........adcba.
+        ..........accba.
+        ...........acba.
+        ...........aba..
+        ............a...
+        ................"""
+NEST_ITEM = """
+        ................
+        ................
+        ................
+        ................
+        ...a..aaaa..a...
+        ....adccbdaa....
+        ..aadbaaaabda...
+        .adcbaaaaaabcda.
+        .acdcbaaaabdcba.
+        aabcddcbbcddcbaa
+        .acbacddcdcabca.
+        ..abccbaabccba..
+        .a.aabccccbaa.a.
+        ....a.aaaa.a....
+        ................
+        ................"""
+
+
+def animal_egg(name, colors, mark, eyes="dark", nose=None, ears=()):
+    """An egg in the coat of the animal, with a face. ears: pixels above the shell."""
+    image = Image.new("RGBA", (16, 16))
+    rng = random.Random(zlib.crc32(name.encode()))
+    spots = noise(rng, 3, 2)
+    rows = {1: (6, 9), 2: (5, 10), 3: (4, 11), 4: (4, 11), 5: (3, 12), 6: (3, 12), 7: (2, 13), 8: (2, 13), 9: (2, 13), 10: (2, 13), 11: (2, 13), 12: (3, 12), 13: (3, 12), 14: (5, 10)}
+    for y, (first, last) in rows.items():
+        for x in range(first, last + 1):
+            edge = x in (first, last) or y in (1, 14)
+            light = 3 - (x > 9) - (y > 11) + (x < 7 and y < 7)
+            image.putpixel((x, y), colors[0 if edge else mark[0] if spots(x, y) > 0.3 and y < 8 else max(1, min(4, light))] if not isinstance(mark[0], tuple) or edge or not (spots(x, y) > 0.3 and y < 8) else mark[0])
+    for x, y, color in ears:
+        image.putpixel((x, y), color)
+    for x in (5, 10):
+        for y in (8, 9):
+            image.putpixel((x, y), palette("16110f")[0])
+    for x, y, color in nose or ():
+        image.putpixel((x, y), color)
+    return image
+
+
+# An egg in the colours of the animal, with its ears and what else you know it by.
+DEER_EGG = """
+        .n.n........n.n.
+        .n.m.n....n.m.n.
+        .mnm.m....m.mnm.
+        ..mm.m.cc.m.mm..
+        ....mmcddcmm....
+        .cc..cdeedc..cc.
+        .cpbcdeeeedcbpc.
+        ..bbdeeeedddbb..
+        ...bdkeeedkdb...
+        ...bdkeeedkdb...
+        ..bcdddeedddcb..
+        ..bccdpooppccb..
+        ..bbccpkkpcbbb..
+        ...bbcpppccbb...
+        ....abbbbbba....
+        ......aaaa......"""
+BOAR_EGG = """
+        ................
+        ...a........a...
+        ..aba.aaaa.aba..
+        ..acbabbbbabca..
+        ...abcbaabcba...
+        ...acdcbbcdca...
+        ..abcdcbbcdcba..
+        ..accddccddcca..
+        ..acykdccdkyca..
+        .abcdddccdddcba.
+        .abgsstttsssgba.
+        .aigstkttkstgia.
+        .aiggttttttggia.
+        ..aggssssssgga..
+        ...aabbccbbaa...
+        .....aaaaaa....."""
 
 
 SNARE_LOOPS = {
@@ -1218,44 +1750,77 @@ def pit_cover():
     return image
 
 
-HIDE_COLORS = {
-    "raw": "6b2f2a 8f4a42 a65d52 bb7466 d29a8a",
-    "fleshed": "8a6a4e ab876a bf9b7d ceac8e dcbfa3",
-    "bare": "93795b b0967a c4ab8d d1ba9d dfcbb1",
-    "greased": "644524 86602f 9c7340 ad8450 bf9862",
-    "tanned": "7a5836 9a744a ae8759 bd9868 cda97a",
-    "leather": "5a2f17 7d4526 935431 a5633c b8754a",
-    "fur": "2f2117 46321f 5a4229 6d5234 856745",
-}
+def tempered(image, light, dark):
+    """Clay with grains in it."""
+    rng = random.Random("temper")
+    result = image.copy()
+    for i in range(26):
+        result.putpixel((rng.randrange(16), rng.randrange(16)), light if i % 2 else dark)
+    return result
 
 
-def hide(kind):
-    """A hide stretched in a frame, held at eight places by cord. Hair hangs down, skin is blotchy."""
-    colors = palette(HIDE_COLORS[kind])
-    rng = random.Random("hide" if kind != "fur" else "fur")
-    widths = [0, 0, 0, 3, 5, 5, 4, 4, 4, 4, 5, 5, 3, 0, 0, 0]
-    inside = {(x, y) for y, half in enumerate(widths) for x in range(8 - half, 8 + half)}
-    inside -= {(7, 3), (8, 3), (7, 12), (8, 12)}
+def lamp_shade():
+    """A pane of mica: thin, smoky and a little cracked, so you see the flame through it."""
     image = Image.new("RGBA", (16, 16))
-    blotches = noise(rng, 4, 4)
-    for x, y in inside:
-        edge = any((x + dx, y + dy) not in inside for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-        value = blotches(x, y)
-        shade = 1 if edge and y > 7 else 2 if edge else 3 if value < 0.62 else 4 if value > 0.8 and y < 9 else 2
-        image.putpixel((x, y), colors[shade])
-    if kind == "fur":
-        for _ in range(26):
-            x, y, shade = rng.randrange(3, 13), rng.randrange(3, 11), rng.choice((0, 1, 1, 2, 4))
-            for step in range(rng.randrange(2, 4)):
-                if (x, y + step) in inside:
-                    image.putpixel((x, y + step), colors[shade])
-    if kind == "raw":
-        for x, y in ((5, 5), (6, 5), (6, 6), (9, 8), (10, 8), (10, 9), (5, 10), (6, 10)):
-            image.putpixel((x, y), (226, 205, 178, 255))
-    for x, y in ((2, 3), (3, 3), (13, 3), (12, 3), (2, 12), (3, 12), (13, 12), (12, 12), (2, 7), (3, 7), (13, 7), (12, 7)):
-        if (x, y) not in inside:
-            image.putpixel((x, y), PLANT[4 if x % 2 else 3])
+    rng = random.Random("shade")
+    thick = noise(rng, 4, 2)
+    for x in range(4, 12):
+        for y in range(5, 11):
+            edge = x in (4, 11) or y == 5
+            alpha = 170 if edge else round(50 + 70 * thick(x, y))
+            image.putpixel((x, y), ((171, 156, 125) if edge else (222, 208, 174)) + (alpha,))
+    for x, y in ((6, 7), (7, 8), (9, 6)):
+        image.putpixel((x, y), (120, 104, 78, 130))
     return image
+
+
+def lamp_shade_item():
+    """The panes seen from the side, over the picture of the lamp."""
+    image = Image.new("RGBA", (16, 16))
+    for x in range(4, 12):
+        for y in range(1, 6):
+            edge = x in (4, 11) or y == 1
+            image.putpixel((x, y), (171, 156, 125, 230) if edge else (222, 208, 174, 105 + 25 * ((x + y) % 3)))
+    return image
+
+
+def hanging_lodestone(turn):
+    """Seen from above and a little from the side: a long black stone on a thread. One end is polished bright. Turn 0 points up, and it goes round in 16."""
+    colors = palette("121216 24252b 34363e 474a53 5f636d")
+    bright = palette("a9adb8 d5d9e2")
+    image = Image.new("RGBA", (16, 16))
+    angle = math.tau * turn / 16
+    ahead = (math.sin(angle), -math.cos(angle))
+    middle = (7.5, 9.0)
+    inside = {}
+    for x in range(16):
+        for y in range(16):
+            dx, dy = x - middle[0], y - middle[1]
+            along, across = dx * ahead[0] + dy * ahead[1], dx * -ahead[1] + dy * ahead[0]
+            # Pointed at the bright end.
+            wide = 2.7 if along < 1 else 2.7 - 0.36 * (along - 1)
+            if abs(along) <= 6.4 and abs(across) <= wide:
+                inside[x, y] = (along, dy - dx)
+    for (x, y), (along, low) in inside.items():
+        edge = any((x + a, y + b) not in inside for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        shade = 0 if edge else 1 if low > 2.5 else 2 if low > -1 else 3 if low > -3 else 4
+        image.putpixel((x, y), bright[0 if edge else 1] if along > 3.4 else colors[shade])
+    for y in range(0, 9):
+        image.putpixel((7, y), PLANT[4 if y % 2 else 3])
+    for x in (6, 7, 8):
+        image.putpixel((x, 9), PLANT[2 if x == 7 else 3])
+    return image
+
+
+# Hides are drawn in hide_textures.py.
+HIDE_COLORS = {
+    "raw": "571d1b 7b302a 994438 b05b48 cb7d62",
+    "fleshed": "7d4a35 9a6146 b07556 c28a68 d6a582",
+    "bare": "8a6a3c a5844e ba9a60 cbae74 dfc791",
+    "greased": "3f2412 583519 6e4624 835730 a87a4a",
+    "tanned": "5f3a20 7a4f2f 91633d a5764c bd9064",
+    "leather": "3f1b0d 5d2b16 75391e 8a4a29 a8653d",
+}
 
 
 FUR = palette("2a1d13 46321f 5a4229 6d5234 856745 a58a62")
@@ -1344,6 +1909,53 @@ def bedding():
             x, y, slope = rng.randrange(16), rng.randrange(16), rng.choice((-1, 0, 0, 0, 1))
             for step in range(rng.randrange(2, 5)):
                 image.putpixel(((x + step) % 16, (y + slope * (step // 2)) % 16), BEDDING[shade])
+    return image
+
+
+def leaf_bed():
+    """The same heap with whole leaves on it, fallen in every direction and still a little green here and there."""
+    rng = random.Random("leaf bed")
+    image = bedding()
+    for colors, count in ((palette("4b3318 7a4f24 9a6a33"), 6), (palette("5a3d1c 946429 b98a45"), 6), (palette("41431f 6a6a34 878646"), 3)):
+        for _ in range(count):
+            x, y = rng.randrange(16), rng.randrange(16)
+            along, across = rng.choice((((1, 0), (0, 1)), ((0, 1), (1, 0)), ((1, 1), (1, 0)), ((1, -1), (0, 1))))
+            # Dark below, light along the middle, one pixel of stalk.
+            for step, side, shade in ((0, 0, 1), (1, 0, 2), (2, 0, 1), (1, 1, 0), (0, 1, 0), (1, -1, 1), (3, 0, 0)):
+                image.putpixel(((x + along[0] * step + across[0] * side) % 16, (y + along[1] * step + across[1] * side) % 16), colors[shade])
+    return image
+
+
+def leaf_bed_edge():
+    """Leaves and stalks that slid off the heap: seen from above, thick at the top and loose at the bottom."""
+    rng = random.Random("leaf bed edge")
+    heap = leaf_bed()
+    image = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        for y in range(rng.choice((2, 3, 3, 4, 5))):
+            image.putpixel((x, y), heap.getpixel((x, y + 5)))
+    for _ in range(5):
+        x, y = rng.randrange(15), rng.randrange(4, 7)
+        for step in range(2):
+            image.putpixel((x + step, y), heap.getpixel((x, y + step)))
+    return image
+
+
+def wet(name, glints):
+    """Water makes stone dark. On top it stands in the hollows and shines."""
+    image = Image.open(TEXTURES / f"block/{name}.png").convert("RGBA").crop((0, 0, 16, 16))
+    for x in range(16):
+        for y in range(16):
+            r, g, b, a = image.getpixel((x, y))
+            image.putpixel((x, y), (int(r * 0.52), int(g * 0.55), int(b * 0.64), a))
+    if glints:
+        rng = random.Random("wet " + name)
+        depth = noise(rng, 4, 4)
+        where = sorted(((x, y) for x in range(2, 14) for y in range(2, 14)), key=lambda at: depth(*at))[-46:]
+        for x, y in where:
+            r, g, b, a = image.getpixel((x, y))
+            shine = (x, y - 1) not in where
+            image.putpixel((x, y), (168, 186, 196, a) if shine else (int(r * 0.8 + 18), int(g * 0.8 + 28), int(b * 0.8 + 40), a))
     return image
 
 
@@ -2115,7 +2727,41 @@ SPEAR_HEAD = """
         ..02200.........
         ...00...........
         ................"""
+ATLATL = """
+        ................
+        ..........bcd...
+        ...........bdc..
+        ...........0430.
+        ..........04320.
+        .........04320..
+        ........04320...
+        .......04320....
+        ......04320.....
+        .....04320......
+        ....0pqp0.......
+        ...0qpq0........
+        ..0pqp0.........
+        ..0430..........
+        ..000...........
+        ................"""
 BONE = palette("5d5540 958b6e c0b797 ddd6bb f3efdd")
+CHISEL = """
+        ................
+        ...........000..
+        ..........04430.
+        .........0453320
+        ........04532210
+        .......04532210.
+        ......04532210..
+        .....04532210...
+        ....04532210....
+        ...0453210......
+        ..0453210.......
+        ..045210........
+        ..05210.........
+        ..0100..........
+        ................
+        ................"""
 BONE_NEEDLE = """
         ................
         .............0..
@@ -2207,6 +2853,16 @@ def spear(part, size):
     return image
 
 
+def loaded_atlatl():
+    """Strips for the model: shaft, stone and cord in grey, then wood, bone and grip."""
+    image = Image.new("RGBA", (16, 16))
+    for left, wide, colors in ((0, 2, GREY[3:5]), (2, 4, GREY[2:6]), (6, 2, GREY[2:4]), (8, 2, WOOD[2:5]), (10, 2, BONE[2:5]), (12, 2, PLANT[1:4])):
+        for x in range(left, left + wide):
+            for y in range(16):
+                image.putpixel((x, y), colors[(x * 5 + y * (3 if left < 2 else 1) + y // 3) % len(colors)])
+    return image
+
+
 def needle_tea():
     image = water_bowl("tea")
     for x, y, color in ((6, 7, "c"), (7, 6, "e"), (8, 7, "d"), (9, 6, "f"), (10, 7, "c"), (9, 8, "d")):
@@ -2256,6 +2912,22 @@ def grit():
     return heap(GRIT_BITS, (CHUNKS["granite"], CHUNKS["sandstone"], CHUNKS["basalt"]))
 
 
+def dust(name):
+    """A low heap, too fine to see grains in."""
+    colors = CHUNKS[name]
+    rng = random.Random(zlib.crc32(f"{name} dust".encode()))
+    soft, fine = noise(rng, 4, 2), noise(rng, 1, 1)
+    image = Image.new("RGBA", (16, 16))
+    rows = HEAP_ROWS[1:]
+    for row, (first, last) in enumerate(rows):
+        for x in range(first, last + 1):
+            # Lit from the top left, so it gets darker to the lower right.
+            slope = 4.6 - 2.2 * (x - first) / (last - first) - 0.09 * row + 0.8 * soft(x, row) + 0.9 * fine(x, row) - 0.9
+            edge = row == len(rows) - 1 or not rows[row + 1][0] <= x <= rows[row + 1][1] or x == last
+            image.putpixel((x, row + 4), colors[1 if edge else max(2, min(5, round(slope)))])
+    return image
+
+
 def malachite():
     """Pebbles, with the bands you only see where they broke."""
     colors = CHUNKS["malachite"]
@@ -2289,6 +2961,53 @@ PYRITE_CRYSTALS = """
 033221103333221.
 .000100.0333210.
 .........00000.."""
+
+
+def bits_of(colors, shapes):
+    """A few loose pieces, each with a lit top left and a dark lower right side."""
+    image = Image.new("RGBA", (16, 16))
+    for i, facets in enumerate(shapes):
+        image.alpha_composite(carve(colors, facets, 0.06, f"bits{i}"))
+    return image
+
+
+def quartz():
+    """Pointed crystals."""
+    colors = CHUNKS["quartz"]
+
+    def crystal(x, y, w, h):
+        half = w // 2
+        return [(4, [(x, y + 3), (x + half, y), (x + half, y + h), (x, y + h - 1)]), (2, [(x + half, y), (x + w, y + 3), (x + w, y + h - 1), (x + half, y + h)])]
+
+    return bits_of(colors, [crystal(9, 5, 5, 9), crystal(2, 7, 4, 7), crystal(5, 1, 6, 13)])
+
+
+def calcite():
+    """Breaks into slanted blocks."""
+    colors = palette("6d675b 989284 b9b4a6 d2cec2 e4e1d8 f7f5ef")
+
+    def block(x, y, w, h):
+        return [(3, [(x, y + 2), (x + w, y + 2), (x + w, y + h), (x, y + h)]), (5, [(x, y + 2), (x + 2, y), (x + w + 2, y), (x + w, y + 2)]),
+                (2, [(x + w, y + 2), (x + w + 2, y), (x + w + 2, y + h - 2), (x + w, y + h)])]
+
+    return bits_of(colors, [block(6, 2, 6, 6), block(1, 7, 5, 6), block(8, 8, 5, 6)])
+
+
+def mica():
+    """Thin shiny sheets that lie on each other like pages."""
+    colors = palette("3a3329 5e5443 85785f ab9c7d cdbf9f ece2c8")
+    sheets = [[(shade, [(x, y + 3), (x + 5, y), (x + 10, y + 2), (x + 9, y + 5), (x + 4, y + 7)])] for x, y, shade in ((4, 8, 2), (2, 5, 3), (3, 2, 4))]
+    return bits_of(colors, sheets)
+
+
+def magnetite():
+    """Black, with the eight sides of a double pyramid."""
+    colors = palette("121216 1e1f24 2c2d34 3d3f47 565963 7d818c")
+
+    def crystal(x, y, r):
+        return [(4, [(x, y - r), (x, y), (x - r, y)]), (2, [(x, y - r), (x + r, y), (x, y)]), (3, [(x - r, y), (x, y), (x, y + r)]), (1, [(x, y), (x + r, y), (x, y + r)])]
+
+    return bits_of(colors, [crystal(11, 5, 4), crystal(12, 11, 4), crystal(5, 8, 5)])
 
 
 WASHING_PAN = """
@@ -2481,15 +3200,17 @@ def save(image, path):
 def main():
     for name in ROCKS:
         save(rock(name), f"block/{name}")
-    for name, host in {"flint": "limestone", "hematite": "sandstone", "native_copper": "basalt", "malachite": "basalt", "pyrite": "granite"}.items():
-        for i, amount in enumerate(AMOUNTS):
-            save(with_mineral(name, host, amount), f"block/{name}_{host}_{i + 1}")
     for name, host in {"hematite": "sandstone", "native_copper": "basalt", "malachite": "basalt", "pyrite": "granite"}.items():
         save(crushed(name, host), f"item/crushed_{name}")
     save(grit(), "item/grit")
+    for name in ROCKS:
+        save(dust(name), f"item/{name}_dust")
     save(malachite(), "item/malachite")
+    for small in (quartz, calcite, mica, magnetite):
+        save(small(), f"item/{small.__name__}")
     save(drawn(CHUNKS["pyrite"], PYRITE_CRYSTALS), "item/pyrite_crystals")
     save(from_letters(dict(zip("abcde", palette("4f2720 6b352b 854538 9c5848 b27160"))), SALT), "item/red_ochre")
+    save(from_letters(dict(zip("abcde", palette("9a9890 bdbbb2 d6d4cb e9e7df f8f7f2"))), SALT), "item/lime")
     save(drawn(WOOD, WASHING_PAN), "item/washing_pan")
     for end in (False, True):
         for lit in (False, True):
@@ -2510,9 +3231,9 @@ def main():
     save(crushing_stone(), "block/crushing_stone")
     for name in ROCKS:
         save(soil(name), f"block/{name}_soil")
-    # Rust in the sand above iron, and a few crusted bits of rock above copper.
-    save(stained_soil("sandstone", palette("75583c 836142 906b49 9b7651 a5825c"), 95), "block/iron_stained_soil")
-    save(stained_soil("basalt", palette("3f4a42 49564b 536256 5f6f62 6d7d6f"), 42), "block/copper_stained_soil")
+    # Rust in the earth above iron, and a few crusted bits of rock above copper.
+    save(stained_soil("sandstone", palette("693c23 7b492a 8c5834 9a6740 a7774f"), 95), "block/iron_stained_soil")
+    save(stained_soil("basalt", palette("32473d 3f574b 4d685a 5d796a 6e8a79"), 42), "block/copper_stained_soil")
     for name in CHUNKS:
         save(loose(name), f"block/loose_{name}")
         save(chunk(name), f"item/{name}_chunk")
@@ -2533,6 +3254,12 @@ def main():
         save(drawn(colors, text), f"item/{name}")
     save(from_letters(NEEDLE_COLORS, NEEDLES), "item/conifer_needles")
     save(from_letters(BARK_COLORS, BARK_STRIPS), "item/bark")
+    save(from_letters(dict(zip("abcde", palette("3a3833 b9b5aa d6d2c8 e8e5dc f6f4ee"))) | dict(zip("xyz", palette("b98a5e cda277 deb890"))), BARK_STRIPS), "item/birch_bark")
+    save(from_letters(BAST_COLORS, BAST), "item/lime_bast")
+    for wood, colors in STAVES.items():
+        save(stave(colors), f"item/{wood}_stave")
+    for name, bend, pull in (("", 2.5, None), ("_pulling_0", 3.0, 8.5), ("_pulling_1", 3.5, 10.5), ("_pulling_2", 4.0, 12.5)):
+        save(bow(STAVES["yew"], bend, pull), f"item/yew_bow{name}")
     for stage, loop in SNARE_LOOPS.items():
         save(from_letters(dict(zip("klmnop", PLANT[1:] + PLANT[-1:])), loop), f"block/snare_{stage}")
     save(from_letters(dict(zip("abcde", WOOD)) | dict(zip("klmnop", PLANT)), SNARE), "item/snare")
@@ -2543,8 +3270,10 @@ def main():
     save(stick(True), "block/trap_tip")
     save(pit_cover(), "block/pit_cover")
     bands = ((16, 2, 0.8), (4, 2, 0.35), (2, 1, 0.3))
-    save(layered("clay wet", palette("626a71 6e767c 798187 858c91 93999c"), (8, 24, 36, 24, 8), bands), "block/clay_wet")
-    save(layered("clay dry", palette("9b978f a6a29a b0ada4 bab7ae c5c2b9"), (8, 24, 36, 24, 8), bands), "block/clay_dry")
+    for state, colors in (("wet", "626a71 6e767c 798187 858c91 93999c"), ("dry", "9b978f a6a29a b0ada4 bab7ae c5c2b9")):
+        clay = layered(f"clay {state}", palette(colors), (8, 24, 36, 24, 8), bands)
+        save(clay, f"block/clay_{state}")
+        save(tempered(clay, *palette("c9c3b4 45423d" if state == "wet" else "ece7da 6f6a61")), f"block/clay_{state}_tempered")
     save(layered("pottery", palette("744029 844b31 92573a 9f6343 ad7150"), (8, 24, 36, 24, 8), bands), "block/pottery")
     for kind in ("water", "raw", "stew", "salt", "dye"):
         save(pot_content(kind), f"block/pot_{kind}")
@@ -2581,6 +3310,11 @@ def main():
     save(from_letters(dict(zip("01234", FLAX_DRY)) | {"0": palette("4d3f22")[0]}, ROPE_COIL), "item/rope")
     save(rope_block(), "block/rope")
     save(drawn(GREY, SPEAR_HEAD), "item/spear_head")
+    save(from_letters(dict(zip("01234", WOOD)) | dict(zip("bcd", BONE[1:4])) | dict(zip("pq", PLANT[2:5:2])), ATLATL), "item/atlatl")
+    save(loaded_atlatl(), "item/atlatl_loaded")
+    save(drawn(GREY, CHISEL), "item/chisel")
+    save(soot(), "effect/soot")
+    save(embers(), "effect/embers")
     for part in ("handle", "point", "binding"):
         save(spear(part, 16), f"item/spear_{part}")
         save(spear(part, 32), f"item/spear_{part}_in_hand")
@@ -2588,8 +3322,6 @@ def main():
     save(from_letters(dict(zip("01234", BONE)) | dict(zip("pq", PLANT[2:5:2])) | dict(zip("bcd", WOOD[1:4])), BONE_AWL), "item/bone_awl")
     for cuts in range(1, 5):
         save(tally_bone(cuts), f"item/tally_bone_{cuts}")
-    for kind in HIDE_COLORS:
-        save(hide(kind), f"block/hide_{kind}")
     for name, text in FUR_CLOTHES.items():
         save(from_letters(dict(zip("abcdef", FUR)) | dict(zip("lm", palette("7d4526 b8754a"))), text), f"item/{name}")
         save(from_letters(dict(zip("abcdef", PALE_FUR)) | dict(zip("lm", palette("8f867c c2b9ad"))), text), f"item/{name}_dyed")
@@ -2597,6 +3329,11 @@ def main():
     save(from_letters(dict(zip("abcde", palette(HIDE_COLORS["leather"]))) | dict(zip("klmnop", PLANT)), WATERSKIN), "item/waterskin")
     save(bedding(), "block/pelt_bed_bedding")
     save(pelt_bed(), "block/pelt_bed")
+    save(leaf_bed(), "block/leaf_bed")
+    save(leaf_bed_edge(), "block/leaf_bed_edge")
+    for stone, suffix in (("sandstone", ""), ("granite", "_granite"), ("basalt", "_basalt")):
+        save(wet("loose_" + stone, False), "block/wet_boulder" + suffix)
+        save(wet(stone, True), "block/wet_boulder_top" + suffix)
     save(worn_fur(False), "entity/equipment/humanoid/fur")
     save(worn_fur(True), "entity/equipment/humanoid_leggings/fur")
     save(worn_fur(False, PALE_FUR), "entity/equipment/humanoid/fur_dyed")
@@ -2604,6 +3341,51 @@ def main():
     for kind in MARKS:
         save(mark(kind, False), f"block/tracks_{kind}")
         save(mark(kind, True), f"block/tracks_{kind}_faded")
+    save(layered("antler", ANTLER[2:], (14, 42, 38, 6), ((8, 2, 0.6), (4, 1, 0.5))), "block/antler")
+    save(from_letters(ANTLER_LETTERS, ANTLER_ITEM), "item/antler")
+    save(from_letters(ANTLER_LETTERS | dict(zip("pq", (PLANT[4], PLANT[2]))), ANTLER_HAMMER), "item/antler_hammer")
+    save(from_letters(dict(zip("abcdef", palette("4a0d12 7c1a1f 9c2a2b b8443d cf6e5c e3a18a"))), HAUNCH), "item/venison")
+    save(from_letters(dict(zip("abcdef", palette("2e1810 55301f 6b3f28 825134 9a6844 b58660"))), HAUNCH), "item/cooked_venison")
+    save(from_letters(dict(zip("abcde", palette("553220 704528 8b5631 a0683c b47c4a"))) | dict(zip("mn", (ANTLER[2], ANTLER[4]))) | dict(zip("po", palette("d3be98 e2d2b0")))
+        | dict(zip("k", palette("16110f"))), DEER_EGG), "item/red_deer_spawn_egg")
+    save(from_letters(dict(zip("abcd", palette("261e1a 382c25 4a3b30 6f5b48"))) | dict(zip("st", palette("66504f 8a706c"))) | dict(zip("gikyp", palette("8b7a63 f3ead2 16110f e4c496 000000"))),
+        BOAR_EGG), "item/wild_boar_spawn_egg")
+    save(from_letters(dict(zip("abcdefg", palette("5c2a26 8a4a3e b57862 cf9a80 e2b79c f0d0b8 e8dcc4"))), FOWL), "item/fowl")
+    save(from_letters(dict(zip("abcdefg", palette("3a1f10 63371a 8a5226 a96c33 c48a48 dcab69 e8dcc4"))), FOWL), "item/cooked_fowl")
+    save(from_letters(dict(zip("abcdefg", palette("4f1518 7c2a2a a24440 bd625a d08579 e2aa9b e8dcc4"))), SMALL_GAME), "item/small_game")
+    save(from_letters(dict(zip("abcdefg", palette("2e1810 55301f 72442a 8a5836 a5724a c29164 e8dcc4"))), SMALL_GAME), "item/cooked_small_game")
+    save(from_letters(dict(zip("abcdef", palette("5e6456 8b917c a9af97 c3c8b0 d8dcc8 edf0e2"))), EGG), "item/wild_egg")
+    save(from_letters(dict(zip("abcdef", palette("4a3322 7c5a3c a37d56 bf9a6e d5b68c ead6b4"))), EGG), "item/roasted_egg")
+    save(from_letters(ANTLER_LETTERS | dict(zip("cdef", palette("a8977a cbbd9d e3d9bf f7f1de"))), TUSK), "item/boar_tusk")
+    straw = palette("3d2d1c 6d5230 957446 bd9a63")
+    save(from_letters(dict(zip("abcd", straw)), NEST_ITEM), "item/nest")
+    save(layered("nest", straw + palette("d3b57e"), (10, 26, 32, 22, 10), ((8, 1, 0.8), (4, 2, 0.5), (1, 1, 0.3))), "block/nest")
+    save(layered("wild egg shell", palette("a9af97 c3c8b0 cfd4bd d8dcc8"), (12, 30, 34, 24), ((2, 2, 0.6), (1, 1, 0.4))), "block/wild_egg")
+    save(layered("scratched earth", palette("3a2a1c 4d3826 604832 77593d 8e6d4b"), (12, 26, 32, 20, 10), ((2, 2, 0.6), (1, 1, 0.8))), "block/squirrel_store")
+    dark = palette("16110f")[0]
+    ear = lambda c, tip: [(x, y, tip if y == 0 else c) for x in (5, 6, 9, 10) for y in (0, 1)]
+    beak = lambda c, d, low=0: [(7, 10, c), (8, 10, c), (7, 11, d), (8, 11, d)] + ([(6, 11, d), (9, 11, d)] if low else [])
+    for name, look in {
+        "hare": (palette("4f3a28 6f5238 8f6d4a a9865e c2a279"), (2,), "dark", [(7, 10, dark), (8, 10, dark), (6, 11, palette("d8bf98")[0]), (9, 11, palette("d8bf98")[0])], ear(palette("8f6d4a")[0], dark)),
+        "squirrel": (palette("5c2814 7e3a1c 9f4e26 bb6634 d28049"), (2,), "dark", [(7, 10, dark), (8, 10, dark), (7, 12, palette("e2d2b0")[0]), (8, 12, palette("e2d2b0")[0]), (6, 12, palette("e2d2b0")[0]), (9, 12, palette("e2d2b0")[0])], ear(palette("9f4e26")[0], palette("5c2814")[0])),
+        "partridge": (palette("4a3522 7a5737 918c83 a4582a bd7138"), palette("7a5737"), "dark", beak(*palette("635b52 4a443e")), ()),
+        "wood_pigeon": (palette("3f4856 5f6a7a 73808f 8893a2 9aa5b2"), palette("6a5d86"), "dark", beak(*palette("d3b845 b89a2c")), ()),
+        "duck": (palette("0c3324 0f3d2c 17583e 257a55 3f9c72"), (3,), "dark", beak(*palette("d3b845 b89a2c"), 1), ()),
+        "goose": (palette("4c443a 74695c 8b8071 a39786 bcb1a0"), (2,), "dark", beak(*palette("dd8a35 c56a1e"), 1), ()),
+    }.items():
+        save(animal_egg(name, *look), f"item/{name}_spawn_egg")
+    save(from_letters(dict(zip("abcdefg", palette("3f1214 5e1a1c 7a2426 933334 a94a47 d9c3a8 efe2cb"))), BEAR_MEAT), "item/bear_meat")
+    save(from_letters(dict(zip("abcdefg", palette("24130c 3f2415 55301c 6b3f25 835333 b08a5a cfae7c"))), BEAR_MEAT), "item/cooked_bear_meat")
+    save(from_letters(dict(zip("abcdef", palette("1d1713 33291f 4c3e2f 6b5943 927c5e bda683"))), CLAW_ITEM), "item/claw")
+    round_ears = lambda c, inner: [(3, 1, c), (4, 1, c), (3, 2, c), (4, 2, inner), (11, 1, c), (12, 1, c), (11, 2, inner), (12, 2, c)]
+    tufts = lambda c, tip: [(4, 0, tip), (4, 1, c), (4, 2, c), (5, 2, c), (11, 0, tip), (11, 1, c), (11, 2, c), (10, 2, c)]
+    muzzle = lambda c: [(x, y, c) for x in (6, 7, 8, 9) for y in (10, 11)] + [(7, 10, dark), (8, 10, dark)]
+    for name, look in {
+        "brown_bear": (palette("2f1f16 442c1d 5a3b26 704c31 8a6442"), (4,), "dark", muzzle(palette("ab8a66")[0]), round_ears(palette("5a3b26")[0], palette("2f1f16")[0])),
+        "lynx": (palette("5a4029 7d5c3b a07c52 b8946a d0b189"), (1,), "dark", muzzle(palette("e6dac2")[0]) + [(5, 12, palette("e6dac2")[0]), (10, 12, palette("e6dac2")[0])], tufts(palette("a07c52")[0], dark)),
+        "wolverine": (palette("1c1512 2c211b 3e2e25 523d30 6b5140"), palette("b0946a"), "dark", [(7, 10, dark), (8, 10, dark)], round_ears(palette("3e2e25")[0], palette("1c1512")[0])),
+    }.items():
+        save(animal_egg(name, *look), f"item/{name}_spawn_egg")
     save(needle_tea(), "item/needle_tea")
     save(water_bowl("honey"), "item/honey_bowl")
     save(from_letters(POULTICE_COLORS, POULTICE), "item/poultice")
@@ -2612,12 +3394,16 @@ def main():
         save(torch(state), f"block/torch{state}")
     save(fat_lamp(True), "item/fat_lamp")
     save(fat_lamp(False), "item/fat_lamp_empty")
+    save(lamp_shade_item(), "item/fat_lamp_shade")
     save(lamp_wick(False), "block/lamp_wick")
     save(lamp_wick(True), "block/lamp_wick_lit")
+    save(lamp_shade(), "block/lamp_shade")
+    for turn in range(16):
+        save(hanging_lodestone(turn), f"item/hanging_lodestone_{turn}")
     save(layered("lamp fat", FAT, (12, 30, 38, 20), ((4, 4, 0.6), (2, 2, 0.4))), "block/lamp_fat")
     save(rotten_food(), "item/rotten_food")
     save(dough(), "item/dough")
-    save(heap(GRIT_BITS, (COMPOST, SOILS["basalt"], COMPOST)), "item/compost")
+    save(heap(GRIT_BITS, (COMPOST, palette("352a24 41342c 4c3d33 57473b 635244 716154"), COMPOST)), "item/compost")
     save(from_letters(dict(zip("abcde", palette("a8967a c9b999 ddd0b3 ebe1c9 f7f1e2"))), SALT), "item/flour")
     for kind in (kind for kind in IN_BOWL if kind not in ("tea", "honey")):
         save(water_bowl(kind), f"item/water_bowl_{kind}")

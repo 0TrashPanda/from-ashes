@@ -1,0 +1,10 @@
+{
+  "type": "from-ashes:mending",
+  "tool": "from-ashes:bone_needle",
+  "target": "from-ashes:fur_hat",
+  "ingredients": [
+    "from-ashes:pelt",
+    "#from-ashes:thread"
+  ],
+  "mends": 1.0
+}

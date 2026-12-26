@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {
+        "looking_at": {
+          "blocks": "from-ashes:tracks"
+        }
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}

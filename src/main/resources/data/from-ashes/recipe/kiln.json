@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "C": "minecraft:clay",
-    "F": "from-ashes:plant_fibre"
+    "F": "#from-ashes:tempers_clay"
   },
   "pattern": [
     "CFC",

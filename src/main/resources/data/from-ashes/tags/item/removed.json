@@ -37,6 +37,8 @@
     "minecraft:stone_shovel",
     "minecraft:stone_hoe",
     "minecraft:torch",
+    "minecraft:campfire",
+    "minecraft:soul_campfire",
     "minecraft:soul_torch",
     "#minecraft:candles",
     "minecraft:copper_torch",
@@ -54,6 +56,7 @@
     "#from-ashes:removed/copper",
     "#from-ashes:removed/concrete",
     "minecraft:spyglass",
-    "minecraft:grindstone"
+    "minecraft:grindstone",
+    "#from-ashes:removed/stone"
   ]
 }

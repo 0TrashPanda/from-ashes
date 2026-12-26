@@ -1,0 +1,73 @@
+{
+  "type": "minecraft:tree",
+  "below_trunk_provider": "minecraft:soil_beneath_tree",
+  "decorators": [
+    {
+      "type": "from-ashes:weeping_twigs",
+      "twigs": {
+        "id": "from-ashes:weeping_twigs"
+      },
+      "chance": 0.95,
+      "shortest": 4,
+      "longest": 8
+    }
+  ],
+  "foliage_placer": {
+    "type": "from-ashes:round_crown",
+    "radius": 2,
+    "offset": 0,
+    "height": 3,
+    "widest": 0.4,
+    "uneven": 0.2,
+    "hollows": 1
+  },
+  "foliage_provider": {
+    "id": "from-ashes:willow_leaves",
+    "properties": {
+      "distance": "7",
+      "persistent": "false",
+      "waterlogged": "false"
+    }
+  },
+  "ignore_vines": true,
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size"
+  },
+  "trunk_placer": {
+    "type": "from-ashes:limbed_trunk",
+    "base_height": 6,
+    "height_rand_a": 1,
+    "height_rand_b": 1,
+    "limbs": {
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 9,
+        "max_inclusive": 11
+      },
+      "lengths": [
+        4.6,
+        5.0,
+        5.4,
+        5.0
+      ],
+      "rise": [
+        1.0,
+        1.0,
+        0.6,
+        0.1,
+        -0.5,
+        -1.0
+      ],
+      "crooked": 0.25
+    },
+    "taller_among_trees": 1,
+    "bare": 0.55,
+    "bare_among_trees": 0.6
+  },
+  "trunk_provider": {
+    "id": "from-ashes:willow_log",
+    "properties": {
+      "axis": "y"
+    }
+  }
+}

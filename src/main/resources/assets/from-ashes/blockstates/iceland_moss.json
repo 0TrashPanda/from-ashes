@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=resting": {
+      "model": "from-ashes:block/iceland_moss"
+    },
+    "stage=young": {
+      "model": "from-ashes:block/iceland_moss"
+    },
+    "stage=bloom": {
+      "model": "from-ashes:block/iceland_moss"
+    },
+    "stage=green": {
+      "model": "from-ashes:block/iceland_moss"
+    },
+    "stage=ripe": {
+      "model": "from-ashes:block/iceland_moss"
+    },
+    "stage=picked": {
+      "model": "from-ashes:block/resting_herb"
+    }
+  }
+}

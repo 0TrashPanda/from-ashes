@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "urgent": {
+      "conditions": {
+        "thirst": {
+          "max": 10
+        }
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "requirements": [
+    [
+      "urgent"
+    ]
+  ]
+}

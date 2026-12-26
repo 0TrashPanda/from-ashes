@@ -1,0 +1,17 @@
+{
+  "values": [
+    "from-ashes:limestone_cobble_slab",
+    "from-ashes:limestone_brick_slab",
+    "from-ashes:polished_limestone_slab",
+    "from-ashes:sandstone_cobble_slab",
+    "from-ashes:sandstone_brick_slab",
+    "from-ashes:polished_sandstone_slab",
+    "from-ashes:granite_cobble_slab",
+    "from-ashes:granite_brick_slab",
+    "from-ashes:polished_granite_slab",
+    "from-ashes:basalt_cobble_slab",
+    "from-ashes:basalt_brick_slab",
+    "from-ashes:polished_basalt_slab",
+    "from-ashes:thatch_slab"
+  ]
+}

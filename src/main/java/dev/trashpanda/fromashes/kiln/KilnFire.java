@@ -15,6 +15,8 @@ public record KilnFire(float heat, int wood, int charcoal, float air) {
 	static final int PIECE = 2_400;
 	static final float COLD = 20.0F;
 	public static final int CLAY_HARDENS = 650;
+	/** A good wood fire, but it has to get as hot as it can. */
+	public static final int LIME_BURNS = 820;
 	public static final int COPPER_MELTS = 1_085;
 	private static final float WOOD_HEAT = 850.0F;
 	private static final float CHARCOAL_HEAT = 1_000.0F;

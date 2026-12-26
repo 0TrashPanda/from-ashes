@@ -2,14 +2,32 @@
   "model": {
     "type": "minecraft:condition",
     "property": "minecraft:has_component",
-    "component": "from-ashes:lamp_fuel",
+    "component": "from-ashes:lamp_shade",
     "on_true": {
-      "type": "minecraft:model",
-      "model": "from-ashes:item/fat_lamp"
+      "type": "minecraft:condition",
+      "property": "minecraft:has_component",
+      "component": "from-ashes:lamp_fuel",
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "from-ashes:item/fat_lamp_shaded"
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "from-ashes:item/fat_lamp_empty_shaded"
+      }
     },
     "on_false": {
-      "type": "minecraft:model",
-      "model": "from-ashes:item/fat_lamp_empty"
+      "type": "minecraft:condition",
+      "property": "minecraft:has_component",
+      "component": "from-ashes:lamp_fuel",
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "from-ashes:item/fat_lamp"
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "from-ashes:item/fat_lamp_empty"
+      }
     }
   }
 }

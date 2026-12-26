@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "from-ashes:block/basalt_bricks"
+      },
+      {
+        "model": "from-ashes:block/basalt_bricks_2"
+      },
+      {
+        "model": "from-ashes:block/basalt_bricks_3"
+      }
+    ]
+  }
+}

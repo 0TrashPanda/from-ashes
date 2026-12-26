@@ -4,6 +4,7 @@ import dev.trashpanda.fromashes.climate.Climate;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.core.AshesModule;
+import dev.trashpanda.fromashes.core.Effort;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -14,11 +15,16 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.AbstractBedBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Keeps players warm, or not: weather, walls, fires, water and clothes together decide how their body does. */
@@ -31,10 +37,18 @@ public final class Warmth implements AshesModule {
 	private static final AttachmentType<Feeling> FEELING = AttachmentRegistry.create(Ashes.id("feeling"),
 		builder -> builder.syncWith(Feeling.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 
+	/** What the bed kept in while somebody slept. They only feel the night when it is over, and then they have already got up. */
+	private static final AttachmentType<Float> BED = AttachmentRegistry.create(Ashes.id("bed"));
+	/** Beds of pelts or wool. Any other is a heap that only keeps the cold ground away. */
+	private static final TagKey<Block> WARM_BEDS = Ashes.blockTag("warm_beds");
+
 	private static final List<EquipmentSlot> CLOTHES = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
 	private static final float WARM_PIECE = 5.0F;
 	private static final float LIGHT_PIECE = 2.5F;
+	private static final float WARM_BED = 10.0F;
+	private static final float COLD_BED = 4.0F;
 	private static final int INTERVAL = 20;
+	private static final List<Afterglow> AFTERGLOWS = new ArrayList<>();
 	/** A night in bed counts, but nobody freezes to death between two blinks. */
 	private static final float LONGEST_STEP = 600.0F;
 	private static final float FROST_SHOWS = -0.45F;
@@ -42,6 +56,15 @@ public final class Warmth implements AshesModule {
 	private static final float HEAT_TIRES = 0.4F;
 	private static final float HEAT_HURTS = 0.85F;
 	private static final float BREATH_VISIBLE = 4.0F;
+
+	/** Lets another module say that a fire which is out still gives some heat. */
+	public static void afterglow(final Afterglow afterglow) {
+		AFTERGLOWS.add(afterglow);
+	}
+
+	static boolean staysWarm(final ServerLevel level, final BlockPos pos, final BlockState state) {
+		return AFTERGLOWS.stream().anyMatch(afterglow -> afterglow.isWarm(level, pos, state));
+	}
 
 	@Override
 	public void initialize() {
@@ -77,7 +100,7 @@ public final class Warmth implements AshesModule {
 		ServerLevel level = player.level();
 		BlockPos head = BlockPos.containing(player.getEyePosition());
 		return WarmthMath.feelsLike(Climate.temperature(level, head), Surroundings.shelter(level, head), Surroundings.heat(level, player),
-			wetness(player), insulation(player), player.isSprinting());
+			wetness(player), insulation(player), Effort.of(player));
 	}
 
 	private static void tick(final ServerLevel level, final ServerPlayer player) {
@@ -88,6 +111,10 @@ public final class Warmth implements AshesModule {
 			}
 
 			return;
+		}
+
+		if (player.isSleeping()) {
+			player.setAttached(BED, bedWarmth(level, player));
 		}
 
 		// Spread players over the ticks. Everyone gets their frost every tick, because vanilla thaws it every tick.
@@ -108,7 +135,7 @@ public final class Warmth implements AshesModule {
 		float air = Climate.temperature(level, head);
 		float heat = Surroundings.heat(level, player);
 		float wetness = WarmthMath.wetnessAfter(before.wetness(), player.isInWater(), player.isInWaterOrRain(), air, heat, seconds);
-		float felt = WarmthMath.feelsLike(air, Surroundings.shelter(level, head), heat, wetness, insulation(player), player.isSprinting());
+		float felt = WarmthMath.feelsLike(air, Surroundings.shelter(level, head), heat, wetness, insulation(player), Effort.of(player));
 		float settlesAt = WarmthMath.settlesAt(felt);
 		Body body = new Body(WarmthMath.warmthAfter(before.warmth(), settlesAt, seconds), wetness, clock);
 		player.setAttached(BODY, body);
@@ -120,6 +147,10 @@ public final class Warmth implements AshesModule {
 			if (feeling.level() != old.level()) {
 				player.sendOverlayMessage(Component.translatable("message.from-ashes.feeling." + feeling.level().id()));
 			}
+		}
+
+		if (!player.isSleeping()) {
+			player.removeAttached(BED);
 		}
 
 		suffer(level, player, body.warmth());
@@ -152,13 +183,24 @@ public final class Warmth implements AshesModule {
 		}
 	}
 
+	private static float bedWarmth(final ServerLevel level, final ServerPlayer player) {
+		BlockState bed = player.getSleepingPos().map(level::getBlockState).orElse(level.getBlockState(player.blockPosition()));
+		return bed.is(WARM_BEDS) ? WARM_BED : bed.getBlock() instanceof AbstractBedBlock ? COLD_BED : 0.0F;
+	}
+
 	private static float insulation(final ServerPlayer player) {
-		float insulation = 0.0F;
+		float insulation = player.getAttachedOrElse(BED, 0.0F);
 		for (EquipmentSlot slot : CLOTHES) {
 			var piece = player.getItemBySlot(slot);
 			insulation += piece.is(WARM_CLOTHES) ? WARM_PIECE : piece.is(LIGHT_CLOTHES) ? LIGHT_PIECE : 0.0F;
 		}
 
 		return insulation;
+	}
+
+	/** Asked for everything near a player that could burn but does not. */
+	@FunctionalInterface
+	public interface Afterglow {
+		boolean isWarm(ServerLevel level, BlockPos pos, BlockState state);
 	}
 }

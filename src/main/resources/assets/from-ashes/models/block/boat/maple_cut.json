@@ -1,0 +1,9 @@
+{
+ "parent": "from-ashes:block/boat/cut",
+ "textures": {
+  "bark": "from-ashes:block/maple_log",
+  "end": "from-ashes:block/maple_log_top",
+  "cut": "from-ashes:block/stripped_maple_log",
+  "inside": "from-ashes:block/stripped_maple_log"
+ }
+}

@@ -1,0 +1,122 @@
+{
+  "aquifers": {
+    "barrier": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_barrier",
+      "xz_scale": 1.0,
+      "y_scale": 0.5
+    },
+    "exclusion": {
+      "type": "minecraft:min",
+      "left": {
+        "type": "minecraft:sub",
+        "left": -0.225,
+        "right": "from-ashes:big_land/erosion"
+      },
+      "right": {
+        "type": "minecraft:max",
+        "left": {
+          "type": "minecraft:sub",
+          "left": "from-ashes:big_land/depth",
+          "right": 0.9
+        },
+        "right": 0.0
+      }
+    },
+    "fluid_level_floodedness": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_fluid_level_floodedness",
+      "xz_scale": 1.0,
+      "y_scale": 0.67
+    },
+    "fluid_level_spread": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_fluid_level_spread",
+      "xz_scale": 1.0,
+      "y_scale": 0.7142857142857143
+    },
+    "lava": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_lava",
+      "xz_scale": 1.0,
+      "y_scale": 1.0
+    },
+    "surface_level": "from-ashes:big_land/preliminary_surface_level"
+  },
+  "debug_functions": [
+    {
+      "function": "from-ashes:big_land/final_density",
+      "label": "Final Density"
+    },
+    {
+      "function": "from-ashes:big_land/temperature",
+      "label": "Temperature"
+    },
+    {
+      "function": "from-ashes:big_land/vegetation",
+      "label": "Vegetation"
+    },
+    {
+      "function": "from-ashes:big_land/continents",
+      "label": "Continents"
+    },
+    {
+      "function": "from-ashes:big_land/erosion",
+      "label": "Erosion"
+    },
+    {
+      "function": "from-ashes:big_land/depth",
+      "label": "Depth"
+    },
+    {
+      "function": "from-ashes:big_land/ridges",
+      "label": "Ridges"
+    },
+    {
+      "function": {
+        "type": "minecraft:mul",
+        "left": {
+          "type": "minecraft:add",
+          "left": {
+            "type": "minecraft:abs",
+            "input": {
+              "type": "minecraft:add",
+              "left": {
+                "type": "minecraft:abs",
+                "input": "from-ashes:big_land/ridges"
+              },
+              "right": -0.6666667
+            }
+          },
+          "right": -0.33333334
+        },
+        "right": -3.0
+      },
+      "label": "Peaks/Valleys"
+    },
+    {
+      "function": "from-ashes:big_land/preliminary_surface_level",
+      "label": "Prelim Surface"
+    }
+  ],
+  "default_fluid": "minecraft:water",
+  "disable_mob_generation": false,
+  "legacy_random_source": false,
+  "material_rule": "minecraft:overworld",
+  "noise": {
+    "height": 576,
+    "min_y": -64
+  },
+  "noise_router": {
+    "chunk_surface_level": "from-ashes:big_land/chunk_surface_level",
+    "continents": "from-ashes:big_land/continents",
+    "depth": "from-ashes:big_land/depth",
+    "erosion": "from-ashes:big_land/erosion",
+    "final_density": "from-ashes:big_land/final_density",
+    "ridges": "from-ashes:big_land/ridges",
+    "temperature": "from-ashes:big_land/temperature",
+    "vegetation": "from-ashes:big_land/vegetation"
+  },
+  "sea_level": 63,
+  "spawn_target": []
+}

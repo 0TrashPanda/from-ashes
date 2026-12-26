@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:common_reed",
+        "state": {
+          "stage": "ripe"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:reeds",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 4
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/common_reed"
+}

@@ -4,6 +4,7 @@ import dev.trashpanda.fromashes.food.Diet;
 import dev.trashpanda.fromashes.food.Foods;
 import dev.trashpanda.fromashes.food.Freshness;
 import dev.trashpanda.fromashes.food.Spoiling;
+import dev.trashpanda.fromashes.plants.Plants;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -74,6 +75,33 @@ public class FoodTests {
 				helper.assertTrue(chest.getItem(1).has(Spoiling.FRESHNESS), "the bread has no date");
 			})
 			.thenSucceed();
+	}
+
+	/** Moths and beetles do not like the smell. */
+	@GameTest(maxTicks = 60)
+	public void laurelKeepsFoodLonger(final GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		int now = (int) Math.floorDiv(helper.getLevel().getOverworldClockTime(), 6_000L);
+		int[] spent = new int[2];
+		var sequence = helper.startSequence();
+		for (int laurel = 0; laurel < 2; laurel++) {
+			int with = laurel;
+			sequence = sequence.thenExecute(() -> {
+				helper.setBlock(CHEST, Blocks.AIR);
+				helper.setBlock(CHEST, Blocks.CHEST);
+				ChestBlockEntity chest = helper.getBlockEntity(CHEST, ChestBlockEntity.class);
+				ItemStack apples = new ItemStack(Items.APPLE, 7);
+				apples.set(Spoiling.FRESHNESS, new Freshness(0, now - 8));
+				chest.setItem(0, apples);
+				chest.setItem(1, new ItemStack(with == 1 ? Plants.LAUREL_SPRIG : Items.STICK));
+				player.openMenu(chest);
+			}).thenIdle(3).thenExecute(() -> {
+				spent[with] = helper.getBlockEntity(CHEST, ChestBlockEntity.class).getItem(0).get(Spoiling.FRESHNESS).spent();
+				player.closeContainer();
+			}).thenIdle(2);
+		}
+
+		sequence.thenExecute(() -> helper.assertTrue(spent[1] > 0.5 * spent[0] && spent[1] < 0.8 * spent[0], "without " + spent[0] + ", with laurel " + spent[1])).thenSucceed();
 	}
 
 	@GameTest(maxTicks = 200)

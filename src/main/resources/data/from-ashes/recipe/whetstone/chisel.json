@@ -1,0 +1,13 @@
+{
+  "type": "from-ashes:whetstone_shaping",
+  "ingredient": "#from-ashes:tough_stones",
+  "result": "from-ashes:chisel",
+  "strokes": 16,
+  "display_name": {
+    "translate": "item.from-ashes.chisel"
+  },
+  "description": {
+    "translate": "dialog.from-ashes.whetstone.chisel"
+  },
+  "show_notification": false
+}

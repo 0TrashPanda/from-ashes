@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "from-ashes:pole"
+  ],
+  "result": {
+    "id": "minecraft:stick",
+    "count": 2
+  }
+}

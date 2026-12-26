@@ -1,0 +1,14 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "ingredients": [
+    "from-ashes:granite_bricks",
+    "from-ashes:granite_bricks",
+    "from-ashes:granite_bricks"
+  ],
+  "result": {
+    "count": 6,
+    "id": "from-ashes:granite_brick_slab"
+  },
+  "tool": "from-ashes:hammer"
+}

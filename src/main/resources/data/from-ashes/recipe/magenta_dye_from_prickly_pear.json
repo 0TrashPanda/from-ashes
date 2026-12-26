@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "from-ashes:prickly_pear",
+    "from-ashes:prickly_pear"
+  ],
+  "result": {
+    "id": "minecraft:magenta_dye"
+  },
+  "group": "magenta_dye"
+}

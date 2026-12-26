@@ -43,6 +43,16 @@ class FreshnessTest {
 	}
 
 	@Test
+	void whatIsSaidHelpsToPlan() {
+		assertEquals("today", Freshness.keeps(Freshness.DAY / 3, 12));
+		assertEquals("tomorrow", Freshness.keeps(Freshness.DAY, 12));
+		assertEquals("day_or_two", Freshness.keeps(2 * Freshness.DAY, 12));
+		assertEquals("days", Freshness.keeps(4 * Freshness.DAY, 12));
+		assertEquals("many_days", Freshness.keeps(8 * Freshness.DAY, 12));
+		assertEquals("season", Freshness.keeps(16 * Freshness.DAY, 12));
+	}
+
+	@Test
 	void stagesFollowEachOther() {
 		assertEquals(Freshness.Stage.FRESH, new Freshness(0, 0).stage(MEAT));
 		assertEquals(Freshness.Stage.OLD, new Freshness(MEAT / 2, 0).stage(MEAT));

@@ -1,0 +1,12 @@
+{
+  "values": [
+    "from-ashes:limestone_cobble_wall",
+    "from-ashes:limestone_brick_wall",
+    "from-ashes:sandstone_cobble_wall",
+    "from-ashes:sandstone_brick_wall",
+    "from-ashes:granite_cobble_wall",
+    "from-ashes:granite_brick_wall",
+    "from-ashes:basalt_cobble_wall",
+    "from-ashes:basalt_brick_wall"
+  ]
+}

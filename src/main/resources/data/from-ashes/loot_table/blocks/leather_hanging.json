@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "from-ashes:leather_hanging",
+            "state": {
+              "half": "upper"
+            }
+          },
+          "name": "from-ashes:leather_hanging"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/leather_hanging"
+}

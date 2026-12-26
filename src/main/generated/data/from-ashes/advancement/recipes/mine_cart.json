@@ -1,16 +1,6 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_cord": {
-      "conditions": {
-        "items": [
-          {
-            "items": "from-ashes:cord"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
     "has_logs": {
       "conditions": {
         "items": [
@@ -46,14 +36,24 @@
         "recipes": "from-ashes:mine_cart"
       },
       "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_thread": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#from-ashes:thread"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
     }
   },
   "requirements": [
     [
       "has_the_recipe",
+      "has_thread",
       "has_logs",
       "has_planks",
-      "has_cord",
       "has_stick"
     ]
   ],

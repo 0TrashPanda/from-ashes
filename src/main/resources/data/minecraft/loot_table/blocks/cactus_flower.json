@@ -1,0 +1,54 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "condition": {
+                "type": "minecraft:all_of",
+                "terms": [
+                  {
+                    "type": "from-ashes:season",
+                    "season": "summer"
+                  },
+                  {
+                    "type": "minecraft:inverted",
+                    "term": {
+                      "type": "minecraft:any_of",
+                      "terms": [
+                        "minecraft:tool/can_shear",
+                        "minecraft:tool/can_silk_touch"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "name": "from-ashes:prickly_pear",
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min": 1,
+                  "max": 2
+                }
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:cactus_flower"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "minecraft:blocks/cactus_flower"
+}

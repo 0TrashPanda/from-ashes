@@ -7,6 +7,8 @@ import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.Rock;
+import dev.trashpanda.fromashes.geology.RockVariety;
+import dev.trashpanda.fromashes.geology.WorldGeology;
 import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.kiln.Kilns;
 import dev.trashpanda.fromashes.knapping.Knapping;
@@ -16,6 +18,7 @@ import dev.trashpanda.fromashes.tools.ToolItems;
 import dev.trashpanda.fromashes.vanilla.VanillaChanges;
 import dev.trashpanda.fromashes.whetstone.WhetstoneBlockEntity;
 import dev.trashpanda.fromashes.whetstone.Whetstones;
+import dev.trashpanda.fromashes.core.AshesCreativeTab;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
@@ -44,6 +47,14 @@ import java.util.Optional;
 
 /** The first steps of the stone age, played in a real world. */
 public class StoneAgeTests {
+	/** In the creative menu every item has its place, among others of its sort. */
+	@GameTest
+	public void everyItemHasAPlaceInTheCreativeMenu(final GameTestHelper helper) {
+		helper.assertTrue(AshesCreativeTab.unplaced().isEmpty(), "Without a place in CreativeOrder: " + AshesCreativeTab.unplaced());
+		helper.assertTrue(AshesCreativeTab.unknown().isEmpty(), "No such item: " + AshesCreativeTab.unknown());
+		helper.succeed();
+	}
+
 	private static final BlockPos POS = new BlockPos(3, 2, 3);
 
 	@GameTest
@@ -53,7 +64,8 @@ public class StoneAgeTests {
 		}
 
 		for (Mineral mineral : Mineral.values()) {
-			helper.assertTrue(new ItemStack(GeologyBlocks.chunk(mineral)).has(Materials.MATERIAL), mineral + " chunk has no material");
+			Item chunk = GeologyBlocks.chunk(mineral);
+			helper.assertTrue(chunk == null || new ItemStack(chunk).has(Materials.MATERIAL), mineral + " chunk has no material");
 		}
 
 		helper.succeed();
@@ -220,10 +232,10 @@ public class StoneAgeTests {
 
 	@GameTest
 	public void richRockGivesMoreMineral(final GameTestHelper helper) {
-		int poor = drops(helper, GeologyBlocks.rock(Mineral.HEMATITE).withConcentration(0.1F));
-		int rich = drops(helper, GeologyBlocks.rock(Mineral.HEMATITE).withConcentration(0.9F));
-		// 300 pieces, of which at least 62% should be mineral in the richest looking rock.
-		helper.assertTrue(poor < 60 && rich > 150, "rich " + rich + ", poor " + poor);
+		int poor = drops(helper, GeologyBlocks.rock(RockVariety.RUSTY_SANDSTONE).defaultBlockState());
+		int rich = drops(helper, GeologyBlocks.rock(RockVariety.BANDED_IRONSTONE).defaultBlockState());
+		// 300 pieces, of which three in ten should be a chunk of mineral in the richest rock.
+		helper.assertTrue(poor < 50 && rich > 55, "rich " + rich + ", poor " + poor);
 		helper.succeed();
 	}
 
@@ -285,9 +297,15 @@ public class StoneAgeTests {
 	}
 
 	private static int drops(final GameTestHelper helper, final BlockState state) {
+		// A block never gives less than the ore that really lies there, so look at a place without any.
+		BlockPos place = helper.absolutePos(POS);
+		while (WorldGeology.of(helper.getLevel()).column(place.getX(), place.getZ()).concentration(Mineral.HEMATITE, place.getY()) > 0.0F) {
+			place = place.east(64);
+		}
+
 		int found = 0;
 		for (int i = 0; i < 100; i++) {
-			for (ItemStack stack : Block.getDrops(state, helper.getLevel(), helper.absolutePos(POS), null, null, ItemStack.EMPTY)) {
+			for (ItemStack stack : Block.getDrops(state, helper.getLevel(), place, null, null, ItemStack.EMPTY)) {
 				found += stack.is(GeologyBlocks.chunk(Mineral.HEMATITE)) ? stack.getCount() : 0;
 			}
 		}

@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "/": "minecraft:stick",
-    "c": "from-ashes:cord"
+    "c": "#from-ashes:thread"
   },
   "pattern": [
     "/",

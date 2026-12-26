@@ -50,24 +50,17 @@ public class DyeTests {
 		GeologyBlocks.chunk(Rock.LIMESTONE), GeologyBlocks.soil(Rock.LIMESTONE).asItem(), GeologyBlocks.IRON_STAINED_SOIL.asItem(), GeologyBlocks.COPPER_STAINED_SOIL.asItem(),
 		Refining.RED_OCHRE, Refining.MALACHITE, Items.COPPER_NUGGET, Items.CLAY_BALL, Items.CHARCOAL, Cooking.SALT,
 		Items.BONE, Items.INK_SAC, Butchering.FAT, Items.OAK_LOG, Harvesting.BARK, Harvesting.PLANT_FIBRE, Harvesting.CONIFER_NEEDLES, Items.LEAF_LITTER, Items.CACTUS,
-		Items.GLOW_LICHEN, Items.SWEET_BERRIES, Items.BEETROOT, Items.POPPY, Items.DANDELION, Items.CORNFLOWER, Items.AZURE_BLUET, Items.OXEYE_DAISY, Items.ALLIUM,
-		Items.LILAC, Items.PEONY, Items.ROSE_BUSH, Items.LILY_OF_THE_VALLEY, Items.WILDFLOWERS, Items.BLUE_ORCHID, Items.ORANGE_TULIP, Items.STRING,
+		Items.GLOW_LICHEN, Items.SWEET_BERRIES, Items.BEETROOT, Items.POPPY, Items.DANDELION, Items.CORNFLOWER, Items.OXEYE_DAISY, Items.ALLIUM,
+		Items.PEONY, Items.ROSE_BUSH, Items.LILY_OF_THE_VALLEY, Items.WILDFLOWERS, Items.ORANGE_TULIP, Items.STRING,
 		ToolItems.HAMMER, ToolItems.KNIFE, ToolItems.AXE
 	);
 
 	@GameTest
 	public void everyColourIsReachedInTheStoneAge(final GameTestHelper helper) {
-		List<CraftingRecipe> recipes = helper.getLevel().recipeAccess().getRecipes().stream().map(recipe -> recipe.value())
-			.filter(recipe -> recipe instanceof ShapedRecipe || recipe instanceof ShapelessRecipe || recipe instanceof ToolCraftingRecipe)
-			.map(CraftingRecipe.class::cast).toList();
-		Set<Item> have = new HashSet<>(FOUND);
-		FOUND.stream().map(item -> DyeBath.color(new ItemStack(item))).filter(color -> color != null).forEach(color -> have.add(Items.DYE.pick(color)));
-		int before;
-		do {
-			before = have.size();
-			recipes.stream().filter(recipe -> isPossible(recipe, have)).forEach(recipe -> have.add(recipe.assemble(CraftingInput.EMPTY).getItem()));
-		} while (have.size() > before);
-
+		List<CraftingRecipe> recipes = recipes(helper);
+		Set<Item> found = new HashSet<>(FOUND);
+		FOUND.stream().map(item -> DyeBath.color(new ItemStack(item))).filter(color -> color != null).forEach(color -> found.add(Items.DYE.pick(color)));
+		Set<Item> have = craftable(helper, found);
 		for (Item later : List.of(Items.FURNACE, Items.GLASS, Items.IRON_INGOT, Items.LAPIS_LAZULI, Items.BLAZE_POWDER)) {
 			helper.assertTrue(!have.contains(later), later + " should not be needed");
 		}
@@ -76,10 +69,30 @@ public class DyeTests {
 			Item dye = Items.DYE.pick(color);
 			long ways = recipes.stream().filter(recipe -> isPossible(recipe, have) && recipe.assemble(CraftingInput.EMPTY).is(dye)).count()
 				+ FOUND.stream().filter(item -> DyeBath.color(new ItemStack(item)) == color).count();
-			helper.assertTrue(ways >= 2, ways + " ways to " + color);
+			// Light blue is only mixed, since the blue orchid is just a flower.
+			helper.assertTrue(ways >= (color == DyeColor.LIGHT_BLUE ? 1 : 2), ways + " ways to " + color);
 		}
 
 		helper.succeed();
+	}
+
+	static List<CraftingRecipe> recipes(final GameTestHelper helper) {
+		return helper.getLevel().recipeAccess().getRecipes().stream().map(recipe -> recipe.value())
+			.filter(recipe -> recipe instanceof ShapedRecipe || recipe instanceof ShapelessRecipe || recipe instanceof ToolCraftingRecipe)
+			.map(CraftingRecipe.class::cast).toList();
+	}
+
+	/** Everything the crafting grid can make out of these, step by step, and the things themselves. */
+	static Set<Item> craftable(final GameTestHelper helper, final Set<Item> found) {
+		List<CraftingRecipe> recipes = recipes(helper);
+		Set<Item> have = new HashSet<>(found);
+		int before;
+		do {
+			before = have.size();
+			recipes.stream().filter(recipe -> isPossible(recipe, have)).forEach(recipe -> have.add(recipe.assemble(CraftingInput.EMPTY).getItem()));
+		} while (have.size() > before);
+
+		return have;
 	}
 
 	private static boolean isPossible(final CraftingRecipe recipe, final Set<Item> have) {

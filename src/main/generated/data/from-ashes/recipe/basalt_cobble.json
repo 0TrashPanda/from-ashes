@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "from-ashes:basalt_chunk",
+    "from-ashes:basalt_chunk",
+    "from-ashes:basalt_chunk"
+  ],
+  "result": {
+    "count": 1,
+    "id": "from-ashes:basalt_cobble"
+  }
+}

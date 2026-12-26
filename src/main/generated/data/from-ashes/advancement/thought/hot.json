@@ -1,0 +1,18 @@
+{
+  "criteria": {
+    "urgent": {
+      "conditions": {
+        "feeling": [
+          "hot",
+          "overheated"
+        ]
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "requirements": [
+    [
+      "urgent"
+    ]
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {
+        "leaves": "bare"
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}

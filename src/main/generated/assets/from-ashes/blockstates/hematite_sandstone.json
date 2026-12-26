@@ -1,16 +1,16 @@
 {
   "variants": {
     "amount=1": {
-      "model": "from-ashes:block/ground/hematite_sandstone_1"
+      "model": "from-ashes:block/ground/rusty_sandstone"
     },
     "amount=2": {
-      "model": "from-ashes:block/ground/hematite_sandstone_2"
+      "model": "from-ashes:block/ground/banded_ironstone"
     },
     "amount=3": {
-      "model": "from-ashes:block/ground/hematite_sandstone_3"
+      "model": "from-ashes:block/ground/banded_ironstone"
     },
     "amount=4": {
-      "model": "from-ashes:block/ground/hematite_sandstone_4"
+      "model": "from-ashes:block/ground/banded_ironstone"
     }
   }
 }

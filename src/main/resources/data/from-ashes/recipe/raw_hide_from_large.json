@@ -1,0 +1,12 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "misc",
+  "tool": "#from-ashes:cutting_tools",
+  "ingredients": [
+    "from-ashes:large_raw_hide"
+  ],
+  "result": {
+    "id": "from-ashes:raw_hide",
+    "count": 3
+  }
+}

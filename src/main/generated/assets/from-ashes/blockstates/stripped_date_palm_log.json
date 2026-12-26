@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "from-ashes:block/stripped_date_palm_log_horizontal",
+      "y": 90
+    },
+    "axis=y": {
+      "model": "from-ashes:block/stripped_date_palm_log"
+    },
+    "axis=z": {
+      "model": "from-ashes:block/stripped_date_palm_log_horizontal"
+    }
+  }
+}

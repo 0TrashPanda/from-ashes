@@ -10,11 +10,16 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 
+import java.util.List;
+import java.util.Locale;
+
 public final class Climate implements AshesModule {
 	@Override
 	public void initialize() {
 		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, Ashes.id("latitude"), LatitudeFunction.CODEC);
+		Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, Ashes.id("season"), SeasonCondition.CODEC);
 		SnowAndIce.register();
+		SnowCover.register();
 		ServerLifecycleEvents.SERVER_STARTED.register(Sun::startInTheLight);
 	}
 
@@ -48,6 +53,15 @@ public final class Climate implements AshesModule {
 	/** Like {@link #temperature}, without the difference between day and night. */
 	public static float allDay(final Level level, final BlockPos pos, final long clock) {
 		return level.dimension() == Level.OVERWORLD ? underground(level, pos, outsideAllDay(level, pos, clock)) : temperature(level, pos, clock);
+	}
+
+	/** When and where this is, for whoever builds or tests: the date, and whether the cold comes from the season or from the land. */
+	public static List<String> describe(final Level level, final BlockPos pos) {
+		float average = ClimateMath.yearAverage(latitude(pos), pos.getY());
+		return List.of(
+			Seasons.date(level),
+			String.format(Locale.ROOT, "Climate: %s land, %.0f C now, winter %.0f C, summer %.0f C", ClimateMath.land(average), temperature(level, pos),
+				ClimateMath.dayAverage(latitude(pos), -1.0F, pos.getY()), ClimateMath.dayAverage(latitude(pos), 1.0F, pos.getY())));
 	}
 
 	private static float underground(final Level level, final BlockPos pos, final float outside) {

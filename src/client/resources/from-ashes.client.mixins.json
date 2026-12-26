@@ -4,9 +4,27 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"AbstractContainerScreenAccessor",
+		"AtmosphericFogMixin",
+		"AvatarRendererMixin",
+		"CampfireRendererMixin",
 		"ClientLevelMixin",
+		"ClientPacketListenerMixin",
+		"CloudRendererMixin",
+		"DebugEntryPositionMixin",
+		"FirstPersonHandsMixin",
+		"FluidRendererMixin",
+		"FluidStateModelSetMixin",
+		"LeavesBlockMixin",
+		"LightningBoltMixin",
 		"LivingEntityRendererMixin",
-		"SkyRendererMixin"
+		"LocalPlayerMixin",
+		"MinecraftMixin",
+		"MultiPlayerGameModeMixin",
+		"OptionsMixin",
+		"PlayerModelMixin",
+		"PlayerTravelMixin",
+		"SkyRendererMixin",
+		"WeatherEffectRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

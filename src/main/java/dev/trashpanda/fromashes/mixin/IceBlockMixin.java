@@ -20,7 +20,7 @@ public abstract class IceBlockMixin {
 
 	@Inject(method = "randomTick", at = @At("HEAD"), cancellable = true)
 	private void fromAshes$melt(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random, final CallbackInfo info) {
-		if (SnowAndIce.melts(level, pos, random)) {
+		if (SnowAndIce.melts(level, pos, random) && !SnowAndIce.isGround(level, pos)) {
 			this.melt(state, level, pos);
 			info.cancel();
 		}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "from-ashes:ash_stave",
+    "#from-ashes:bowstrings"
+  ],
+  "result": {
+    "id": "minecraft:bow",
+    "components": {
+      "minecraft:max_damage": 512
+    }
+  }
+}

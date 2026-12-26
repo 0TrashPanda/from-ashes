@@ -14,6 +14,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -21,23 +22,25 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 /** Hold it to work through what you carry, piece by piece. Something for long evenings by the fire. */
 public final class HandworkItem extends Item {
 	private static final int STROKE = 8;
 
 	private final int ticks;
-	private final Item input;
-	private final Supplier<List<ItemStack>> results;
+	private final Predicate<ItemStack> input;
+	private final Function<ItemStack, List<ItemStack>> results;
 	private final String name;
 
 	/**
 	 * @param ticks   for one piece
+	 * @param input   what it works on
 	 * @param results of one piece
 	 * @param name    for its messages
 	 */
-	public HandworkItem(final Properties properties, final int ticks, final Item input, final Supplier<List<ItemStack>> results, final String name) {
+	public HandworkItem(final Properties properties, final int ticks, final Predicate<ItemStack> input, final Function<ItemStack, List<ItemStack>> results, final String name) {
 		super(properties);
 		this.ticks = ticks;
 		this.input = input;
@@ -47,7 +50,7 @@ public final class HandworkItem extends Item {
 
 	private ItemStack find(final Player player) {
 		for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-			if (player.getInventory().getItem(slot).is(this.input)) {
+			if (this.input.test(player.getInventory().getItem(slot))) {
 				return player.getInventory().getItem(slot);
 			}
 		}
@@ -71,14 +74,15 @@ public final class HandworkItem extends Item {
 
 	@Override
 	public void onUseTick(final Level level, final LivingEntity user, final ItemStack stack, final int ticksRemaining) {
-		if (!(level instanceof ServerLevel server) || ticksRemaining % STROKE != 0) {
+		ItemStack piece = user instanceof Player player ? this.find(player) : ItemStack.EMPTY;
+		if (!(level instanceof ServerLevel server) || ticksRemaining % STROKE != 0 || piece.isEmpty()) {
 			return;
 		}
 
 		float progress = 1.0F - ticksRemaining / (float) this.ticks;
 		server.playSound(null, user.blockPosition(), SoundEvents.BRUSH_GENERIC, SoundSource.PLAYERS, 0.5F, 1.1F + 0.4F * progress);
 		var hand = user.getEyePosition().add(user.getLookAngle().scale(0.6)).add(0.0, -0.3, 0.0);
-		server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, this.input), hand.x, hand.y, hand.z, 2, 0.05, 0.05, 0.05, 0.02);
+		server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(piece)), hand.x, hand.y, hand.z, 2, 0.05, 0.05, 0.05, 0.02);
 	}
 
 	@Override
@@ -89,8 +93,9 @@ public final class HandworkItem extends Item {
 
 		ItemStack piece = this.find(player);
 		if (!piece.isEmpty()) {
+			List<ItemStack> results = this.results.apply(piece);
 			piece.shrink(1);
-			for (ItemStack result : this.results.get()) {
+			for (ItemStack result : results) {
 				player.getInventory().placeItemBackInInventory(result, Prediction.SERVER_ONLY);
 			}
 

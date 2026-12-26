@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "R": "minecraft:sugar_cane",
+    "R": "#from-ashes:hollow_stems",
     "C": "minecraft:clay_ball"
   },
   "pattern": [

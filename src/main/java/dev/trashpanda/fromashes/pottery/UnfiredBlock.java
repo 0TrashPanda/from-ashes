@@ -54,11 +54,12 @@ public final class UnfiredBlock extends BaseEntityBlock implements Ignitable {
 	public static final EnumProperty<Shape> SHAPE = EnumProperty.create("shape", Shape.class);
 	public static final EnumProperty<Stage> STAGE = EnumProperty.create("stage", Stage.class);
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
+	public static final BooleanProperty TEMPERED = ClayWorkBlock.TEMPERED;
 	private static final VoxelShape PILE = Block.box(0.0, 0.0, 0.0, 16.0, 14.0, 16.0);
 
 	public UnfiredBlock(final Properties properties) {
 		super(properties);
-		this.registerDefaultState(this.stateDefinition.any().setValue(SHAPE, Shape.BOWL).setValue(STAGE, Stage.WET).setValue(LIT, false));
+		this.registerDefaultState(this.stateDefinition.any().setValue(SHAPE, Shape.BOWL).setValue(STAGE, Stage.WET).setValue(LIT, false).setValue(TEMPERED, false));
 	}
 
 	@Override
@@ -143,6 +144,6 @@ public final class UnfiredBlock extends BaseEntityBlock implements Ignitable {
 
 	@Override
 	protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(SHAPE, STAGE, LIT);
+		builder.add(SHAPE, STAGE, LIT, TEMPERED);
 	}
 }

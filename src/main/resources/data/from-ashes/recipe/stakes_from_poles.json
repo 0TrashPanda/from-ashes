@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "from-ashes:pole",
+    "from-ashes:pole",
+    "from-ashes:rock_shard"
+  ],
+  "result": {
+    "id": "from-ashes:stakes",
+    "count": 2
+  }
+}

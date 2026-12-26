@@ -1,0 +1,76 @@
+{
+  "type": "minecraft:tree",
+  "below_trunk_provider": "minecraft:soil_beneath_tree",
+  "decorators": [],
+  "foliage_placer": {
+    "type": "from-ashes:round_crown",
+    "radius": 1,
+    "offset": 0,
+    "height": 3,
+    "widest": 0.4,
+    "uneven": 0.25,
+    "hollows": 1
+  },
+  "foliage_provider": {
+    "id": "from-ashes:alder_leaves",
+    "properties": {
+      "distance": "7",
+      "persistent": "false",
+      "waterlogged": "false"
+    }
+  },
+  "ignore_vines": true,
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size"
+  },
+  "trunk_placer": {
+    "type": "from-ashes:limbed_trunk",
+    "base_height": 9,
+    "height_rand_a": 2,
+    "height_rand_b": 1,
+    "limbs": {
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 12,
+        "max_inclusive": 15
+      },
+      "lengths": [
+        1.9,
+        1.5,
+        0.9,
+        0.5
+      ],
+      "rise": [
+        0.4,
+        0.1
+      ],
+      "crooked": 0.3
+    },
+    "taller_among_trees": 2,
+    "bare": 0.15,
+    "bare_among_trees": 0.35,
+    "feet": {
+      "type": "minecraft:weighted_list",
+      "distribution": [
+        {
+          "data": 1,
+          "weight": 3
+        },
+        {
+          "data": 2,
+          "weight": 2
+        },
+        {
+          "data": 3,
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "trunk_provider": {
+    "id": "from-ashes:alder_log",
+    "properties": {
+      "axis": "y"
+    }
+  }
+}

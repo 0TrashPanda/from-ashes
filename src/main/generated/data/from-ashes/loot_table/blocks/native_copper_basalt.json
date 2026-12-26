@@ -1,0 +1,489 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:native_copper_basalt",
+        "state": {
+          "amount": "1"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:basalt_chunk",
+          "weight": 733
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:basalt_dust",
+          "weight": 100
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "native_copper"
+            }
+          ],
+          "name": "from-ashes:basalt_dust",
+          "weight": 13
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:native_copper_chunk",
+          "weight": 89
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_native_copper",
+          "weight": 30
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "malachite"
+            }
+          ],
+          "name": "from-ashes:basalt_dust",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_malachite",
+          "weight": 9
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "calcite"
+            }
+          ],
+          "name": "from-ashes:basalt_dust",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:calcite",
+          "weight": 27
+        }
+      ],
+      "rolls": 3
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:native_copper_basalt",
+        "state": {
+          "amount": "2"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:basalt_chunk",
+          "weight": 385
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:basalt_dust",
+          "weight": 53
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "native_copper"
+            }
+          ],
+          "name": "from-ashes:basalt_dust",
+          "weight": 42
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:native_copper_chunk",
+          "weight": 281
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_native_copper",
+          "weight": 94
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "malachite"
+            }
+          ],
+          "name": "from-ashes:basalt_dust",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_malachite",
+          "weight": 72
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "quartz"
+            }
+          ],
+          "name": "from-ashes:basalt_dust",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:quartz",
+          "weight": 27
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "calcite"
+            }
+          ],
+          "name": "from-ashes:basalt_dust",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:calcite",
+          "weight": 45
+        }
+      ],
+      "rolls": 3
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:native_copper_basalt",
+        "state": {
+          "amount": "3"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:basalt_chunk",
+          "weight": 385
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:basalt_dust",
+          "weight": 53
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "native_copper"
+            }
+          ],
+          "name": "from-ashes:basalt_dust",
+          "weight": 42
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:native_copper_chunk",
+          "weight": 281
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_native_copper",
+          "weight": 94
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "malachite"
+            }
+          ],
+          "name": "from-ashes:basalt_dust",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_malachite",
+          "weight": 72
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "quartz"
+            }
+          ],
+          "name": "from-ashes:basalt_dust",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:quartz",
+          "weight": 27
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "calcite"
+            }
+          ],
+          "name": "from-ashes:basalt_dust",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:calcite",
+          "weight": 45
+        }
+      ],
+      "rolls": 3
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:native_copper_basalt",
+        "state": {
+          "amount": "4"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:basalt_chunk",
+          "weight": 385
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:basalt_dust",
+          "weight": 53
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "native_copper"
+            }
+          ],
+          "name": "from-ashes:basalt_dust",
+          "weight": 42
+        },
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:native_copper_chunk",
+          "weight": 281
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_native_copper",
+          "weight": 94
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "malachite"
+            }
+          ],
+          "name": "from-ashes:basalt_dust",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:crushed_malachite",
+          "weight": 72
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "quartz"
+            }
+          ],
+          "name": "from-ashes:basalt_dust",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:quartz",
+          "weight": 27
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 2
+            },
+            {
+              "type": "from-ashes:shattered",
+              "mineral": "calcite"
+            }
+          ],
+          "name": "from-ashes:basalt_dust",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "from-ashes:calcite",
+          "weight": 45
+        }
+      ],
+      "rolls": 3
+    }
+  ]
+}

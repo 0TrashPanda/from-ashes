@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.cooking;
 
 import dev.trashpanda.fromashes.core.BlockNoises;
+import dev.trashpanda.fromashes.core.Rough;
 import dev.trashpanda.fromashes.thirst.Vessels;
 import dev.trashpanda.fromashes.thirst.WaterQuality;
 import net.minecraft.core.BlockPos;
@@ -179,7 +180,7 @@ public final class CookingPotBlockEntity extends BlockEntity {
 		if (this.water == 0) {
 			say(player, "empty");
 		} else if (!this.ingredients.isEmpty()) {
-			say(player, !this.isHot() ? "cold" : this.isDyeBath() ? "simmering" : "cooking", 100 * this.progress / COOKS);
+			say(player, !this.isHot() ? "cold" : this.isDyeBath() ? "simmering" : "cooking", Rough.progress(this.progress / (float) COOKS));
 		} else {
 			say(player, "water." + this.quality.getSerializedName(), this.water / Vessels.BOWL);
 		}

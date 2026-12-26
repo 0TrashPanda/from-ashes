@@ -47,10 +47,7 @@ final class RailLaying {
 			return InteractionResult.SUCCESS;
 		}
 
-		Direction look = player.getDirection();
-		var exits = Track.exits(clicked);
-		Direction first = exits.contains(look) ? look : along(exits.getFirst(), player) >= along(exits.getLast(), player) ? exits.getFirst() : exits.getLast();
-		Track.End end = Track.follow(level, hit.getBlockPos(), first, LONGEST_REACH + 1, new ArrayList<>());
+		Track.End end = Track.follow(level, hit.getBlockPos(), onward(clicked, player), LONGEST_REACH + 1, new ArrayList<>());
 		BlockPos pos = placeAfter(level, end, rail);
 		if (pos == null || !level.mayInteract(player, pos)) {
 			player.sendOverlayMessage(Component.translatable("message.from-ashes.rail.blocked"));
@@ -71,7 +68,10 @@ final class RailLaying {
 		return InteractionResult.SUCCESS;
 	}
 
-	/** Nails copper onto a wooden rail that already lies there. The track keeps its shape, and carts can stay on it. */
+	/**
+	 * Nails copper onto a wooden rail that already lies there. The track keeps its shape, and carts can stay on it. A sheet is enough for
+	 * two, so it also covers the next one. What is left of it at a single rail is lost: half a sheet is nothing you could keep.
+	 */
 	static InteractionResult top(final Player player, final Level level, final InteractionHand hand, final BlockHitResult hit) {
 		ItemStack held = player.getItemInHand(hand);
 		BlockPos pos = hit.getBlockPos();
@@ -81,13 +81,41 @@ final class RailLaying {
 		}
 
 		if (level instanceof ServerLevel server) {
-			server.setBlock(pos, Carts.COPPER_TOPPED_RAIL.withPropertiesOf(rail), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SKIP_ON_PLACE);
+			Direction onward = onward(rail, player);
+			BlockPos second = woodAt(server, player, Track.next(level, pos, onward));
+			if (second == null) {
+				Direction back = Track.exits(rail).stream().filter(way -> way != onward).findFirst().orElse(onward);
+				second = woodAt(server, player, Track.next(level, pos, back));
+			}
+
+			nail(server, player, pos);
+			if (second != null) {
+				nail(server, player, second);
+			} else {
+				player.sendOverlayMessage(Component.translatable("message.from-ashes.rail.whole_sheet"));
+			}
+
 			BlockNoises.place(server, pos, Carts.COPPER_TOPPED_RAIL, 1.0F, 1.2F);
-			server.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
 			held.consume(1, player);
 		}
 
 		return InteractionResult.SUCCESS;
+	}
+
+	private static @Nullable BlockPos woodAt(final ServerLevel level, final Player player, final @Nullable BlockPos pos) {
+		return pos != null && level.getBlockState(pos).is(Carts.WOODEN_RAIL) && level.mayInteract(player, pos) ? pos : null;
+	}
+
+	private static void nail(final ServerLevel level, final Player player, final BlockPos pos) {
+		level.setBlock(pos, Carts.COPPER_TOPPED_RAIL.withPropertiesOf(level.getBlockState(pos)), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SKIP_ON_PLACE);
+		level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
+	}
+
+	/** The way along a rail that you look. */
+	private static Direction onward(final BlockState rail, final Player player) {
+		Direction look = player.getDirection();
+		var exits = Track.exits(rail);
+		return exits.contains(look) ? look : along(exits.getFirst(), player) >= along(exits.getLast(), player) ? exits.getFirst() : exits.getLast();
 	}
 
 	private static double along(final Direction way, final Player player) {

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_hanging_sign_rot_2",
+  "textures": {
+    "all": "from-ashes:block/sweet_cherry_hanging_sign",
+    "particle": "from-ashes:block/stripped_sweet_cherry_log"
+  }
+}

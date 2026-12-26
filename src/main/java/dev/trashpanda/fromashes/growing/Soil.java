@@ -32,6 +32,10 @@ public final class Soil {
 		Patch.CODEC.listOf().xmap(patches -> patches.stream().collect(Collectors.toMap(Patch::pos, Patch::until, Math::max)),
 			rich -> rich.entrySet().stream().map(entry -> new Patch(entry.getKey(), entry.getValue())).toList()));
 
+	/** What is saved with a chunk must be known before the first chunk is read, or it is thrown away. */
+	static void register() {
+	}
+
 	private Soil() {
 	}
 
@@ -74,7 +78,12 @@ public final class Soil {
 			return false;
 		}
 
-		BlockPos soil = under(level, clicked).immutable();
+		enrich(server, under(level, clicked).immutable());
+		food.shrink(1);
+		return true;
+	}
+
+	static void enrich(final ServerLevel server, final BlockPos soil) {
 		long now = server.getOverworldClockTime();
 		LevelChunk chunk = server.getChunkAt(soil);
 		Map<BlockPos, Long> rich = new HashMap<>(chunk.getAttachedOrElse(RICH, Map.of()));
@@ -82,8 +91,6 @@ public final class Soil {
 		rich.put(soil, now + AshesConfig.get().daysPerSeason * DAY);
 		chunk.setAttached(RICH, Map.copyOf(rich));
 		server.sendParticles(ParticleTypes.HAPPY_VILLAGER, soil.getX() + 0.5, soil.getY() + 1.05, soil.getZ() + 0.5, 8, 0.3, 0.05, 0.3, 0.0);
-		food.shrink(1);
-		return true;
 	}
 
 	/** What is dug up is gone. */

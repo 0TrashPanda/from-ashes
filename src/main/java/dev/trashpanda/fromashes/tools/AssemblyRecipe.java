@@ -28,6 +28,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 /** Crafts a tool from a head of any material, a handle and a binding, in any arrangement. */
@@ -78,7 +79,13 @@ public final class AssemblyRecipe extends CustomRecipe {
 	@Override
 	public ItemStack assemble(final CraftingInput input) {
 		Holder<Material> material = this.findHead(input);
-		return material == null ? ItemStack.EMPTY : this.tool.assemble(new ToolParts(material, this.handle.material(), this.binding.material()));
+		return material == null ? ItemStack.EMPTY : this.tool.assemble(new ToolParts(material, this.weakestHandle(input), this.binding.material()));
+	}
+
+	/** What is said to be made of something counts as that, and anything else as a common stick. */
+	private Holder<Material> weakestHandle(final CraftingInput input) {
+		return input.items().stream().filter(this.handle.ingredient()).map(stack -> stack.getOrDefault(Materials.MATERIAL, this.handle.material()))
+			.min(Comparator.comparingDouble(material -> material.value().toughness())).orElse(this.handle.material());
 	}
 
 	/** The head's material, or null when the grid holds anything but exactly what it takes. */

@@ -3,8 +3,10 @@ package dev.trashpanda.fromashes.test;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.Rock;
+import dev.trashpanda.fromashes.geology.RockVariety;
 import dev.trashpanda.fromashes.material.Materials;
 import dev.trashpanda.fromashes.refining.CrushingStoneBlockEntity;
+import dev.trashpanda.fromashes.refining.Method;
 import dev.trashpanda.fromashes.refining.Refinable;
 import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.refining.SluiceBlock;
@@ -16,6 +18,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
@@ -26,7 +29,9 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class RefiningTests {
 	private static final BlockPos AT = new BlockPos(2, 1, 2);
@@ -49,6 +54,10 @@ public class RefiningTests {
 
 	private static int count(final ServerPlayer player, final Item item) {
 		return player.getInventory().countItem(item);
+	}
+
+	private static void tick(final ServerLevel level, final SluiceBlockEntity sluice) {
+		sluice.getBlockState().getTicker(level, Refining.SLUICE_ENTITY).tick(level, sluice.getBlockPos(), sluice.getBlockState(), sluice);
 	}
 
 	@GameTest(maxTicks = 100)
@@ -95,8 +104,9 @@ public class RefiningTests {
 	}
 
 	@GameTest
-	public void rockOnlyGivesGrit(final GameTestHelper helper) {
-		helper.assertTrue(Refining.strike(new ItemStack(GeologyBlocks.chunk(Rock.BASALT))).result() == Refining.GRIT, "basalt");
+	public void rockFallsToDust(final GameTestHelper helper) {
+		helper.assertTrue(Refining.strike(new ItemStack(GeologyBlocks.chunk(Rock.BASALT))).result() == Refining.dust(Rock.BASALT), "basalt");
+		helper.assertTrue(Refining.strike(new ItemStack(GeologyBlocks.chunk(Mineral.QUARTZ))).result() == Refining.QUARTZ, "quartz");
 		helper.assertTrue(Refining.strike(new ItemStack(GeologyBlocks.chunk(Mineral.FLINT))) == null, "flint can be crushed");
 		helper.assertTrue(Refining.strike(new ItemStack(Items.STICK)) == null && Refining.strike(ItemStack.EMPTY) == null, "a stick can be crushed");
 		helper.succeed();
@@ -161,13 +171,60 @@ public class RefiningTests {
 		helper.succeed();
 	}
 
+	/** The traces that plain rock holds come out of its dust, less what the water takes. */
+	@GameTest
+	public void washingDustFindsTheTraces(final GameTestHelper helper) {
+		int washed = 40_000;
+		for (Rock rock : Rock.values()) {
+			Map<Item, Integer> found = new HashMap<>();
+			for (int i = 0; i < washed; i++) {
+				found.merge(Refining.dust(rock).sort(Method.SLUICE, helper.getLevel().getRandom()).getItem(), 1, Integer::sum);
+			}
+
+			RockVariety.plain(rock).percent().forEach((mineral, percent) -> {
+				double share = 100.0 * found.getOrDefault(Refining.clean(mineral), 0) / washed;
+				double wanted = percent * Refinable.of(mineral).yield(Method.SLUICE) / 100.0;
+				helper.assertTrue(Math.abs(share - wanted) < 0.5, rock + " dust gives " + share + "% " + mineral + " instead of " + wanted);
+			});
+			helper.assertTrue(found.keySet().size() <= RockVariety.plain(rock).percent().size() + 1, rock + " dust gives " + found);
+		}
+
+		helper.succeed();
+	}
+
+	/** Dust goes faster, and everything in it gets a heap of its own. */
+	@GameTest(maxTicks = 400)
+	public void aSluiceSortsDust(final GameTestHelper helper) {
+		SluiceBlockEntity sluice = sluice(helper, AT);
+		helper.setBlock(AT.south().below(), Blocks.STONE);
+		helper.setBlock(AT.south(), Blocks.WATER);
+		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(3, 1, 1));
+		hold(player, new ItemStack(Refining.dust(Rock.GRANITE), 12));
+		helper.useBlock(AT, player);
+		helper.assertTrue(player.getMainHandItem().isEmpty(), "the sluice does not take dust");
+		helper.runAfterDelay(20, () -> helper.assertTrue(!sluice.heap(SluiceBlockEntity.CRUSHED).isEmpty(), "done at once"));
+		ServerLevel level = helper.getLevel();
+		long later = level.getOverworldClockTime() + 400;
+		helper.onEachTick(() -> TestWorld.at(level, helper.getTick() > 21 ? later : later - 400, () -> {
+			tick(level, sluice);
+			return null;
+		}));
+		helper.succeedWhen(() -> {
+			helper.assertTrue(sluice.heap(SluiceBlockEntity.CRUSHED).isEmpty(), "still washing");
+			hold(player, ItemStack.EMPTY);
+			helper.useBlock(AT, player);
+			int sorted = player.getInventory().getNonEquipmentItems().stream().mapToInt(ItemStack::getCount).sum();
+			helper.assertTrue(sluice.isEmpty() && sorted == 12, "sorted " + sorted);
+		});
+	}
+
 	private static SluiceBlockEntity sluice(final GameTestHelper helper, final BlockPos pos) {
 		helper.setBlock(pos.below(), Blocks.STONE);
 		helper.setBlock(pos, Refining.SLUICE.defaultBlockState().setValue(SluiceBlock.FACING, Direction.NORTH));
 		return helper.getBlockEntity(pos, SluiceBlockEntity.class);
 	}
 
-	@GameTest(maxTicks = 400)
+	@GameTest(maxTicks = 100)
 	public void aSluiceWorksByItselfInRunningWater(final GameTestHelper helper) {
 		SluiceBlockEntity wet = sluice(helper, AT);
 		SluiceBlockEntity dry = sluice(helper, new BlockPos(5, 1, 2));
@@ -181,7 +238,14 @@ public class RefiningTests {
 			helper.assertTrue(player.getMainHandItem().isEmpty(), "the sluice does not take it");
 		}
 
+		ServerLevel level = helper.getLevel();
+		long later = level.getOverworldClockTime() + 400;
 		helper.succeedWhen(() -> {
+			TestWorld.at(level, later, () -> {
+				tick(level, wet);
+				tick(level, dry);
+				return null;
+			});
 			helper.assertBlockProperty(AT, SluiceBlock.RUNNING, true);
 			helper.assertTrue(wet.heap(SluiceBlockEntity.CRUSHED).isEmpty(), "still washing");
 			int sorted = wet.heap(SluiceBlockEntity.CLEAN).getCount() + wet.heap(SluiceBlockEntity.GRIT).getCount();
@@ -200,8 +264,7 @@ public class RefiningTests {
 		helper.runAfterDelay(5, () -> {
 			helper.assertBlockProperty(AT, SluiceBlock.RUNNING, true);
 			helper.setBlock(AT.south(), Blocks.ICE);
-		});
-		helper.runAfterDelay(30, () -> {
+			// At once, because in the warm world of the tests ice sometimes melts within a second.
 			helper.assertBlockProperty(AT, SluiceBlock.RUNNING, false);
 			helper.succeed();
 		});

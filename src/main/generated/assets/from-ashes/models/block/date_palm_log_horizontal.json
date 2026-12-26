@@ -1,0 +1,7 @@
+{
+  "parent": "from-ashes:block/slim_log_lying",
+  "textures": {
+    "end": "from-ashes:block/date_palm_log_top",
+    "side": "from-ashes:block/date_palm_log"
+  }
+}

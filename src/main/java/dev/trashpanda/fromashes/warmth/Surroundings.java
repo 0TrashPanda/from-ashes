@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.warmth;
 
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.core.FireStates;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -21,6 +22,8 @@ final class Surroundings {
 	static final TagKey<Block> STRONG_HEAT = Ashes.blockTag("strong_heat");
 	/** Things that mostly keep their heat to themselves. */
 	static final TagKey<Block> WEAK_HEAT = Ashes.blockTag("weak_heat");
+	/** Too soft for a wall, but the wind does not get past while it hangs shut. */
+	private static final TagKey<Block> KEEPS_WIND_OUT = Ashes.blockTag("keeps_wind_out");
 	private static final float STRONG = 26.0F;
 	private static final float WEAK = 9.0F;
 	private static final float MOST_HEAT = 34.0F;
@@ -41,7 +44,8 @@ final class Surroundings {
 		for (Direction direction : Direction.Plane.HORIZONTAL) {
 			for (int distance = 1; distance <= WALL_DISTANCE; distance++) {
 				cursor.setWithOffset(pos, direction.getStepX() * distance, 0, direction.getStepZ() * distance);
-				if (level.getBlockState(cursor).isFaceSturdy(level, cursor, direction.getOpposite())) {
+				BlockState state = level.getBlockState(cursor);
+				if (state.isFaceSturdy(level, cursor, direction.getOpposite()) || state.is(KEEPS_WIND_OUT) && !state.getValueOrElse(BlockStateProperties.OPEN, false)) {
 					closed++;
 					break;
 				}
@@ -57,7 +61,7 @@ final class Surroundings {
 		float best = 0.0F;
 		float total = 0.0F;
 		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-REACH, -3, -REACH), center.offset(REACH, 3, REACH))) {
-			float strength = strength(level.getBlockState(pos));
+			float strength = strength(level, pos, level.getBlockState(pos));
 			if (strength == 0.0F) {
 				continue;
 			}
@@ -72,12 +76,20 @@ final class Surroundings {
 		return Math.min(MOST_HEAT, best + (total - best) * EXTRA_FIRES);
 	}
 
-	private static float strength(final BlockState state) {
-		if (state.isAir() || !state.getValueOrElse(BlockStateProperties.LIT, true)) {
+	private static float strength(final ServerLevel level, final BlockPos pos, final BlockState state) {
+		if (state.isAir()) {
 			return 0.0F;
 		}
 
-		return state.is(STRONG_HEAT) ? STRONG : state.is(WEAK_HEAT) ? WEAK : 0.0F;
+		if (FireStates.glows(state)) {
+			return WEAK;
+		}
+
+		if (!state.getValueOrElse(BlockStateProperties.LIT, true)) {
+			return Warmth.staysWarm(level, pos, state) ? WEAK : 0.0F;
+		}
+
+		return state.is(STRONG_HEAT) ? STRONG * FireStates.heat(state) : state.is(WEAK_HEAT) ? WEAK : 0.0F;
 	}
 
 	/** Heat does not go through walls. */

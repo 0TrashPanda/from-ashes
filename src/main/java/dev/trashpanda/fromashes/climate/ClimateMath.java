@@ -36,9 +36,40 @@ public final class ClimateMath {
 		return 10.0F + 18.0F * latitude - height;
 	}
 
+	/** A word for land with this average over the year. */
+	static String land(final float yearAverage) {
+		return yearAverage < 1.0F ? "cold" : yearAverage < 7.0F ? "cool" : yearAverage < 15.0F ? "mild" : yearAverage < 22.0F ? "warm" : "hot";
+	}
+
 	/** Mixes the air outside with that of a cave, by the blocks of ground overhead. */
 	public static float underground(final float outside, final float yearAverage, final int depth) {
 		float share = Math.clamp((depth - 5) / 15.0F, 0.0F, 1.0F);
 		return outside + (yearAverage - outside) * share;
+	}
+
+	/** Smooth noise, 0 to 1, with patches of about the given width. */
+	public static float patch(final int x, final int z, final float size) {
+		int cellX = (int) Math.floor(x / size);
+		int cellZ = (int) Math.floor(z / size);
+		float alongX = smooth(x / size - cellX);
+		float alongZ = smooth(z / size - cellZ);
+		float north = mix(alongX, random(cellX, cellZ), random(cellX + 1, cellZ));
+		return mix(alongZ, north, mix(alongX, random(cellX, cellZ + 1), random(cellX + 1, cellZ + 1)));
+	}
+
+	/** 0 to 1, always the same for the same place. */
+	public static float random(final int x, final int z) {
+		int hash = x * 73_428_767 ^ z * 91_227_153;
+		hash = (hash ^ hash >>> 16) * 0x85EBCA6B;
+		hash = (hash ^ hash >>> 13) * 0xC2B2AE35;
+		return ((hash ^ hash >>> 16) >>> 8) / (float) (1 << 24);
+	}
+
+	private static float smooth(final float along) {
+		return along * along * (3.0F - 2.0F * along);
+	}
+
+	private static float mix(final float along, final float from, final float to) {
+		return from + along * (to - from);
 	}
 }

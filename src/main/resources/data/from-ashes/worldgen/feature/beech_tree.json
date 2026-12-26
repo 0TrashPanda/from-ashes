@@ -1,0 +1,59 @@
+{
+  "type": "minecraft:tree",
+  "below_trunk_provider": "minecraft:soil_beneath_tree",
+  "decorators": [],
+  "foliage_placer": {
+    "type": "from-ashes:round_crown",
+    "radius": 2,
+    "offset": 1,
+    "height": 4,
+    "widest": 0.35,
+    "uneven": 0.2,
+    "hollows": 1
+  },
+  "foliage_provider": {
+    "id": "from-ashes:beech_leaves",
+    "properties": {
+      "distance": "7",
+      "persistent": "false",
+      "waterlogged": "false"
+    }
+  },
+  "ignore_vines": true,
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size"
+  },
+  "trunk_placer": {
+    "type": "from-ashes:limbed_trunk",
+    "base_height": 9,
+    "height_rand_a": 2,
+    "height_rand_b": 1,
+    "limbs": {
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 8,
+        "max_inclusive": 10
+      },
+      "lengths": [
+        2.8,
+        3.4,
+        3.0,
+        1.8
+      ],
+      "rise": [
+        1.2,
+        0.5
+      ],
+      "crooked": 0.3
+    },
+    "taller_among_trees": 4,
+    "bare": 0.36,
+    "bare_among_trees": 0.62
+  },
+  "trunk_provider": {
+    "id": "from-ashes:beech_log",
+    "properties": {
+      "axis": "y"
+    }
+  }
+}

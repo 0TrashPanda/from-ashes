@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "from-ashes:item/fat_lamp_empty",
+    "layer1": "from-ashes:item/fat_lamp_shade"
+  }
+}

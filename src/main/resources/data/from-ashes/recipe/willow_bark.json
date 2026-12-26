@@ -1,0 +1,11 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "misc",
+  "tool": "from-ashes:knife",
+  "ingredients": [
+    "from-ashes:willow_shoots"
+  ],
+  "result": {
+    "id": "from-ashes:willow_bark"
+  }
+}

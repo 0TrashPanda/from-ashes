@@ -1,0 +1,71 @@
+{
+  "type": "minecraft:tree",
+  "below_trunk_provider": "minecraft:soil_beneath_tree",
+  "decorators": [],
+  "foliage_placer": {
+    "type": "from-ashes:round_crown",
+    "radius": {
+      "type": "minecraft:weighted_list",
+      "distribution": [
+        {
+          "data": 1,
+          "weight": 3
+        },
+        {
+          "data": 2,
+          "weight": 2
+        }
+      ]
+    },
+    "offset": 0,
+    "height": 3,
+    "widest": 0.4,
+    "uneven": 0.3,
+    "hollows": 3
+  },
+  "foliage_provider": {
+    "id": "from-ashes:ash_leaves",
+    "properties": {
+      "distance": "7",
+      "persistent": "false",
+      "waterlogged": "false"
+    }
+  },
+  "ignore_vines": true,
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size"
+  },
+  "trunk_placer": {
+    "type": "from-ashes:limbed_trunk",
+    "base_height": 9,
+    "height_rand_a": 3,
+    "height_rand_b": 1,
+    "limbs": {
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 5,
+        "max_inclusive": 7
+      },
+      "lengths": [
+        2.6,
+        2.6,
+        1.6
+      ],
+      "rise": [
+        0.7,
+        1.6
+      ],
+      "crooked": 0.3
+    },
+    "taller_among_trees": 3,
+    "bare": 0.35,
+    "bare_among_trees": 0.58,
+    "forks": 0.25
+  },
+  "trunk_provider": {
+    "id": "from-ashes:ash_log",
+    "properties": {
+      "axis": "y"
+    }
+  }
+}

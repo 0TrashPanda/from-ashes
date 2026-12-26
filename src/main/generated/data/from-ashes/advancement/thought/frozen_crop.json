@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {
+        "looking_at": {
+          "blocks": "from-ashes:withered_crop"
+        }
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}

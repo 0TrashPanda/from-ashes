@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:sweet_acorns"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/holm_oak_sapling"
+}

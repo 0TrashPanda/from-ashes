@@ -1,6 +1,9 @@
 {
   "values": [
     "from-ashes:rock_shard",
-    "minecraft:flint"
+    "minecraft:flint",
+    "from-ashes:quartz",
+    "from-ashes:boar_tusk",
+    "from-ashes:claw"
   ]
 }

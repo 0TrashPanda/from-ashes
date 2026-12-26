@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "from-ashes:block/limestone_pillar_top",
+    "side": "from-ashes:block/limestone_pillar"
+  }
+}

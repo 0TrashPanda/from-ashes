@@ -1,8 +1,11 @@
 package dev.trashpanda.fromashes.carts;
 
+import dev.trashpanda.fromashes.core.Rough;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
 import dev.trashpanda.fromashes.geology.Rock;
+import dev.trashpanda.fromashes.geology.RockVariety;
+import dev.trashpanda.fromashes.hauling.Hauled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.level.ChunkPos;
@@ -19,10 +22,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer;
+import net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -35,17 +41,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** A wooden cart for hauling. You push it by walking into it, load it like a bundle, and tie it to others with rope. */
-public final class MineCart extends AbstractMinecartContainer {
+/** A wooden cart for hauling. You push it with both hands, load it like a bundle, and tie it to others with rope. */
+public final class MineCart extends AbstractMinecartContainer implements Hauled {
 	public static final int SLOTS = CartMenu.ROWS * 9;
 	/** How high the load stands is sent as vanilla's display offset, from 0 to this. */
 	public static final int HEIGHTS = 16;
@@ -54,10 +63,19 @@ public final class MineCart extends AbstractMinecartContainer {
 	private static final EntityDataAccessor<Integer> ROPE_2 = SynchedEntityData.defineId(MineCart.class, EntityDataSerializers.INT);
 
 	private static final double REACH = 2.6;
-	private static final double WALK = 0.2;
-	private static final double SPRINT = 0.28;
 	/** What a player adds per tick to a single empty cart. A slope takes 0.0078, so two full carts go uphill only with help. */
 	private static final double STRENGTH = 0.035;
+	/** The larger, the less a load slows you down. With this, a full cart goes at two thirds of your pace. */
+	private static final double LIGHT = 4.0;
+	/** From here on you hear it: a cart that is half full. */
+	private static final double HEAVY = 2.0;
+	/** From the middle of a cart to somebody who pushes it, at the end and at the side. */
+	private static final double BEHIND = 1.2;
+	private static final double BESIDE = 0.95;
+	/** And a little more, so that the feet are up before they reach the next step of a slope. */
+	private static final double HALF_A_PLAYER = 0.45;
+	private static final double STEP = 0.1;
+	private static final double RIM = 0.75;
 	private static final double LOAD_WEIGHS = 2.0;
 	/** The part of its speed a cart keeps each tick, unless the rail says something else. */
 	private static final double ROLLS = 0.985;
@@ -67,6 +85,7 @@ public final class MineCart extends AbstractMinecartContainer {
 	private final List<Link> links = new ArrayList<>(2);
 	private Train train;
 	private int missing;
+	private long creaks;
 
 	public MineCart(final EntityType<? extends MineCart> type, final Level level) {
 		super(type, level);
@@ -236,34 +255,26 @@ public final class MineCart extends AbstractMinecartContainer {
 		return this.level().getBlockState(this.getCurrentBlockPosOrRailBelow()).getBlock() instanceof CartRail rail ? rail : null;
 	}
 
-	/** Whoever walks against a cart pushes it at walking speed. Standing next to it does nothing. */
+	/** Bumping into a cart does nothing. Whoever wants to move it takes hold of it. */
 	@Override
 	public void push(final Entity entity) {
-		if (this.level().isClientSide()) {
+		if (this.level().isClientSide() || entity instanceof Player || entity instanceof MineCart other && this.train != null && this.train.contains(other)) {
 			return;
 		}
 
-		if (entity instanceof MineCart other && this.train != null && this.train.contains(other)) {
-			return;
-		}
+		super.push(entity);
+	}
 
-		if (!(entity instanceof ServerPlayer player)) {
-			super.push(entity);
-			return;
-		}
+	/** Whoever stands behind a cart does not stop it. Those who pull it would, because the server hears a little late where they are. */
+	@Override
+	public boolean canCollideWith(final Entity entity) {
+		return !(entity instanceof Player) && super.canCollideWith(entity);
+	}
 
-		Vec3 toCart = this.position().subtract(player.position()).multiply(1.0, 0.0, 1.0).normalize();
-		Vec3 intent = player.getLastClientMoveIntent();
-		if (toCart.dot(intent) <= 0.0) {
-			return;
-		}
-
-		double most = player.isSprinting() ? SPRINT : WALK;
-		if (this.getDeltaMovement().multiply(1.0, 0.0, 1.0).dot(toCart) < most) {
-			double strength = STRENGTH / (this.train != null ? this.train.mass() : this.mass());
-			this.push(toCart.x * strength, 0.0, toCart.z * strength);
-			player.causeFoodExhaustion(0.005F);
-		}
+	/** One tick longer than news of a cart takes. Then neither the cart nor whoever walks with it stops when a message is late. */
+	@Override
+	protected InterpolationHandler createInterpolationHandler() {
+		return useExperimentalMovement(this.level()) ? super.createInterpolationHandler() : LinearInterpolationHandler.create(this, 4);
 	}
 
 	@Override
@@ -272,6 +283,130 @@ public final class MineCart extends AbstractMinecartContainer {
 			this.train.push(this, x, z);
 		} else {
 			super.push(x, y, z);
+		}
+	}
+
+	// Pushing by hand
+
+	/** The way the cart can go, flat and of length one. */
+	private Vec3 axis() {
+		Vec3 along = this.getBehavior() instanceof OldMinecartBehavior rails ? along(rails, this.position()) : null;
+		if (along != null) {
+			return along;
+		}
+
+		float yaw = this.getYRot() * Mth.DEG_TO_RAD;
+		return new Vec3(Mth.cos(yaw), 0.0, Mth.sin(yaw));
+	}
+
+	/** The direction of the rail under a spot, null beside the track. */
+	private static @Nullable Vec3 along(final OldMinecartBehavior rails, final Vec3 at) {
+		Vec3 front = rails.getPosOffs(at.x, at.y, at.z, 0.1);
+		Vec3 back = rails.getPosOffs(at.x, at.y, at.z, -0.1);
+		Vec3 along = front == null || back == null ? Vec3.ZERO : front.subtract(back).multiply(1.0, 0.0, 1.0);
+		return along.lengthSqr() < 1.0E-6 ? null : along.normalize();
+	}
+
+	private static Vec3 facing(final Vec3 way, final Vec3 toward) {
+		return way.dot(toward) < 0.0 ? way.reverse() : way;
+	}
+
+	/** Between two carts there is no room to stand. */
+	@Override
+	public boolean isHeldAtTheSide(final Vec3 holder) {
+		Vec3 toCart = this.position().subtract(holder).multiply(1.0, 0.0, 1.0);
+		Vec3 axis = this.axis();
+		if (Math.abs(toCart.dot(axis)) < 0.707 * toCart.length()) {
+			return true;
+		}
+
+		AABB room = this.getBoundingBox().move(facing(axis, toCart).scale(-BEHIND));
+		return !this.level().getEntitiesOfClass(MineCart.class, room.deflate(0.3), other -> other != this).isEmpty();
+	}
+
+	/** At an end you walk on the track, around the same corners and up the same slopes. */
+	@Override
+	public Stand stand(final Vec3 holder, final boolean side) {
+		Vec3 here = this.position();
+		Vec3 toCart = here.subtract(holder).multiply(1.0, 0.0, 1.0);
+		Vec3 axis = this.axis();
+		if (side) {
+			Vec3 toward = facing(new Vec3(-axis.z, 0.0, axis.x), toCart);
+			return new Stand(here.subtract(toward.scale(BESIDE)), toward, false);
+		}
+
+		Vec3 back = facing(axis, toCart).reverse();
+		Vec3 at = here;
+		Vec3 feet = here;
+		double floor = Double.NEGATIVE_INFINITY;
+		boolean climbs = false;
+		for (int step = 1; step * STEP <= BEHIND + HALF_A_PLAYER; step++) {
+			Vec3 next = null;
+			Vec3 along = this.getBehavior() instanceof OldMinecartBehavior rails ? along(rails, at) : null;
+			if (along != null) {
+				back = facing(along, back);
+				next = ((OldMinecartBehavior) this.getBehavior()).getPosOffs(at.x, at.y, at.z, along.dot(back) > 0.0 ? STEP : -STEP);
+			}
+
+			at = next == null ? at.add(back.scale(STEP)) : next;
+			feet = step * STEP <= BEHIND ? at : feet;
+			if (step * STEP >= BEHIND - HALF_A_PLAYER && next != null) {
+				floor = Math.max(floor, at.y - 0.0625);
+				climbs = true;
+			}
+		}
+
+		Vec3 toward = here.subtract(feet).multiply(1.0, 0.0, 1.0);
+		return new Stand(climbs ? new Vec3(feet.x, floor, feet.z) : feet, toward.lengthSqr() < 1.0E-4 ? back.reverse() : toward.normalize(), climbs);
+	}
+
+	@Override
+	public Vec3 grip(final Vec3 holder) {
+		Vec3 toHolder = holder.subtract(this.position()).multiply(1.0, 0.0, 1.0).normalize();
+		double edge = Math.abs(toHolder.dot(this.axis())) > 0.707 ? 0.6 : 0.45;
+		return this.position().add(toHolder.x * edge, RIM, toHolder.z * edge);
+	}
+
+	@Override
+	public boolean isOneLoadWith(final Entity other) {
+		return other == this || other instanceof MineCart cart && this.train != null && !this.links.isEmpty() && this.train.contains(cart);
+	}
+
+	/**
+	 * Hands bring a cart to walking speed and keep it there, uphill and downhill, as far as they are strong enough. A heavy one gets there
+	 * slowly, and is never pushed as fast.
+	 */
+	@Override
+	public float haul(final ServerPlayer player, final boolean side, final Vec3 walk, final double pace, final int hands) {
+		Train whole = this.links.isEmpty() ? null : this.train;
+		double mass = whole != null ? whole.mass() : this.mass();
+		Vec3 toCart = this.position().subtract(player.position()).multiply(1.0, 0.0, 1.0).normalize();
+		Vec3 way = facing(this.axis(), side ? walk : toCart);
+		double wish = walk.dot(side ? way : toCart);
+		double most = Math.min(pace * LIGHT / (LIGHT - 1.0 + mass / hands), this.getMaxSpeed((ServerLevel) this.level()));
+		double wanted = Math.abs(wish) < 0.25 ? 0.0 : Math.signum(wish) * most;
+		double speed = whole != null ? whole.speed(this, way) : this.getDeltaMovement().dot(way);
+		double strength = STRENGTH / mass;
+		// The slope pulls before the cart moves, so hands that hold it have to be there first.
+		double pull = whole != null ? whole.pull(this, way) : Train.SLOPE * this.downhill().dot(way);
+		double change = Math.clamp(wanted - speed - pull, -strength, strength);
+		if (change != 0.0) {
+			this.push(way.x * change, 0.0, way.z * change);
+		}
+
+		float effort = (float) (Math.abs(change) / strength);
+		if (mass >= HEAVY && (Math.abs(speed) > 0.02 || wanted != 0.0 && effort > 0.9F)) {
+			this.creak();
+		}
+
+		return effort;
+	}
+
+	private void creak() {
+		long now = this.level().getGameTime();
+		if (now >= this.creaks) {
+			this.creaks = now + 25 + this.random.nextInt(30);
+			this.level().playSound(null, this.getX(), this.getY(), this.getZ(), Carts.CREAK, SoundSource.NEUTRAL, 0.35F, 0.55F + this.random.nextFloat() * 0.2F);
 		}
 	}
 
@@ -299,7 +434,7 @@ public final class MineCart extends AbstractMinecartContainer {
 		if (held.isEmpty()) {
 			if (this.level() instanceof ServerLevel level) {
 				if (this.links.isEmpty()) {
-					player.sendOverlayMessage(Component.translatable("message.from-ashes.cart.load", this.percent()));
+					player.sendOverlayMessage(Component.translatable("message.from-ashes.cart.load", this.howFull()));
 				} else {
 					List.copyOf(this.links).forEach(link -> this.untie(link, level));
 				}
@@ -335,7 +470,7 @@ public final class MineCart extends AbstractMinecartContainer {
 
 		this.showLoad();
 		this.thud();
-		player.sendOverlayMessage(Component.translatable("message.from-ashes.cart.load", this.percent()));
+		player.sendOverlayMessage(Component.translatable("message.from-ashes.cart.load", this.howFull()));
 	}
 
 	/** Puts in what fits and takes it off the stack. */
@@ -376,8 +511,8 @@ public final class MineCart extends AbstractMinecartContainer {
 		this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.BARREL_CLOSE, SoundSource.NEUTRAL, 0.4F, 0.8F + this.random.nextFloat() * 0.2F);
 	}
 
-	private int percent() {
-		return Math.round(100.0F * Load.share(this));
+	private Component howFull() {
+		return Rough.full(Load.share(this));
 	}
 
 	/** The load looks like what there is most of. */
@@ -404,7 +539,8 @@ public final class MineCart extends AbstractMinecartContainer {
 	private static BlockState looks(final Item item) {
 		for (Mineral mineral : Mineral.values()) {
 			if (GeologyBlocks.chunk(mineral) == item) {
-				return GeologyBlocks.rock(mineral).withConcentration(1.0F);
+				RockVariety richest = Arrays.stream(RockVariety.values()).max(Comparator.comparingInt(variety -> variety.percent(mineral))).orElseThrow();
+				return GeologyBlocks.rock(richest).defaultBlockState();
 			}
 		}
 

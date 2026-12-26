@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.fire;
 
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.core.Hints;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
@@ -18,6 +19,7 @@ import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.jspecify.annotations.Nullable;
@@ -26,6 +28,8 @@ import org.jspecify.annotations.Nullable;
 public final class FireStarterItem extends Item {
 	private static final AttachmentType<Integer> FAILURES = AttachmentRegistry.create(Ashes.id("failed_fires"));
 	private static final int STROKE = 5;
+	/** Tinder that catches quickly is worth this many failed attempts. */
+	private static final int HEAD_START = 2;
 
 	private final int ticks;
 	private final float chance;
@@ -49,6 +53,10 @@ public final class FireStarterItem extends Item {
 		Level level = context.getLevel();
 		BlockPos pos = context.getClickedPos();
 		if (player == null || !Kindling.canLight(level.getBlockState(pos))) {
+			if (!level.getBlockState(pos).getValueOrElse(BlockStateProperties.LIT, false)) {
+				Hints.say(player, "fire.nothing_to_light");
+			}
+
 			return InteractionResult.PASS;
 		}
 
@@ -66,18 +74,24 @@ public final class FireStarterItem extends Item {
 	}
 
 	private static @Nullable Component problem(final Level level, final BlockPos pos, final Player player) {
-		Component problem = Kindling.problem(level, pos);
-		return problem == null && !player.hasInfiniteMaterials() && tinder(player).isEmpty() ? Campfires.message("no_tinder") : problem;
+		Component problem = Kindling.problem(level, pos, false);
+		return problem == null && !Kindling.hasOwnTinder(level.getBlockState(pos)) && !player.hasInfiniteMaterials() && tinder(player).isEmpty() ? Campfires.message("bring_tinder") : problem;
 	}
 
 	private static ItemStack tinder(final Player player) {
+		ItemStack found = ItemStack.EMPTY;
 		for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-			if (player.getInventory().getItem(slot).is(Campfires.TINDER)) {
-				return player.getInventory().getItem(slot);
+			ItemStack stack = player.getInventory().getItem(slot);
+			if (stack.is(Campfires.QUICK_TINDER)) {
+				return stack;
+			}
+
+			if (found.isEmpty() && stack.is(Campfires.TINDER)) {
+				found = stack;
 			}
 		}
 
-		return ItemStack.EMPTY;
+		return found;
 	}
 
 	private static @Nullable BlockPos target(final Level level, final Player player) {
@@ -133,15 +147,20 @@ public final class FireStarterItem extends Item {
 		}
 
 		int failures = player.getAttachedOrElse(FAILURES, 0);
-		if (server.getRandom().nextFloat() < Hearth.chanceToLight(this.chance, failures)) {
+		boolean laid = Kindling.hasOwnTinder(level.getBlockState(pos));
+		boolean quick = laid ? Campfires.hasQuickTinder(level, pos) : tinder(player).is(Campfires.QUICK_TINDER);
+		if (server.getRandom().nextFloat() < Campfires.luck(level, pos) * Pile.chanceToLight(this.chance, failures + (quick ? HEAD_START : 0))) {
 			player.removeAttached(FAILURES);
-			tinder(player).consume(1, player);
+			if (!laid) {
+				tinder(player).consume(1, player);
+			}
+
 			Kindling.light(server, pos, player);
 			server.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.4F, 1.3F);
 			server.sendParticles(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 0.45, pos.getZ() + 0.5, 10, 0.15, 0.1, 0.15, 0.02);
 		} else {
 			player.setAttached(FAILURES, failures + 1);
-			player.sendOverlayMessage(Campfires.message(failures < 2 ? "failed" : "failed_again"));
+			player.sendOverlayMessage(Campfires.message(Campfires.luck(level, pos) < 0.6F ? "failed_damp" : failures < 2 ? "failed" : "failed_again"));
 			server.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.15F, 1.8F);
 		}
 

@@ -1,15 +1,18 @@
 package dev.trashpanda.fromashes.debug;
 
 import com.mojang.brigadier.context.CommandContext;
+import dev.trashpanda.fromashes.balance.Balance;
 import dev.trashpanda.fromashes.climate.Climate;
-import dev.trashpanda.fromashes.climate.SeasonTime;
-import dev.trashpanda.fromashes.climate.Seasons;
 import dev.trashpanda.fromashes.core.AshesModule;
 import dev.trashpanda.fromashes.geology.Geology;
+import dev.trashpanda.fromashes.geology.GeologyBlocks;
 import dev.trashpanda.fromashes.geology.Mineral;
+import dev.trashpanda.fromashes.geology.RockVariety;
 import dev.trashpanda.fromashes.geology.WorldGeology;
 import dev.trashpanda.fromashes.thirst.Thirst;
 import dev.trashpanda.fromashes.warmth.Warmth;
+import dev.trashpanda.fromashes.weather.LocalWeather;
+import dev.trashpanda.fromashes.weather.Sky;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
@@ -27,13 +30,15 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/** {@code /fromashes here} and {@code /fromashes survey}: look behind the scenes while tuning the world. For operators. */
+/** {@code /fromashes here}, {@code /fromashes animals} and {@code /fromashes survey}: look behind the scenes while tuning the world. For operators. */
 public final class AshesCommand implements AshesModule {
 	@Override
 	public void initialize() {
+		CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> dispatcher.register(TimeCommands.build()));
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> dispatcher.register(Commands.literal("fromashes")
 			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 			.then(Commands.literal("here").executes(AshesCommand::here))
+			.then(Commands.literal("animals").executes(AshesCommand::animals))
 			.then(Commands.literal("survey").then(Commands.argument("chunks", IntegerArgument.integer(0, 12)).executes(AshesCommand::survey)))));
 	}
 
@@ -41,20 +46,34 @@ public final class AshesCommand implements AshesModule {
 		CommandSourceStack source = context.getSource();
 		ServerLevel level = source.getLevel();
 		BlockPos pos = BlockPos.containing(source.getPosition());
-		SeasonTime time = Seasons.now(level);
 		Geology.Column column = WorldGeology.of(level).column(pos.getX(), pos.getZ());
-		StringBuilder text = new StringBuilder(String.format(Locale.ROOT, "Year %d, %s day %d, %.1f C, rock below: %s",
-			time.year(), time.season().id(), time.day(), Climate.temperature(level, pos), column.rock(pos.getY() - 1)));
+		StringBuilder text = new StringBuilder(String.join("\n", Climate.describe(level, pos)));
+		text.append(String.format(Locale.ROOT, "%nRock below: %s", column.rock(pos.getY() - 1)));
+		Sky sky = LocalWeather.sky(level, pos.getX(), pos.getZ());
+		text.append(String.format(Locale.ROOT, "%n%s: clouds %.2f, rain %.2f, thunder %.2f, mist %.2f, wind %.2f to %.0f degrees from east over south",
+			sky.kind(), sky.cover, sky.rain, sky.thunder, sky.mist, sky.wind(), Math.toDegrees(Math.atan2(sky.windZ, sky.windX))));
 		if (source.getPlayer() != null) {
 			text.append(String.format(Locale.ROOT, "%nFeels like %.1f C, body warmth %.2f, wetness %.2f, water %.1f",
 				Warmth.feelsLike(source.getPlayer()), Warmth.of(source.getPlayer()), Warmth.wetness(source.getPlayer()), Thirst.of(source.getPlayer())));
 		}
 
-		for (Mineral mineral : Mineral.values()) {
+		for (Mineral mineral : Mineral.WITH_BODIES) {
 			text.append(String.format(Locale.ROOT, "%n%s: area %.2f, here %.2f", mineral, column.field(mineral), column.concentration(mineral, pos.getY() - 1)));
 		}
 
+		RockVariety below = GeologyBlocks.variety(level.getBlockState(pos.below()));
+		if (below != null) {
+			text.append(String.format(Locale.ROOT, "%nThe block below: %s, percent %s", below, below.percent()));
+		}
+
 		source.sendSuccess(() -> Component.literal(text.toString()), false);
+		return 1;
+	}
+
+	private static int animals(final CommandContext<CommandSourceStack> context) {
+		CommandSourceStack source = context.getSource();
+		String text = Balance.describe(source.getLevel(), BlockPos.containing(source.getPosition()));
+		source.sendSuccess(() -> Component.literal(text), false);
 		return 1;
 	}
 

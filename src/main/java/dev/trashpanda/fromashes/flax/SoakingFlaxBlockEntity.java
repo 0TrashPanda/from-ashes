@@ -24,8 +24,8 @@ public final class SoakingFlaxBlockEntity extends BlockEntity {
 		super(Flax.SOAKING_ENTITY, pos, state);
 	}
 
-	int percent() {
-		return (int) (100.0F * this.progress / NEEDED);
+	float part() {
+		return this.progress / NEEDED;
 	}
 
 	static void tick(final Level world, final BlockPos pos, final BlockState state, final SoakingFlaxBlockEntity flax) {

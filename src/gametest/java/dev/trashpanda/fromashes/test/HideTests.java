@@ -1,8 +1,10 @@
 package dev.trashpanda.fromashes.test;
 
 import dev.trashpanda.fromashes.butchering.Butchering;
+import dev.trashpanda.fromashes.fire.Fires;
 import dev.trashpanda.fromashes.hides.FrameBlock;
 import dev.trashpanda.fromashes.hides.HideBlockEntity;
+import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.hides.HideStage;
 import dev.trashpanda.fromashes.hides.Hides;
 import dev.trashpanda.fromashes.thirst.Drinking;
@@ -57,6 +59,41 @@ public class HideTests {
 			.thenIdle(45)
 			.thenExecute(() -> takeDown(helper, player, HideStage.LEATHER, Items.LEATHER))
 			.thenSucceed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void ashLoosensTheHair(final GameTestHelper helper) {
+		ServerPlayer player = start(helper);
+		helper.setBlock(FRAME, Hides.FRAME.defaultBlockState().setValue(FrameBlock.STAGE, HideStage.FLESHED));
+		helper.startSequence()
+			.thenExecute(() -> {
+				use(helper, player, Fires.WOOD_ASH);
+				helper.assertTrue(player.getMainHandItem().isEmpty(), "the ash was not used");
+				stage(helper, HideStage.LOOSENED);
+				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ToolItems.KNIFE));
+			})
+			// Far less than scraping takes without it.
+			.thenExecuteFor(45, () -> helper.useBlock(FRAME, player))
+			.thenExecute(() -> stage(helper, HideStage.BARE))
+			.thenSucceed();
+	}
+
+	/** Bark, acorns and hulls do what fat does, but only for leather. */
+	@GameTest
+	public void tanninMakesLeather(final GameTestHelper helper) {
+		ServerPlayer player = start(helper);
+		helper.setBlock(FRAME, Hides.FRAME.defaultBlockState().setValue(FrameBlock.STAGE, HideStage.FLESHED));
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Harvesting.BARK, 5));
+		helper.useBlock(FRAME, player);
+		stage(helper, HideStage.FLESHED);
+		helper.setBlock(FRAME, Hides.FRAME.defaultBlockState().setValue(FrameBlock.STAGE, HideStage.BARE));
+		helper.useBlock(FRAME, player);
+		stage(helper, HideStage.DRYING_BARE);
+		helper.assertTrue(player.getMainHandItem().getCount() == 2, "it takes three pieces");
+		helper.setBlock(FRAME, Hides.FRAME.defaultBlockState().setValue(FrameBlock.STAGE, HideStage.BARE));
+		helper.useBlock(FRAME, player);
+		stage(helper, HideStage.BARE);
+		helper.succeed();
 	}
 
 	@GameTest

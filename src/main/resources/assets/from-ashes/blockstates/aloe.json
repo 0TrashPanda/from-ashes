@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=resting": {
+      "model": "from-ashes:block/aloe"
+    },
+    "stage=young": {
+      "model": "from-ashes:block/aloe"
+    },
+    "stage=bloom": {
+      "model": "from-ashes:block/aloe"
+    },
+    "stage=green": {
+      "model": "from-ashes:block/aloe"
+    },
+    "stage=ripe": {
+      "model": "from-ashes:block/aloe"
+    },
+    "stage=picked": {
+      "model": "from-ashes:block/resting_herb"
+    }
+  }
+}

@@ -1,5 +1,10 @@
 {
   "values": [
-    "from-ashes:flax_crop"
+    "from-ashes:flax_crop",
+    "from-ashes:barley_crop",
+    "from-ashes:millet_crop",
+    "from-ashes:peas_crop",
+    "from-ashes:lentils_crop",
+    "from-ashes:yam_crop"
   ]
 }

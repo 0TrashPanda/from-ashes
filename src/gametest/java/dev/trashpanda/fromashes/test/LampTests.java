@@ -7,6 +7,7 @@ import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.lamp.LampBlock;
 import dev.trashpanda.fromashes.lamp.LampBlockEntity;
 import dev.trashpanda.fromashes.lamp.Lamps;
+import dev.trashpanda.fromashes.plants.Plants;
 import dev.trashpanda.fromashes.thirst.Drinking;
 import dev.trashpanda.fromashes.tools.ToolItems;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -54,6 +55,16 @@ public class LampTests {
 		helper.assertTrue(light > 0 && light < torch, "it gives " + light + ", a torch " + torch);
 		use(helper, player, new ItemStack(Fires.TORCH));
 		helper.assertTrue(player.getMainHandItem().is(Fires.LIT_TORCH), "a torch does not catch fire from it");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void oilLeavesItsBowl(final GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		place(helper, player, new ItemStack(Lamps.LAMP_ITEM));
+		use(helper, player, new ItemStack(Plants.OIL));
+		state(helper, false, 1);
+		helper.assertTrue(player.getInventory().contains(new ItemStack(Items.BOWL)), "the bowl is gone");
 		helper.succeed();
 	}
 

@@ -7,7 +7,6 @@ import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -44,7 +43,7 @@ public record Foliage(float turned, boolean bare) {
 		}
 
 		float late = when * SPREAD;
-		float moment = yearTime(time);
+		float moment = time.inYear();
 		// Trees that sprout last do so in the new year.
 		float sinceSprouting = moment + (moment < 1.0F ? 4.0F : 0.0F) - SPROUTS - late;
 		if (moment >= FALLS + late && sinceSprouting < 0.0F) {
@@ -64,7 +63,7 @@ public record Foliage(float turned, boolean bare) {
 
 	static boolean isFalling(final Level level, final BlockPos pos) {
 		SeasonTime time = Seasons.now(level);
-		float moment = yearTime(time);
+		float moment = time.inYear();
 		return AshesConfig.get().seasonalLeaves && yearAverage(pos.getZ()) < MILD && moment > TURNS + TURNING && moment < FALLS + SPREAD;
 	}
 
@@ -79,7 +78,7 @@ public record Foliage(float turned, boolean bare) {
 			return 0.0F;
 		}
 
-		float moment = yearTime(time);
+		float moment = time.inYear();
 		float fades = Math.clamp((moment - 2.3F) / 0.8F, 0.0F, 1.0F);
 		float recovers = moment < 1.0F ? 1.0F - Math.clamp(moment / 0.35F, 0.0F, 1.0F) : 1.0F;
 		float here = Math.clamp((WARM - yearAverage(z)) / (WARM - 10.0F), 0.0F, 1.0F);
@@ -88,28 +87,15 @@ public record Foliage(float turned, boolean bare) {
 
 	/** 0 to 1 by place. Neighbours are alike, and single leaves go a little before or after the rest. */
 	public static float when(final BlockPos pos) {
-		return Math.clamp(0.8F * patch(pos.getX(), pos.getZ()) + 0.2F * hash(pos.getX() * 31 + pos.getY() * 17, pos.getZ() * 13 + pos.getY()), 0.0F, 1.0F);
+		return Math.clamp(0.8F * patch(pos.getX(), pos.getZ()) + 0.2F * ClimateMath.random(pos.getX() * 31 + pos.getY() * 17, pos.getZ() * 13 + pos.getY()), 0.0F, 1.0F);
 	}
 
-	/** Smooth noise about as wide as a tree. */
+	/** Smooth noise about as wide as a tree, 0 to 1. */
 	public static float patch(final int x, final int z) {
-		float size = 9.0F;
-		int cellX = Mth.floor(x / size);
-		int cellZ = Mth.floor(z / size);
-		float alongX = Mth.smoothstep(x / size - cellX) ;
-		float alongZ = Mth.smoothstep(z / size - cellZ);
-		return Mth.lerp(alongZ, Mth.lerp(alongX, hash(cellX, cellZ), hash(cellX + 1, cellZ)), Mth.lerp(alongX, hash(cellX, cellZ + 1), hash(cellX + 1, cellZ + 1)));
-	}
-
-	private static float hash(final int x, final int z) {
-		return (Mth.murmurHash3Mixer(x * 73_428_767 ^ z * 91_227_153) >>> 8) / (float) (1 << 24);
+		return ClimateMath.patch(x, z, 9.0F);
 	}
 
 	private static float yearAverage(final int z) {
 		return ClimateMath.yearAverage(ClimateMath.latitude(z, AshesConfig.get().blocksFromHotToCold), SEA_LEVEL);
-	}
-
-	private static float yearTime(final SeasonTime time) {
-		return time.season().ordinal() + time.progress();
 	}
 }

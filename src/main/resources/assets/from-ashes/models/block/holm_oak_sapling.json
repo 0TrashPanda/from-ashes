@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "from-ashes:block/holm_oak_sapling"
+  }
+}

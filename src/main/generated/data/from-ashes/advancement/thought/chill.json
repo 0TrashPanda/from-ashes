@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "urgent": {
+      "conditions": {
+        "effects": {
+          "from-ashes:chill": {}
+        }
+      },
+      "trigger": "minecraft:effects_changed"
+    }
+  },
+  "requirements": [
+    [
+      "urgent"
+    ]
+  ]
+}

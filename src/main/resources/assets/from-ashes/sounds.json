@@ -1,0 +1,17 @@
+{
+  "falling_water": {
+    "subtitle": "subtitles.from-ashes.falling_water",
+    "sounds": [
+      "from-ashes:falling_water"
+    ]
+  },
+  "mine_cart_creak": {
+    "subtitle": "subtitles.from-ashes.mine_cart_creak",
+    "sounds": [
+      "minecraft:block/fence_gate/open1",
+      "minecraft:block/fence_gate/open2",
+      "minecraft:block/barrel/open1",
+      "minecraft:block/barrel/open2"
+    ]
+  }
+}

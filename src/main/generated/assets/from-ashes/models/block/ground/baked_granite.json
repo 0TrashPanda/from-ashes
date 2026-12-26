@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "from-ashes:block/ground/baked_granite",
+    "particle": "from-ashes:block/baked_granite"
+  }
+}

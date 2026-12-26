@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.lamp;
 
 import dev.trashpanda.fromashes.core.AshesConfig;
+import dev.trashpanda.fromashes.core.Rough;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
@@ -8,8 +9,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -24,7 +27,7 @@ public final class LampBlockEntity extends BlockEntity {
 	public static final int LUMP = 24_000;
 	static final int LUMPS = 3;
 	private static final int INTERVAL = 20;
-	private static final float TICKS_PER_MINUTE = 1_200.0F;
+	private static final int ALMOST_EMPTY = 1_800;
 
 	private int left;
 	private long clock;
@@ -49,7 +52,7 @@ public final class LampBlockEntity extends BlockEntity {
 			lamp.left = Math.max(0, lamp.left - passed);
 		}
 
-		if (lamp.left == 0 || level.isRainingAt(pos)) {
+		if (lamp.left == 0 || !state.getValue(LampBlock.SHADED) && level.isRainingAt(pos)) {
 			lamp.putOut(level);
 			level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.2F, 1.6F);
 		} else {
@@ -75,7 +78,12 @@ public final class LampBlockEntity extends BlockEntity {
 		}
 
 		this.left += LUMP;
+		ItemStackTemplate vessel = fat.getItem().getCraftingRemainder();
 		fat.consume(1, player);
+		if (vessel != null && !player.hasInfiniteMaterials()) {
+			player.getInventory().placeItemBackInInventory(vessel.create(), Prediction.SERVER_ONLY);
+		}
+
 		this.show(this.getBlockState().getValue(LampBlock.LIT));
 		level.playSound(null, this.worldPosition, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.BLOCKS, 0.6F, 1.3F);
 	}
@@ -93,8 +101,7 @@ public final class LampBlockEntity extends BlockEntity {
 	}
 
 	static Component describe(final int left, final boolean lit) {
-		int minutes = Math.round(left / TICKS_PER_MINUTE);
-		return left == 0 ? message("empty") : minutes <= 1 ? message("almost_empty") : message(lit ? "burns" : "left", minutes);
+		return left == 0 ? message("empty") : left < ALMOST_EMPTY ? message("almost_empty") : message(lit ? "burns" : "left", Rough.lasting(left));
 	}
 
 	static Component message(final String name, final Object... values) {
@@ -112,6 +119,10 @@ public final class LampBlockEntity extends BlockEntity {
 		super.collectImplicitComponents(components);
 		if (this.left > 0) {
 			components.set(Lamps.LEFT, this.left);
+		}
+
+		if (this.getBlockState().getValue(LampBlock.SHADED)) {
+			components.set(Lamps.SHADE, true);
 		}
 	}
 

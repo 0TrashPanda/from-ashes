@@ -1,0 +1,7 @@
+{
+  "parent": "from-ashes:block/laden_leaves",
+  "textures": {
+    "all": "minecraft:block/oak_leaves",
+    "overlay": "from-ashes:block/pear_fruit"
+  }
+}

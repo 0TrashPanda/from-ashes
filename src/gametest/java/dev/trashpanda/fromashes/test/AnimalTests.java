@@ -58,7 +58,7 @@ public class AnimalTests {
 		player.setItemInHand(InteractionHand.MAIN_HAND, knife);
 		cut(player, sheep);
 		helper.assertTrue(!sheep.isSheared() && knife.getDamageValue() == 0, "a wild sheep holds still");
-		Animals.feed(sheep);
+		Animals.befriend(sheep);
 		cut(player, sheep);
 		helper.assertTrue(sheep.isSheared() && knife.getDamageValue() == 1, "the wool stays on");
 		helper.assertItemEntityPresent(Items.WOOL.brown());
@@ -68,6 +68,24 @@ public class AnimalTests {
 		player.setItemInHand(InteractionHand.MAIN_HAND, ToolItems.SHARD.of(helper.getLevel().registryAccess().lookupOrThrow(Materials.REGISTRY).getOrThrow(Materials.key("flint")), 1));
 		cut(player, sheep);
 		helper.assertTrue(sheep.isSheared(), "it does not grow back, or a shard is not sharp");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aLivingSheepIsNotDyed(final GameTestHelper helper) {
+		ServerPlayer player = field(helper, new BlockPos(1, 1, 1));
+		Sheep sheep = helper.spawnWithNoFreeWill(EntityTypes.SHEEP, new BlockPos(2, 1, 2));
+		sheep.setColor(DyeColor.BROWN);
+		Animals.befriend(sheep);
+		for (DyeColor color : DyeColor.values()) {
+			ItemStack dye = new ItemStack(Items.DYE.pick(color), 2);
+			player.setItemInHand(InteractionHand.MAIN_HAND, dye);
+			sheep.mobInteract(player, InteractionHand.MAIN_HAND);
+			helper.assertTrue(sheep.getColor() == DyeColor.BROWN && dye.getCount() == 2, "it became " + sheep.getColor());
+		}
+
+		Sheep lamb = (Sheep)sheep.getBreedOffspring(helper.getLevel(), sheep);
+		helper.assertTrue(lamb != null && lamb.getColor() == DyeColor.BROWN, "a lamb does not take after its parents");
 		helper.succeed();
 	}
 

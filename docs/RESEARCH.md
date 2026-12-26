@@ -174,3 +174,113 @@ Alternatives that already list 26.4: Serene Seasons (beta) and Immersive Seasons
 
 - Official Create is NeoForge/Forge, up to 1.21.1. Create Fabric stops at 1.20.1.
 - **Create Fly** (Fabric) goes up to 26.3, not 26.4 yet. Not needed for the stone age.
+
+### Rivers & Streams
+
+[LegendarySpy/rivers-and-streams](https://github.com/LegendarySpy/rivers-and-streams), MIT, version 0.1.1 (commit ff55460), Fabric 26.4. Built from source and tried with this mod, mostly on seed 42.
+
+| Question | Found |
+|---|---|
+| Runs together? | Yes. 181 of 181 game tests pass with it, but they say little about rivers |
+| Sees our cliffs? | Yes. Its height matched the real ground within one block for 99% of samples where landforms moved the land. Gorges through cliffs get regular grassy steps |
+| Rivers from the mountains? | Partly. Most streams are short. In 4096 × 4096 blocks only 48 streams longer than 80 blocks begin at a spring, most of them low |
+| Blocks | A fixed table of vanilla blocks. Our rocks come back as stone, our soils as dirt. 11% of the river bed was vanilla rock |
+| Winter | Fast water stays open, lakes freeze. Slow water gets thin ice at the banks, but our catch-up lays full ice there, and thin ice never melts in our summer |
+| Thirst | 56% of the fast stream surface counts as pond water, because the blocks are sources outside river biomes |
+| Pan, sluice, fish trap, flax | All work, and the water around them stays stable |
+| Speed | 1083 new chunks: 14.0 s without, 25.2 s with (1.8 times), and up to 3 s of waiting where a new region is planned |
+
+**What we did:** adapted its current, its boats on steps, its slow water and the rule that water never rises above its bed, with credit in `THIRD_PARTY.md`. The course, valleys and beds are our own, because its planner makes no long rivers on the big land (see section 5).
+
+The trial also found two faults of our own. They exist without the river mod too, and both are fixed:
+
+- Our rocks were missing from `minecraft:blocks_motion_no_leaves`, so the game did not see bare rock as ground and no snow lay on it.
+- The summer thaw melted the ice blocks that belong to frozen peaks, and water ran down the whole mountain.
+
+### Distant Horizons
+
+[Distant Horizons](https://gitlab.com/distant-horizons-team/distant-horizons) 3.5.0 for Fabric 26.4.1, LGPL-3.0. A player installs it as a mod of its own; we do not ship it and use none of its code. Tried in a throwaway test game with a view of 256 chunks.
+
+| Question | Found |
+|---|---|
+| Runs together? | Yes, without errors |
+| How does it make far land? | It runs our own terrain and ground rules, first a fast rough surface, then real chunks. So rocks, soils and high snow are ours |
+| Threads | It makes land on many threads at once. The code of ours that it calls (rocks, landforms, climate, biomes) keeps no shared state that changes, found by reading it. Seasonal catch-up only runs for chunks that are really loaded |
+| Speed | 200 to 390 chunks a second on the big land, with 14 threads |
+| Seasons | Its events for block colours and for storing chunks are enough: the land is stored without a season and painted by the date (`FarSeasons`). A colour counts for a whole column, so rock faces only get a little white |
+| Cost of the seasons | Frames per second the same (about 550 to 800 with and without). The store was smaller after the same time (121 against 196 MB after 260 s, made in winter), part of which is slower building; how much is not measured yet |
+| With Sodium 0.9.4 | Works, looks the same. Shaders are not tried |
+
+### Snow around plants and rocks
+
+A bald spot appeared wherever something stood in the snow, because a block has room for one thing. Four ways to fill it:
+
+| Way | For | Against |
+|---|---|---|
+| A snow state on every block | Simple to read | Eight times as many states for every plant and fence; needs a change to every vanilla block, and leaves out other mods |
+| Own snow blocks that remember what is in them, as [Snow! Real Magic](https://github.com/Snownee/SnowRealMagic) does (MIT) | Works, well tested by many players | The plant is no longer itself: growth, drops, tags and other mods must all be passed on |
+| Only draw it | Cheap | Nothing to dig, walk on or hear. In a dense meadow there is no snow nearby to copy |
+| **Snow kept beside the block, in the chunk** | Every block stays itself; plants of other mods work | Snow must be asked for in one place, and shapes, digging, steps and drawing each need a hook |
+
+We chose the last one. No code of Snow! Real Magic is used. Measured on a busy PC: asking a plant for its shape takes about 30 ns, against 13 to 15 ns for stone, which is not asked; looking at one column takes 1.2 µs, and each chunk near a player gets one such look about every 16 ticks. New winter land by a flower forest had 32 covered places per chunk, which is 130 bytes.
+
+Minecraft draws plants a little beside the middle of their block and rounds that to 1/15 of a block. The snow has to undo the rounded distance, or thin dark lines appear. Sodium does not get the rounding.
+
+## 5. The size of the land
+
+Seed 42, 16,384 × 16,384 blocks, measured on the height of the ground. "Rivers" are the paths that rain would take, from half a square kilometre of land upwards; no river code is behind them.
+
+| `landSize` | before | 0.7 | **1.0** | 1.5 |
+|---|---|---|---|---|
+| Land | 51% | 73% | 69% | 56% |
+| Mountains | 177 | 52 | 22 | 8 |
+| Foot to summit, median and most | 140, 288 | 336, 636 | 356, 700 | 356, 560 |
+| Height above the foot, median and most | 76, 144 | 220, 399 | 229, 380 | 120, 244 |
+| Average slope from foot to summit, median | 29° | 31° | 31° | 23° |
+| Highest summit | y 229 | y 479 | y 474 | y 420 |
+| Rivers over 1000 and over 3000 blocks | 12, 1 | 27, 14 | 17, 7 | 17, 5 |
+| Longest river | 4,420 | 14,628 | 18,240 | 16,029 |
+| Way to the sea, median | 190 | 1,582 | 1,858 | 3,177 |
+
+A mountain here is a summit that stands 60 blocks or more above the land around it, and its foot is where the walk down first stops falling, taken over 16 directions. A mountain on a range is so measured to the next pass or valley. Summits within 1500 blocks of the edge are left out. With 1.5 only eight mountains fit in the square, so its numbers say little about the size of mountains in general.
+
+New chunks take about 13% longer than before (1083 chunks, four runs of each: median 17.2 s before, 19.4 s now).
+
+**Rivers & Streams on this land.** Its planner ran over the same square without errors, also above y 320. It finds 795 km of channels on the old land and 1,561 km on the big one, but they stay short: the longest is 614 blocks before and 1,559 now. It plans regions of about 1000 blocks, and 3,822 of its streams on the big land end in a lake without a way out. So the land allows long rivers, but this planner does not make them as it is.
+
+**Our own rivers**, measured from up to 672 springs in the same square:
+
+| Seed | 42 | 7 | 1234 |
+|---|---|---|---|
+| Longest river | 10,644 | 5,848 | 6,998 |
+| From spring to sea, median | 2,028 | 1,654 | 1,950 |
+| Springs more than 3000 blocks from the sea | 239 | 125 | 183 |
+
+Making 1083 new chunks takes 21.9 s without and 22.4 s with rivers on average (six runs of each, between 18.7 and 28.4 s), so the difference is smaller than the noise. Memory is the same. The first look at a new square of 8 × 8 km takes 0.2 s.
+
+### Climates and their neighbours
+
+Five seeds, 20 × 40 km each (one whole round from hot to cold and back), one look every 16 blocks. Distances are walks over land from the start to patches of at least 200 × 200 blocks, median and furthest.
+
+| | Share with vanilla's table | Share now | Walk before | Walk now |
+|---|---|---|---|---|
+| Snowy plains and taiga | 29% | 30% | 2,221, 2,775 | 2,221, 2,775 |
+| Desert | 14.3% | 12.8% | 4,873, 6,844 | 4,619, 6,274 |
+| Badlands | 3.4% | 3.1% | 6,531, 13,005 | 5,581, 7,540 |
+| Savanna | 6.1% | 10.4% | | |
+| Jungle of any kind | 5.1% | 7.4% | 2,821, 4,017 | 3,135, 11,805 |
+
+Kilometres of border for each seed:
+
+| Border | Vanilla's table | Now |
+|---|---|---|
+| Thick jungle beside cool forest | 133 | 0 |
+| Mangroves beside desert | 81 | 22 (by the sea) |
+| Desert or badlands beside jungle | 54 | 0 |
+| Badlands beside cool forest | 33 | 0 |
+| Desert beside forest | 12 | 0.3 |
+| Cherry grove beside savanna | 9 | 0 |
+
+With the same fine pattern of rain as in cool land, desert would shrink to 5% in patches of at most 4 km². The largest deserts are now 17 to 46 km². The price: one of the five seeds has its nearest jungle 11.8 km away.
+
+The game tests set `blocksFromHotToCold` to the largest number, which turns north and south off: who measures biomes inside a game test finds no desert and hardly any snow.

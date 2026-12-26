@@ -39,6 +39,9 @@ public final class Spoiling {
 	/** Days that food lasts when it is warm. The first match counts. */
 	private static final Map<TagKey<Item>, Integer> DAYS = new LinkedHashMap<>();
 	private static final TagKey<Item> FOREVER = Ashes.itemTag("keeps/forever");
+	/** Lies between the food in a chest or a basket. */
+	private static final TagKey<Item> KEEPS_PESTS_AWAY = Ashes.itemTag("keeps_pests_away");
+	private static final float WITHOUT_PESTS = 0.65F;
 	private static final int OTHER_FOOD_DAYS = 4;
 	private static final int INTERVAL = 20;
 	/** Newly gathered food joins food of the same kind that is at most this far gone, and becomes as old. */
@@ -116,11 +119,12 @@ public final class Spoiling {
 		}
 
 		if (menu != player.inventoryMenu) {
+			Place store = menu.slots.stream().anyMatch(slot -> !(slot.container instanceof Inventory) && slot.getItem().is(KEEPS_PESTS_AWAY)) ? place.withoutPests() : place;
 			for (Slot slot : menu.slots) {
 				if (!(slot.container instanceof Inventory || slot.container instanceof ResultContainer || slot.container instanceof CraftingContainer
 					|| slot.container instanceof MerchantContainer)) {
 					ItemStack before = slot.getItem();
-					ItemStack after = age(before, place);
+					ItemStack after = age(before, store);
 					if (after != before) {
 						slot.set(after);
 					}
@@ -203,12 +207,16 @@ public final class Spoiling {
 	}
 
 	/** Where the food is, now. */
-	private record Place(ServerLevel level, BlockPos pos, int now) {
+	private record Place(ServerLevel level, BlockPos pos, int now, float speed) {
 		/** More would not make a difference you could notice. */
 		private static final int SAMPLES = 12;
 
 		private Place(final ServerLevel level, final BlockPos pos) {
-			this(level, pos, Freshness.period(level.getOverworldClockTime()));
+			this(level, pos, Freshness.period(level.getOverworldClockTime()), 1.0F);
+		}
+
+		private Place withoutPests() {
+			return new Place(this.level, this.pos, this.now, WITHOUT_PESTS);
 		}
 
 		/** The average rate since a period, so a winter in the cellar counts as a winter. */
@@ -221,7 +229,7 @@ public final class Spoiling {
 				sum += Freshness.rate(Climate.temperature(this.level, this.pos, clock));
 			}
 
-			return sum / samples * (float) AshesConfig.get().spoilSpeed;
+			return sum / samples * this.speed * (float) AshesConfig.get().spoilSpeed;
 		}
 	}
 }

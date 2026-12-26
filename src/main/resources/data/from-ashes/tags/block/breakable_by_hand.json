@@ -2,6 +2,14 @@
   "values": [
     "#minecraft:sand",
     "minecraft:mud",
-    "#minecraft:leaves"
+    "#minecraft:leaves",
+    "#from-ashes:stacked_stone",
+    "from-ashes:young_trunk",
+    "from-ashes:pole",
+    "from-ashes:trunk",
+    "from-ashes:lying_trunk",
+    "from-ashes:stripped_trunk",
+    "from-ashes:bough",
+    "from-ashes:stump"
   ]
 }

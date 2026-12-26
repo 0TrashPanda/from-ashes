@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes.harvest;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesModule;
 import dev.trashpanda.fromashes.core.CuttingTools;
+import dev.trashpanda.fromashes.core.Hints;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
@@ -60,6 +61,7 @@ public final class Harvesting implements AshesModule {
 			}
 
 			player.swing(hand, SwingAnimation.DEFAULT, false);
+			Hints.say(player, "harvest." + whyNot(player.getMainHandItem(), level.getBlockState(pos)));
 			return InteractionResult.FAIL;
 		});
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
@@ -75,6 +77,15 @@ public final class Harvesting implements AshesModule {
 			|| state.is(BREAKABLE_BY_HAND)
 			|| NEEDS_TOOL.stream().noneMatch(state::is)
 			|| held.isCorrectToolForDrops(state);
+	}
+
+	private static String whyNot(final ItemStack held, final BlockState state) {
+		if (held.getDestroySpeed(state) > 1.0F) {
+			return "too_hard";
+		}
+
+		return state.is(BlockTags.MINEABLE_WITH_AXE) ? "needs_axe" : state.is(BlockTags.MINEABLE_WITH_PICKAXE) ? "needs_hammer"
+			: state.is(BlockTags.MINEABLE_WITH_SHOVEL) ? "needs_digging_stick" : "needs_edge";
 	}
 
 	private static void gather(final ServerLevel level, final Player player, final BlockPos pos, final BlockState state) {

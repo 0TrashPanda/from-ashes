@@ -11,21 +11,21 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
-    "has_spear_head": {
+    "has_handles": {
       "conditions": {
         "items": [
           {
-            "items": "from-ashes:spear_head"
+            "items": "#from-ashes:handles"
           }
         ]
       },
       "trigger": "minecraft:inventory_changed"
     },
-    "has_stick": {
+    "has_spear_head": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:stick"
+            "items": "from-ashes:spear_head"
           }
         ]
       },
@@ -41,9 +41,9 @@
   "requirements": [
     [
       "has_the_recipe",
+      "has_handles",
       "has_cord",
-      "has_spear_head",
-      "has_stick"
+      "has_spear_head"
     ]
   ],
   "rewards": {

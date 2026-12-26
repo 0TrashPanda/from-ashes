@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button_pressed",
+  "textures": {
+    "texture": "from-ashes:block/holm_oak_planks"
+  }
+}

@@ -60,6 +60,19 @@ class FoliageTest {
 		assertEquals(1.0F, GrowthMath.speed(25.0F));
 	}
 
+	/** Barley starts before wheat, and millet needs a real summer. In the hot south it is the other way round. */
+	@Test
+	void everyCropHasItsClimate() {
+		for (float cool : new float[]{3.0F, 5.0F, 8.0F, 11.0F}) {
+			assertTrue(GrowthMath.speedOfHardy(cool) > GrowthMath.speed(cool) && GrowthMath.speedOfHeatLoving(cool) == 0.0F, cool + " degrees");
+		}
+
+		assertEquals(1.0F, GrowthMath.speedOfHardy(15.0F));
+		assertEquals(0.5F, GrowthMath.speedOfHeatLoving(16.0F), 0.01F);
+		assertEquals(0.0F, GrowthMath.speedOfHardy(32.0F));
+		assertEquals(1.0F, GrowthMath.speedOfHeatLoving(32.0F));
+	}
+
 	@Test
 	void missedTimeIsLimited() {
 		assertEquals(17, GrowthMath.missedTicks(24_000L, 3, 400));

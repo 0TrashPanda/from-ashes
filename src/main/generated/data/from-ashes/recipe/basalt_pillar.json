@@ -1,0 +1,13 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "ingredients": [
+    "from-ashes:basalt",
+    "from-ashes:basalt"
+  ],
+  "result": {
+    "count": 2,
+    "id": "from-ashes:basalt_pillar"
+  },
+  "tool": "from-ashes:hammer"
+}

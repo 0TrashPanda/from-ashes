@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.knapping;
 
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesModule;
+import dev.trashpanda.fromashes.core.Hints;
 import dev.trashpanda.fromashes.geology.LooseRockBlock;
 import dev.trashpanda.fromashes.material.Material;
 import dev.trashpanda.fromashes.material.Materials;
@@ -10,7 +11,6 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -28,7 +28,12 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class Knapping implements AshesModule {
 	/** Stones you can strike with. */
 	public static final TagKey<Item> HAMMERSTONES = Ashes.itemTag("hammerstones");
+	/** Those of antler. They press flakes off where stone smashes, but only from rock that flakes well anyway. */
+	public static final TagKey<Item> SOFT_HAMMERS = Ashes.itemTag("soft_hammers");
+	private static final float FLAKES_WELL = 0.6F;
+	private static final float TOO_SOFT = 0.3F;
 	private static final float CORE_SURVIVES = 0.5F;
+	private static final float CORE_SURVIVES_SOFT = 0.75F;
 	private static final float HAMMERSTONE_BREAKS = 0.6F;
 
 	@Override
@@ -53,11 +58,15 @@ public final class Knapping implements AshesModule {
 		}
 
 		float flaking = core.value().sharpness();
-		if (flaking >= ToolItems.MIN_USEFUL_SHARPNESS && random.nextFloat() < flaking) {
-			Block.popResource(level, pos, ToolItems.SHARD.of(core, 1 + random.nextInt(2)));
+		boolean soft = player.getMainHandItem().is(SOFT_HAMMERS);
+		boolean fine = soft && flaking >= FLAKES_WELL;
+		if (flaking >= ToolItems.MIN_USEFUL_SHARPNESS && random.nextFloat() < (soft && !fine ? TOO_SOFT * flaking : flaking)) {
+			Block.popResource(level, pos, ToolItems.SHARD.of(core, (fine ? 2 : 1) + random.nextInt(2)));
+		} else if (flaking < ToolItems.MIN_USEFUL_SHARPNESS) {
+			Hints.say(player, "knapping.crumbles");
 		}
 
-		if (random.nextFloat() >= CORE_SURVIVES) {
+		if (random.nextFloat() >= (fine ? CORE_SURVIVES_SOFT : CORE_SURVIVES)) {
 			level.destroyBlock(pos, false, player);
 		} else {
 			// The client already removed the rock.
@@ -73,7 +82,7 @@ public final class Knapping implements AshesModule {
 			hammerstone.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
 		} else if (material != null && level.getRandom().nextFloat() < (1.0F - material.value().toughness()) * HAMMERSTONE_BREAKS) {
 			hammerstone.consume(1, player);
-			player.sendOverlayMessage(Component.translatable("message.from-ashes.hammerstone_broke"));
+			Hints.say(player, "hammerstone_broke");
 		}
 	}
 }

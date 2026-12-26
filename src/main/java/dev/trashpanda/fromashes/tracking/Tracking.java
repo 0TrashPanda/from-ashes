@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.tracking;
 
 import dev.trashpanda.fromashes.butchering.Butchering;
+import dev.trashpanda.fromashes.climate.SnowCover;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.core.AshesModule;
@@ -10,10 +11,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -31,8 +30,6 @@ public final class Tracking implements AshesModule {
 	public static final MarkBlock MARK = Ashes.block("tracks", MarkBlock::new,
 		BlockBehaviour.Properties.of().replaceable().noCollision().noOcclusion().instabreak().noLootTable().noTerrainParticles().noSound().pushReaction(PushReaction.POPPED));
 
-	private static final TagKey<EntityType<?>> HOOFS = TagKey.create(Registries.ENTITY_TYPE, Ashes.id("tracks/hoofs"));
-	private static final TagKey<EntityType<?>> PAWS = TagKey.create(Registries.ENTITY_TYPE, Ashes.id("tracks/paws"));
 	/** Always shows prints. */
 	private static final TagKey<Block> SOFT = Ashes.blockTag("tracks/soft");
 	/** Only shows prints of animals in a hurry. */
@@ -43,6 +40,11 @@ public final class Tracking implements AshesModule {
 	/** Blocks per tick. */
 	private static final double HURRY = 0.16;
 	private static final int MINUTE = 1_200;
+	/** Every animal leaves droppings about four times a day. They lie there for longer than a day, so they tell who lives here. */
+	private static final int DROPPINGS = 6_000;
+	private static final int DROPPINGS_LAST = 30 * MINUTE;
+
+	private static final TagKey<Block> NATURAL = Ashes.blockTag("droppings_on");
 
 	/** Where each animal left its last mark. */
 	private final Map<LivingEntity, Step> walkers = new HashMap<>();
@@ -50,7 +52,7 @@ public final class Tracking implements AshesModule {
 	@Override
 	public void initialize() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof LivingEntity animal && (entity.is(HOOFS) || entity.is(PAWS))) {
+			if (entity instanceof LivingEntity animal && MarkBlock.Kind.of(entity) != null) {
 				this.walkers.put(animal, new Step(entity.position(), level.getGameTime()));
 			}
 		});
@@ -61,6 +63,10 @@ public final class Tracking implements AshesModule {
 				for (Iterator<Map.Entry<LivingEntity, Step>> all = this.walkers.entrySet().iterator(); all.hasNext(); ) {
 					Map.Entry<LivingEntity, Step> walker = all.next();
 					if (walker.getKey().level() == level) {
+						if (level.getRandom().nextInt(DROPPINGS / INTERVAL) == 0) {
+							drop(level, walker.getKey());
+						}
+
 						walker.setValue(walk(level, walker.getKey(), walker.getValue()));
 					}
 				}
@@ -70,7 +76,20 @@ public final class Tracking implements AshesModule {
 
 	/** Ticks until a mark is gone. */
 	static int life(final MarkBlock.Kind kind, final BlockState ground, final boolean snow) {
+		if (!kind.isPrint() && kind != MarkBlock.Kind.BLOOD) {
+			return DROPPINGS_LAST;
+		}
+
 		return MINUTE * (kind == MarkBlock.Kind.BLOOD ? 8 : snow || ground.is(Blocks.SNOW_BLOCK) ? 15 : ground.is(SOFT) ? 6 : 3);
+	}
+
+	/** Public for the tests. */
+	public static void drop(final ServerLevel level, final LivingEntity animal) {
+		MarkBlock.Kind kind = MarkBlock.Kind.droppingsOf(animal);
+		// Not on floors somebody made.
+		if (kind != null && level.getBlockState(animal.getOnPos()).is(NATURAL) && animal.isAlive() && animal.onGround() && !animal.isBaby()) {
+			MarkBlock.leave(level, BlockPos.containing(animal.position().add(0.0, 0.2, 0.0)), kind, Direction.Plane.HORIZONTAL.getRandomDirection(level.getRandom()), DROPPINGS_LAST);
+		}
 	}
 
 	private static Step walk(final ServerLevel level, final LivingEntity animal, final Step last) {
@@ -86,14 +105,14 @@ public final class Tracking implements AshesModule {
 			BlockPos feet = BlockPos.containing(animal.position().add(0.0, 0.2, 0.0));
 			boolean bleeds = animal.hasEffect(Wounds.BLEEDING) || Butchering.isCarcass(animal);
 			BlockState at = level.getBlockState(feet);
-			boolean snow = at.is(Blocks.SNOW);
+			boolean snow = SnowCover.layers(level, feet, at) > 0;
 			BlockState ground = level.getBlockState(feet.below());
 			Direction ahead = Direction.getApproximateNearest(way.x, 0.0, way.z);
 			boolean hurries = distance / Math.max(1L, now - last.time()) > HURRY;
 			if (bleeds) {
 				MarkBlock.leave(level, feet, MarkBlock.Kind.BLOOD, ahead, life(MarkBlock.Kind.BLOOD, ground, snow));
 			} else if (snow || ground.is(SOFT) || hurries && ground.is(FIRM)) {
-				MarkBlock.Kind kind = animal.is(HOOFS) ? MarkBlock.Kind.HOOF : MarkBlock.Kind.PAW;
+				MarkBlock.Kind kind = MarkBlock.Kind.of(animal);
 				MarkBlock.leave(level, feet, kind, ahead, life(kind, ground, snow));
 			}
 		}

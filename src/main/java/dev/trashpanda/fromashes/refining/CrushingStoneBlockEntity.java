@@ -111,7 +111,7 @@ public final class CrushingStoneBlockEntity extends WorkBlockEntity {
 		this.show();
 	}
 
-	/** Takes one crushed piece and looks at it. Grit needs no looking at, so all of it comes at once. */
+	/** Takes one crushed piece and looks at it. Nothing else needs looking at, so all of that comes at once. */
 	void pick(final ServerLevel level, final ServerPlayer player) {
 		if (this.isBusy(level, TICKS_PER_PICK)) {
 			return;
@@ -124,7 +124,7 @@ public final class CrushingStoneBlockEntity extends WorkBlockEntity {
 		}
 
 		if (crushed.getItem() instanceof CrushedItem item) {
-			ItemStack found = Refining.sort(item.mineral(), Method.HAND, level.getRandom());
+			ItemStack found = item.sort(Method.HAND, level.getRandom());
 			this.sound(level, Blocks.GRAVEL, 0.5F, found.is(Refining.GRIT) ? 0.9F : 1.5F);
 			crushed.shrink(1);
 			give(player, found);

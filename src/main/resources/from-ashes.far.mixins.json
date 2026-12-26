@@ -1,0 +1,11 @@
+{
+	"required": false,
+	"package": "dev.trashpanda.fromashes.mixin.far",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"DhRoughSurfaceGeneratorMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

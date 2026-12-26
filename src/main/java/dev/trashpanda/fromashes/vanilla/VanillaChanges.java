@@ -9,10 +9,13 @@ import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -23,6 +26,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 import java.util.List;
+import java.util.Optional;
 
 /** Vanilla things that would make survival too easy. Buckets are handled by the mixins, recipes by data. */
 public final class VanillaChanges implements AshesModule {
@@ -55,6 +59,25 @@ public final class VanillaChanges implements AshesModule {
 				MONSTER_RULES.forEach(rule -> server.getGameRules().set(rule, false, server));
 			}
 		});
+	}
+
+	/**
+	 * What is shown of an advancement is its display: without one there is no pop-up, no message and no place on the screen. It still counts,
+	 * so recipes and data packs that ask for one keep working. Advancements of other mods are left alone.
+	 */
+	public static AdvancementHolder unseen(final AdvancementHolder holder) {
+		Advancement advancement = holder.value();
+		if (AshesConfig.get().vanillaAdvancements || !holder.id().getNamespace().equals(Identifier.DEFAULT_NAMESPACE) || advancement.display().isEmpty()) {
+			return holder;
+		}
+
+		return new AdvancementHolder(holder.id(), new Advancement(advancement.parent(), Optional.empty(), advancement.rewards(), advancement.criteria(),
+			advancement.requirements(), advancement.sendsTelemetryEvent(), advancement.name()));
+	}
+
+	/** Whether a new recipe makes a pop-up. */
+	public static boolean announcesRecipe(final boolean vanilla) {
+		return vanilla && AshesConfig.get().recipePopups;
 	}
 
 	/** Vanilla scatters blobs of other stones the same way as ores, and fossils hold coal and diamonds. Clay is worth keeping. */

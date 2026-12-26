@@ -1,0 +1,78 @@
+{
+  "type": "from-ashes:mixed_trees",
+  "trees": [
+    {
+      "tree": "from-ashes:pine",
+      "share": 0.35,
+      "coldest": -20,
+      "hottest": 18
+    },
+    {
+      "tree": "from-ashes:yew",
+      "share": 0.03,
+      "coldest": 5,
+      "hottest": 15
+    },
+    {
+      "tree": "from-ashes:ash",
+      "share": 0.08,
+      "coldest": 3,
+      "hottest": 15
+    },
+    {
+      "tree": "from-ashes:maple",
+      "share": 0.08,
+      "coldest": 3,
+      "hottest": 14
+    },
+    {
+      "tree": "from-ashes:laurel",
+      "share": 0.15,
+      "coldest": 14,
+      "hottest": 27
+    },
+    {
+      "tree": "from-ashes:olive",
+      "share": 0.07,
+      "coldest": 14,
+      "hottest": 28
+    },
+    {
+      "tree": "from-ashes:fig",
+      "share": 0.05,
+      "coldest": 14,
+      "hottest": 28
+    },
+    {
+      "tree": "from-ashes:holm_oak",
+      "share": 1.0,
+      "coldest": 14,
+      "hottest": 27
+    }
+  ],
+  "rest": {
+    "feature": {
+      "type": "minecraft:random_selector",
+      "default": "minecraft:oak_checked",
+      "features": [
+        {
+          "chance": 0.008325,
+          "feature": "minecraft:fallen_spruce_tree"
+        },
+        {
+          "chance": 0.666,
+          "feature": "minecraft:spruce_checked"
+        },
+        {
+          "chance": 0.1,
+          "feature": "minecraft:fancy_oak_checked"
+        },
+        {
+          "chance": 0.0125,
+          "feature": "minecraft:fallen_oak_tree"
+        }
+      ]
+    },
+    "placement": []
+  }
+}

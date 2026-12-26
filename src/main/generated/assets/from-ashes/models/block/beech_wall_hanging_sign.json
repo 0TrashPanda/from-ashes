@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_wall_hanging_sign",
+  "textures": {
+    "all": "from-ashes:block/beech_hanging_sign",
+    "particle": "from-ashes:block/stripped_beech_log"
+  }
+}

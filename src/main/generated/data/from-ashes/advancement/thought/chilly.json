@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "urgent": {
+      "conditions": {
+        "feeling": [
+          "chilly",
+          "cold",
+          "freezing"
+        ]
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "requirements": [
+    [
+      "urgent"
+    ]
+  ]
+}

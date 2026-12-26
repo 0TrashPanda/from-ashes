@@ -2,6 +2,17 @@
   "values": [
     "minecraft:bread",
     "minecraft:cookie",
-    "minecraft:wheat"
+    "minecraft:wheat",
+    "from-ashes:acorn",
+    "from-ashes:hazelnuts",
+    "from-ashes:walnuts",
+    "from-ashes:barley",
+    "from-ashes:millet",
+    "from-ashes:peas",
+    "from-ashes:dried_peas",
+    "from-ashes:lentils",
+    "from-ashes:moss_handful",
+    "from-ashes:flour",
+    "from-ashes:sweet_acorns"
   ]
 }

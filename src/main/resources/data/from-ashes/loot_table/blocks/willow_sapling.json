@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:willow_sapling"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/willow_sapling"
+}

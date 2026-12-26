@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "from-ashes:ebony_stave",
+    "from-ashes:rock_shard"
+  ],
+  "result": {
+    "id": "from-ashes:digging_stick",
+    "components": {
+      "minecraft:max_damage": 192
+    }
+  }
+}

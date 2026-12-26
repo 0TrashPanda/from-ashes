@@ -1,0 +1,17 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "ingredients": [
+    "from-ashes:sandstone_bricks",
+    "from-ashes:sandstone_bricks",
+    "from-ashes:sandstone_bricks",
+    "from-ashes:sandstone_bricks",
+    "from-ashes:sandstone_bricks",
+    "from-ashes:sandstone_bricks"
+  ],
+  "result": {
+    "count": 4,
+    "id": "from-ashes:sandstone_brick_stairs"
+  },
+  "tool": "from-ashes:hammer"
+}

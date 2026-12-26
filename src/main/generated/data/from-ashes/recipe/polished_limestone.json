@@ -1,0 +1,12 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "building",
+  "ingredients": [
+    "from-ashes:limestone"
+  ],
+  "result": {
+    "count": 1,
+    "id": "from-ashes:polished_limestone"
+  },
+  "tool": "from-ashes:hammer"
+}

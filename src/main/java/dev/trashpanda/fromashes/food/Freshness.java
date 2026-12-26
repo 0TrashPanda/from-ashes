@@ -50,6 +50,11 @@ public record Freshness(int spent, int period) {
 		return temperature <= 7.0F ? 0.25F : temperature <= 14.0F ? 0.5F : temperature <= 26.0F ? 1.0F : 1.5F;
 	}
 
+	/** How long food will still keep while it is warm, as somebody would plan with it: today, tomorrow, a day or two, days, many days, a season. */
+	public static String keeps(final int left, final int daysPerSeason) {
+		return left < DAY / 2 ? "today" : left < DAY * 3 / 2 ? "tomorrow" : left < DAY * 5 / 2 ? "day_or_two" : left < DAY * 5 ? "days" : left < DAY * daysPerSeason ? "many_days" : "season";
+	}
+
 	public Stage stage(final int life) {
 		float gone = this.spent / (float) life;
 		return gone >= 1.0F ? Stage.ROTTEN : gone >= 0.75F ? Stage.ALMOST_ROTTEN : gone >= 0.4F ? Stage.OLD : Stage.FRESH;

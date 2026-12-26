@@ -4,6 +4,8 @@
     "from-ashes:flat_boulder",
     "from-ashes:whet_stone",
     "from-ashes:crushing_stone",
-    "from-ashes:kiln"
+    "from-ashes:kiln",
+    "#from-ashes:stacked_stone",
+    "#from-ashes:cut_stone"
   ]
 }

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:beech_sapling"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/beech_sapling"
+}

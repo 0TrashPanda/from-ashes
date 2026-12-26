@@ -15,6 +15,19 @@
     "minecraft:beetroot_soup",
     "minecraft:suspicious_stew",
     "minecraft:baked_potato",
-    "from-ashes:stew"
+    "from-ashes:stew",
+    "from-ashes:cherries",
+    "from-ashes:fig",
+    "from-ashes:baked_yam",
+    "from-ashes:bilberries",
+    "from-ashes:prickly_pear",
+    "from-ashes:cooked_venison",
+    "from-ashes:cooked_fowl",
+    "from-ashes:cooked_small_game",
+    "from-ashes:roasted_egg",
+    "from-ashes:cooked_bear_meat",
+    "from-ashes:bananas",
+    "from-ashes:taro_leaves",
+    "from-ashes:baked_taro"
   ]
 }

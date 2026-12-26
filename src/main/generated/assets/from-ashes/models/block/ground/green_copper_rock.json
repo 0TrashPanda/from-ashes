@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "from-ashes:block/ground/green_copper_rock",
+    "particle": "from-ashes:block/green_copper_rock"
+  }
+}

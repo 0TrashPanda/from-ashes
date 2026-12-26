@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "P": "#minecraft:planks",
-    "C": "from-ashes:cord",
+    "C": "#from-ashes:thread",
     "S": "minecraft:stick",
     "L": "#minecraft:logs"
   },

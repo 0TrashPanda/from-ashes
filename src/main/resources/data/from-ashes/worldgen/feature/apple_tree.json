@@ -1,0 +1,62 @@
+{
+  "type": "minecraft:tree",
+  "below_trunk_provider": "minecraft:soil_beneath_tree",
+  "decorators": [],
+  "ignore_vines": true,
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size"
+  },
+  "foliage_placer": {
+    "type": "from-ashes:round_crown",
+    "radius": 2,
+    "offset": 0,
+    "height": 3,
+    "widest": 0.4,
+    "uneven": 0.25,
+    "hollows": 2
+  },
+  "trunk_placer": {
+    "type": "from-ashes:limbed_trunk",
+    "base_height": 4,
+    "height_rand_a": 1,
+    "height_rand_b": 0,
+    "limbs": {
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 6,
+        "max_inclusive": 7
+      },
+      "lengths": [
+        2.4,
+        2.4,
+        1.4
+      ],
+      "rise": [
+        0.8,
+        0.3
+      ],
+      "crooked": 0.9
+    },
+    "taller_among_trees": 1,
+    "bare": 0.5,
+    "bare_among_trees": 0.6
+  },
+  "foliage_provider": {
+    "type": "from-ashes:of_the_year",
+    "state": {
+      "id": "from-ashes:apple_leaves",
+      "properties": {
+        "distance": "7",
+        "persistent": "false",
+        "waterlogged": "false",
+        "stage": "resting"
+      }
+    }
+  },
+  "trunk_provider": {
+    "id": "from-ashes:fruitwood_log",
+    "properties": {
+      "axis": "y"
+    }
+  }
+}

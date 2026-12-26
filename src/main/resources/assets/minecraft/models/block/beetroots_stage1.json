@@ -1,0 +1,6 @@
+{
+  "parent": "from-ashes:block/field_crop",
+  "textures": {
+    "crop": "minecraft:block/beetroots_stage1"
+  }
+}

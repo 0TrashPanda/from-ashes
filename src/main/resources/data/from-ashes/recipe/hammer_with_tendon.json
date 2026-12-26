@@ -3,7 +3,7 @@
   "tool": "from-ashes:hammer",
   "head": "from-ashes:hammer_head",
   "handle": {
-    "ingredient": "minecraft:stick",
+    "ingredient": "#from-ashes:handles",
     "material": "from-ashes:wood"
   },
   "binding": {

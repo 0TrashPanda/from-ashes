@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "from-ashes:block/pine_slab"
+    },
+    "type=double": {
+      "model": "from-ashes:block/pine_planks"
+    },
+    "type=top": {
+      "model": "from-ashes:block/pine_slab_top"
+    }
+  }
+}

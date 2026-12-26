@@ -12,7 +12,9 @@ import dev.trashpanda.fromashes.core.AshesModule;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.core.dispenser.DispenseBehaviorIds;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -44,6 +46,12 @@ public final class Growing implements AshesModule {
 	/** Dies in the frost, so it has to be in before winter. */
 	public static final TagKey<Block> TENDER = Ashes.blockTag("killed_by_frost");
 
+	/** Grows when other crops still sleep, but not in great heat. */
+	private static final TagKey<Block> HARDY = Ashes.blockTag("grows_in_cold");
+	/** Needs a warm summer to grow at all. */
+	private static final TagKey<Block> HEAT_LOVING = Ashes.blockTag("grows_in_heat");
+	private static final TagKey<Block> FEEDS_SOIL = Ashes.blockTag("feeds_the_soil");
+
 	public static final WitheredCropBlock WITHERED = Ashes.block("withered_crop", WitheredCropBlock::new,
 		BlockBehaviour.Properties.of().noCollision().instabreak().sound(BlockSoundSets.CROP).pushReaction(PushReaction.POPPED));
 
@@ -55,22 +63,34 @@ public final class Growing implements AshesModule {
 	private static final float RICH_SOIL = 1.5F;
 	private static final float FIRE = 12.0F;
 	private static final float FROST = 1.0F;
+	private static final float HOT = 20.0F;
 
 	/** While a chunk catches up, the moment that is being made up for. Only used on the server thread. */
 	private static Long pretended;
 
 	@Override
 	public void initialize() {
+		Soil.register();
+		Registry.register(BuiltInRegistries.BLOCK_STATE_PROVIDER_TYPE, Ashes.id("of_the_year"), OfTheYearProvider.CODEC);
+		Registry.register(BuiltInRegistries.BLOCK_PREDICATE_TYPE, Ashes.id("climate_suits"), ClimateSuitsPredicate.TYPE);
+		Registry.register(BuiltInRegistries.BLOCK_PREDICATE_TYPE, Ashes.id("year_average"), YearAveragePredicate.TYPE);
 		SnowAndIce.fallsThrough(Foliage::isBare);
 		SeasonEvents.RETURN.register(CatchUp::grow);
 		SeasonEvents.COLUMN.register(WildPlants::tick);
 		UseBlockCallback.EVENT.register(Growing::look);
-		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, entity) -> Soil.forget(level, pos));
+		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, entity) -> {
+			Soil.forget(level, pos);
+			// Peas and lentils leave the field better than they found it.
+			if (level instanceof ServerLevel server && state.is(FEEDS_SOIL) && state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state) && level.getBlockState(pos.below()).is(BlockTags.GROWS_CROPS)) {
+				Soil.enrich(server, pos.below());
+			}
+		});
 	}
 
 	/** Decides about a random tick of a plant. False: nothing happens this time. */
 	public static boolean mayGrow(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
-		if (!AshesConfig.get().seasonalGrowth) {
+		// Those know their own year, and have to notice winter too.
+		if (!AshesConfig.get().seasonalGrowth || state.getBlock() instanceof YearlyPlant) {
 			return true;
 		}
 
@@ -84,12 +104,16 @@ public final class Growing implements AshesModule {
 			return false;
 		}
 
-		float speed = GrowthMath.speed(celsius);
+		float speed = speed(state, celsius);
 		if (state.is(BlockTags.CROPS)) {
 			speed *= CROPS * (float) AshesConfig.get().cropSpeed * (isOnRichSoil(level, pos) ? RICH_SOIL : 1.0F);
 		}
 
 		return random.nextFloat() < speed;
+	}
+
+	private static float speed(final BlockState plant, final float celsius) {
+		return plant.is(HARDY) ? GrowthMath.speedOfHardy(celsius) : plant.is(HEAT_LOVING) ? GrowthMath.speedOfHeatLoving(celsius) : GrowthMath.speed(celsius);
 	}
 
 	private static boolean isOnRichSoil(final ServerLevel level, final BlockPos crop) {
@@ -114,14 +138,17 @@ public final class Growing implements AshesModule {
 		return Climate.allDay(level, pos, clock(level)) + (Drying.isByTheFire(level, pos) ? FIRE : 0.0F);
 	}
 
-	private static long clock(final ServerLevel level) {
+	static long clock(final ServerLevel level) {
 		return pretended != null ? pretended : level.getOverworldClockTime();
 	}
 
 	/** Tells whoever just planted something that nothing will come of it for now. */
 	public static void planted(final Level level, final BlockPos pos, final BlockState state, final Player player) {
-		if (level instanceof ServerLevel server && state.is(SEASONAL) && isTooCold(server, pos)) {
-			player.sendOverlayMessage(Component.translatable("message.from-ashes.growing.planted_cold"));
+		if (level instanceof ServerLevel server && state.is(SEASONAL) && AshesConfig.get().seasonalGrowth) {
+			float celsius = temperature(server, pos);
+			if (speed(state, celsius) <= 0.0F) {
+				player.sendOverlayMessage(Component.translatable("message.from-ashes.growing.planted_" + (celsius > HOT ? "hot" : "cold")));
+			}
 		}
 	}
 
@@ -164,8 +191,9 @@ public final class Growing implements AshesModule {
 			return "growing";
 		}
 
-		float speed = GrowthMath.speed(temperature(level, pos));
-		return speed <= 0.0F ? "cold" : speed < 0.75F ? "slow" : "growing";
+		float celsius = temperature(level, pos);
+		float speed = speed(state, celsius);
+		return celsius > HOT && speed < 0.75F ? "hot" : speed <= 0.0F ? "cold" : speed < 0.75F ? "slow" : "growing";
 	}
 
 	/** Bushes blossom in spring, bear in summer and autumn, and lose their berries in winter. */
