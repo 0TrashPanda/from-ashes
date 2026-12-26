@@ -36,6 +36,11 @@ public final class ClimateMath {
 		return 10.0F + 18.0F * latitude - height;
 	}
 
+	/** A word for land with this average over the year. */
+	static String land(final float yearAverage) {
+		return yearAverage < 1.0F ? "cold" : yearAverage < 7.0F ? "cool" : yearAverage < 15.0F ? "mild" : yearAverage < 22.0F ? "warm" : "hot";
+	}
+
 	/** Mixes the air outside with that of a cave, by the blocks of ground overhead. */
 	public static float underground(final float outside, final float yearAverage, final int depth) {
 		float share = Math.clamp((depth - 5) / 15.0F, 0.0F, 1.0F);

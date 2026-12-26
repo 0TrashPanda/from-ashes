@@ -3,8 +3,6 @@ package dev.trashpanda.fromashes.debug;
 import com.mojang.brigadier.context.CommandContext;
 import dev.trashpanda.fromashes.balance.Balance;
 import dev.trashpanda.fromashes.climate.Climate;
-import dev.trashpanda.fromashes.climate.SeasonTime;
-import dev.trashpanda.fromashes.climate.Seasons;
 import dev.trashpanda.fromashes.core.AshesModule;
 import dev.trashpanda.fromashes.geology.Geology;
 import dev.trashpanda.fromashes.geology.GeologyBlocks;
@@ -47,10 +45,9 @@ public final class AshesCommand implements AshesModule {
 		CommandSourceStack source = context.getSource();
 		ServerLevel level = source.getLevel();
 		BlockPos pos = BlockPos.containing(source.getPosition());
-		SeasonTime time = Seasons.now(level);
 		Geology.Column column = WorldGeology.of(level).column(pos.getX(), pos.getZ());
-		StringBuilder text = new StringBuilder(String.format(Locale.ROOT, "Year %d, %s day %d, %.1f C, rock below: %s",
-			time.year(), time.season().id(), time.day(), Climate.temperature(level, pos), column.rock(pos.getY() - 1)));
+		StringBuilder text = new StringBuilder(String.join("\n", Climate.describe(level, pos)));
+		text.append(String.format(Locale.ROOT, "%nRock below: %s", column.rock(pos.getY() - 1)));
 		Sky sky = LocalWeather.sky(level, pos.getX(), pos.getZ());
 		text.append(String.format(Locale.ROOT, "%n%s: clouds %.2f, rain %.2f, thunder %.2f, mist %.2f, wind %.2f to %.0f degrees from east over south",
 			sky.kind(), sky.cover, sky.rain, sky.thunder, sky.mist, sky.wind(), Math.toDegrees(Math.atan2(sky.windZ, sky.windX))));
