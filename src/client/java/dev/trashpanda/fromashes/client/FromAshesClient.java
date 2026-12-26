@@ -14,6 +14,7 @@ import dev.trashpanda.fromashes.refining.SluiceBlockEntity;
 import dev.trashpanda.fromashes.rivers.Currents;
 import dev.trashpanda.fromashes.shadows.ShadowMarkBlockEntity;
 import dev.trashpanda.fromashes.shadows.ShadowPostBlockEntity;
+import dev.trashpanda.fromashes.tools.ThrownSpear;
 import dev.trashpanda.fromashes.traps.TrapBlockEntity;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
@@ -52,6 +53,8 @@ public class FromAshesClient implements ClientModInitializer {
 		EntityRendererProvider<MineCart> cart = MineCartRenderer::new;
 		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, Ashes.id("mine_cart"), cart);
 		ModelLayerRegistry.registerModelLayer(MineCartRenderer.LAYER, MineCartRenderer::createLayer);
+		EntityRendererProvider<ThrownSpear> spear = ThrownSpearRenderer::new;
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, Ashes.id("thrown_spear"), spear);
 		MenuScreens.ScreenConstructor<CartMenu, CartScreen> cartScreen = CartScreen::new;
 		Registry.register(BuiltInClientRegistries.MENU_SCREEN, Ashes.id("mine_cart"), cartScreen);
 		HaulingClient.register();

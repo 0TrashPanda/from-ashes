@@ -12,6 +12,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.BlockTransformers;
 import net.minecraft.world.item.ToolMaterial;
@@ -46,6 +48,10 @@ public final class ToolItems implements AshesModule {
 		new Item.Properties().spear(ToolMaterial.STONE, 0.75F, 0.82F, 0.7F, 4.5F, 13.0F, 9.0F, 5.1F, 13.75F, 4.6F).durability(20));
 	public static final Item BONE_NEEDLE = Ashes.item("bone_needle", Item::new, new Item.Properties().durability(24));
 	public static final Item BONE_AWL = Ashes.item("bone_awl", Item::new, new Item.Properties().durability(32));
+	public static final AtlatlItem ATLATL = Ashes.item("atlatl", AtlatlItem::new, new Item.Properties().durability(96));
+	public static final EntityType<ThrownSpear> THROWN_SPEAR = Registry.register(BuiltInRegistries.ENTITY_TYPE, Ashes.id("thrown_spear"),
+		EntityType.Builder.<ThrownSpear>of(ThrownSpear::new, MobCategory.MISC).noLootTable().sized(0.5F, 0.5F).eyeHeight(0.13F).clientTrackingRange(6).updateInterval(20)
+			.build(Ashes.key(Registries.ENTITY_TYPE, "thrown_spear")));
 	/** A pointed stick: the first way to dig soil, and to open it for seeds. */
 	public static final Item DIGGING_STICK = Ashes.item("digging_stick", Item::new, new Item.Properties().durability(48)
 		.delayedComponent(DataComponents.TOOL, context ->

@@ -55,7 +55,8 @@ public class ThoughtProvider implements DataProvider {
 		this.thought("knife", "A blade with a grip. It will outlast any loose shard.", has("from-ashes:knife"));
 		this.thought("axe", "Now the trees will give me wood.", has("from-ashes:axe")).unless(has("#minecraft:planks"));
 		this.thought("hammer", "Heavy enough to break solid rock.", has("from-ashes:hammer"));
-		this.thought("spear", "Long enough to keep teeth and tusks away from me.", has("from-ashes:spear"));
+		this.thought("spear", "Keeps teeth and tusks away. A longer arm could throw it.", has("from-ashes:spear")).unless(has("from-ashes:atlatl"));
+		this.thought("atlatl", "A longer arm. The hook holds a spear until I let go.", has("from-ashes:atlatl"));
 		this.thought("planks", "Straight boards. A table to work on would make bigger things possible.", has("#minecraft:planks")).unless(has("minecraft:crafting_table"));
 
 		// Fire and light

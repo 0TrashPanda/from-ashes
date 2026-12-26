@@ -1,5 +1,15 @@
 {
   "criteria": {
+    "known": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:atlatl"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "noticed": {
       "conditions": {
         "items": [
@@ -13,7 +23,8 @@
   },
   "requirements": [
     [
-      "noticed"
+      "noticed",
+      "known"
     ]
   ]
 }

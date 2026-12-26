@@ -1,0 +1,13 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "equipment",
+  "tool": "#from-ashes:cutting_tools",
+  "ingredients": [
+    "minecraft:stick",
+    "#from-ashes:atlatl_hooks",
+    "#from-ashes:thread"
+  ],
+  "result": {
+    "id": "from-ashes:atlatl"
+  }
+}

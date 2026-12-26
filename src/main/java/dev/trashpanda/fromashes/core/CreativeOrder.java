@@ -61,7 +61,7 @@ public enum CreativeOrder {
 		knife_blade celt_head hammer_head spear_head
 		knife axe hammer spear chisel digging_stick antler_hammer crushing_stone claw bone_awl bone_needle
 		hand_drill bow_drill flint_and_pyrite blowpipe torch lit_torch
-		yew_bow snare fish_trap pit_cover stakes
+		yew_bow atlatl snare fish_trap pit_cover stakes
 		spindle flax_comb washing_pan sluice tally_bone shadow_post
 		mine_cart wooden_rail copper_topped_rail
 		"""),

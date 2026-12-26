@@ -2727,6 +2727,23 @@ SPEAR_HEAD = """
         ..02200.........
         ...00...........
         ................"""
+ATLATL = """
+        ................
+        ..........bcd...
+        ...........bdc..
+        ...........0430.
+        ..........04320.
+        .........04320..
+        ........04320...
+        .......04320....
+        ......04320.....
+        .....04320......
+        ....0pqp0.......
+        ...0qpq0........
+        ..0pqp0.........
+        ..0430..........
+        ..000...........
+        ................"""
 BONE = palette("5d5540 958b6e c0b797 ddd6bb f3efdd")
 CHISEL = """
         ................
@@ -2833,6 +2850,16 @@ def spear(part, size):
                 shade = (4, 2, 3)[(int(along * 2) + across) % 3]
             if shade is not None:
                 image.putpixel((x if big else size - 1 - x, y), GREY[shade])
+    return image
+
+
+def loaded_atlatl():
+    """Strips for the model: shaft, stone and cord in grey, then wood, bone and grip."""
+    image = Image.new("RGBA", (16, 16))
+    for left, wide, colors in ((0, 2, GREY[3:5]), (2, 4, GREY[2:6]), (6, 2, GREY[2:4]), (8, 2, WOOD[2:5]), (10, 2, BONE[2:5]), (12, 2, PLANT[1:4])):
+        for x in range(left, left + wide):
+            for y in range(16):
+                image.putpixel((x, y), colors[(x * 5 + y * (3 if left < 2 else 1) + y // 3) % len(colors)])
     return image
 
 
@@ -3283,6 +3310,8 @@ def main():
     save(from_letters(dict(zip("01234", FLAX_DRY)) | {"0": palette("4d3f22")[0]}, ROPE_COIL), "item/rope")
     save(rope_block(), "block/rope")
     save(drawn(GREY, SPEAR_HEAD), "item/spear_head")
+    save(from_letters(dict(zip("01234", WOOD)) | dict(zip("bcd", BONE[1:4])) | dict(zip("pq", PLANT[2:5:2])), ATLATL), "item/atlatl")
+    save(loaded_atlatl(), "item/atlatl_loaded")
     save(drawn(GREY, CHISEL), "item/chisel")
     save(soot(), "effect/soot")
     save(embers(), "effect/embers")
