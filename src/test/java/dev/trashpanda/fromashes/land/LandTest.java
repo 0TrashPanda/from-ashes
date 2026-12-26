@@ -1,12 +1,16 @@
 package dev.trashpanda.fromashes.land;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Works out so much land that its tests run side by side. */
+@Execution(ExecutionMode.CONCURRENT)
 class LandTest {
 	private static final long[] SEEDS = {42L, 7L, 1234L};
 	private static final int HALF = 8192;

@@ -83,11 +83,12 @@ final class StumpModel extends WrapperBlockStateModel {
 		for (int i = 0; i < CORNERS; i++) {
 			int next = (i + 1) % CORNERS;
 			int light = BushyLeaves.grey(0.72F + 0.12F * Mth.cos(Mth.TWO_PI * (i + 1) / CORNERS * 2.0F));
-			float left = (i % 4) * 0.25F;
+			float across = Math.min(0.75F, foot[i].distance(foot[next]));
+			float left = Limbs.barkFrom(i, across);
 			corner(emitter, 0, edge[i], bark, left, 1.0F - high, light);
 			corner(emitter, 1, foot[i], bark, left, 1.0F, light);
-			corner(emitter, 2, foot[next], bark, left + 0.25F, 1.0F, light);
-			corner(emitter, 3, edge[next], bark, left + 0.25F, 1.0F - high, light);
+			corner(emitter, 2, foot[next], bark, left + across, 1.0F, light);
+			corner(emitter, 3, edge[next], bark, left + across, 1.0F - high, light);
 			BushyLeaves.finish(emitter, -1);
 			emitter.emit();
 		}

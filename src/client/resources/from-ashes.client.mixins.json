@@ -15,6 +15,7 @@
 		"FluidRendererMixin",
 		"FluidStateModelSetMixin",
 		"LeavesBlockMixin",
+		"LightningBoltMixin",
 		"LivingEntityRendererMixin",
 		"LocalPlayerMixin",
 		"MinecraftMixin",

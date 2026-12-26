@@ -265,7 +265,7 @@ final class WeatherSheets {
 						float z = SIN[side] * radius;
 						this.look(x, z);
 						float ground = (float) (this.spot.ground - this.camera.y);
-						float alpha = 1.0F - (float) Math.exp(-this.spot.mist * depth / 150.0F);
+						float alpha = (1.0F - (float) Math.exp(-this.spot.mist * depth / 150.0F)) * (1.0F - this.above());
 						this.mistCorner(this.last, side, x, ground + (level == 0 ? -14.0F : 0.0F), z, alpha);
 						this.mistCorner(this.next, side, x, ground + (level == 0 ? 0.0F : MIST_TOP), z, level == 0 ? alpha : 0.0F);
 					}
@@ -273,6 +273,11 @@ final class WeatherSheets {
 					this.join(pose, vertices, true);
 				}
 			}
+		}
+
+		/** From high up the walls are rings and the sheets a white lid, where real mist is thin. From 0 near the ground of the last look to 1. */
+		private float above() {
+			return FarSky.smooth((float) (this.camera.y - this.spot.ground - 20.0) / 70.0F);
 		}
 
 		private void mistCorner(final float[] ring, final int side, final float x, final float y, final float z, final float alpha) {
@@ -292,7 +297,7 @@ final class WeatherSheets {
 					float flat = FarSky.smooth((Math.abs(y) - 0.5F) / 6.0F);
 					// Close by, the air itself is misty, and a sheet would cut through the grass.
 					float near = FarSky.smooth((float) (Math.hypot(radius, 3.0 * y) - 45.0) / 100.0F);
-					float alpha = 0.34F * near * this.spot.mist * thinning * flat;
+					float alpha = 0.34F * near * this.spot.mist * thinning * flat * (1.0F - 0.6F * this.above());
 					this.mistCorner(this.next, side, x, y, z, alpha);
 				}
 

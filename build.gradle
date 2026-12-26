@@ -74,6 +74,8 @@ dependencies {
 
 test {
 	useJUnitPlatform()
+	// Some of them work out whole landscapes, and one after the other they take minutes.
+	maxParallelForks = Math.max(1, Runtime.runtime.availableProcessors().intdiv(3))
 }
 
 // The tests expect the default settings, and a config from an earlier run keeps the old ones.

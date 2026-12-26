@@ -55,6 +55,7 @@
 		"TreeFeatureMixin",
 		"MobMixin",
 		"NaturalSpawnerMixin",
+		"TurtleMixin",
 		"WildGrazingMixin",
 		"BeePollinateGoalMixin",
 		"FireBlockMixin",

@@ -1,6 +1,9 @@
 package dev.trashpanda.fromashes.land;
 
+import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 
 import java.util.ArrayDeque;
 import java.util.Arrays;
@@ -10,6 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Works out so much land that its tests run side by side. */
+@Execution(ExecutionMode.CONCURRENT)
 class RiverMapTest {
 	private static final long[] SEEDS = {42L, 7L, 1234L};
 	private static final int STEP = 4;
@@ -201,6 +206,17 @@ class RiverMapTest {
 			});
 			assertEquals(0, Arrays.stream(walls, 4, walls.length).sum(), "water that stands over other water, by height " + Arrays.toString(walls));
 		}
+	}
+
+	/** The small bumps of the ground make a marsh of the shallow sea. A river that ended there stopped in the middle of the land. */
+	@Test
+	void riversCrossTheShallowsToDeepWater() {
+		Land land = land(new XoroshiroRandomSource(-6516386633166574813L).forkPositional().fromHashOf("from-ashes:land").forkPositional().at(0, 0, 0).nextLong());
+		assertTrue(land.dry(-250, 1129).height < Land.SEA && land.dry(-250, 1129).height > Land.SEA - 7.0, "not in the shallows");
+		assertTrue(IntStream.range(1000, 1250).anyMatch(z -> {
+			RiverMap.Water water = land.water(-250, z);
+			return water != null && water.depth > 0;
+		}), "the river ends before the deep sea");
 	}
 
 	@Test

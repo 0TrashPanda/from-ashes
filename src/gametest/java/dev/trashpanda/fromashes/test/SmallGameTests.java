@@ -16,6 +16,9 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.animal.turtle.Turtle;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -45,6 +48,28 @@ public class SmallGameTests {
 			helper.assertTrue(bird.isFlying() && bird.getY() > ground + 1.0, "it stays on the ground");
 			bird.discard();
 		});
+	}
+
+	@GameTest
+	public void turtlesOnlyComeOutOfTheWater(final GameTestHelper helper) {
+		BlockPos.betweenClosed(0, 0, 0, 7, 0, 7).forEach(pos -> helper.setBlock(pos, Blocks.SAND));
+		var level = helper.getLevel();
+		// Only some columns of each chunk are looked at. One of them is always in here, with room beside it in the same chunk.
+		BlockPos sea = BlockPos.betweenClosedStream(0, 0, 0, 6, 0, 6).map(helper::absolutePos)
+			.filter(pos -> (pos.getX() & 15) % Wildlife.WATER_STEP == 1 && (pos.getZ() & 15) % Wildlife.WATER_STEP == 1 && (pos.getX() & 15) < 15).findFirst().orElseThrow();
+		BlockPos beach = sea.offset(1, 1, 0);
+		boolean dry = !Wildlife.isNearWater(level, beach);
+		boolean onDrySand = Turtle.checkTurtleSpawnRules(EntityTypes.TURTLE, level, EntitySpawnReason.NATURAL, beach, level.getRandom());
+		// The highest block counts, and that is the roof over the test.
+		BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sea).below();
+		BlockState roof = level.getBlockState(top);
+		level.setBlockAndUpdate(top, Blocks.WATER.defaultBlockState());
+		boolean wet = Wildlife.isNearWater(level, beach);
+		level.setBlockAndUpdate(top, roof);
+		// Another test may have water in the same chunk.
+		helper.assertFalse(dry && onDrySand, "a turtle on dry sand");
+		helper.assertTrue(wet, "no water found");
+		helper.succeed();
 	}
 
 	@GameTest(maxTicks = 100)

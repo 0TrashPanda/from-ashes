@@ -44,8 +44,8 @@ public final class RiverMap {
 	private static final int FALL = 4;
 	/** Low land with fewer points than this is a hollow that a river runs through, and not the sea. */
 	private static final int SMALLEST_SEA = 32;
-	/** Land that is hardly lower than the sea is a flat that a river still has to cross. */
-	private static final double WET = Land.SEA - 2.0;
+	/** The small bumps of the ground lift much of the shallow sea out of the water, so a river still has to dig its way through it. */
+	private static final double WET = Land.SEA - 7.0;
 	/** How often the land is looked at between two points of the net. */
 	private static final int LOOKS = 4;
 	/** So far a stream leaves its way for lower ground, for the distance between two points. */

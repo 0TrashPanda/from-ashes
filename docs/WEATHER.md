@@ -71,7 +71,7 @@ There is no text and no sign on the screen. Looking is enough.
 | `FarSky`, `SkyMap` | A map of the sky, 3,200 blocks to each side, worked out once a second on a thread of its own. Every tick a mix of the last two maps is drawn, so nothing jumps |
 | `CloudCells` | Vanilla's clouds, but only where the map has clouds. Their number tells what kind of day it is. Towards rain they close up, grow, darken (five tones, three storeys) and melt into the sheet |
 | `WeatherSheets` | The grey sheet over rain, the curtain that hangs from it, mist in valleys, far lightning. Soft sheets around the camera, drawn from far to near |
-| `FarThunder` | Flashes in storms too far away for real bolts. They follow from the time, so all players see the same ones. The sound comes later, 17 blocks for each tick |
+| `FarThunder` | Flashes in storms too far away for real bolts. They follow from the time, so all players see the same ones. The sound comes later, 17 blocks for each tick, softer with the distance and from the side of the storm. The thunder of real bolts goes the same way |
 | `Wind` | The sound of wind, and leaves torn off. Falling rain leans with it |
 
 **Other mods.** Distant Horizons draws its own clouds and takes away the fog of the game. So its clouds are switched off while ours are there, and mist is made of walls. It also turns the clouds of the game off; ours are drawn all the same, unless the player turned off its clouds too. Its land hides sheets and clouds point by point, by its own depth picture (`FarLand`, `FarClouds`). With a shader pack the sheets fall back on the heights the weather knows. Sodium builds clouds its own way, so we only change the picture both read the clouds from.

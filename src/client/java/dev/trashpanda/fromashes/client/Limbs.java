@@ -97,13 +97,18 @@ final class Limbs {
 			float x = Mth.sin(middle);
 			float y = Mth.cos(middle);
 			int color = shade(right.x * x + front.x * y, right.y * x + front.y * y, right.z * x + front.z * y);
-			float u = side * 0.3125F % (1.0F - wide);
+			float u = barkFrom(side, wide);
 			at(emitter, 0, to, right, front, ax * thin, ay * thin, bark, u, high, color);
 			at(emitter, 1, from, right, front, ax * thick, ay * thick, bark, u, 1.0F, color);
 			at(emitter, 2, from, right, front, bx * thick, by * thick, bark, u + wide, 1.0F, color);
 			at(emitter, 3, to, right, front, bx * thin, by * thin, bark, u + wide, high, color);
 			done(emitter);
 		}
+	}
+
+	/** Where in the picture one side of round wood begins, so that no side looks like the next. */
+	static float barkFrom(final int side, final float wide) {
+		return side * 0.3125F % (1.0F - wide);
 	}
 
 	private static void at(final QuadEmitter emitter, final int corner, final Vector3f middle, final Vector3f right, final Vector3f front, final float x, final float y, final TextureAtlasSprite sprite, final float u, final float v, final int color) {
@@ -221,10 +226,12 @@ final class Limbs {
 
 		float x = quarter.cornerX();
 		float z = quarter.cornerZ();
+		// A quarter of a great trunk is up to twice as wide as the picture of its bark.
+		float wide = 2.0F * Math.max(foot, top) * Mth.sin(Mth.HALF_PI / QUARTER / 2.0F);
 		for (int i = 0; i < QUARTER; i++) {
 			int color = shade((sin[i] + sin[i + 1]) / 2.0F, 0.0F, (cos[i] + cos[i + 1]) / 2.0F);
-			float u = (float) i / QUARTER;
-			float v = u + 1.0F / QUARTER;
+			float u = barkFrom(QUARTER * first + i, wide);
+			float v = u + wide;
 			corner(emitter, 0, x + sin[i] * top, height, z + cos[i] * top, bark, u, 1.0F - height, color);
 			corner(emitter, 1, x + sin[i] * foot, 0.0F, z + cos[i] * foot, bark, u, 1.0F, color);
 			corner(emitter, 2, x + sin[i + 1] * foot, 0.0F, z + cos[i + 1] * foot, bark, v, 1.0F, color);
