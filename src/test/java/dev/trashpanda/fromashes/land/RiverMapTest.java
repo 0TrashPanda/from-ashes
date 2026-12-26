@@ -15,6 +15,7 @@ class RiverMapTest {
 	private static final int STEP = 4;
 	private static final int CELLS = 3072;
 	private static final int HALF = CELLS * STEP / 2;
+	private static final int POND = 250_000;
 
 	private static Land land(final long seed) {
 		return new Land(seed, 1.0, 1.0);
@@ -32,9 +33,10 @@ class RiverMapTest {
 					Land.Place place = land.at(i * STEP - HALF, j * STEP - HALF);
 					boolean wet = place.water != null && place.water.edge < 3.0;
 					this.level[j * CELLS + i] = wet ? place.water.level : Integer.MIN_VALUE;
-					sea[j * CELLS + i] = land.dry(i * STEP - HALF, j * STEP - HALF).height < Land.SEA;
+					sea[j * CELLS + i] = land.dry(i * STEP - HALF, j * STEP - HALF).height < Land.SEA - 1.5;
 				}
 			});
+			withoutPonds(sea);
 			Arrays.fill(this.way, Integer.MAX_VALUE);
 			ArrayDeque<Integer> next = new ArrayDeque<>();
 			for (int at = 0; at < this.way.length; at++) {
@@ -57,6 +59,40 @@ class RiverMapTest {
 							next.add(other);
 						}
 					}
+				}
+			}
+		}
+	}
+
+	/** A river that ends in a hollow of the land has not reached the sea. */
+	private static void withoutPonds(final boolean[] sea) {
+		boolean[] seen = new boolean[sea.length];
+		int[] found = new int[sea.length];
+		for (int start = 0; start < sea.length; start++) {
+			if (!sea[start] || seen[start]) {
+				continue;
+			}
+
+			int count = 0;
+			boolean edge = false;
+			found[count++] = start;
+			seen[start] = true;
+			for (int o = 0; o < count; o++) {
+				int i = found[o] % CELLS;
+				int j = found[o] / CELLS;
+				edge |= i == 0 || j == 0 || i == CELLS - 1 || j == CELLS - 1;
+				for (int[] side : new int[][]{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) {
+					int other = (j + side[1]) * CELLS + i + side[0];
+					if (i + side[0] >= 0 && i + side[0] < CELLS && j + side[1] >= 0 && j + side[1] < CELLS && sea[other] && !seen[other]) {
+						seen[other] = true;
+						found[count++] = other;
+					}
+				}
+			}
+
+			if (!edge && count * STEP * STEP < POND) {
+				for (int o = 0; o < count; o++) {
+					sea[found[o]] = false;
 				}
 			}
 		}
@@ -148,5 +184,24 @@ class RiverMapTest {
 				}
 			});
 		}
+	}
+
+	/** It springs on the slope and not at the bottom of a pit. */
+	@Test
+	void smallStreamsLieShallow() {
+		Land land = new Land(1225L, 1.0, 1.0);
+		int streams = 0;
+		int deep = 0;
+		for (int x = -4000; x < 4000; x += 5) {
+			for (int z = -4000; z < 4000; z += 40) {
+				RiverMap.Water water = land.water(x, z);
+				if (water != null && water.edge < -0.5 * water.half && water.half < 1.5 && water.level > Land.SEA) {
+					streams++;
+					deep += land.dry(x, z).height - water.level > 6.0 ? 1 : 0;
+				}
+			}
+		}
+
+		org.junit.jupiter.api.Assertions.assertTrue(streams > 100 && deep < 0.12 * streams, deep + " of " + streams + " are deep");
 	}
 }

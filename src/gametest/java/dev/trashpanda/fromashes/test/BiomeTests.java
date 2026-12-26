@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes.test;
 import com.mojang.datafixers.util.Pair;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.placement.MiscOverworldPlacements;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
@@ -30,6 +31,14 @@ public class BiomeTests {
 		}
 
 		helper.assertTrue(biomes.contains(Biomes.DRIPSTONE_CAVES) && biomes.contains(Biomes.DAPPLED_FOREST), "too much is gone");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void noLavaLiesInTheOpen(final GameTestHelper helper) {
+		helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).listElements().forEach(biome ->
+			helper.assertTrue(biome.value().getGenerationSettings().features().stream().flatMap(step -> step.stream())
+				.noneMatch(feature -> feature.is(MiscOverworldPlacements.LAKE_LAVA_SURFACE)), "pools of lava in " + biome.key().identifier()));
 		helper.succeed();
 	}
 

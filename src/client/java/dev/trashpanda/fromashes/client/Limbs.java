@@ -260,6 +260,27 @@ final class Limbs {
 		return wood.getBlock() instanceof TrunkBlock && wood.getValue(TrunkBlock.QUARTER) != Quarter.WHOLE;
 	}
 
+	/** How wide a great trunk is at the bottom of this block. Its four quarters have to agree, also where only some of them stand on the ground, or there would be gaps between them. */
+	private static float greatFoot(final BlockAndTintGetter level, final BlockPos pos, final Quarter quarter) {
+		float widest = 0.0F;
+		boolean onGround = false;
+		for (Quarter other : Quarter.values()) {
+			if (other == Quarter.WHOLE) {
+				continue;
+			}
+
+			BlockPos beside = pos.offset(quarter.cornerX() - other.cornerX(), 0, quarter.cornerZ() - other.cornerZ());
+			BlockState wood = level.getBlockState(beside);
+			if (wood.getBlock() instanceof TrunkBlock && wood.getValue(TrunkBlock.QUARTER) == other) {
+				BlockState below = level.getBlockState(beside.below());
+				widest = Math.max(widest, radius(wood));
+				onGround |= !Trunks.is(below) && below.isSolidRender();
+			}
+		}
+
+		return onGround ? Math.min(GREATEST, widest * GREAT_FLARE) : widest;
+	}
+
 	/** From its middle to its bark, in blocks. */
 	private static float radius(final BlockState wood) {
 		return ((LivingWood) wood.getBlock()).pixels(wood) / (isGreat(wood) ? 16.0F : 32.0F);
@@ -314,10 +335,10 @@ final class Limbs {
 			boolean onWood = Trunks.is(below);
 			boolean onGround = !onWood && below.isSolidRender();
 			float radius = radius(state);
-			float foot = onGround ? Math.min(GREATEST, radius * (quarter == Quarter.WHOLE ? FLARE : GREAT_FLARE)) : radius;
+			float foot = onGround ? radius * FLARE : radius;
 			// Its last piece ends in the leaves, unless somebody cut it there.
 			boolean inLeaves = above.getBlock() instanceof LeavesBlock;
-			float top = goesOn ? radius(above) : !inLeaves ? radius : quarter == Quarter.WHOLE ? TIP : 0.4F * radius;
+			float top = goesOn ? radius(above) : !inLeaves ? radius : TIP;
 			TextureAtlasSprite bark = this.particleMaterial().sprite();
 			TextureAtlasSprite end = goesOn || inLeaves && quarter == Quarter.WHOLE ? null : rings(this.log);
 			TextureAtlasSprite under = onWood || onGround ? null : rings(this.log);
@@ -326,7 +347,9 @@ final class Limbs {
 			}
 
 			if (quarter != Quarter.WHOLE) {
-				Limbs.quarter(emitter, bark, quarter, foot, top, 1.0F, end, under);
+				float wide = greatFoot(level, pos, quarter);
+				float next = greatFoot(level, pos.above(), quarter);
+				Limbs.quarter(emitter, bark, quarter, wide, goesOn ? next : !inLeaves ? wide : 0.4F * wide, 1.0F, end, under);
 				return;
 			}
 

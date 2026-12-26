@@ -38,6 +38,8 @@ record LeafSprays(String textures, Identifier shape, float light, String kind) i
 	).apply(instance, LeafSprays::new));
 	/** The mipmaps of vanilla's leaves: from far away the gaps are dark, not see-through. */
 	private static final TextureMetadataSection FAR_AWAY = new TextureMetadataSection(false, false, MipmapStrategy.DARK_CUTOUT, 0.0F);
+	/** The same leaves, white with snow. */
+	static final String SNOWED = "snowed";
 	private static final String FOLDER = "textures/block";
 	/** The shapes are drawn for textures of this size. */
 	private static final int BLOCK = 16;
@@ -76,7 +78,8 @@ record LeafSprays(String textures, Identifier shape, float light, String kind) i
 					int shade = shape.getPixel(x * shape.getWidth() / size, y * shape.getHeight() / size);
 					if (ARGB.alpha(shade) > 0) {
 						// From the middle, so that the leaves lie as they do on the block.
-						spray.setPixel(x, y, brighten(ARGB.multiply(from.getPixel((x + block / 2) % block, (y + block / 2) % block), shade), this.light));
+						int leaf = brighten(ARGB.multiply(from.getPixel((x + block / 2) % block, (y + block / 2) % block), shade), this.light);
+						spray.setPixel(x, y, this.kind.equals(SNOWED) ? snowed(leaf) : leaf);
 					}
 				}
 			}
@@ -86,6 +89,12 @@ record LeafSprays(String textures, Identifier shape, float light, String kind) i
 			Ashes.LOGGER.warn("Could not cut leaves for {}", id, e);
 			return null;
 		}
+	}
+
+	/** Each leaf can still be told from the next, by a little blue shade. */
+	private static int snowed(final int leaf) {
+		float light = Math.min(1.0F, (ARGB.red(leaf) + ARGB.green(leaf) + ARGB.blue(leaf)) / 480.0F);
+		return ARGB.color(ARGB.alpha(leaf), (int) (205.0F + 48.0F * light), (int) (215.0F + 39.0F * light), (int) (230.0F + 25.0F * light));
 	}
 
 	private static int brighten(final int color, final float light) {

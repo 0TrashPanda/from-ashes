@@ -85,7 +85,7 @@ public final class BushyLeaves {
 	 * @param hung    what has no spray, such as fruit
 	 * @param strands leaves on long twigs, for the trees that have them
 	 */
-	private record Look(List<Layer> sprays, List<Layer> hung, List<Layer> strands) {
+	private record Look(List<Layer> sprays, List<Layer> hung, List<Layer> strands, List<Layer> snowed) {
 	}
 
 	private record Layer(TextureAtlasSprite sprite, int tint) {
@@ -108,6 +108,10 @@ public final class BushyLeaves {
 					return new WillowTwigs(model);
 				}
 
+				if (baking.state().is(Blocks.VINE)) {
+					return new VineModel(model);
+				}
+
 				if (baking.state().is(Blocks.BEE_NEST)) {
 					return new NestModel(model, baking.state());
 				}
@@ -128,7 +132,7 @@ public final class BushyLeaves {
 					return new CampfireModel(model, baking.state());
 				}
 
-				return baking.state().is(Blocks.SNOW) && baking.state().getValue(SnowLayerBlock.LAYERS) == 1 ? new SnowOnLeaves(model) : model;
+				return baking.state().is(Blocks.SNOW) && baking.state().getValue(SnowLayerBlock.LAYERS) < SnowLayerBlock.MAX_HEIGHT ? new SnowOnLeaves(model) : model;
 			});
 		});
 	}
@@ -165,7 +169,7 @@ public final class BushyLeaves {
 
 		List<BlockStateModelPart> parts = new ArrayList<>();
 		model.collectParts(RandomSource.create(0L), parts);
-		Look look = new Look(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+		Look look = new Look(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
 		for (BlockStateModelPart part : parts) {
 			for (BakedQuad quad : part.getQuads(Direction.NORTH)) {
 				TextureAtlasSprite plain = quad.materialInfo().sprite();
@@ -173,6 +177,11 @@ public final class BushyLeaves {
 				TextureAtlasSprite strand = spray(plain.contents().name(), "strand");
 				if (strand != null) {
 					look.strands.add(new Layer(strand, quad.materialInfo().tintIndex()));
+				}
+
+				TextureAtlasSprite snowed = spray(plain.contents().name(), LeafSprays.SNOWED);
+				if (snowed != null) {
+					look.snowed.add(new Layer(snowed, -1));
 				}
 
 				(spray == null ? look.hung : look.sprays).add(new Layer(spray == null ? plain : spray, quad.materialInfo().tintIndex()));
@@ -239,14 +248,23 @@ public final class BushyLeaves {
 
 	/** Leaves show both sides, and the terrain is drawn from the front only. So each spray is two quads. */
 	private static void emit(final QuadEmitter emitter, final Layer layer, final Vector3f middle, final Vector3f right, final Vector3f up, final int turn, final int lit, final int dim) {
+		emit(emitter, layer, middle, right, up, turn, lit, dim, -1.0F, 1.0F, -1.0F, 0.0F);
+	}
+
+	/** @param left   and {@code end}, {@code low}: only this part of it, from -1 to 1
+	 * @param before how far in front of itself each side is */
+	private static void emit(final QuadEmitter emitter, final Layer layer, final Vector3f middle, final Vector3f right, final Vector3f up, final int turn, final int lit, final int dim,
+		final float left, final float end, final float low, final float before) {
+		Vector3f front = new Vector3f(right).cross(up).normalize(before);
 		for (int side = 0; side < 2; side++) {
 			for (int corner = 0; corner < 4; corner++) {
 				int at = side == 0 ? corner : 3 - corner;
-				float u = at == 2 || at == 3 ? 1.0F : -1.0F;
-				float v = at == 0 || at == 3 ? 1.0F : -1.0F;
-				float x = middle.x + right.x * u + up.x * v;
-				float y = middle.y + right.y * u + up.y * v;
-				float z = middle.z + right.z * u + up.z * v;
+				float u = at == 2 || at == 3 ? end : left;
+				float v = at == 0 || at == 3 ? 1.0F : low;
+				float out = side == 0 ? 1.0F : -1.0F;
+				float x = middle.x + right.x * u + up.x * v + front.x * out;
+				float y = middle.y + right.y * u + up.y * v + front.y * out;
+				float z = middle.z + right.z * u + up.z * v + front.z * out;
 				emitter.pos(corner, x, y, z);
 				// Turned and mirrored, one picture is eight.
 				float across = (turn & 4) == 0 ? u : -u;
@@ -374,17 +392,22 @@ public final class BushyLeaves {
 		leaves.emitQuads(emitter, level, pos, state, random, side -> side != null && (sides & 1 << side.ordinal()) == 0 || cull.test(side));
 	}
 
-	private static void tuft(final QuadEmitter emitter, final BlockPos pos, final Look look, final int open) {
-		int hash = hash(pos);
+	/** Of the leaves in a block: a little to the open sides. */
+	private static Vector3f middle(final int hash, final int open) {
 		Vector3f middle = new Vector3f(0.5F + part(hash, 0) * 2.0F * STRAYS, 0.5F + part(hash, 8) * 2.0F * STRAYS, 0.5F + part(hash, 16) * 2.0F * STRAYS);
-		int closed = 6;
 		for (Direction side : SIDES) {
 			if ((open & 1 << side.ordinal()) != 0) {
 				middle.add(side.getStepX() * OUTWARD, side.getStepY() * OUTWARD, side.getStepZ() * OUTWARD);
-				closed--;
 			}
 		}
 
+		return middle;
+	}
+
+	private static void tuft(final QuadEmitter emitter, final BlockPos pos, final Look look, final int open) {
+		int hash = hash(pos);
+		Vector3f middle = middle(hash, open);
+		int closed = 6 - Integer.bitCount(open);
 		boolean sky = (open & 1 << Direction.UP.ordinal()) != 0;
 		float light = 1.05F - 0.045F * closed - (sky ? 0.0F : 0.1F);
 		int lit = grey(light);
@@ -521,27 +544,52 @@ public final class BushyLeaves {
 		return Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(wood).particleMaterial().sprite();
 	}
 
-	/** Snow on a crown lies in patches that follow the leaves, not in slabs. */
+	/** Snow on a crown lies on the leaves themselves: on the upper part of every spray, down to a ragged edge, and thickest in the middle. */
 	private static final class SnowOnLeaves extends WrapperBlockStateModel {
+		private static final int STRIPS = 5;
+		private static final float LIES_ON = 0.015F;
+
 		private SnowOnLeaves(final BlockStateModel snow) {
 			super(snow);
 		}
 
 		@Override
 		public void emitQuads(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random, final Predicate<@Nullable Direction> cull) {
-			TextureAtlasSprite patch = isOn() && level.getBlockState(pos.below()).getBlock() instanceof LeavesBlock ? spray(this.particleMaterial().sprite().contents().name()) : null;
+			BlockPos under = pos.below();
+			BlockState leaves = level.getBlockState(under);
+			TextureAtlasSprite patch = isOn() && leaves.getBlock() instanceof LeavesBlock ? spray(this.particleMaterial().sprite().contents().name()) : null;
 			if (patch == null) {
 				this.wrapped.emitQuads(emitter, level, pos, state, random, cull);
 				return;
 			}
 
-			int hash = hash(pos);
-			Layer snow = new Layer(patch, -1);
+			int hash = hash(under);
+			int layers = state.getValue(SnowLayerBlock.LAYERS);
+			Vector3f middle = middle(hash, openSides(level, under, new BlockPos.MutableBlockPos())).sub(0.0F, 1.0F, 0.0F);
 			Vector3f[] tuft = TUFTS[hash >>> 24 & VARIANTS - 1];
-			Vector3f middle = new Vector3f(0.5F + part(hash, 0) * STRAYS, 0.12F, 0.5F + part(hash, 8) * STRAYS);
-			emit(emitter, snow, middle, tuft[4], tuft[5], hash, -1, grey(0.9F));
-			middle.y = 0.02F;
-			emit(emitter, snow, middle, new Vector3f(tuft[4].x, -0.4F * tuft[4].y, tuft[4].z), new Vector3f(tuft[5].x, -0.4F * tuft[5].y, tuft[5].z), hash >>> 3, -1, grey(0.9F));
+			int lit = -1;
+			int dim = grey(0.86F);
+			if (Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(leaves) instanceof Leaves model) {
+				for (Layer snow : look(model.now(leaves, under)).snowed) {
+					emit(emitter, snow, middle, tuft[4], tuft[5], hash >>> 6, lit, dim, -1.0F, 1.0F, -1.0F, 2.0F * LIES_ON);
+					for (int spray = 0; spray < 2; spray++) {
+						Vector3f right = tuft[spray * 2];
+						Vector3f up = tuft[spray * 2 + 1];
+						for (int strip = 0; strip < STRIPS; strip++) {
+							// Lower where the spray leans down, because there it is as far from the top.
+							float left = 2.0F * strip / STRIPS - 1.0F;
+							float low = 0.15F + 0.7F * part(hash * 31 + strip * 7919 + spray * 104_729, 9) - (left + 1.0F / STRIPS) * right.y / Math.max(0.4F, up.y) - 0.08F * layers;
+							if (low < 0.95F) {
+								emit(emitter, snow, middle, right, up, hash >>> spray * 3, lit, dim, left, left + 2.0F / STRIPS, Math.max(-1.0F, low), LIES_ON);
+							}
+						}
+					}
+				}
+			}
+
+			// What fell between the leaves.
+			float size = 0.5F + 0.06F * layers;
+			emit(emitter, new Layer(patch, -1), new Vector3f(middle).add(0.0F, 0.18F + 0.05F * layers, 0.0F), new Vector3f(tuft[4]).mul(size), new Vector3f(tuft[5]).mul(size), hash, lit, dim);
 		}
 
 		@Override

@@ -23,6 +23,7 @@
 	},
 	"mixins": [
 		"from-ashes.mixins.json",
+		"from-ashes.far.mixins.json",
 		{
 			"config": "from-ashes.client.mixins.json",
 			"environment": "client"

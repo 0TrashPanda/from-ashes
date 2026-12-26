@@ -7,6 +7,7 @@ import dev.trashpanda.fromashes.core.AshesModule;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
+import net.minecraft.data.worldgen.placement.MiscOverworldPlacements;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
@@ -42,6 +43,9 @@ public final class BiomeChanges implements AshesModule {
 				context.getEffects().clearGrassColorOverride();
 				context.getEffects().clearFoliageColorOverride();
 			});
+		// Lava lies deep in the ground. A pool of it in a meadow, without a volcano, could not be.
+		BiomeModifications.create(Ashes.id("no_lava_in_the_open")).add(ModificationPhase.REMOVALS, BiomeSelectors.all(), context ->
+			context.getGenerationSettings().removeFeature(MiscOverworldPlacements.LAKE_LAVA_SURFACE));
 	}
 
 	/** Passes on the places where vanilla puts its biomes, with ours where one is left out. */

@@ -46,6 +46,8 @@ public final class RiverBeds {
 	/** So far from the water the ground may lie below it only as far as a slope goes down. */
 	private static final double SLOPE = 6.0;
 	private static final double BARE = 0.4;
+	/** Floods reach so high over the water. */
+	private static final int SHORE = 2;
 	private static final int NO_WATER = Integer.MIN_VALUE;
 
 	private RiverBeds() {
@@ -206,6 +208,20 @@ public final class RiverBeds {
 			// Fast water carries sand away and leaves the stones.
 			for (int y = Math.max(ground, least); chunk.getBlockState(pos.setY(y)).is(Blocks.SAND); y--) {
 				chunk.setBlockState(pos, Blocks.GRAVEL.defaultBlockState(), 0);
+			}
+		}
+
+		int top = Math.max(ground, least);
+		if (top <= water.level + SHORE && chunk.getBlockState(pos.setY(top)).is(BlockTags.BLOCKS_MOTION)) {
+			BlockState shore = RiverGround.bank(geology.column(pos.getX(), pos.getZ()), water, pos.getX(), top, pos.getZ());
+			// Gently down to the water.
+			int flat = Math.max(held, water.level + (int) (0.5 * water.edge));
+			for (; shore != null && top > flat; top--) {
+				chunk.setBlockState(pos.setY(top), Blocks.AIR.defaultBlockState(), 0);
+			}
+
+			for (int y = top; shore != null && y > top - 2; y--) {
+				chunk.setBlockState(pos.setY(y), shore, 0);
 			}
 		}
 
