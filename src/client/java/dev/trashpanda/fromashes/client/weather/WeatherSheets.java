@@ -85,6 +85,11 @@ final class WeatherSheets {
 	}
 
 	static void submit(final LevelSubmitContext context) {
+		// A pack draws them as solid pale walls. It knows the rain at the camera and makes its own rain sky from that.
+		if (ShaderPacks.inUse()) {
+			return;
+		}
+
 		Minecraft minecraft = Minecraft.getInstance();
 		ClientLevel level = minecraft.level;
 		SkyMap map = FarSky.shown();

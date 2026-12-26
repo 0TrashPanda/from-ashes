@@ -74,7 +74,7 @@ There is no text and no sign on the screen. Looking is enough.
 | `FarThunder` | Flashes in storms too far away for real bolts. They follow from the time, so all players see the same ones. The sound comes later, 17 blocks for each tick, softer with the distance and from the side of the storm. The thunder of real bolts goes the same way |
 | `Wind` | The sound of wind, and leaves torn off. Falling rain leans with it |
 
-**Other mods.** Distant Horizons draws its own clouds and takes away the fog of the game. So its clouds are switched off while ours are there, and mist is made of walls. It also turns the clouds of the game off; ours are drawn all the same, unless the player turned off its clouds too. Its land hides sheets and clouds point by point, by its own depth picture (`FarLand`, `FarClouds`). With a shader pack the sheets fall back on the heights the weather knows. Sodium builds clouds its own way, so we only change the picture both read the clouds from.
+**Other mods.** Distant Horizons draws its own clouds and takes away the fog of the game. So its clouds are switched off while ours are there, and mist is made of walls. It also turns the clouds of the game off; ours are drawn all the same, unless the player turned off its clouds too. Its land hides sheets and clouds point by point, by its own depth picture (`FarLand`, `FarClouds`). With a shader pack there are no sheets, mist walls or far flashes, because it draws them as solid pale walls; the pack makes its own rain sky from the rain at the camera. Sodium builds clouds its own way, so we only change the picture both read the clouds from.
 
 **Checking it.** `ASHES_SCREENSHOTS=WeatherScreenshots` with `gradlew runClientGameTest` takes the pictures. `ASHES_SCENES` picks some of them, `ASHES_TIMING=3` measures, and `-PwithMods=a.jar;b.jar` adds other mods.
 
@@ -83,7 +83,7 @@ There is no text and no sign on the screen. Looking is enough.
 - Only the overworld has weather of its own.
 - Rivers and lakes do not count as damp by themselves, only by the biome.
 - Sleeping through a storm no longer ends it. The hours of the night do.
-- No shader pack was tried yet, and the layers of clouds were not tried with Sodium or Iris.
+- Tried with one shader pack, Complementary Unbound r5.10.1. It draws its own clouds, so rain far away cannot be seen coming.
 - The speed has to be measured again with 12 chunks.
 - The picture "overcast" can show a nearly clear sky though the weather at the player says closed clouds. Not understood yet.
 - `aStormOverheadIsDarkEnoughToSleep` failed once in two runs: "the wanted sky never comes".
