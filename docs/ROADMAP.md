@@ -74,3 +74,13 @@ Made by ourselves, one group at a time. ARCHITECTURE.md says what one animal nee
 - [ ] 31. Monsters, rare and scary
 - [ ] 32. Golems, once there is lore behind them: who made the first one, and why one wakes up. Building them is blocked until then (`golems` in the config, `CarvedPumpkinBlockMixin`)
 - [ ] 33. Splitting into a library, separate mods and a modpack
+
+## Possible ideas
+
+Not decided and not planned.
+
+- **Lakes on the rivers:** some hollows stay full to the rim instead of being drained. The river flows in, goes still and leaves over the edge, perhaps as a waterfall. Fuller in wet climates, shallow or dry in arid ones. Good for ice in winter, still-water fishing, reeds, ducks and herons. A big job: it changes the river map, beds, currents and the Distant Horizons view
+- **Leaves on the water:** they drift with the current and show which way a river runs, many in autumn and none in winter
+- **Driftwood:** collects on slow bends; early firewood, and a sign of forest upstream
+
+The first two are inspired by [Streams Reflowing](https://modrinth.com/mod/streams-reflowing). All Rights Reserved: take ideas only, no code.
