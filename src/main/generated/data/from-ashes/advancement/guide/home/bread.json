@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/home/flour",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:bread"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.bread.text"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:bread"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.bread"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

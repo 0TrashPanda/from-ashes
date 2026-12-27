@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/hunting/antler",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:antler_hammer"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.antler_hammer.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:antler_hammer"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.antler_hammer"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

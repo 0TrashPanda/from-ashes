@@ -198,22 +198,22 @@ public class ThoughtProvider implements DataProvider {
 	}
 
 	/** As soon as you are in the world. */
-	private static String always() {
+	static String always() {
 		return trigger("minecraft:location", "");
 	}
 
 	/** Picks up, makes or takes any of these. Tags start with #. */
-	private static String has(final String... items) {
+	static String has(final String... items) {
 		return trigger("minecraft:inventory_changed", "'items':[{'items':" + anyOf(items) + "}]");
 	}
 
 	/** Looks at one of these blocks, up to twelve blocks away. */
-	private static String sees(final String... blocks) {
+	static String sees(final String... blocks) {
 		return notice("'looking_at':{'blocks':" + anyOf(blocks) + "}");
 	}
 
 	/** The same, but only while it burns. */
-	private static String seesLit(final String block) {
+	static String seesLit(final String block) {
 		return notice("'looking_at':{'blocks':'" + block + "','state':{'lit':'true'}}");
 	}
 
@@ -241,16 +241,16 @@ public class ThoughtProvider implements DataProvider {
 	}
 
 	/** Carries water that was boiled. */
-	private static String drinksClean() {
+	static String drinksClean() {
 		return trigger("minecraft:inventory_changed", "'items':[{'items':'from-ashes:water_bowl','components':{'from-ashes:water':'clean'}}]");
 	}
 
 	/** See NoticeTrigger for what can be noticed. */
-	private static String notice(final String what) {
+	static String notice(final String what) {
 		return trigger("from-ashes:notice", what);
 	}
 
-	private static String trigger(final String name, final String conditions) {
+	static String trigger(final String name, final String conditions) {
 		return "{'trigger':'" + name + "','conditions':{" + conditions + "}}";
 	}
 

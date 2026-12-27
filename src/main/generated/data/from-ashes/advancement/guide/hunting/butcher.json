@@ -1,0 +1,38 @@
+{
+  "parent": "from-ashes:guide/hunting/kill",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "from-ashes:raw_hide",
+              "minecraft:rabbit_hide",
+              "from-ashes:large_raw_hide",
+              "from-ashes:tendon"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.butcher.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:raw_hide"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.butcher"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

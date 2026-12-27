@@ -1,0 +1,36 @@
+{
+  "parent": "from-ashes:guide/hunting/rack",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "from-ashes:smoked_meat",
+              "from-ashes:smoked_fish"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.smoked.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:smoked_meat"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.smoked"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "parent": "from-ashes:guide/copper/green_soil",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "from-ashes:malachite_chunk",
+              "from-ashes:native_copper_chunk",
+              "from-ashes:crushed_malachite",
+              "from-ashes:crushed_native_copper"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.copper.ore.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:malachite_chunk"
+    },
+    "title": {
+      "translate": "guide.from-ashes.copper.ore"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

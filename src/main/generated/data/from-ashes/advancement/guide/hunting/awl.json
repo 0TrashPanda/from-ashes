@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/hunting/butcher",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:bone_awl"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.awl.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:bone_awl"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.awl"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

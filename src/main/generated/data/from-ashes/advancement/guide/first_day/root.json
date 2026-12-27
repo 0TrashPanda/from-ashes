@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "done_1": {
+      "conditions": {},
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "from-ashes:block/limestone_cobble",
+    "description": {
+      "translate": "guide.from-ashes.first_day.root.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "minecraft:campfire"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "guide.from-ashes.first_day.root"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

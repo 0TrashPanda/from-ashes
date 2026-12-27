@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/copper/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:blowpipe"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.copper.blowpipe.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:blowpipe"
+    },
+    "title": {
+      "translate": "guide.from-ashes.copper.blowpipe"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

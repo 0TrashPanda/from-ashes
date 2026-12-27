@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/first_day/fire",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:lit_torch"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.first_day.torch.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:lit_torch"
+    },
+    "title": {
+      "translate": "guide.from-ashes.first_day.torch"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

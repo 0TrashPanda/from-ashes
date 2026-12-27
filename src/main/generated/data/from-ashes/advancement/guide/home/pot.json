@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/home/fired",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:cooking_pot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.pot.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:cooking_pot"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.pot"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/home/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:clay_ball"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.clay.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "minecraft:clay_ball"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.clay"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

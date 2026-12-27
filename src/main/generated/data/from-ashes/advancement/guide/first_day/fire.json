@@ -1,0 +1,34 @@
+{
+  "parent": "from-ashes:guide/first_day/fire_drill",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "looking_at": {
+          "blocks": "minecraft:campfire",
+          "state": {
+            "lit": "true"
+          }
+        }
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.first_day.fire.text"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:campfire"
+    },
+    "title": {
+      "translate": "guide.from-ashes.first_day.fire"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

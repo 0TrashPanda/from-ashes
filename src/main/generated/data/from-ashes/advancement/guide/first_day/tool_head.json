@@ -1,0 +1,38 @@
+{
+  "parent": "from-ashes:guide/first_day/cord",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "from-ashes:celt_head",
+              "from-ashes:knife_blade",
+              "from-ashes:hammer_head",
+              "from-ashes:spear_head"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.first_day.tool_head.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:celt_head"
+    },
+    "title": {
+      "translate": "guide.from-ashes.first_day.tool_head"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

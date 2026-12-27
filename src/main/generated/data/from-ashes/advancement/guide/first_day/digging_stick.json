@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/first_day/shard",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:digging_stick"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.first_day.digging_stick.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:digging_stick"
+    },
+    "title": {
+      "translate": "guide.from-ashes.first_day.digging_stick"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

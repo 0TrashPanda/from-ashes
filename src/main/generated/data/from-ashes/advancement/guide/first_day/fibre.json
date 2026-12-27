@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/first_day/shard",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:plant_fibre"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.first_day.fibre.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:plant_fibre"
+    },
+    "title": {
+      "translate": "guide.from-ashes.first_day.fibre"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

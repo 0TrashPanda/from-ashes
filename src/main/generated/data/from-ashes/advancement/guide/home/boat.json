@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/home/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#minecraft:boats"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.boat.text"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:oak_boat"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.boat"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

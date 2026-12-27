@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/hunting/butcher",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:bone_needle"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.needle.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:bone_needle"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.needle"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

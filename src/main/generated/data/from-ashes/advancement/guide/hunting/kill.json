@@ -1,0 +1,27 @@
+{
+  "parent": "from-ashes:guide/hunting/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {},
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.kill.text"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:beef"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.kill"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

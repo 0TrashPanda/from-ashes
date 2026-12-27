@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/home/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:compost"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.compost.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:compost"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.compost"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

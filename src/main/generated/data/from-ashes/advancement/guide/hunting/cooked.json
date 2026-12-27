@@ -1,0 +1,43 @@
+{
+  "parent": "from-ashes:guide/hunting/kill",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:cooked_beef",
+              "minecraft:cooked_porkchop",
+              "minecraft:cooked_mutton",
+              "minecraft:cooked_chicken",
+              "minecraft:cooked_rabbit",
+              "from-ashes:cooked_venison",
+              "from-ashes:cooked_fowl",
+              "from-ashes:cooked_small_game",
+              "from-ashes:cooked_bear_meat"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.cooked.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "minecraft:cooked_beef"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.cooked"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

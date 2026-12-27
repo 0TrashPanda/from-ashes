@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/home/wicker",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:gathering_basket"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.gathering_basket.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:gathering_basket"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.gathering_basket"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

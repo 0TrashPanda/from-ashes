@@ -1,0 +1,36 @@
+{
+  "parent": "from-ashes:guide/copper/ore",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "from-ashes:crushed_malachite",
+              "from-ashes:crushed_native_copper"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.copper.crushed.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:crushed_malachite"
+    },
+    "title": {
+      "translate": "guide.from-ashes.copper.crushed"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

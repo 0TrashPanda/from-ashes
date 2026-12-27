@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/first_day/planks",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:crafting_table"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.first_day.table.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "minecraft:crafting_table"
+    },
+    "title": {
+      "translate": "guide.from-ashes.first_day.table"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

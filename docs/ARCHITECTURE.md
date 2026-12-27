@@ -180,6 +180,14 @@ this.thought("fibre", "Tough stems. Twisted together, these could make cord.", h
 
 It becomes an advancement without a display in `advancement/thought`, so any trigger of vanilla works, and a data pack can add one as well: criteria whose name starts with `known` settle it silently, those that start with `urgent` (`.urgent()` in the provider) go first and also come while the player bleeds or freezes, the others bring it up in their turn, and the text is `thought.<namespace>.<name>`. Our own trigger `from-ashes:notice` adds what vanilla does not know: what you look at, which water it is, leaves that turn, cold, thirst, sleep, the dark and a fire that dies down. When its turn comes, `Thoughts.fits` asks once more whether it still holds: the item is still carried, the state or illness still there, the place still near. If not it is dropped, and comes up again the next time. Every new item, block and danger gets one, when a new player would wonder about it. An id that does not exist stops the world from loading, so run `runGameTest` after adding one.
 
+**A step of the guide:** one line in `GuideProvider` (datagen), in its chapter, with the step it needs, an item as picture, a title, what to do, and what shows that it is done:
+
+```java
+this.step("cord", "fibre", "from-ashes:cord", "Something to Tie With", "Twist three plant fibres or pieces of bark into a cord.", has("from-ashes:cord"));
+```
+
+It becomes an ordinary advancement in `advancement/guide`. Put it after another step only when it cannot be done without what that one gives, otherwise after `root`: the guide never sets an order of its own. `.and(...)` asks for one more thing, `.goal()` marks a milestone. `GuideScreenshots` shows every chapter.
+
 **A reason:** anything that can fail calls `Hints.say`. Progress, amounts and how long something lasts go through `Rough`, which turns them into words.
 
 **Uses:** `TwoUsesTest` counts what every item is made into and the tags that give it a job, and fails for a new item with fewer than two. When code gives it a use, or when it is a step in between, write that down in `src/test/resources/uses.json`. The file is also the list of exceptions.

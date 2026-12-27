@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/body/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:tally_bone"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.body.tally_bone.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:tally_bone"
+    },
+    "title": {
+      "translate": "guide.from-ashes.body.tally_bone"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

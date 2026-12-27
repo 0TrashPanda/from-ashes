@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/hunting/butcher",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:hide_frame"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.frame.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:hide_frame"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.frame"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/body/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:splint"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.body.splint.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:splint"
+    },
+    "title": {
+      "translate": "guide.from-ashes.body.splint"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "parent": "from-ashes:guide/hunting/frame",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:leather",
+              "from-ashes:large_leather"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.leather.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "minecraft:leather"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.leather"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

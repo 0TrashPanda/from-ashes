@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/copper/clean",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:hammered_copper"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.copper.hammered_copper.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:hammered_copper"
+    },
+    "title": {
+      "translate": "guide.from-ashes.copper.hammered_copper"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

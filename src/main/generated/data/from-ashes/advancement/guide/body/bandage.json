@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/body/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:bandage"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.body.bandage.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:bandage"
+    },
+    "title": {
+      "translate": "guide.from-ashes.body.bandage"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

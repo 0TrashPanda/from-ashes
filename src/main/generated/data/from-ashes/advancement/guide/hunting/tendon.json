@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/hunting/butcher",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:tendon"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.tendon.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:tendon"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.tendon"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

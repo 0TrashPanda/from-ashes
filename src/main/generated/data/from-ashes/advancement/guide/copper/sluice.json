@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/copper/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:sluice"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.copper.sluice.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:sluice"
+    },
+    "title": {
+      "translate": "guide.from-ashes.copper.sluice"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

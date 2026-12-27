@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/home/pot",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:salt"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.salt.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:salt"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.salt"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

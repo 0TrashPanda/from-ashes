@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/copper/clean",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:copper_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.copper.ingot.text"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:copper_ingot"
+    },
+    "title": {
+      "translate": "guide.from-ashes.copper.ingot"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

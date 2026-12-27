@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/copper/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:crushing_stone"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.copper.crushing_stone.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:crushing_stone"
+    },
+    "title": {
+      "translate": "guide.from-ashes.copper.crushing_stone"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

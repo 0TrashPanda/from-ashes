@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/home/wicker",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:basket"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.basket.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:basket"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.basket"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

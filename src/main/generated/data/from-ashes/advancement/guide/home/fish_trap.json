@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/home/wicker",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:fish_trap"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.fish_trap.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:fish_trap"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.fish_trap"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

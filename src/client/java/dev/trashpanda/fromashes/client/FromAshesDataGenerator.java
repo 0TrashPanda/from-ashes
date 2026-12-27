@@ -10,5 +10,6 @@ public class FromAshesDataGenerator implements DataGeneratorEntrypoint {
 		pack.addProvider(AshesJsonProvider::new);
 		pack.addProvider(WoodJsonProvider::new);
 		pack.addProvider(ThoughtProvider::new);
+		pack.addProvider(GuideProvider::new);
 	}
 }

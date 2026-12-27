@@ -1,0 +1,31 @@
+{
+  "parent": "from-ashes:guide/copper/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "looking_at": {
+          "blocks": "from-ashes:copper_stained_soil"
+        }
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.copper.green_soil.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:copper_stained_soil"
+    },
+    "title": {
+      "translate": "guide.from-ashes.copper.green_soil"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/home/pot",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:stew"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.stew.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:stew"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.stew"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

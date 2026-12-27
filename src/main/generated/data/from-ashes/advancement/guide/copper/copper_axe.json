@@ -1,0 +1,36 @@
+{
+  "parent": "from-ashes:guide/copper/ingot",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "components": {
+              "from-ashes:material": "from-ashes:copper"
+            },
+            "items": "from-ashes:axe"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.copper.copper_axe.text"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "from-ashes:axe"
+    },
+    "title": {
+      "translate": "guide.from-ashes.copper.copper_axe"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

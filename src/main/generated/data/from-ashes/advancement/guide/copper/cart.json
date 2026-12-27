@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/copper/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:mine_cart"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.copper.cart.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:mine_cart"
+    },
+    "title": {
+      "translate": "guide.from-ashes.copper.cart"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

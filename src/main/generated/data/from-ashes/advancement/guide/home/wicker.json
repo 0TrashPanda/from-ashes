@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/home/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#from-ashes:wicker"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.wicker.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:willow_shoots"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.wicker"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

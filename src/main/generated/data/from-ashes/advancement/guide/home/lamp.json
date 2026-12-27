@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/home/fired",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:fat_lamp"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.lamp.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:fat_lamp"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.lamp"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

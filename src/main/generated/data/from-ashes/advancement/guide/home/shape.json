@@ -1,0 +1,38 @@
+{
+  "parent": "from-ashes:guide/home/clay",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "from-ashes:unfired_bowl",
+              "from-ashes:unfired_jug",
+              "from-ashes:unfired_pot",
+              "from-ashes:unfired_jar"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.shape.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:unfired_bowl"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.shape"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

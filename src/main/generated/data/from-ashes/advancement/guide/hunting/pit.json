@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/hunting/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:pit_cover"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.pit.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:pit_cover"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.pit"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/body/bandage",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:poultice"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.body.poultice.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:poultice"
+    },
+    "title": {
+      "translate": "guide.from-ashes.body.poultice"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

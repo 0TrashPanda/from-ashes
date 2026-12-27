@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/copper/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:wooden_rail"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.copper.rails.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:wooden_rail"
+    },
+    "title": {
+      "translate": "guide.from-ashes.copper.rails"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

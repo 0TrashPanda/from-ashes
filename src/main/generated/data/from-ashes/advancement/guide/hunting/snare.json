@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/hunting/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:snare"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.snare.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:snare"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.snare"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

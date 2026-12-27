@@ -1,0 +1,31 @@
+{
+  "parent": "from-ashes:guide/hunting/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "looking_at": {
+          "blocks": "from-ashes:tracks"
+        }
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.tracks.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:venison"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.tracks"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

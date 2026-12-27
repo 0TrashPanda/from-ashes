@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/home/seeds",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:flour"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.flour.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:flour"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.flour"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

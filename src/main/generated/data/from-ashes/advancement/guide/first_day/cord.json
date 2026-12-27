@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/first_day/fibre",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:cord"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.first_day.cord.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:cord"
+    },
+    "title": {
+      "translate": "guide.from-ashes.first_day.cord"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

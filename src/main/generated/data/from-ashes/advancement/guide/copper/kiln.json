@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/copper/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:kiln"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.copper.kiln.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:kiln"
+    },
+    "title": {
+      "translate": "guide.from-ashes.copper.kiln"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

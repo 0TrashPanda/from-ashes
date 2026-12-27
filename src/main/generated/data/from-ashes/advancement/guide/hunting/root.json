@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "done_1": {
+      "conditions": {},
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "from-ashes:block/granite_cobble",
+    "description": {
+      "translate": "guide.from-ashes.hunting.root.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:spear"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "guide.from-ashes.hunting.root"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

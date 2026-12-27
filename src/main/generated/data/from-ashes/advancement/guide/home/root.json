@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "done_1": {
+      "conditions": {},
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "from-ashes:block/limestone_soil",
+    "description": {
+      "translate": "guide.from-ashes.home.root.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:cooking_pot"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "guide.from-ashes.home.root"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

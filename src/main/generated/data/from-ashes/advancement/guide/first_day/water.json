@@ -1,0 +1,29 @@
+{
+  "parent": "from-ashes:guide/first_day/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "water": "fresh"
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.first_day.water.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:water_bowl"
+    },
+    "title": {
+      "translate": "guide.from-ashes.first_day.water"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

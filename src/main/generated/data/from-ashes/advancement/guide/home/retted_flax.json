@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/home/flax",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:retted_flax"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.retted_flax.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:retted_flax"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.retted_flax"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

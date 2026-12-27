@@ -1,0 +1,37 @@
+{
+  "parent": "from-ashes:guide/hunting/rack",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "from-ashes:dried_meat",
+              "from-ashes:dried_fish",
+              "from-ashes:dried_fruit"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.dried.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:dried_meat"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.dried"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

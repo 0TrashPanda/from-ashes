@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/hunting/pelt",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:pelt_bed"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.pelt_bed.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:pelt_bed"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.pelt_bed"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

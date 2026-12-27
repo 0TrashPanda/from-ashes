@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/hunting/leather",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:waterskin"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.waterskin.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:waterskin"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.waterskin"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

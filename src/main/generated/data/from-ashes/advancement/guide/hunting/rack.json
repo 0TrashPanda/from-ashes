@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/hunting/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:drying_rack"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.rack.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:drying_rack"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.rack"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

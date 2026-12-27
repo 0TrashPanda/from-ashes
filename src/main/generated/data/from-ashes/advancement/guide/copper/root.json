@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "done_1": {
+      "conditions": {},
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "from-ashes:block/basalt_cobble",
+    "description": {
+      "translate": "guide.from-ashes.copper.root.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "minecraft:copper_ingot"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "guide.from-ashes.copper.root"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

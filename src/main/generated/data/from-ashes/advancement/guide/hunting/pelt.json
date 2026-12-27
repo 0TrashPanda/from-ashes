@@ -1,0 +1,36 @@
+{
+  "parent": "from-ashes:guide/hunting/frame",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "from-ashes:pelt",
+              "from-ashes:large_pelt"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.pelt.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:pelt"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.pelt"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

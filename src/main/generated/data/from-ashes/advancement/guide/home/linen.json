@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/home/string",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:linen"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.linen.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:linen"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.linen"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/home/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:rope"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.rope.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:rope"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.rope"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

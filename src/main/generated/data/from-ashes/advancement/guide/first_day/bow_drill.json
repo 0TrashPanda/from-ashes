@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/first_day/fire_drill",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:bow_drill"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.first_day.bow_drill.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:bow_drill"
+    },
+    "title": {
+      "translate": "guide.from-ashes.first_day.bow_drill"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

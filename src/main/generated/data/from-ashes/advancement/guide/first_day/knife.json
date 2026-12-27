@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/first_day/tool_head",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:knife"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.first_day.knife.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:knife"
+    },
+    "title": {
+      "translate": "guide.from-ashes.first_day.knife"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

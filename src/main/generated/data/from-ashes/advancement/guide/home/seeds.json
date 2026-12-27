@@ -1,0 +1,38 @@
+{
+  "parent": "from-ashes:guide/home/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:wheat_seeds",
+              "from-ashes:barley",
+              "from-ashes:millet",
+              "from-ashes:flax_seeds"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.seeds.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "minecraft:wheat_seeds"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.seeds"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

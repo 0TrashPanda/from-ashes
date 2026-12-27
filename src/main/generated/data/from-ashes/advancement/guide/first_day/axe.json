@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/first_day/tool_head",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:axe"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.first_day.axe.text"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "from-ashes:axe"
+    },
+    "title": {
+      "translate": "guide.from-ashes.first_day.axe"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

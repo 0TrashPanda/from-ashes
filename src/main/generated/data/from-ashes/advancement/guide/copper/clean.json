@@ -1,0 +1,36 @@
+{
+  "parent": "from-ashes:guide/copper/crushed",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "from-ashes:malachite",
+              "minecraft:copper_nugget"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.copper.clean.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:malachite"
+    },
+    "title": {
+      "translate": "guide.from-ashes.copper.clean"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

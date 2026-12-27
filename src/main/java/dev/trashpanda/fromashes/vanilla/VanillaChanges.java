@@ -67,7 +67,12 @@ public final class VanillaChanges implements AshesModule {
 	 */
 	public static AdvancementHolder unseen(final AdvancementHolder holder) {
 		Advancement advancement = holder.value();
-		if (AshesConfig.get().vanillaAdvancements || !holder.id().getNamespace().equals(Identifier.DEFAULT_NAMESPACE) || advancement.display().isEmpty()) {
+		boolean hidden = switch (holder.id().getNamespace()) {
+			case Identifier.DEFAULT_NAMESPACE -> !AshesConfig.get().vanillaAdvancements;
+			case Ashes.MOD_ID -> !AshesConfig.get().guide;
+			default -> false;
+		};
+		if (!hidden || advancement.display().isEmpty()) {
 			return holder;
 		}
 

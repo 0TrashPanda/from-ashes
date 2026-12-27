@@ -124,12 +124,17 @@ public final class Thoughts implements AshesModule {
 	}
 
 	private static void tick(final ServerPlayer player, final long time) {
-		if (!AshesConfig.get().thoughts || time % STEP != 0 || player.isCreative() || player.isSpectator()) {
+		if (time % STEP != 0 || player.isCreative() || player.isSpectator()) {
 			return;
 		}
 
+		// The guide asks for it as well, also without thoughts.
 		if (time % SENSES == 0 && player.isAlive()) {
 			NOTICE.trigger(player);
+		}
+
+		if (!AshesConfig.get().thoughts) {
+			return;
 		}
 
 		Mind<Moment, GlobalPos> mind = mind(player);

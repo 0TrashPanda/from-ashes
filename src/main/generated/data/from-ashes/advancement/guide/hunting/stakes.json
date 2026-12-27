@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/hunting/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:stakes"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.stakes.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:stakes"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.stakes"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

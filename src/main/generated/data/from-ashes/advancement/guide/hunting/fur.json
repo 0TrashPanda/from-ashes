@@ -1,0 +1,72 @@
+{
+  "parent": "from-ashes:guide/hunting/pelt",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:fur_hat"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "done_2": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:fur_coat"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "done_3": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:fur_trousers"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "done_4": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:fur_boots"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.fur.text"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "from-ashes:fur_coat"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.fur"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ],
+    [
+      "done_2"
+    ],
+    [
+      "done_3"
+    ],
+    [
+      "done_4"
+    ]
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/home/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:string"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.string.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "minecraft:string"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.string"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

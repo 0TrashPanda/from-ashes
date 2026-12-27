@@ -1,0 +1,36 @@
+{
+  "parent": "from-ashes:guide/hunting/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:bow",
+              "from-ashes:yew_bow"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.bow.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "minecraft:bow"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.bow"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}
