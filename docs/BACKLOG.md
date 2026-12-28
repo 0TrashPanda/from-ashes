@@ -1,0 +1,272 @@
+# Approved, waiting (2026-12-25)
+
+Transcripts, screenshots, mockups and scripts named here ("in this folder", `*.txt`, folder `...`) are not in git: they are in the local notes folder `ecology-notes`.
+
+The user approved all of this but wants to save tokens: start nothing here until they say so. First a playtest.
+
+## Asked for by the user themselves (first)
+- Lakes on the rivers; beaver ponds in new land; dams that raise the water, breakable, also buildable by hand, limited, never flooding what a player built. Branch `rivers`. Lakes: from mountain pond to very large, bays, islands, calm water, out at the lowest rim.
+- Beavers that build and mend dams and a lodge, gnaw thin trees, tail slap; without them the dam decays into a meadow. Branch `deer-boar`, needs the dam interface of `rivers`.
+- Giant moose: 2.3 blocks at the shoulder, shovel antlers up to 2 blocks, warns, then charges; taiga, swamps, shores.
+- Willow with real hanging strands: fountain crown, separate strands 4 to 8 blocks, gaps, bare strands in winter (see `wild-plants` or `wild-plants-wip`).
+- Banana plant is too flat: thick round stem, 8 to 10 broad bent leaves with depth all around, 3 to 5 blocks; check taro and date palm.
+- Sugar cane with five ages: shoot, young with long leaves, half grown with joints, ripe yellow-green or purple with dry leaves below, in flower with a silvery plume. Cut low it regrows from the root; ripe gives most; chew, press for juice, leaves for thatch and bedding.
+
+## "Yes to all" (2026-12-25)
+1. Weather you can feel: wind chills, catch rain to drink, drizzle weakens a campfire and heavy rain puts it out, animals see less in mist, a thought when the sky turns dark.
+2. More animals after bats/bees, desert/savanna and jungle: crow, reindeer, seal, otter, heron, dragonflies, crab, gull, owl, eagle; a pond fished every day gives less until it rests.
+3. Forests keep growing back at the present speed.
+4. Falling trees: cut the foot, it leans a second and falls away from the player, lies as logs with sticks and poles; can hurt, never breaks what was built.
+5. Most flowers wither in winter and return in spring, a few real winter flowers; pick and dry dye flowers before winter.
+6. Glowing cracks on burning logs darker and thinner.
+7. Pole walls keep the wind out.
+
+## Running jobs that were parked
+- Animals: small list fixes (foxes in plains, flower forest, cherry grove; goats on stony peaks; no llamas in windswept hills); red deer 3 hides; counts with the real north-south setting; bats, bees, droppings with guano as a real material; desert and savanna; jungle; shared tags `eaten_by/...` with the plants; `grazers` tag with deer.
+- Plants: steps 3 to 8 of docs/PLANTS_BY_BIOME.md; calmer yew planks; differences between woods.
+- Far view: soft thaw without a checkerboard (if not done), rivers in the far view, dotted holes where near land ends.
+- Weather: ordinary and rain clouds as one sky (if not done), shader pack test.
+- Thoughts from the animals thread: see GUIDE.md. New words for the first campfire.
+- Boat on the cart/boat branch, after the user likes the cart. Cave paintings: later.
+
+## State after the playtest build (2026-12-25)
+- All branches are merged in local `playtest` (checkout `from-ashes-preview`); 479 game tests and unit tests pass. Not merged into `stone-age`, nothing pushed.
+- Moose half-built on `deer-boar-wip` 2ba4a142 (never run). Large hide frame cannot take ochre yet.
+- Weather: shader pack, Sodium/Iris and speed not tested; an overcast sky can look nearly clear. Willow twigs do not sway.
+- Bananas (also check taro, date palm) still flat. `GroundTests.oldChunksLearnTheirGround` and its code can go.
+- New worlds start in melting snow on spring day 1: ask the user whether that start is wanted.
+
+## River and waterfall look: second pass (2026-12-26)
+User: "still needs work but okay for now". In `playtest` as c81bc7d6 (`RiverWater.java`, `Waterfalls.java`; textures drawn by `river-water-textures.py` in this folder, arguments: output folder, "[177,180]").
+Ask what bothers them first. Known weak spots: foam seam where two rivers meet, speed and roar never judged in the game, top edge of falls still straight.
+
+## Wounded animals show it on their model (user, 2026-12-26: "later")
+Blood on the coat where it was hit, by the kind of wound (scratch, cut, deep wound), a limp with a fracture. The bandaged or healed wound fades. Goes well with the spears of the atlatl: a thrown spear could stay stuck in the animal.
+
+## Better corpse dragging and butchering (user, 2026-12-26: "later")
+"improve corpse dragging and butchering". No details given yet: ask what feels wrong before starting.
+
+## Harvested items get stuck in fruit trees (user, 2026-12-26: "future")
+"items get stuck in fruit trees when harvesting". The picked fruit drops inside or on top of the leaves and stays there. Idea: drop it at the side the player picked from, moving towards the player. Check all plants picked by hand high up, not only fruit trees.
+
+## Rain clouds too flat and too low (user, 2026-12-26: "backlog")
+"rain clouds to flat and low". Picture: `rain-clouds-flat.png` in this folder (from high up, with Distant Horizons). The far rain cloud is a thin grey sheet that lies almost on the woods and cuts into the hills; the snowy mountains stand well above it.
+Wanted: higher above the land (also above high land near it) and thick, with towers and a ragged underside, so it looks like a rain cloud from the side and from above. First check that the grey sheet is the cloud and not the mist or far rain. Belongs with "ordinary and rain clouds as one sky" under Weather.
+User also wants ("that would be really cool"): rain, snow, dark sky and grey light only UNDER the cloud. Fly up through it: grey and thick inside, then above it sun, blue sky and a white cloud top below you, no rain. Also counts for mountain tops that stick out above the cloud (no rain or snow falls there). Check rain sound, thunder (bolts and rumble from below), snow building up, wet/fire rules and Distant Horizons.
+User also wants clouds at different heights, "changing with time and location and maybe even terrain". Ideas: several layers (low rain cloud, middle fair-weather heaps, thin high veils); base height drifts slowly with the weather, hour and season (low in the wet and in the morning, higher on a dry afternoon) and with the place (low by the sea and in cold wet land, high over dry land); clouds rise and pile up on the windward side of mountains, with more rain there and a drier lee side; valley fog in the morning. Rain and "above the cloud" must use the cloud height at that place. All smooth, no steps or borders; same answer on server and client; fast enough with Distant Horizons.
+
+## Iris, Sodium and Complementary Unbound (2026-12-26)
+In the playtest since the user asked for it. Open: Sodium draws water itself, so the river water (`RiverWater`: foam lines, falls) is ordinary water with it, also without shaders; needs a hook into Sodium's fluid renderer. With the pack on: no far rain curtains, no valley mist walls, no far flashes, and the clouds are the pack's. The clouds plan above has to work with the pack too.
+
+## Spyglass: zoom further than squinting (user, 2026-12-28: "add the rest to backlog")
+Holding C squints: a small zoom without a tool (`Squint.java`, 0.7 of the view). Wanted later:
+- With a spyglass you can zoom in more. Vanilla's spyglass is closed off now (needs copper and glass), so it needs its own place in an age.
+- A more advanced spyglass also lets you change the amount of zoom (idea: scroll while looking).
+
+## A better advancements screen (user, 2026-12-28: "tiny and shit", "in backlog make it better")
+Done for now: the window fills the screen (`GuideWindow.java` and the `Advancement*Mixin`s); the look is still vanilla's.
+Wanted: a really better screen for the guide. No details given yet, ask what bothers them besides the size. Ideas:
+- Titles beside the steps, so you can read it without pointing at every icon; what to do in a panel at the side.
+- Chapters as named tabs, with how much of each is done.
+- A layout that uses the width: now most steps hang in one tall column under the root.
+- A look that fits the mod (hide, bark, cave paint) instead of the grey frame and tiled dirt.
+- Zoom, and the steps you can do now standing out from the ones done and the ones still far off.
+
+## The bark handbook becomes a guide / wiki (user, 2026-12-28: "in the backlog")
+Comes after knapping; design in the memory note `knapping-design.md`. Wanted by the user:
+- It takes no inventory slot.
+- You have to add pages, and you can only write things down if you have empty pages.
+- There can be different types of pages.
+- It slowly fills up.
+- Without the handbook no pictures show while knapping; a thought says you could draw it in a handbook of birch bark.
+Open, the user has not chosen how it fills: 1. once you get something, everything you can do with it; 2. only things you have done; 3. a mix; 4. something else.
+Proposed (mix): getting a thing draws a sketch (picture and name of what it can become); doing it adds the details (tool, where to work, what went wrong) on the same page.
+Ideas, not agreed: with no empty page the sketch waits and is drawn as soon as a page is added; page types by material (bark, hide, later paper); swap or copy pages with other players; decide whether the advancements guide moves into it.
+More page types (user, 2026-12-28: "even more pages if possible / realistic, like treated bark"). Ideas, not agreed:
+raw bark (cracks, small sketch); boiled and oiled birch bark (bends, bigger); bark paper (inner bark boiled with ash and beaten thin); palm leaf strips (scratched, soot rubbed in); papyrus-like sheets of reed; linen (flax, painted); rawhide; leather; parchment (skin limed, stretched, scraped); thin wooden boards; wax boards (can be wiped and reused); clay tablets (fired: permanent, too heavy for the book, so for a shelf or wall); pottery sherds and flat slate (loose notes); rag paper much later.
+Rule proposed: a few qualities (rough, good, fine) decide how much fits on a page, so every region has a page of its own and no material is needed for progress.
+
+## Knapping by hand: what is left (user, 2026-12-28: "add to backlog")
+Knapping itself is built and in `stone-age` and `playtest` (`HandKnapping`, `KnappedShape`, `KnappingScreen`; mockup: `knapping-mockup.html`). Still open:
+- Crooked pieces wear out sooner.
+- Now and then a good flake is left over as an arrow tip.
+- Other players see you crouch and work; now they only see the arm swing, chips and sound.
+- With the bark handbook: pictures beside the work, and the thought that you could draw it in a handbook of birch bark.
+- After the playtest: tune how often you slip and get cut, and how big the flakes are. The numbers are first guesses.
+
+## Sharpening on the wet boulder without the selection screen (user, 2026-12-28: "add sharpening to the backlog")
+After knapping. For granite, basalt, bone, antler, copper and sticks. Rejected: aiming at zones on the boulder with a ghost of the result.
+- Idea: hold the piece, scroll to turn it, rub the side you want on the boulder and see it wear down; the result is what it looks like.
+- Axe head: one end, both faces. Hammer head: both ends flat. Chisel: both long sides narrow. Copper knife: one long side. Spear head of copper or antler: both sides to a point. Digging stick: one end.
+- Flint and obsidian axe head: chip it rough first, then grind the edge. Until this is built these keep the present dialog (`WhetstoneDialog`).
+- Open: keep the need for water, but no drying while you grind; copper tools are still sharpened again here.
+
+## Too much boring grass (user, 2026-12-28: "too much boring grass")
+No details given yet. Ask before starting: too many tufts (short and tall grass), or too much bare, even green ground between them?
+Ideas, not agreed:
+- Fewer of vanilla's plain tufts, in soft patches with open turf between them instead of an even sprinkle.
+- More kinds instead of one: by biome, wet or dry ground, wood or open land; heights mixed; seed heads in summer, straw yellow in autumn, flat and brown in winter.
+- More in between: herbs, moss, fallen leaves, bare earth, stones.
+Check: wild grass is food for the grazers (`Pasture.java`), spreads in spring (`spreads_in_spring`), and gives fibre and tinder (`fibre_plants`, `brushwood`, loot of `short_grass` and `tall_grass`), so less grass must still leave enough of it. Soft borders, and it must look right in Distant Horizons.
+
+## The hand drill animation is bad (user, 2026-12-28: "hand drill animation is bad")
+Cause: `FireStarterItem.getUseAnimation` gives vanilla's BRUSH for every fire starter, so the drill is swept from side to side like a brush, as a flat item in one hand.
+Wanted (proposal): the stick stands upright on the tinder, both palms rub it so it spins to and fro, the hands slide down and start again at the top; faster towards the end, with the sound and smoke on the strokes. In first person and for other players.
+Same cause, so do them together: the bow drill (one hand presses on top, the other saws the bow) and flint and pyrite (strike, not sweep).
+
+## Fewer, bigger jobs: work and reward (user, 2026-12-28: "the work to reward is not quite right, now its pretty vanilla")
+Discussed, not built; the user said "dont build" for now and "we will fine tune it once we build it". A tree or a big animal is a real job with a big reward, not a minute for a few sticks or pieces of meat.
+Rules: longer is not holding the button longer: different steps, progress you see in the world, stop and go on later. Small things stay quick (berries, roots, fibre, hares, birds). Better tools save time.
+All times and amounts are first guesses, to tune while playing. No single job may eat the day: the user found 8 minutes for one animal "a bit crazy", almost an entire day. Aim for about 3 minutes at most, also for a big tree.
+Proposed order: young tree, deer, cord, planks, big tree, fishing.
+- **Young tree** (the user is here in the game now). Decided by the user: NOT by hand, it needs at least a sharp shard. By hand it bends and springs back, with a thought. Steps: cut the foot (notch gets deeper), it falls whole, take off the branches, peel the bark if you want, cut into poles. About 1 minute with a shard, 20 seconds with an axe. A tall one: 4 poles, 10 to 12 sticks, leafy twigs, 2 or 3 bark. Now: 4 s by hand, under 2 s with a shard, 0.5 s with an axe, 1 to 4 poles and 1 or 2 sticks (`YoungTrunkBlock`).
+  - A shard now breaks by chance (8% per use, `CuttingTools`): let it wear visibly over the job, about one shard per tall tree.
+- **Big tree**: same steps, larger, needs an axe. The notch chooses the side it falls to; the trunk stays lying as a store. 15 to 25 logs, about 10 poles, 40 sticks, 10 bark. Belongs with "Falling trees" above.
+- **Animals**: small ones about 15 seconds; boar and deer 1.5 to 2 minutes, cow and bear about 3. Steps: skin (calm work keeps the hide whole), take apart into legs, ribs, back and head, carry the pieces home or cut them up there, save the meat. Guess: boar 15 meat, deer 25, cow and bear 40. Now 5 or 6 meat in 10 to 12 seconds (`Cuts`). Worked out in "Taking a big animal apart" below. Proposal: whole legs are carried in the arms, not in the inventory. Raw meat keeps 2 days and a rack holds 4 pieces, so check that saving it is possible. Belongs with "Better corpse dragging and butchering".
+- **Cord**: see "Cord by hand" below. **Planks**: split a log on the ground with wedges and a hammer, not in the grid. **Fishing**: a woven trap or a weir that catches for days. **Cut stone**: also at once in the grid now, less urgent.
+- Already right: knapping, hides, pottery, campfire.
+- Check the costs: with more wood and meat per job, huts, fires and racks may have to use more.
+
+### From two videos, as inspiration, not to copy (user, 2026-12-28)
+Transcripts: `stone-axe.txt`, `cordage.txt`. Screenshots from the user: folder `axe-and-cord`. Not built; numbers are first guesses.
+Path: shard -> young tree -> thick piece for a handle -> carve or burn the hole -> knock in the stone -> axe -> big tree.
+- **Felling**: it breaks, it is not cut clean. Chop around the trunk until it is thin: a pale frayed ring in dark bark is the progress. Then push it over, to the side you choose. It stays hanging on splinters on the stump until cut or twisted loose. A torn pale stump stays behind (now only hazel leaves one). Pale chips lie around and are tinder.
+- **Axe**: the handle is a thick piece of young tree, almost a club, bark at the top and pale carved wood in the grip, not a stick with a stone tied on. The head goes right through and sticks out at the back. No cord needed for the first axe; wrapping it is an upgrade that lasts longer. The hole can be carved whole; a glowing coal in it (blow on it, it lights up, black edge) is optional, faster and makes a better handle, so an axe is possible before fire. A loose rock already shaped like an axe head needs less grinding (see "Sharpening on the wet boulder"). Knife and spear stay simple.
+- **Cord by hand**. WARNING from the user: "maybe a little too involved, but add it for now with that warning". Cord is needed all the time, so it must not become a chore. Make a clickable mockup first and let the user judge; be ready to make it simpler (fewer strokes, more cord per stroke) or drop the steps.
+  - On the leg, in the same close view as knapping, no crafting grid. The left hand holds the finished cord, two loose strands lie over the leg. Mouse forward: the flat right hand rolls them tight. Mouse back: they jump around each other into cord. About 5 strokes or 6 seconds a cord; 3 fibres a cord, as now; stop when you like, one cord for every full length.
+  - The strands get shorter and thinner: click to lay in more fibre, without a knot. Too late and the thin spot snaps: only the last piece is lost. Rolling too wildly does nothing. No cords of different quality, because they would not stack.
+  - Grass and nettle fibre: pale and hairy. Bark: darker, stiffer. Lime bast: long, so adding less often. Stalks: one quick crack with a rock at most, no peeling by hand. Rope the same way later, from cords.
+
+## Pottery: pinched by hand, fired in a real fire (user, 2026-12-28: "add it but not patterns")
+From a video, as inspiration, not to copy. Transcript: `pottery.txt`; screenshots from the user: folder `pottery`. Not built; numbers are first guesses. Code now: `pottery/`, `kiln/`.
+Path: clay and grit -> pinch the shape -> dry, faster by a fire -> into the embers -> stack wood over it -> let it burn down -> brush off the ash.
+Order: the fire first (most important), then sherds and looks, shaping last.
+- **Fire**: the dry pot goes into a shallow pit, best into the embers of an old fire, which light the new wood. Stack wood over it like our campfire: crosswise around the pot, then pieces leaning against it. Sticks, branches and poles work too. Now it takes exactly two logs (`firing_wood`), so a pot needs an axe first; that must go. Several pots together in a trench stay possible.
+- **Warming**: a pot standing near any burning campfire dries much faster, also in wet weather.
+- **Mistakes**: a pot that is still damp can be put in the fire, but pops and breaks into sherds (now it is refused). No random cracks when everything was done right. Sherds, crushed, are grit for the next pot.
+- **Digging it out**: afterwards there is a heap of ash with a bit of the pot sticking out; brush it off with the hand. The ash is kept as usual.
+- **Looks**: from a pit orange with dark smoke patches, from the kiln evenly red. Only looks, and pots must still stack.
+- **Shaping**: one hand turns the lump, the other pinches the wall thin: hold use and the pot opens up, about 5 seconds for a bowl, 15 for a jar. The amount of clay still decides the shape. No separate screen; keep it simple, see the warning at "Cord by hand".
+- Rejected by the user: patterns scratched in the clay. Also left out: drying and grinding the clay, days of waiting, a water filter.
+
+## Tallow: melt fat so that it keeps (user, 2026-12-28: "add it")
+From a video, as inspiration, not to copy. Transcript: `tallow.txt`; screenshots from the user: folder `tallow`. Not built; numbers are first guesses. Belongs with the big animals in "Fewer, bigger jobs": meat to the rack, fat to the pot, hide to the frame.
+Now: raw fat never spoils (`from-ashes:fat` has no `keeps/...` tag) and does everything: lamp, hides, waterskin, stew, pemmican.
+Path: cut fat from the animal -> into the cooking pot with water -> about 2 minutes on the fire -> scoop out the scraps -> cool -> lift out the cake.
+- **Raw fat spoils** in about 4 warm days, slower in the cold. It still works for hides, and in a lamp shorter and smokier, so nobody is stuck without a pot. Pemmican needs tallow, because it never goes bad.
+- **In the pot**, like a stew: water first, then fat. The look tells how far it is, no text: heaped pale yellow cubes; shiny soft lumps in water; golden liquid with pale scraps; clear deep gold; a solid cream-white top when cold.
+- **Scraps**: scoop them out with a tool while it is hot and the liquid gets clear; never with the hand (user: "you cant put your hand in boiling liquid"). Skipping it does no harm, they come out with the cake. Roasted on a campfire they become crisp bits: a snack, or for the stew.
+- **Cooling**: faster off the fire and in the cold, slower in summer.
+- **Cake of tallow**: a full pot gives one, worth 8 pieces of fat; a smaller filling gives less. It keeps forever, can be put down as a block, and pieces are cut off with a knife or shard, so you see the supply shrink. Works wherever fat does.
+- **Hot liquid burns** (follows from the user's remark; the details are a proposal). A bare hand in a hot pot hurts a little and gets nothing, with a thought: "Too hot. I need something to scoop with." Off the fire it cools, and then the hand works, so nobody is stuck. Counts for every hot pot: the dye bath now gives its dyes to an empty hand while it is hot, so that changes too.
+- **A wooden spoon with holes: yes** (user, 2026-12-28; first a "maybe, if we find more uses"). Carved from a piece of wood with a knife or shard. Uses: scraps out of the hot fat, dyes out of the hot bath, curds out of the milk (see "Cheese"). More ideas, not agreed: salt out of a pot of boiled sea water, pieces out of a hot stew, herbs out of a tea. A bowl still ladles stew and water.
+- Left out: hours of cooking, melting it twice, mice, the special belly fat.
+
+## Smoke tent (user, 2026-12-28: "add it")
+From a video, as inspiration, not to copy. Transcript: `smoking.txt`; screenshots from the user: folder `smoking`. Not built; numbers are first guesses. Needed for "Fewer, bigger jobs": a deer gives about 25 meat and a rack holds 4.
+Now (`preserving/`): a rack over any burning campfire smokes in about 5 minutes, however big the fire is, and smoked food keeps as long as dried food (32 days).
+- **Build it in the world**: 3 poles leaning together around a campfire, the top tied with cord, the tips sticking out. Sticks tied across in up to 3 layers, 8 pieces a layer, so 24: about one deer. Then a cover: one large hide, a few small ones, or leafy branches (free, but they dry out and must be replaced). One young tree and some grass give all of it.
+- **Look**: a loose grid of crooked branches, never a neat ladder. Meat hangs over it in big floppy pieces, each a little different. Small things like fish lie on a skewer (only the look, no item). Smoke comes out at the top when it works.
+- **Embers smoke, flames roast**: flames = bright, little smoke, the meat gets roasted and does not keep. Embers = red dots in ash, thick smoke, the meat gets smoked. Cold = it only dries slowly. The embers of a burnt down campfire do this; no new kind of fire.
+- **The closed cover makes the smoke**: with little air the embers smoulder about 15 minutes instead of 3. A handful of twigs, dry leaves or bark keeps them going, one or two for a night. A log brings the flames back. No bonus for green wood: much of its cloud is steam, which makes the meat damp (the user asked, rightly).
+- **Time**: about one night for a full tent, with almost nothing to do. Dinner on the flames, then close the tent over the embers.
+- **See how far it is**, no text: fold the cover open. Bright red with a pale fatty edge; darker with curling edges; dark brown, thin, stiff and wrinkled.
+- **What goes wrong**: too big a fire roasts the meat, and a dried out leafy cover can burn. Without a cover only the lowest layer is smoked, slowly.
+- **Why choose it**: air drying needs no fuel but good weather; smoking works in the rain and keeps longer; salted first keeps longest. The drying rack stays, for small amounts and fruit.
+- Left out: cutting strips (24 places are enough), health risks, which wood is safe, meat that rots inside, smoked fruit.
+
+## Cheese: LATER, after the hunt (user, 2026-12-28: "yes")
+From a video about kinds of cheese, only as inspiration. Transcript: `cheese.txt`. Not built; numbers are first guesses. Comes after the big animals, smoke tent and tallow, because it needs a pot, a basket, salt and tame animals. A video of simple cheese making over a fire would help before starting.
+Now: milk needs vanilla's iron bucket, so there is none in the stone age. Cheese and milk are a reason to tame cows, sheep and goats.
+One cheese that changes with time, not seven recipes.
+- **Milk**: from a tame cow, sheep or goat into a bowl or jug. Only a mother with young gives it, so mostly spring to autumn. Spoils in a day.
+- **Curds**: warm it gently in the cooking pot with a piece of stomach, a new part from butchering (see "Stomach" below). Without it, warm milk left for a day clumps by itself, but gives less.
+- **Drip**: scoop the curds with the spoon with holes into a basket and let them drip. The whey is a drink or goes into a stew.
+- **Stages**: fresh, eaten at once, keeps about 3 days; firm, salted and left in a cool place, about a month; hard, left there for a season, through the winter; blue, left in a cave, a surprise to discover. Can also go into the smoke tent.
+- **Stomach**: from big animals, washed and dried. Uses: curdles milk; a simple water bag, earlier than the waterskin and worse (holds less, wears out); a bag to store tallow or pemmican (user: "yes", 2026-12-28). The bag can come with the big animals already, before cheese. More uses are welcome.
+- Left out: named kinds, washing with beer, stretching, adding cream.
+
+## Charcoal: four small extras, LOW priority (user, 2026-12-28: "yes")
+From a video, as inspiration. Transcript: `charcoal.txt`. Not built; numbers are first guesses. The woodpile (`charcoal/`) already works well and stays as it is.
+- **Save the embers**: when a campfire has burnt down to red coals, throw earth or water on it and dig out some charcoal. Left alone they burn to ash. The easy way for small amounts, from the first day. So the end of every fire is a choice: charcoal, smoking meat ("Smoke tent") or firing a pot ("Pottery"). Must give less per log than a woodpile. Check it against ash that already covers embers.
+- **Smoke of the woodpile tells how far it is**: thick and white, then thin and bluish, then none. Now it only stops.
+- **Charcoal burns clean**: hot, with hardly any flames or smoke. Good for cooking indoors, the kiln and copper; no use in the smoke tent.
+- **Half-burnt wood**: a woodpile opened a bit too early gives some charred pieces, to burn again.
+- Left out: a tin with a hole (metal), pressed charcoal, filtering water (does not remove bacteria; boiling does that).
+
+## Oil palm in the jungle: after tallow (user, 2026-12-28)
+From a video, only the plant is useful, not the industry. Transcript: `oil-palm.txt`; screenshots from the user: folder `oil-palm`. Not built; numbers are first guesses.
+Why: the jungle has no plant that gives oil, only animals do. Same steps in the pot as "Tallow", so build it after that.
+Rule from the user here: "the more the better, 2 is the minimum definitely not the maximum". Counts for everything: never drop a real use because there are already two.
+- **Look**: wild ones tall and slim with a round crown of long drooping fronds; young ones short and thick, fronds almost from the ground. The trunk is rough with the stumps of old fronds, and ferns and climbers grow on it. A dead grey frond hangs down here and there. Bunches sit deep between the fronds: green when unripe, bright red-orange when ripe, both on one palm. The stalks of the fronds have thorns that prick. Must differ from the date palm.
+- **Getting the fruit**: ripe bunches drop now and then, or climb up and cut one off: quicker, but you can fall.
+- **Fruit** (orange flesh, dark shell, white kernel): food, better cooked; animals eat it; red oil, boiled in the cooking pot with water until it floats.
+- **Red oil**: thick when cool, keeps very long. Works wherever fat does: lamp, waterskin, pemmican, hides, stew. Orange dye.
+- **Kernel**: crack the shell for a nut to eat, or white oil from it. The shells burn well in a fire.
+- **Fronds**: thatch, baskets, bedding, cover of a smoke tent. The stiff middle ribs: light sticks for arrows, skewers or a frame.
+- **Fibre** between the old stalks: cord and tinder.
+- **Empty bunches**: burn to a strong ash, for hides and fields like other ash.
+- **Sap**: a sweet drink, tapped from the crown, spoils in a day. An idea; needs a check that it is worth it.
+- Left out: soap, margarine, plantations.
+
+## Coconut palm on warm beaches: with the oil palm (user asked for it, 2026-12-28)
+Not built; numbers are first guesses. Why: PLANTS_BY_BIOME.md calls the beach "poor" (kale, pine, date palm). Each palm has its own place: coconut on warm beaches, oil palm in the jungle, date palm in dry land near water.
+- **Look**: slim, leaning towards the sea, a crown of long fronds with a few nuts under it, green and brown.
+- **Opening it is work** (user: "you also still need to work to open it"). This keeps clean water and a bowl on the first day fair. Never by bare hand.
+  - Green: hack the top off with a shard, knife or axe, about 10 seconds, then drink.
+  - Ripe: pull the husk off on a pointed stake, about 15 seconds, then crack the shell with a rock. Careful taps around the middle give two halves for bowls; smashing gives only flesh.
+- **Getting them**: ripe nuts fall by themselves, and one on your head hurts; or climb up for the green ones. Only a few on a palm at a time, and they come back slowly.
+- **Water** in a green one: clean, without a fire. Good where there is only sea.
+- **Flesh** of a ripe one: food, dried it keeps long. White oil from it: lamp, waterskin, hides, cooking.
+- **Shell**: a bowl without clay or fire, but it cannot go on a fire; a scoop; good charcoal.
+- **Husk fibre**: strong cord and rope that does not mind salt water, tinder, bedding, a brush.
+- **Fronds**: thatch, baskets, mats, cover of the smoke tent. **Trunk**: hard wood for posts and beams.
+- **It floats**: a nut can wash up on another warm beach and grow there. Never covering every beach (see the rule on trees that grow back).
+
+## Taking a big animal apart (user, 2026-12-28)
+From a video of a bison butchered with stone tools, as inspiration. Transcript: `butchering.txt`; screenshots from the user: folder `butchering` (01 to 21). Not built; numbers are first guesses. Replaces the rounds in `butchering/Cuts.java` for boar, deer, cow, bear and the like; hares and birds stay quick. Brings the user's "Better corpse dragging and butchering" along.
+**Look** (user: "i am not scared of a bit of blood and gore as long as it looks good, not just a blob of red"): real anatomy, drawn with care. White and pink fat and skin, dark red muscle with its grain, pale ribs, joints, spine, the stomach as a pale ball, liver, guts. Blood where it belongs: on the ground, the hide, the tool and the hands, soaking in and drying dark, washed off by rain and water. Never one flat red texture. Make pictures of every stage and let the user judge before building the rest.
+Point at the part you want to work on and hold use. Stop at any time; the animal stays as it is.
+1. **First cut** (01, 02): through the hide only, along the belly. A thin white line in the fur opens up.
+2. **Skin** (03 to 06): one hand pulls, the other cuts. The hide comes up like a stiff sheet, white inside, and stays under the animal as a clean mat; meat laid on bare ground spoils a bit sooner.
+3. **Legs** (07, 13): through the joint, not the bone. A whole leg is carried in the arms or dragged, or cut up on the spot.
+4. **Back and neck**: along the spine, the best meat, and the tendons.
+5. **Ribs** (08 to 11): knock a stone wedge in with a rock, or use an axe; they come off as one rack.
+6. **Inside** (11, 12), last: fat, stomach (see "Stomach"), liver, guts.
+7. **Roll it over** (16 to 18): only cow- and bear-sized animals. Slow alone, quicker with two.
+8. **Bones** (12, 15): crack them with a rock for marrow; the rest for tools. What stays: bones, head and a dark patch.
+- **Time**: about 2 minutes for a deer or boar, about 3 for a cow or bear; never most of a day (user). More players work on different parts at once.
+- **Tools** (20, 21): a plain shard is quickest for the skin, a knife with a handle for the joints, and both can do everything. Hair blunts them. Blunt is slower and can tear the hide; a few taps make a knife sharp again. The knife could look like picture 20: a leaf-shaped blade wrapped onto the handle over a wide band.
+- **New parts**, each with as many real uses as possible: liver (very filling, spoils in a day); head (horns or antlers, skull for the wall); guts (left for wolves, foxes and birds, or laid out to lure them; cleaned gut as cord or a casing is an idea).
+- Leaving it half done has a price: scavengers come, and the meat ages.
+
+## Hides: three kinds of leather, softening, smoking and the fur robe (user, 2026-12-28: "yes")
+From two videos, as inspiration. Transcripts: `tanning-deer.txt`, `tanning-bison.txt`; screenshots from the user: folder `tanning` (01 to 09 deer, 10 to 18 bison). Not built; numbers are first guesses. Builds on `hides/` (frame, scraping, ash, fat or bark, drying), which already works and stays. Comes after "Taking a big animal apart" and needs the "Smoke tent" for the smoking.
+Path: scrape -> fur or bare -> rub in brain, egg or fat -> soften while it dries -> smoke -> wear it.
+- **Rawhide**: scraped and dried, nothing else. Hard and stiff: strong binding for tools, shoe soles, boxes, storage bags. Also what you get when you forget to soften, so nothing is lost.
+- **Soft leather**: rubbed with brain (new, from the head), egg or fat, then worked soft. Light, comfortable clothes.
+- **Bark leather**: rubbed with bark, acorns or hulls, as now. Tough: waterskins, belts, protection.
+- **Softening**, when the hide is nearly dry: a small one with a blunt stick, spot by spot; it bulges and gets baggy (05, 16), about 15 seconds. A large one: lay the frame flat and walk and jump on it (14), about 40 seconds, faster with friends. WATCH OUT: must not be too much after all the scraping; test it early.
+- **Smoking**: soft leather or fur hangs for a night in the smoke tent; after that rain does not make it stiff. Without smoke it goes stiff when it gets wet and dries, and must be softened again. Later perhaps a smoke hut (06, 07): any small closed room with embers.
+- **Scraping** cleans where you point, with a visible border between red or hairy and smooth white (01, 02, 12). Scrapings fall on the ground: flesh and fat for dogs or as bait, dry shavings boiled in water give glue.
+- **Look**: the hide has the uneven shape of the animal and hangs in a web of cords, pulled at every corner (03, 05, 11), not a square. Raw red, pink and white; rawhide pale, tight, a bit see-through; soft cream-white with folds; smoked golden yellow; bark leather dark red-brown.
+- **Thread**: the long tendon along the spine is the best for sewing.
+- **Fur robe** (18): a whole large fur thrown over the shoulders, no sewing. Very warm, but heavy and in the way of the arms. Also a blanket at night. Sewn fur clothes stay better for work.
+- **Clothes** look like the shirt in 09: golden with loose fringes, not vanilla's brown leather armour.
+- Left out: washing, soaking three times, sewing up holes, scraping it thin.
+
+## Resin: glue, salve, better torches (user, 2026-12-28: "yes")
+From a video, as inspiration. Transcript: `resin.txt`; screenshots from the user: folder `resin` (01 to 17). Not built; numbers are first guesses. Nothing with resin is in the mod yet. Needs "Tallow" for the glue and the salve.
+Path: scrape the tree -> melt slowly over embers -> take the dirt out -> mix into glue or salve -> the dirt becomes a fire starter.
+- **Finding it** (01 to 03): on hurt pines and spruces, where a branch broke or a deer rubbed its antlers. A rough, pale, dirty crust with some red-brown drops, not clean golden drops. A stick is enough to scrape it off.
+- **Making more**: cut the bark and come back days later. Too many cuts make the tree weak.
+- **Raw** (07): dirty lumps with needles in them, so you see that it needs cleaning. Works as tinder even when wet; chewed for a sore throat.
+- **Melting** (08, 09, 13 to 15): in a bowl over embers, about a minute, stay close. You see it change: pale lumps, then brown and bubbling, then dark and clear. The liquid is hot and burns.
+- **It can catch fire** (10 to 12), over flames above all: flames in the bowl. Take it off and cover it with a lid, hide or earth, and most of the resin is kept. Wait too long and it is all gone. Water spreads the fire.
+- **Dirt out**: with the spoon with holes. MAYBE LATER: a bowl with holes on top of another bowl (12, 13), if it gets more uses, such as draining cheese.
+- **Pitch glue**: resin, a little tallow, and charcoal or cattail fluff. Tools last longer (stone in the handle, cord, glue on top), arrows, mending cracked pots, sealing baskets, mending boats.
+- **Salve** (16): resin with much more tallow, about one part to three. For wounds; for leather and shoes against water; for bows and handles.
+- **Look of rubbed leather** (17): darker and shiny. When it goes dull, it is time to do it again.
+- **Torch**: resin on the stick burns longer and survives light rain.
+- **Fire starter** (04 to 06): the leftover dirt mixed with dry grass or shavings into a clump, lit by sparks.
+- Left out: rabbit droppings.
