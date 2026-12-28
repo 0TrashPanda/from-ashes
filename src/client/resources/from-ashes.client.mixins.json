@@ -4,6 +4,11 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"AbstractContainerScreenAccessor",
+		"AdvancementTabAccessor",
+		"AdvancementTabMixin",
+		"AdvancementTabTypeMixin",
+		"AdvancementWidgetMixin",
+		"AdvancementsScreenMixin",
 		"AtmosphericFogMixin",
 		"AvatarRendererMixin",
 		"CameraMixin",

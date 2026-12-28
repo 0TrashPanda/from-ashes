@@ -28,6 +28,14 @@ public class GuideScreenshots implements FabricClientGameTest {
 			context.getInput().pressKey(InputConstants.KEY_L);
 			context.waitTicks(5);
 			context.takeScreenshot(TestScreenshotOptions.of("guide_start").disableCounterPrefix());
+			// A large screen with a small interface.
+			context.runOnClient(client -> client.options.guiScale().set(2));
+			context.getInput().resizeWindow(1920, 1080);
+			context.waitTicks(5);
+			context.takeScreenshot(TestScreenshotOptions.of("guide_large_window").disableCounterPrefix());
+			context.runOnClient(client -> client.options.guiScale().set(0));
+			context.getInput().resizeWindow(1280, 720);
+			context.waitTicks(2);
 			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTicks(2);
 			List<String> chapters = List.of("first_day", "hunting", "home", "body", "copper");
@@ -44,6 +52,14 @@ public class GuideScreenshots implements FabricClientGameTest {
 				context.waitTicks(5);
 				context.takeScreenshot(TestScreenshotOptions.of("guide_" + chapter).disableCounterPrefix());
 			}
+
+			// Smaller while it is open, and with the mouse on the first step.
+			context.getInput().resizeWindow(854, 480);
+			context.waitTicks(5);
+			context.getInput().setCursorPos(318, 248);
+			context.waitTicks(10);
+			context.takeScreenshot(TestScreenshotOptions.of("guide_small_window").disableCounterPrefix());
+			context.getInput().resizeWindow(1280, 720);
 
 			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTicks(2);
