@@ -27,6 +27,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Hares, squirrels and birds. The world of the tests is at the start of spring. */
@@ -102,6 +103,26 @@ public class SmallGameTests {
 		WildAnimal squirrel = helper.spawn(Wildlife.SQUIRREL, new BlockPos(4, 1, 3));
 		double ground = squirrel.getY();
 		helper.succeedWhen(() -> helper.assertTrue(squirrel.posture() == Posture.CLIMB && squirrel.getY() > ground + 3.0, "it is " + (squirrel.getY() - ground) + " up"));
+	}
+
+	/** Two, spawned together, because the game asks each of them on another tick whether it goes on. */
+	@GameTest(maxTicks = 400)
+	public void squirrelsComeDownWhenTheirTreesAreFelled(final GameTestHelper helper) {
+		field(helper, new BlockPos(1, 1, 1));
+		List<BlockPos> logs = new ArrayList<>();
+		for (int y = 1; y < 7; y++) {
+			logs.add(new BlockPos(6, y, 2));
+			logs.add(new BlockPos(2, y, 6));
+		}
+
+		logs.forEach(pos -> helper.setBlock(pos, Blocks.OAK_LOG));
+		List<WildAnimal> squirrels = List.of(helper.spawn(Wildlife.SQUIRREL, new BlockPos(5, 1, 3)), helper.spawn(Wildlife.SQUIRREL, new BlockPos(3, 1, 5)));
+		double ground = squirrels.getFirst().getY();
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(squirrels.stream().allMatch(one -> one.posture() == Posture.CLIMB && one.getY() > ground + 3.0), "they are not both up"))
+			.thenExecute(() -> logs.forEach(pos -> helper.setBlock(pos, Blocks.AIR)))
+			.thenWaitUntil(() -> helper.assertTrue(squirrels.stream().allMatch(one -> one.posture() != Posture.CLIMB && one.getY() < ground + 0.5), "they still climb"))
+			.thenSucceed();
 	}
 
 	@GameTest

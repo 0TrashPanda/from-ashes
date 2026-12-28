@@ -35,6 +35,7 @@ final class ClimbGoal extends Goal {
 	private int since;
 	private int began;
 	private int nextTry;
+	private boolean done;
 
 	ClimbGoal(final WildAnimal animal) {
 		this.animal = animal;
@@ -81,7 +82,7 @@ final class ClimbGoal extends Goal {
 
 	@Override
 	public boolean canContinueToUse() {
-		return this.trunk != null;
+		return !this.done;
 	}
 
 	@Override
@@ -91,6 +92,7 @@ final class ClimbGoal extends Goal {
 
 	@Override
 	public void start() {
+		this.done = false;
 		this.began = this.animal.tickCount;
 		this.next(Stage.RUN);
 		this.run();
@@ -114,6 +116,11 @@ final class ClimbGoal extends Goal {
 
 	@Override
 	public void tick() {
+		// Every other tick the game does not ask first whether it goes on, so the trunk stays until stop().
+		if (this.done) {
+			return;
+		}
+
 		int time = this.animal.tickCount - this.since;
 		Vec3 aside = this.spot().subtract(this.animal.position()).multiply(1.0, 0.0, 1.0);
 		if (this.stage == Stage.RUN) {
@@ -123,7 +130,7 @@ final class ClimbGoal extends Goal {
 				this.animal.setPosture(Posture.CLIMB);
 				this.next(Stage.UP);
 			} else if (time > RUNS) {
-				this.trunk = null;
+				this.done = true;
 			} else if (this.animal.getNavigation().isDone()) {
 				this.run();
 			}
@@ -145,7 +152,7 @@ final class ClimbGoal extends Goal {
 			case HIDE -> {
 				if (!bark) {
 					// Somebody felled its tree.
-					this.trunk = null;
+					this.done = true;
 					return;
 				}
 
@@ -157,7 +164,7 @@ final class ClimbGoal extends Goal {
 			default -> {
 				rise = -DOWN;
 				if (this.animal.onGround() || !bark || this.animal.getY() <= this.trunk.getY() + 0.05) {
-					this.trunk = null;
+					this.done = true;
 					return;
 				}
 			}
