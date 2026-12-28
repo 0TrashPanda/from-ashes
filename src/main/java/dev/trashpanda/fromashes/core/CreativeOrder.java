@@ -58,7 +58,7 @@ public enum CreativeOrder {
 		willow_bark yarrow_flowers aloe_leaf laurel_sprig bandage poultice splint
 		"""),
 	TOOLS("axe", """
-		knife_blade celt_head hammer_head spear_head
+		knife_blade celt_head hammer_head spear_head arrow_tip
 		knife axe hammer spear chisel digging_stick antler_hammer crushing_stone claw bone_awl bone_needle
 		hand_drill bow_drill flint_and_pyrite blowpipe torch lit_torch
 		yew_bow atlatl snare fish_trap pit_cover stakes

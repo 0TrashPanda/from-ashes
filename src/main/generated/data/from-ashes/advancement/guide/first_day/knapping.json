@@ -1,0 +1,37 @@
+{
+  "parent": "from-ashes:guide/first_day/shard",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "from-ashes:knife_blade",
+              "from-ashes:spear_head",
+              "from-ashes:arrow_tip"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.first_day.knapping.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:knife_blade"
+    },
+    "title": {
+      "translate": "guide.from-ashes.first_day.knapping"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

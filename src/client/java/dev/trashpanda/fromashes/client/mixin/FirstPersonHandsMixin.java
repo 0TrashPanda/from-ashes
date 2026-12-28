@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.trashpanda.fromashes.client.HaulingClient;
+import dev.trashpanda.fromashes.client.KnappingScreen;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -21,10 +22,15 @@ public abstract class FirstPersonHandsMixin {
 		throw new AssertionError();
 	}
 
-	/** Both hands are on the load. */
+	/** Both hands are on the load, or shown close by on the shard. */
 	@Inject(method = "submitHandsWithItems", at = @At("HEAD"), cancellable = true)
 	private void fromAshes$reachOut(final float partialTicks, final PoseStack pose, final SubmitNodeCollector nodes, final PlayerRenderState player,
 		final FirstPersonHandsAndItemsRenderState state, final CallbackInfo info) {
+		if (KnappingScreen.isOpen()) {
+			info.cancel();
+			return;
+		}
+
 		AvatarRenderState avatar = player.avatarRenderState;
 		if (avatar == null || !HaulingClient.reaches(avatar)) {
 			return;

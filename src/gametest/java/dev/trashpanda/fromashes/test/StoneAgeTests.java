@@ -16,6 +16,7 @@ import dev.trashpanda.fromashes.material.Material;
 import dev.trashpanda.fromashes.material.Materials;
 import dev.trashpanda.fromashes.tools.ToolItems;
 import dev.trashpanda.fromashes.vanilla.VanillaChanges;
+import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.whetstone.WhetstoneBlockEntity;
 import dev.trashpanda.fromashes.whetstone.Whetstones;
 import dev.trashpanda.fromashes.core.AshesCreativeTab;
@@ -241,8 +242,8 @@ public class StoneAgeTests {
 
 	@GameTest(maxTicks = 400)
 	public void grindingTakesTimeAndKeepsTheMaterial(final GameTestHelper helper) {
-		Holder<Material> flint = material(helper, "flint");
-		ServerPlayer player = player(helper, ToolItems.SHARD.of(flint, 1));
+		Holder<Material> copper = material(helper, "copper");
+		ServerPlayer player = player(helper, new ItemStack(Refining.HAMMERED_COPPER));
 		helper.setBlock(POS.below(), Blocks.CLAY);
 		helper.setBlock(POS.below().east(), Blocks.WATER);
 		helper.setBlock(POS, Whetstones.FLAT_BOULDER);
@@ -250,20 +251,20 @@ public class StoneAgeTests {
 			helper.setBlock(side, Blocks.CLAY);
 		}
 
-		ItemStack shard = player.getMainHandItem().copy();
+		ItemStack sheet = player.getMainHandItem().copy();
 		hold(player, ItemStack.EMPTY);
 		helper.useBlock(POS, player);
 		helper.assertBlockPresent(Whetstones.WHETSTONE, POS);
-		hold(player, shard);
+		hold(player, sheet);
 		helper.useBlock(POS, player);
 		WhetstoneBlockEntity whetstone = helper.getBlockEntity(POS, WhetstoneBlockEntity.class);
-		helper.assertTrue(!whetstone.isWorking(), "a shard can become a blade or a spear head, so it should ask");
+		helper.assertTrue(!whetstone.isWorking(), "a sheet can become a blade or a spear head, so it should ask");
 		player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(POS.west())));
 		CompoundTag choice = new CompoundTag();
 		choice.putLong("pos", helper.absolutePos(POS).asLong());
 		choice.putString("recipe", "from-ashes:whetstone/knife_blade");
 		WhetstoneDialog.handle(player, Ashes.id("whetstone_select"), Optional.of(choice));
-		helper.assertTrue(whetstone.isWorking() && player.getMainHandItem().isEmpty(), "the shard was not laid on the stone");
+		helper.assertTrue(whetstone.isWorking() && player.getMainHandItem().isEmpty(), "the sheet was not laid on the stone");
 		helper.useBlock(POS, player);
 		helper.useBlock(POS, player);
 		helper.assertTrue(whetstone.isWorking(), "clicking fast finished the blade at once");
@@ -276,7 +277,7 @@ public class StoneAgeTests {
 		helper.succeedWhen(() -> {
 			helper.assertTrue(!whetstone.isWorking(), "still grinding");
 			ItemStack blade = player.getInventory().getNonEquipmentItems().stream().filter(stack -> stack.is(ToolItems.KNIFE_BLADE)).findFirst().orElse(ItemStack.EMPTY);
-			helper.assertTrue(!blade.isEmpty() && flint.equals(blade.get(Materials.MATERIAL)), "no flint blade in the inventory");
+			helper.assertTrue(!blade.isEmpty() && copper.equals(blade.get(Materials.MATERIAL)), "no copper blade in the inventory");
 		});
 	}
 

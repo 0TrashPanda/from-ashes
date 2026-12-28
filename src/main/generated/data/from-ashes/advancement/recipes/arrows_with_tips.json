@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_arrow_shafts": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#from-ashes:arrow_shafts"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_arrow_tip": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:arrow_tip"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_feather": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:feather"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:arrows_with_tips"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_arrow_shafts",
+      "has_arrow_tip",
+      "has_feather"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:arrows_with_tips"
+    ]
+  }
+}

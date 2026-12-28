@@ -1,5 +1,5 @@
 {
-  "parent": "from-ashes:guide/first_day/tool_head",
+  "parent": "from-ashes:guide/first_day/knapping",
   "criteria": {
     "done_1": {
       "conditions": {

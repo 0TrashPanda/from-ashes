@@ -5,6 +5,7 @@
     "minecraft:spear",
     "minecraft:falling_stalactite",
     "minecraft:stalagmite",
-    "from-ashes:stakes"
+    "from-ashes:stakes",
+    "from-ashes:flake"
   ]
 }

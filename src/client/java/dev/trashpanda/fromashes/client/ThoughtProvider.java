@@ -45,6 +45,8 @@ public class ThoughtProvider implements DataProvider {
 		this.thought("flint", "Glassy inside. It would break with a sharp edge.", has("from-ashes:flint_chunk")).unless(has("from-ashes:rock_shard"));
 		this.thought("obsidian", "Black glass. Nothing cuts better, and nothing breaks sooner.", has("from-ashes:obsidian_chunk"));
 		this.thought("shard", "Sharp! This cuts grass, hide and meat.", has("from-ashes:rock_shard"));
+		this.thought("knapping", "A stick against its edge would knock small flakes off this.", has("from-ashes:rock_shard")).unless(has("from-ashes:knife_blade", "from-ashes:spear_head", "from-ashes:arrow_tip"));
+		this.thought("lap", "Flakes flew everywhere. Leather over my legs would catch them.", has("from-ashes:knife_blade", "from-ashes:spear_head", "from-ashes:arrow_tip")).unless(has("minecraft:leather"));
 		this.thought("fibre", "Tough stems. Twisted together, these could make cord.", has("from-ashes:plant_fibre")).unless(has("from-ashes:cord"));
 		this.thought("cord", "Strong cord. Now a stone can be tied to a stick.", has("from-ashes:cord")).unless(has("from-ashes:knife", "from-ashes:axe", "from-ashes:hammer", "from-ashes:spear"));
 		this.thought("boulder", "Flat and smooth. Wet, it could grind stone into shape.", sees("from-ashes:flat_boulder")).unless(has("from-ashes:celt_head", "from-ashes:knife_blade", "from-ashes:hammer_head", "from-ashes:spear_head"));

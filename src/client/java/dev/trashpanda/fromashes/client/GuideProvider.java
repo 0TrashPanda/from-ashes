@@ -52,13 +52,15 @@ public class GuideProvider implements DataProvider {
 		this.step("stone", "root", "from-ashes:granite_chunk", "A Stone to Strike With", "Use a loose stone on the ground to pick it up. Granite and basalt are the toughest, flint also works.", has("#from-ashes:hammerstones"));
 		this.step("shard", "stone", "from-ashes:rock_shard", "A Sharp Edge", "Hold the tough stone and break a loose flint, obsidian or quartz that lies on the ground.", has("from-ashes:rock_shard"));
 		this.step("fibre", "shard", "from-ashes:plant_fibre", "Tough Stems", "Cut grass or ferns with the shard.", has("from-ashes:plant_fibre"));
+		this.step("knapping", "shard", "from-ashes:knife_blade", "Flake by Flake", "Hold a stick, and a shard in your other hand. Use the stick, then click along the edge of the shard. One sharp side makes a knife blade.",
+			has("from-ashes:knife_blade", "from-ashes:spear_head", "from-ashes:arrow_tip"));
 		this.step("cord", "fibre", "from-ashes:cord", "Something to Tie With", "Twist three plant fibres or pieces of bark into a cord.", has("from-ashes:cord"));
-		this.step("tool_head", "cord", "from-ashes:celt_head", "Grinding Stone", "Find a flat boulder by the water. Use a stone or shard on it, choose a shape, then hold use to grind.",
-			has("from-ashes:celt_head", "from-ashes:knife_blade", "from-ashes:hammer_head", "from-ashes:spear_head"));
+		this.step("tool_head", "cord", "from-ashes:celt_head", "Grinding Stone", "Find a flat boulder by the water. Use a tough stone on it, choose a shape, then hold use to grind.",
+			has("from-ashes:celt_head", "from-ashes:hammer_head", "from-ashes:chisel"));
 		this.step("axe", "tool_head", "from-ashes:axe", "Down With the Trees", "Craft an axe from an axe head, a stick and a cord. Leaves drop sticks.", has("from-ashes:axe")).goal();
 		this.step("planks", "axe", "minecraft:oak_planks", "Straight Boards", "Split a log with the axe in the crafting grid. The axe stays.", has("#minecraft:planks"));
 		this.step("table", "planks", "minecraft:crafting_table", "Room to Work", "Make a crafting table for bigger things.", has("minecraft:crafting_table"));
-		this.step("knife", "tool_head", "from-ashes:knife", "A Blade With a Grip", "Grind a shard into a blade. Add a stick and a cord.", has("from-ashes:knife"));
+		this.step("knife", "knapping", "from-ashes:knife", "A Blade With a Grip", "Tie a knife blade to a stick with a cord.", has("from-ashes:knife"));
 		this.step("digging_stick", "shard", "from-ashes:digging_stick", "Loose Ground", "Sharpen a stick with the shard. It digs earth and clay.", has("from-ashes:digging_stick"));
 		this.step("fire_drill", "fibre", "from-ashes:hand_drill", "Wood on Wood", "Make a hand drill from two sticks. Flint and pyrite struck together work too.", has("from-ashes:hand_drill", "from-ashes:bow_drill", "from-ashes:flint_and_pyrite"));
 		this.step("fire", "fire_drill", "minecraft:campfire", "Fire!", "On dry ground lay tinder such as plant fibre, then sticks, then logs. Hold use with the drill, and keep trying.", seesLit("minecraft:campfire")).goal();
@@ -73,7 +75,8 @@ public class GuideProvider implements DataProvider {
 		this.step("snare", "root", "from-ashes:snare", "Patience", "Make a snare from three sticks and a cord. Set it down, lay some bait on it and walk away.", has("from-ashes:snare"));
 		this.step("pit", "root", "from-ashes:pit_cover", "Mind the Gap", "Dig a deep hole and lay pit covers over it. Sneak when you cross them yourself.", has("from-ashes:pit_cover"));
 		this.step("stakes", "root", "from-ashes:stakes", "Sharp Landing", "Cut sticks into stakes and set them at the bottom of the pit.", has("from-ashes:stakes"));
-		this.step("spear", "root", "from-ashes:spear", "Longer Than Teeth", "Grind a shard into a spear head. Add two sticks and a cord.", has("from-ashes:spear"));
+		this.step("spear", "root", "from-ashes:spear", "Longer Than Teeth", "Knock flakes off both long sides of a shard with a stick, and off the tip with a bone. Add two sticks and a cord.", has("from-ashes:spear"));
+		this.step("arrow_tip", "spear", "from-ashes:arrow_tip", "Small and Sharp", "Knock a shard in two, or keep going until it is small. An arrow tip makes twice as many arrows as a rough shard.", has("from-ashes:arrow_tip"));
 		this.step("atlatl", "spear", "from-ashes:atlatl", "A Longer Arm", "Make an atlatl from a stick, a cord and a hook of bone, antler or tusk. It throws the spears you carry.", has("from-ashes:atlatl"));
 		this.step("bow", "root", "minecraft:bow", "Quiet and Far", "String a bow with tendon or string.", has("minecraft:bow", "from-ashes:yew_bow"));
 		this.step("kill", "root", "minecraft:beef", "The First Kill", "Sneak up from behind, strike, then follow the blood. Animals tire sooner than you do.", trigger("minecraft:player_killed_entity", "")).goal();
@@ -91,6 +94,7 @@ public class GuideProvider implements DataProvider {
 			.and(has("from-ashes:fur_coat")).and(has("from-ashes:fur_trousers")).and(has("from-ashes:fur_boots")).goal();
 		this.step("pelt_bed", "pelt", "from-ashes:pelt_bed", "Under the Furs", "Lay three pelts over a heap of bedding. This bed keeps the cold out.", has("from-ashes:pelt_bed"));
 		this.step("leather", "frame", "minecraft:leather", "Scraped Bare", "Keep scraping until the hair is off too, then rub in fat or bark and let it dry.", has("minecraft:leather", "from-ashes:large_leather"));
+		this.step("lap", "leather", "minecraft:leather", "Mind Your Legs", "Wear leather or trousers while you knock flakes off a stone. They keep the flakes out of your leg.", trigger("minecraft:location", "'player':{'type':'minecraft:entity_properties','entity':'this','predicate':{'minecraft:equipment':{'legs':{'count':{'min':1}}}}}"));
 		this.step("awl", "butcher", "from-ashes:bone_awl", "Through Thick Hide", "Carve an awl from a bone and a stick. Leather needs one.", has("from-ashes:bone_awl"));
 		this.step("waterskin", "leather", "from-ashes:waterskin", "Water on the Way", "Sew a waterskin from two pieces of leather, a thread and some fat or wax.", has("from-ashes:waterskin"));
 		this.step("antler", "root", "from-ashes:antler", "Left Behind", "Follow the deer. Stags drop their antlers at the end of winter.", has("from-ashes:antler"));

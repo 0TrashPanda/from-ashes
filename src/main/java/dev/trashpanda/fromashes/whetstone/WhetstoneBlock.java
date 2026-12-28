@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes.whetstone;
 import dev.trashpanda.fromashes.core.Hints;
 import dev.trashpanda.fromashes.geology.Rock;
 import dev.trashpanda.fromashes.thirst.Vessels;
+import dev.trashpanda.fromashes.tools.ToolItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -179,7 +180,7 @@ public class WhetstoneBlock extends BaseEntityBlock {
 		if (recipes.isEmpty() || hand != InteractionHand.MAIN_HAND) {
 			// Water beside a wet boulder is for drinking.
 			if (hand == InteractionHand.MAIN_HAND && Vessels.amount(held) == 0) {
-				Hints.sayUnfit(player, held, held.isEmpty() ? "whetstone.empty" : "whetstone.unfit");
+				Hints.sayUnfit(player, held, held.isEmpty() ? "whetstone.empty" : held.is(ToolItems.SHARD) ? "whetstone.shard" : "whetstone.unfit");
 			}
 
 			return InteractionResult.PASS;

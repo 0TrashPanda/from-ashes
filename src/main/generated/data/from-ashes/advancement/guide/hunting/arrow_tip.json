@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/hunting/spear",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:arrow_tip"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.arrow_tip.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:arrow_tip"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.arrow_tip"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

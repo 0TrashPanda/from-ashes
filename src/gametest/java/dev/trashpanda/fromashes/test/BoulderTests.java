@@ -9,6 +9,7 @@ import dev.trashpanda.fromashes.material.Materials;
 import dev.trashpanda.fromashes.thirst.Drinking;
 import dev.trashpanda.fromashes.thirst.WaterQuality;
 import dev.trashpanda.fromashes.tools.ToolItems;
+import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.whetstone.WhetstoneBlock;
 import dev.trashpanda.fromashes.whetstone.WhetstoneBlockEntity;
 import dev.trashpanda.fromashes.whetstone.WhetstoneDialog;
@@ -54,8 +55,7 @@ public class BoulderTests {
 		ServerPlayer player = boulder(helper);
 		player.setItemInHand(InteractionHand.MAIN_HAND, Drinking.bowlOf(WaterQuality.FRESH));
 		helper.useBlock(POS, player);
-		var flint = helper.getLevel().registryAccess().getOrThrow(ResourceKey.create(Materials.REGISTRY, Ashes.id("flint")));
-		player.setItemInHand(InteractionHand.MAIN_HAND, ToolItems.SHARD.of(flint, 1));
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Refining.HAMMERED_COPPER));
 		CompoundTag choice = new CompoundTag();
 		choice.putLong("pos", helper.absolutePos(POS).asLong());
 		choice.putString("recipe", "from-ashes:whetstone/knife_blade");

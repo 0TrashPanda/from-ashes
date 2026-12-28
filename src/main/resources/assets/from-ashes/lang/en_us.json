@@ -822,5 +822,18 @@
   "item.from-ashes.ebony_stave": "Ebony Stave",
   "block.from-ashes.ebony_leaves": "Ebony Leaves",
   "block.from-ashes.ebony_sapling": "Ebony Sapling",
-  "block.from-ashes.weeping_twigs": "Weeping Willow Twigs"
+  "block.from-ashes.weeping_twigs": "Weeping Willow Twigs",
+  "item.from-ashes.arrow_tip": "Arrow Tip",
+  "death.attack.from-ashes.flake": "%1$s bled out over a sharp flake",
+  "death.attack.from-ashes.flake.player": "%1$s was cut by a flake while fighting %2$s",
+  "message.from-ashes.whetstone.shard": "Too thin to grind. In my hands, small flakes would come off it.",
+  "screen.from-ashes.knapping": "Knapping",
+  "screen.from-ashes.knapping.slipped": "I slipped. Too much came off.",
+  "screen.from-ashes.knapping.cut": "I slipped, and the flake cut my leg.",
+  "screen.from-ashes.knapping.broke": "It broke in two. I kept the other half.",
+  "screen.from-ashes.knapping.blocked": "My hand is in the way. I have to turn it.",
+  "screen.from-ashes.knapping.edge": "Flakes only come off the edge.",
+  "screen.from-ashes.knapping.thick": "This stick is too thick for the tip. Bone would do.",
+  "screen.from-ashes.knapping.one_side": "One sharp side. A knife, or half a spear.",
+  "screen.from-ashes.knapping.keys": "Click the edge, scroll to turn, right-click to stop"
 }

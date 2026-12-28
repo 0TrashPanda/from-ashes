@@ -38,6 +38,7 @@ public final class Knapping implements AshesModule {
 
 	@Override
 	public void initialize() {
+		HandKnapping.initialize();
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
 			if (level instanceof ServerLevel serverLevel && !player.isCreative()
 				&& state.getBlock() instanceof LooseRockBlock && player.getMainHandItem().is(HAMMERSTONES)) {

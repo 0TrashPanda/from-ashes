@@ -1,0 +1,41 @@
+{
+  "parent": "from-ashes:guide/hunting/leather",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "legs": {
+                "count": {
+                  "min": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.lap.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "minecraft:leather"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.lap"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

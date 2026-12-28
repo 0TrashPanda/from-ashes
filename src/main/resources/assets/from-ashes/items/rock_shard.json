@@ -1,12 +1,27 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "from-ashes:item/rock_shard",
-    "tints": [
-      {
-        "type": "from-ashes:material",
-        "part": "whole"
-      }
-    ]
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "from-ashes:knapped_shape",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "from-ashes:item/worked_shard",
+      "tints": [
+        {
+          "type": "from-ashes:material",
+          "part": "whole"
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "from-ashes:item/rock_shard",
+      "tints": [
+        {
+          "type": "from-ashes:material",
+          "part": "whole"
+        }
+      ]
+    }
   }
 }

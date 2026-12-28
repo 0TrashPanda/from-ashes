@@ -133,7 +133,8 @@ final class ThoughtClient {
 	}
 
 	private static void draw(final GuiGraphicsExtractor graphics) {
-		if (shown == null) {
+		// The lap would hide half of the words.
+		if (shown == null || KnappingScreen.isOpen()) {
 			return;
 		}
 

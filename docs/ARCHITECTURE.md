@@ -15,7 +15,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `land` | Continents, mountain ranges and valleys of new worlds | core |
 | `rivers` | Cutting the beds, falls and banks of the rivers into new ground, and their current | core, geology, land, climate, thirst |
 | `tools` | Tools made of a head, a handle and a binding | core, material |
-| `knapping` | Striking shards off rocks | core, material, geology, tools |
+| `knapping` | Striking shards off rocks, and working them on your leg | core, material, geology, tools |
 | `whetstone` | Grinding things into shape, and metal tools sharp again | core, material, geology, tools, thirst |
 | `harvest` | What hands can break, fibre, cord and bark, honey in a bowl | core |
 | `climate` | Seasons and temperature | core |

@@ -1,9 +1,6 @@
 {
   "type": "from-ashes:whetstone_shaping",
-  "ingredient": [
-    "from-ashes:rock_shard",
-    "from-ashes:hammered_copper"
-  ],
+  "ingredient": "from-ashes:hammered_copper",
   "result": "from-ashes:knife_blade",
   "strokes": 8,
   "display_name": {

@@ -11,6 +11,7 @@
 		],
 		"fabric-gametest": [
 			"dev.trashpanda.fromashes.test.StoneAgeTests",
+			"dev.trashpanda.fromashes.test.KnappingTests",
 			"dev.trashpanda.fromashes.test.RecipeTests",
 			"dev.trashpanda.fromashes.test.MasonryTests",
 			"dev.trashpanda.fromashes.test.TwoUsesTests",
@@ -122,6 +123,7 @@
 			"dev.trashpanda.fromashes.test.TreeSpeed",
 			"dev.trashpanda.fromashes.test.ThoughtScreenshots",
 			"dev.trashpanda.fromashes.test.SquintScreenshots",
+			"dev.trashpanda.fromashes.test.KnappingScreenshots",
 			"dev.trashpanda.fromashes.test.GuideScreenshots",
 			"dev.trashpanda.fromashes.test.RegrowthScreenshots",
 			"dev.trashpanda.fromashes.test.FirstDayScreenshots",

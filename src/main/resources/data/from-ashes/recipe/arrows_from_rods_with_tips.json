@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "X",
+    "#",
+    "Y"
+  ],
+  "key": {
+    "#": "from-ashes:hazel_rods",
+    "X": "from-ashes:arrow_tip",
+    "Y": "minecraft:feather"
+  },
+  "result": {
+    "id": "minecraft:arrow",
+    "count": 6
+  }
+}
