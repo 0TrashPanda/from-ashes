@@ -6,6 +6,7 @@
 		"AbstractContainerScreenAccessor",
 		"AtmosphericFogMixin",
 		"AvatarRendererMixin",
+		"CameraMixin",
 		"CampfireRendererMixin",
 		"ClientLevelMixin",
 		"ClientPacketListenerMixin",
