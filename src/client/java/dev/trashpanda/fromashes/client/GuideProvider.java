@@ -75,8 +75,8 @@ public class GuideProvider implements DataProvider {
 		this.step("snare", "root", "from-ashes:snare", "Patience", "Make a snare from three sticks and a cord. Set it down, lay some bait on it and walk away.", has("from-ashes:snare"));
 		this.step("pit", "root", "from-ashes:pit_cover", "Mind the Gap", "Dig a deep hole and lay pit covers over it. Sneak when you cross them yourself.", has("from-ashes:pit_cover"));
 		this.step("stakes", "root", "from-ashes:stakes", "Sharp Landing", "Cut sticks into stakes and set them at the bottom of the pit.", has("from-ashes:stakes"));
-		this.step("spear", "root", "from-ashes:spear", "Longer Than Teeth", "Knock flakes off both long sides of a shard with a stick, and off the tip with a bone. Add two sticks and a cord.", has("from-ashes:spear"));
-		this.step("arrow_tip", "spear", "from-ashes:arrow_tip", "Small and Sharp", "Knock a shard in two, or keep going until it is small. An arrow tip makes twice as many arrows as a rough shard.", has("from-ashes:arrow_tip"));
+		this.step("spear", "root", "from-ashes:spear", "Longer Than Teeth", "Knock flakes off both long sides of a shard and off its tip. A stick will do, a bone slips less. Add two sticks and a cord.", has("from-ashes:spear"));
+		this.step("arrow_tip", "spear", "from-ashes:arrow_tip", "Small and Sharp", "Knock a shard in two and work one half to a small point. An arrow tip makes twice as many arrows as a rough shard.", has("from-ashes:arrow_tip"));
 		this.step("atlatl", "spear", "from-ashes:atlatl", "A Longer Arm", "Make an atlatl from a stick, a cord and a hook of bone, antler or tusk. It throws the spears you carry.", has("from-ashes:atlatl"));
 		this.step("bow", "root", "minecraft:bow", "Quiet and Far", "String a bow with tendon or string.", has("minecraft:bow", "from-ashes:yew_bow"));
 		this.step("kill", "root", "minecraft:beef", "The First Kill", "Sneak up from behind, strike, then follow the blood. Animals tire sooner than you do.", trigger("minecraft:player_killed_entity", "")).goal();

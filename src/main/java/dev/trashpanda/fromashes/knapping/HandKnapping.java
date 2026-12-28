@@ -128,7 +128,7 @@ public final class HandKnapping {
 		Flaker flaker = Flaker.of(player.getMainHandItem());
 		ServerLevel level = player.level();
 		if (shape == null || material == null || flaker == null || !player.isAlive() || player.isSpectator() || level.getGameTime() < player.getAttachedOrElse(NEXT_BLOW, 0L)
-			|| !shape.isEdge(blow.x(), blow.y()) || !flaker.reaches(blow.y())) {
+			|| !shape.isEdge(blow.x(), blow.y())) {
 			return;
 		}
 
@@ -136,9 +136,8 @@ public final class HandKnapping {
 		player.setAttached(NEXT_BLOW, level.getGameTime() + PAUSE - 2);
 		RandomSource random = level.getRandom();
 		boolean covered = isCovered(player);
-		boolean slipped = random.nextFloat() < slips(material.value()) * (covered ? STEADIER : 1.0F);
-		double size = flaker.size(Math.clamp(blow.pressure(), 0.0F, 1.0F)) * (0.55 + 0.5 * material.value().sharpness());
-		KnappedShape.Struck struck = shape.strike(blow.x(), blow.y(), size, slipped, random.nextInt(KnappedShape.SHADES));
+		boolean slipped = random.nextFloat() < flaker.slips(material.value().toughness()) * (covered ? STEADIER : 1.0F);
+		KnappedShape.Struck struck = flaker.strike(shape, blow.x(), blow.y(), Math.clamp(blow.pressure(), 0.0F, 1.0F), material.value().sharpness(), slipped, random);
 
 		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 		level.playSound(null, player.blockPosition(), struck.other() != null ? SoundEvents.TURTLE_EGG_CRACK : SoundEvents.POINTED_DRIPSTONE_LAND, SoundSource.PLAYERS, 0.6F,
@@ -173,11 +172,6 @@ public final class HandKnapping {
 		}
 
 		answer(player, cut ? Answer.CUT : struck.other() != null ? Answer.BROKE : slipped ? Answer.SLIPPED : Answer.FLAKED);
-	}
-
-	/** Brittle stone does what it wants. */
-	private static float slips(final Material material) {
-		return Math.clamp(0.28F - 0.46F * material.toughness(), 0.03F, 0.25F);
 	}
 
 	private static void wearLeather(final ServerPlayer player, final RandomSource random) {

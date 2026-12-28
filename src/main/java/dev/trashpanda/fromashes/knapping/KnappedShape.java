@@ -37,7 +37,14 @@ public final class KnappedShape {
 	private static final int SHORT = 23;
 	private static final double SIDE_DONE = 0.75;
 	private static final double TIP_DONE = 0.65;
-	private static final double SMALL_DONE = 0.12;
+	private static final double SMALL_DONE = 0.4;
+	/** Shorter than this it is no arrow tip either. */
+	private static final int TINY = 8;
+	/** Rows that have to be narrow. */
+	private static final int POINT = 4;
+	private static final double ALIKE = 0.75;
+	/** There is less of a small thing, so a lump on it shows more. */
+	private static final double SMALL_ALIKE = 0.83;
 
 	public static final Codec<KnappedShape> CODEC = Codec.BYTE_BUFFER.comapFlatMap(buffer -> {
 		byte[] cells = new byte[buffer.remaining()];
@@ -108,14 +115,102 @@ public final class KnappedShape {
 		return shape;
 	}
 
-	/** How far good work leaves the stone on both sides of the middle. */
-	private static double keeps(final int y) {
-		double along = (y - TOP) / (HEIGHT - 4.0);
+	private int top() {
+		int first = 0;
+		while (first < this.cells.length && this.cells[first] == GONE) {
+			first++;
+		}
+
+		return first / WIDTH;
+	}
+
+	private int bottom() {
+		int last = this.cells.length - 1;
+		while (last > 0 && this.cells[last] == GONE) {
+			last--;
+		}
+
+		return last / WIDTH;
+	}
+
+	/**
+	 * How far good work leaves the stone on both sides of the middle: a long leaf, or a small triangle if the piece is too short for that.
+	 * It starts where the stone does, so a point that broke off can be made again further down.
+	 */
+	private static double keeps(final int y, final int top, final int bottom) {
+		double along = (y - top) / (double) Math.max(1, bottom - top);
 		if (along < 0.0 || along > 1.0) {
 			return -1.0;
 		}
 
-		return along < 0.62 ? 7.8 * Math.pow(along / 0.62, 0.72) : 7.8 - 9.5 * (along - 0.62);
+		double half = bottom - top < SHORT ? 0.32 * (bottom - top) * Math.min(1.0, along / 0.85)
+			: along < 0.62 ? 7.8 * Math.pow(along / 0.62, 0.72) : 7.8 - 9.5 * (along - 0.62);
+		return Math.max(1.0, half);
+	}
+
+	/** How much of it lies within a good shape and fills it, from 0 to 1. */
+	double likeness() {
+		int top = this.top();
+		int bottom = this.bottom();
+		int both = 0;
+		int either = 0;
+		for (int y = 0; y < HEIGHT; y++) {
+			for (int x = 0; x < WIDTH; x++) {
+				boolean good = Math.abs(x - WIDTH / 2 + 0.5) <= keeps(y, top, bottom);
+				boolean here = this.has(x, y);
+				both += good && here ? 1 : 0;
+				either += good || here ? 1 : 0;
+			}
+		}
+
+		return either == 0 ? 0.0 : both / (double) either;
+	}
+
+	/** Whether a lump still sticks out of a good shape. */
+	private boolean hasLump() {
+		int top = this.top();
+		int bottom = this.bottom();
+		for (int y = top; y <= bottom; y++) {
+			for (int x = 0; x < WIDTH; x++) {
+				if (this.has(x, y) && Math.abs(x - WIDTH / 2 + 0.5) > keeps(y, top, bottom) + 1.5) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
+	/** Whether the upper end is narrow. */
+	private boolean isPointed() {
+		int top = this.top();
+		int point = 0;
+		int widest = 0;
+		for (int y = top; y < HEIGHT; y++) {
+			int width = 0;
+			for (int x = 0; x < WIDTH; x++) {
+				width += this.has(x, y) ? 1 : 0;
+			}
+
+			widest = Math.max(widest, width);
+			point += y < top + POINT ? width : 0;
+		}
+
+		return point <= widest * POINT * 0.5;
+	}
+
+	/** Long, but worn too thin for a blade. Broken shorter, it can still become something. */
+	public boolean isThin() {
+		return this.area() < SMALL && this.bottom() - this.top() >= SHORT;
+	}
+
+	private int area() {
+		int area = 0;
+		for (byte cell : this.cells) {
+			area += cell == GONE ? 0 : 1;
+		}
+
+		return area;
 	}
 
 	public boolean has(final int x, final int y) {
@@ -129,6 +224,21 @@ public final class KnappedShape {
 
 	public boolean isEdge(final int x, final int y) {
 		return this.has(x, y) && !(this.has(x - 1, y) && this.has(x + 1, y) && this.has(x, y - 1) && this.has(x, y + 1));
+	}
+
+	/** The spots of the edge no further away than this. The spot itself is always one of them. */
+	List<int[]> edgeNear(final int atX, final int atY, final double distance) {
+		List<int[]> spots = new ArrayList<>();
+		spots.add(new int[]{atX, atY});
+		for (int y = 0; y < HEIGHT; y++) {
+			for (int x = 0; x < WIDTH; x++) {
+				if ((x != atX || y != atY) && Math.hypot(x - atX, y - atY) <= distance && this.isEdge(x, y)) {
+					spots.add(new int[]{x, y});
+				}
+			}
+		}
+
+		return spots;
 	}
 
 	public static boolean isTip(final int y) {
@@ -152,7 +262,14 @@ public final class KnappedShape {
 	 * @param slipped takes off too much
 	 */
 	public Struck strike(final int atX, final int atY, final double size, final boolean slipped, final int shade) {
+		return this.strike(atX, atY, size, 0.0, slipped, shade);
+	}
+
+	/** @param gouge how deep it bites into the good part as well */
+	Struck strike(final int atX, final int atY, final double size, final double gouge, final boolean slipped, final int shade) {
 		byte[] after = this.cells.clone();
+		int top = this.top();
+		int bottom = this.bottom();
 		byte scar = (byte) (FLAKED + Math.floorMod(shade, SHADES));
 		boolean flew = false;
 		for (int y = 0; y < HEIGHT; y++) {
@@ -162,7 +279,7 @@ public final class KnappedShape {
 					continue;
 				}
 
-				if (Math.abs(x - WIDTH / 2 + 0.5) > keeps(y)) {
+				if (Math.abs(x - WIDTH / 2 + 0.5) > keeps(y, top, bottom)) {
 					after[y * WIDTH + x] = GONE;
 					flew = true;
 				} else if (distance <= size) {
@@ -171,8 +288,8 @@ public final class KnappedShape {
 			}
 		}
 
-		if (!flew || slipped) {
-			double bite = size * (slipped ? 0.6 : 0.42);
+		double bite = Math.max(gouge, slipped ? size * 0.6 : flew ? 0.0 : size * 0.42);
+		if (bite > 0.0) {
 			for (int y = 0; y < HEIGHT; y++) {
 				for (int x = 0; x < WIDTH; x++) {
 					double distance = Math.hypot(x - atX, y - atY);
@@ -185,7 +302,39 @@ public final class KnappedShape {
 			}
 		}
 
+		snapSplinters(after);
+		if (bottom - top < SHORT) {
+			flattenBase(after);
+		}
+
 		return fallApart(after);
+	}
+
+	/** A stub under a small piece comes off with the next flake, so that it stands on a flat base. */
+	private static void flattenBase(final byte[] cells) {
+		int[] widths = new int[HEIGHT];
+		for (int cell = 0; cell < cells.length; cell++) {
+			widths[cell / WIDTH] += cells[cell] == GONE ? 0 : 1;
+		}
+
+		int widest = Arrays.stream(widths).max().orElse(0);
+		for (int y = HEIGHT - 1; y >= 0 && widths[y] < widest * 0.5; y--) {
+			Arrays.fill(cells, y * WIDTH, (y + 1) * WIDTH, GONE);
+		}
+	}
+
+	/** Whatever sticks out only one cell thick does not hold. */
+	private static void snapSplinters(final byte[] cells) {
+		for (int round = 0; round < 3; round++) {
+			KnappedShape before = new KnappedShape(cells.clone());
+			for (int y = 0; y < HEIGHT; y++) {
+				for (int x = 0; x < WIDTH; x++) {
+					if (!before.has(x, y - 1) && !before.has(x, y + 1) || !before.has(x - 1, y) && !before.has(x + 1, y)) {
+						cells[y * WIDTH + x] = GONE;
+					}
+				}
+			}
+		}
 	}
 
 	/** Only what hangs together stays one piece. */
@@ -259,12 +408,11 @@ public final class KnappedShape {
 		return new KnappedShape(moved);
 	}
 
-	/** What anybody would call it by now. */
+	/** What anybody would call it by now. Small or thin is not enough: it has to look like the thing. */
 	public Made made() {
-		int area = 0;
+		int area = this.area();
 		int flaked = 0;
-		int top = HEIGHT;
-		int bottom = 0;
+		int length = this.bottom() - this.top();
 		int[] sharp = new int[3];
 		int[] edge = new int[3];
 		for (int y = 0; y < HEIGHT; y++) {
@@ -273,9 +421,6 @@ public final class KnappedShape {
 					continue;
 				}
 
-				area++;
-				top = Math.min(top, y);
-				bottom = Math.max(bottom, y);
 				boolean scar = this.shade(x, y) >= 0;
 				flaked += scar ? 1 : 0;
 				if (y < BASE_STARTS && this.isEdge(x, y)) {
@@ -290,13 +435,18 @@ public final class KnappedShape {
 			return Made.CRUMBS;
 		}
 
-		if (area < SMALL || bottom - top < SHORT) {
-			return flaked >= area * SMALL_DONE ? Made.ARROW_TIP : Made.NOTHING;
+		boolean looksRight = this.likeness() >= (length < SHORT ? SMALL_ALIKE : ALIKE) && this.isPointed();
+		if (length < SHORT) {
+			return length >= TINY && looksRight && !this.hasLump() && flaked >= area * SMALL_DONE ? Made.ARROW_TIP : Made.NOTHING;
+		}
+
+		if (area < SMALL) {
+			return Made.NOTHING;
 		}
 
 		boolean left = sharp[0] > SIDE_DONE * edge[0];
 		boolean right = sharp[1] > SIDE_DONE * edge[1];
-		return left && right && sharp[2] > TIP_DONE * edge[2] ? Made.SPEAR_HEAD : left || right ? Made.KNIFE_BLADE : Made.NOTHING;
+		return left && right && sharp[2] > TIP_DONE * edge[2] && looksRight ? Made.SPEAR_HEAD : left || right ? Made.KNIFE_BLADE : Made.NOTHING;
 	}
 
 	@Override

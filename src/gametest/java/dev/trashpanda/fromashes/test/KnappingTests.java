@@ -65,7 +65,12 @@ public class KnappingTests {
 		IntPredicate sides = y -> !KnappedShape.isTip(y) && y < 34;
 		boolean[] knife = new boolean[1];
 		helper.onEachTick(() -> {
-			if (shape(player) == null || shape(player).made() == KnappedShape.Made.SPEAR_HEAD) {
+			if (shape(player) == null) {
+				player.setItemInHand(InteractionHand.OFF_HAND, ToolItems.SHARD.of(material(helper, "flint"), 1));
+				HandKnapping.start(player);
+			}
+
+			if (shape(player).made() == KnappedShape.Made.SPEAR_HEAD) {
 				return;
 			}
 
@@ -73,8 +78,10 @@ public class KnappingTests {
 			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
 			if (!strike(player, false, sides) && !strike(player, true, sides)) {
 				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BONE));
-				if (!strike(player, false, KnappedShape::isTip)) {
-					strike(player, true, KnappedShape::isTip);
+				if (!strike(player, false, KnappedShape::isTip) && !strike(player, true, KnappedShape::isTip)) {
+					// The stick spoiled this one.
+					player.setItemInHand(InteractionHand.OFF_HAND, ToolItems.SHARD.of(material(helper, "flint"), 1));
+					HandKnapping.start(player);
 				}
 			}
 		});
@@ -88,6 +95,24 @@ public class KnappingTests {
 		});
 	}
 
+	@GameTest(maxTicks = 1200)
+	public void aStickAloneIsEnough(final GameTestHelper helper) {
+		ServerPlayer player = worker(helper, new ItemStack(Items.STICK), ItemStack.EMPTY);
+		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.LEATHER, 16));
+		helper.onEachTick(() -> {
+			if (shape(player) != null && shape(player).made() == KnappedShape.Made.SPEAR_HEAD) {
+				return;
+			}
+
+			// A slip may spoil a shard, then the next one gets its turn.
+			if (shape(player) == null || !strike(player, false, y -> y < 34) && !strike(player, true, y -> y < 34)) {
+				player.setItemInHand(InteractionHand.OFF_HAND, ToolItems.SHARD.of(material(helper, "flint"), 1));
+				HandKnapping.start(player);
+			}
+		});
+		helper.succeedWhen(() -> helper.assertTrue(shape(player) != null && shape(player).made() == KnappedShape.Made.SPEAR_HEAD, "no spear head yet"));
+	}
+
 	@GameTest
 	public void theClientCannotCheat(final GameTestHelper helper) {
 		ServerPlayer player = worker(helper, new ItemStack(Items.STICK), ToolItems.SHARD.of(material(helper, "flint"), 1));
@@ -96,8 +121,6 @@ public class KnappingTests {
 		HandKnapping.strike(player, new HandKnapping.Blow(14, 20, 0.0F));
 		HandKnapping.strike(player, new HandKnapping.Blow(-5, 900, 9.0F));
 		helper.assertTrue(raw.equals(shape(player)), "hit the middle, or nothing");
-		strike(player, false, KnappedShape::isTip);
-		helper.assertTrue(raw.equals(shape(player)), "a stick is too thick for the tip");
 		helper.assertTrue(strike(player, false, y -> y == 20) && !raw.equals(shape(player)), "nothing came off");
 		KnappedShape once = shape(player);
 		strike(player, false, y -> y > 11 && y < 34);
@@ -135,7 +158,7 @@ public class KnappingTests {
 
 	@GameTest(maxTicks = 1200)
 	public void bareLegsGetCut(final GameTestHelper helper) {
-		ServerPlayer player = worker(helper, new ItemStack(Items.BONE), ItemStack.EMPTY);
+		ServerPlayer player = worker(helper, new ItemStack(Items.STICK), ItemStack.EMPTY);
 		helper.onEachTick(() -> {
 			if (shape(player) == null) {
 				player.setItemInHand(InteractionHand.OFF_HAND, ToolItems.SHARD.of(material(helper, "obsidian"), 1));

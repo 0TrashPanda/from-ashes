@@ -833,7 +833,9 @@
   "screen.from-ashes.knapping.broke": "It broke in two. I kept the other half.",
   "screen.from-ashes.knapping.blocked": "My hand is in the way. I have to turn it.",
   "screen.from-ashes.knapping.edge": "Flakes only come off the edge.",
-  "screen.from-ashes.knapping.thick": "This stick is too thick for the tip. Bone would do.",
+  "screen.from-ashes.knapping.slipped_stick": "The stick slipped. Bone would be steadier.",
+  "screen.from-ashes.knapping.cut_stick": "The stick slipped, and the flake cut my leg. Bone would be steadier.",
+  "screen.from-ashes.knapping.thin": "Too thin for a blade now. Broken in two, it could still make an arrow tip.",
   "screen.from-ashes.knapping.one_side": "One sharp side. A knife, or half a spear.",
   "screen.from-ashes.knapping.keys": "Click the edge, scroll to turn, right-click to stop"
 }

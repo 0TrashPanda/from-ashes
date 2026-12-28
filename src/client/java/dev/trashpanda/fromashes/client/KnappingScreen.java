@@ -95,9 +95,9 @@ public final class KnappingScreen extends Screen {
 
 	private void hear(final HandKnapping.Answer answer) {
 		switch (answer) {
-			case SLIPPED -> this.say("slipped");
+			case SLIPPED -> this.say(this.holdsStick() ? "slipped_stick" : "slipped");
 			case CUT -> {
-				this.say("cut");
+				this.say(this.holdsStick() ? "cut_stick" : "cut");
 				this.red = 0.5F;
 			}
 			case BROKE -> this.say("broke");
@@ -105,6 +105,11 @@ public final class KnappingScreen extends Screen {
 			case STARTED, FLAKED -> {
 			}
 		}
+	}
+
+	private boolean holdsStick() {
+		LocalPlayer player = this.minecraft.player;
+		return player != null && Flaker.of(player.getMainHandItem()) == Flaker.STICK;
 	}
 
 	private void say(final @Nullable String words) {
@@ -139,6 +144,8 @@ public final class KnappingScreen extends Screen {
 				if (now.made() == KnappedShape.Made.KNIFE_BLADE && this.shape.made() == KnappedShape.Made.NOTHING && !this.thoughtOfHalf) {
 					this.thoughtOfHalf = true;
 					this.say("one_side");
+				} else if (now.isThin() && !this.shape.isThin()) {
+					this.say("thin");
 				}
 			}
 
@@ -241,8 +248,6 @@ public final class KnappingScreen extends Screen {
 			this.say("edge");
 		} else if (spot.blocked()) {
 			this.say("blocked");
-		} else if (!flaker.reaches(spot.row)) {
-			this.say("thick");
 		} else {
 			this.say(null);
 			this.pause = HandKnapping.PAUSE;
