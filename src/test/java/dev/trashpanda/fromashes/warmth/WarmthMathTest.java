@@ -50,6 +50,17 @@ class WarmthMathTest {
 	}
 
 	@Test
+	void windChillsUnlessFursOrHeatStopIt() {
+		assertEquals(5.0F, WarmthMath.inWind(5, 0.25F, 0, NO_CLOTHES), "a breeze is nothing");
+		float front = WarmthMath.inWind(5, 0.5F, 0, NO_CLOTHES);
+		float storm = WarmthMath.inWind(5, 1, 0, NO_CLOTHES);
+		assertTrue(storm < front - 2 && front < 4, front + " " + storm);
+		assertEquals(5.0F, WarmthMath.inWind(5, 1, 0, FULL_FURS), "furs keep it out");
+		assertTrue(WarmthMath.inWind(5, 1, 1, FULL_FURS) < 1, "wet furs do not");
+		assertEquals(30.0F, WarmthMath.inWind(30, 1, 0, NO_CLOTHES), "hot wind does not cool");
+	}
+
+	@Test
 	void fireNeverOverheatsAndWarmsFasterThanColdCools() {
 		assertEquals(0.0F, settles(1, NOON, 1, CAMPFIRE, 0, FULL_FURS));
 		float cooled = WarmthMath.warmthAfter(0, -1, 60);

@@ -12,11 +12,35 @@ public final class WarmthMath {
 	private static final float SHELTER = 5.0F;
 	private static final float SOAKED = 11.0F;
 	private static final float WORKING = 4.0F;
+	/** Degrees that a storm takes away in the open. */
+	private static final float STORM_CHILLS = 8.0F;
+	/** Nobody minds less wind than this. */
+	private static final float BREEZE = 0.3F;
+	/** Degrees of clothing that no wind gets through: a full set of furs. */
+	private static final float WINDPROOF = 20.0F;
+	/** How much worse clothes work when they are soaked. */
+	private static final float WET_CLOTHES = 0.7F;
 	/** Seconds in which a body covers about two thirds of the way. Losing warmth is slow, a fire helps fast. */
 	private static final float WORSENING = 240.0F;
 	private static final float RECOVERING = 50.0F;
 
 	private WarmthMath() {
+	}
+
+	/**
+	 * How cold the wind makes the air, in degrees Celsius. In the heat it does nothing.
+	 *
+	 * @param wind what gets past the walls: 0 for none, 1 for a storm
+	 */
+	public static float inWind(final float air, final float wind, final float wetness, final float insulation) {
+		float strength = Math.clamp((wind - BREEZE) / (1.0F - BREEZE), 0.0F, 1.0F);
+		float cold = Math.clamp((COMFORTABLE_TO - air) / (COMFORTABLE_TO - COMFORTABLE_FROM), 0.0F, 1.0F);
+		float getsThrough = Math.max(0.0F, 1.0F - kept(wetness, insulation) / WINDPROOF);
+		return air - STORM_CHILLS * strength * cold * getsThrough;
+	}
+
+	private static float kept(final float wetness, final float insulation) {
+		return insulation * (1.0F - WET_CLOTHES * wetness);
 	}
 
 	/**
@@ -32,7 +56,7 @@ public final class WarmthMath {
 		float felt = air - SOAKED * wetness + WORKING * effort;
 		if (felt < COMFORTABLE_FROM) {
 			// Walls and clothes hold warmth in, but never make you hot by themselves. Wet clothes hardly help.
-			float kept = SHELTER * shelter + insulation * (1.0F - 0.7F * wetness);
+			float kept = SHELTER * shelter + kept(wetness, insulation);
 			felt = Math.min(COMFORTABLE_FROM, felt + kept);
 		}
 
