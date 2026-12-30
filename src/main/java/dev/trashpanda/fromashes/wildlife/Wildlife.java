@@ -167,7 +167,7 @@ public final class Wildlife implements AshesModule {
 
 	/** The largest animal of the cold woods. Calm, until somebody comes too close to its calf, or to a bull in autumn. */
 	public static final EntityType<WildAnimal> MOOSE = animal("moose", 3, 1, 2, new Kind(
-		"moose", size(1.6F, 2.7F, 2.4F), size(0.7F, 1.4F, 1.2F), size(2.3F, 1.0F, 0.5F)).speed(0.24).family(4).fertile(0.6F).shy(18).calls(Season.AUTUMN).females(0.88F).upTo(COOL_LAND)
+		"moose", size(1.6F, 2.7F, 2.4F), size(0.7F, 1.4F, 1.2F), size(2.3F, 1.0F, 0.5F)).speed(0.24).family(4).fertile(0.6F).shy(18).calls(Season.AUTUMN).females(0.85F).upTo(COOL_LAND)
 		.habits(Habit.ANTLERS, Habit.LONER, Habit.WADES, Habit.BROWSES, Habit.KICKS).voices(
 		new Kind.Voice(null, "entity.cow.hurt", "entity.cow.death", "entity.hoglin.angry", "entity.hoglin.ambient", "entity.cow.step", 0.55F),
 		new Kind.Voice("entity.goat.ambient", "entity.goat.hurt", "entity.goat.death", null, null, "entity.goat.step", 0.9F)));

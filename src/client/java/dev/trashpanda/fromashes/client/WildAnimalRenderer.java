@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 
 import org.jspecify.annotations.Nullable;
@@ -25,6 +26,9 @@ import java.util.Map;
 /** Draws our own animals. They differ in shape and texture only. */
 final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRenderer.State, WildAnimalModel> {
 	private static final float PIXEL = 1.0F / 16.0F;
+	/** Parts of its height that are under water when it starts to lift its head, and when it holds it as high as it can. */
+	private static final float DRY = 0.3F;
+	private static final float DEEP = 0.6F;
 
 	private final WildAnimalModel adult;
 	/** Of some kinds the males are built differently. */
@@ -105,6 +109,10 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 		for (Posture posture : Posture.values()) {
 			state.poses.put(posture.pose(), animal.pose(posture, partialTicks) * (1.0F - state.fallen));
 		}
+
+		// The deeper the water, the higher it holds its head.
+		float deep = (float) animal.getFluidHeight(FluidTags.WATER) / animal.getBbHeight();
+		state.poses.put("wade", Math.clamp((deep - DRY) / (DEEP - DRY), 0.0F, 1.0F) * (1.0F - state.fallen));
 	}
 
 	@Override

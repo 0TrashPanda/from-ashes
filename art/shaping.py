@@ -335,8 +335,8 @@ def make(animals, pictures):
     for name, (build, poses, width, coats, *more) in animals.items():
         extra = more[0] if more else {}
         parts = build()
-        used = lay_out(parts, width, 128)
-        height = next(h for h in (32, 64, 128) if used <= h)
+        used = lay_out(parts, width, 256)
+        height = next(h for h in (32, 64, 128, 256) if used <= h)
         target = ASSETS / f"animal_models/{name}.json"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps({"texture": [width, height], "lies": lies(parts), **extra, "parts": written(parts), "poses": poses}, indent=1) + "\n", encoding="utf-8", newline="\n")
