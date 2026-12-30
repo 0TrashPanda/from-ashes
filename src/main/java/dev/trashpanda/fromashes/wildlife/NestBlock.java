@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.wildlife;
 
+import dev.trashpanda.fromashes.core.HandPicked;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -70,7 +71,7 @@ public final class NestBlock extends BaseEntityBlock {
 
 		if (level instanceof ServerLevel server) {
 			server.setBlock(pos, state.setValue(EGGS, state.getValue(EGGS) - 1), Block.UPDATE_ALL);
-			popResource(server, pos, Wildlife.eggOf(nest.bird()));
+			HandPicked.drop(server, pos, Wildlife.eggOf(nest.bird()), player, hit.getLocation());
 			server.playSound(null, pos, SoundEvents.CHICKEN_EGG, SoundSource.BLOCKS, 0.4F, 1.1F);
 			Wildlife.ROBBED.invoker().onRobbed(server, pos, nest.bird(), player);
 		}

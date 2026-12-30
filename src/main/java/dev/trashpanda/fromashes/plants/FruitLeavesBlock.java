@@ -71,7 +71,7 @@ public final class FruitLeavesBlock extends TintedParticleLeavesBlock implements
 
 	@Override
 	protected InteractionResult useItemOn(final ItemStack held, final BlockState state, final Level level, final BlockPos pos, final Player player, final InteractionHand hand, final BlockHitResult hit) {
-		return hand == InteractionHand.MAIN_HAND && this.bears(state, pos) ? this.pick(state, level, pos, player) : InteractionResult.PASS;
+		return hand == InteractionHand.MAIN_HAND && this.bears(state, pos) ? this.pick(state, level, pos, player, hit) : InteractionResult.PASS;
 	}
 
 	@Override

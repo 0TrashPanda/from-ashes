@@ -8,7 +8,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 
 | Module | What it does | May use |
 |---|---|---|
-| `core` | Registering things, config, creative tab, and how hard a player works (`Effort`), which food, thirst and warmth read | nothing |
+| `core` | Registering things, config, creative tab, and how hard a player works (`Effort`), which food, thirst and warmth read; what is picked by hand comes to the player (`HandPicked`) | nothing |
 | `material` | What things are made of: hardness, toughness, sharpness, colour | core |
 | `geology` | Rocks, soils, minerals and world generation | core, material |
 | `biomes` | Which vanilla biomes exist, and what takes the place of the others | core |
@@ -137,6 +137,8 @@ Splitting is worth it once a second mod really exists. Until then one project is
 **An age:** a new module, or a few. Add them to `FromAshes` and to the table above.
 
 **A wild plant:** one line in `Plants`, and four files with its name: a biome tag for where it grows, a feature and a placed feature for how rare it is, and a loot table. List it in `spreads_in_spring` so that it comes back. How rare it is, is the `chance` in the placed feature: one patch in that many chunks.
+
+**Something picked high up:** give it with `HandPicked.drop`, not `popResource`, so that it does not stay in the tree. For blocks whose drops come from vanilla's code there are the block tags `comes_to_hand_when_used` and `comes_to_hand_when_broken`.
 
 **A plant with its own season:** the same, but with a `Rhythm` in `Plants`: which `Stage` it has from which moment of the year. Only the date decides, so it needs no catching up. The blockstate gives each stage a model and the loot table each pickable stage its harvest. List it in `grows_in_warmth` too. Its feature places it with the state provider `from-ashes:of_the_year`, so that it looks right in new land at once. Loot can ask for a season with the condition `from-ashes:season`. For one that can be sown, use `sown`, whose item is its seeds. `Rhythm.between` sets the climate it can bear in. A fruit or nut that grows into a tree is one line `Planting.grows`.
 

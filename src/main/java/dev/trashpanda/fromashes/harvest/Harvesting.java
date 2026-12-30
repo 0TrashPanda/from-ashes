@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes.harvest;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesModule;
 import dev.trashpanda.fromashes.core.CuttingTools;
+import dev.trashpanda.fromashes.core.HandPicked;
 import dev.trashpanda.fromashes.core.Hints;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -21,6 +22,7 @@ import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
@@ -90,22 +92,23 @@ public final class Harvesting implements AshesModule {
 
 	private static void gather(final ServerLevel level, final Player player, final BlockPos pos, final BlockState state) {
 		ItemStack held = player.getMainHandItem();
+		Vec3 middle = Vec3.atCenterOf(pos);
 		if ((state.is(FIBRE_PLANTS) || state.is(CUT_WHOLE)) && held.is(CuttingTools.TAG)) {
 			if (state.is(CUT_WHOLE)) {
-				Block.popResource(level, pos, new ItemStack(state.getBlock()));
+				HandPicked.drop(level, pos, new ItemStack(state.getBlock()), player, middle);
 			} else if (level.getRandom().nextFloat() < FIBRE_CHANCE) {
-				Block.popResource(level, pos, new ItemStack(PLANT_FIBRE));
+				HandPicked.drop(level, pos, new ItemStack(PLANT_FIBRE), player, middle);
 			}
 
 			// Plants break at once, which vanilla counts as no use of the tool.
 			CuttingTools.wear(held, player);
 		} else if (state.is(BlockTags.LEAVES)) {
 			if (level.getRandom().nextFloat() < STICK_CHANCE) {
-				Block.popResource(level, pos, new ItemStack(Items.STICK));
+				HandPicked.drop(level, pos, new ItemStack(Items.STICK), player, middle);
 			}
 
 			if (state.is(CONIFERS) && level.getRandom().nextFloat() < NEEDLES_CHANCE) {
-				Block.popResource(level, pos, new ItemStack(CONIFER_NEEDLES));
+				HandPicked.drop(level, pos, new ItemStack(CONIFER_NEEDLES), player, middle);
 			}
 		}
 	}

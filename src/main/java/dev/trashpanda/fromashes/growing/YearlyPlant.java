@@ -4,6 +4,7 @@ import dev.trashpanda.fromashes.climate.ClimateMath;
 import dev.trashpanda.fromashes.climate.Seasons;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.core.CuttingTools;
+import dev.trashpanda.fromashes.core.HandPicked;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.List;
 
@@ -64,7 +66,7 @@ public interface YearlyPlant {
 	}
 
 	/** Takes what is there and leaves the plant. */
-	default InteractionResult pick(final BlockState state, final Level level, final BlockPos pos, final Player player) {
+	default InteractionResult pick(final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hit) {
 		ItemStack held = player.getMainHandItem();
 		if (!held.isEmpty() && !held.is(CuttingTools.TAG)) {
 			return InteractionResult.PASS;
@@ -78,7 +80,7 @@ public interface YearlyPlant {
 				return InteractionResult.SUCCESS;
 			}
 
-			harvest.forEach(stack -> Block.popResource(server, pos, stack));
+			harvest.forEach(stack -> HandPicked.drop(server, pos, stack, player, hit.getLocation()));
 			server.setBlock(pos, state.setValue(STAGE, Stage.PICKED), Block.UPDATE_CLIENTS);
 			server.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 0.8F, 0.9F + 0.2F * server.getRandom().nextFloat());
 			if (!held.isEmpty()) {
