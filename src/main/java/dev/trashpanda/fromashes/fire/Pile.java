@@ -43,6 +43,10 @@ public record Pile(List<Piece> pieces, int embers, boolean banked, int ash, int 
 	static final int LONG_EMBERS_GLOW = 7_200;
 	private static final int STICKS_GLOW = 600;
 	private static final int UNDER_ASH = 5;
+	/** Ticks of burnt fuel in one piece of charcoal: more than a piece burns itself, and far more wood than a woodpile takes. */
+	static final int COAL_TAKES = 14_000;
+	/** Embers glow away to ash, so each piece also needs this many ticks of glow that are left. */
+	static final int COAL_GLOWS = 1_200;
 	private static final int RAIN_COOLS = 10;
 
 	/** Heavy wood catches late and burns long. */
@@ -124,6 +128,11 @@ public record Pile(List<Piece> pieces, int embers, boolean banked, int ash, int 
 			};
 			// Charred wood catches sooner.
 			return this.isWhole() ? needs : needs / 2;
+		}
+
+		/** Charcoal is as hot as a whole log. */
+		private int flames() {
+			return this.kind == Kind.LUMP && this.full >= HARD ? Kind.LOG.flames : this.kind.flames;
 		}
 
 		/** Nobody can tell that it was near a fire. */
@@ -225,7 +234,7 @@ public record Pile(List<Piece> pieces, int embers, boolean banked, int ash, int 
 		int sticks = 0;
 		for (Piece piece : this.pieces) {
 			if (piece.alight) {
-				flames += piece.left * 12L < piece.full ? 0 : piece.left * 4L < piece.full ? piece.kind.flames / 2 : piece.kind.flames;
+				flames += piece.left * 12L < piece.full ? 0 : piece.left * 4L < piece.full ? piece.flames() / 2 : piece.flames();
 				sticks += piece.kind == Kind.KINDLING ? 1 : 0;
 			}
 		}
@@ -309,6 +318,28 @@ public record Pile(List<Piece> pieces, int embers, boolean banked, int ash, int 
 	/** Ash over it: no flames any more, and embers that last until the morning. */
 	Pile covered() {
 		return this.doused(this.embers, true);
+	}
+
+	/** Pieces of charcoal that are still in the embers. */
+	int coals() {
+		return this.isLit() ? 0 : Math.min(this.ash / COAL_TAKES, this.embers / COAL_GLOWS);
+	}
+
+	/**
+	 * Earth or water on the embers, before they burn to ash: the charcoal in them stays, and lies there to be dug out.
+	 *
+	 * @param burns how long one piece of charcoal burns
+	 */
+	Pile saved(final Identifier charcoal, final int burns) {
+		int coals = this.coals();
+		Pile pile = this.doused(0, false);
+		int saved = 0;
+		for (Pile more = pile.with(charcoal, Kind.LUMP, burns); saved < coals && more != null; more = pile.with(charcoal, Kind.LUMP, burns)) {
+			pile = more;
+			saved++;
+		}
+
+		return new Pile(pile.pieces, 0, false, this.ash - saved * COAL_TAKES, this.damp, this.clock);
 	}
 
 	/** A breath of air makes embers bright, and what lies on them warm. */

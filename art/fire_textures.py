@@ -19,6 +19,9 @@ def palette(text):
 ASH = palette("4a4745 6d6a67 8b8885 a5a29e bcb9b4 d0cdc8")
 COAL = palette("120f0f 1c1818 272221 342d2b 433a37")
 GLOW = palette("6d1c0a a8330d d9541a f2832a fdb74a ffe08a")
+# In the cracks of burning wood: a dull red, and orange only where it is hottest.
+CRACK = palette("3f1008 5e180a 80240c a83a12")
+BLUE_SMOKE = (168, 186, 206)
 TWIG = palette("3f2f1f 543f2a 6a5136 7f6343 947653")
 GREY = palette("8d8d8d a6a6a6 bfbfbf d9d9d9 f0f0f0")
 
@@ -98,7 +101,7 @@ def char():
 
 
 def glow():
-    """The cracks of the same wood, lit from inside. Nothing between them."""
+    """The cracks of the same wood, lit from inside. Thin: they break off, never lie side by side, and nothing glows between them."""
     rng = random.Random(5)
     image = Image.new("RGBA", (16, 16))
     dark = char()
@@ -106,12 +109,11 @@ def glow():
     for x in range(16):
         for y in range(16):
             a = heat[y // 4][x // 4]
-            if a < 0.25:
+            if a < 0.25 or dark.getpixel((x, y)) != COAL[0] or rng.random() > 0.45 + 0.4 * a:
                 continue
-            if dark.getpixel((x, y)) == COAL[0]:
-                image.putpixel((x, y), GLOW[min(4, int(a * 4.6))])
-            elif a > 0.6 and rng.random() < 0.22:
-                image.putpixel((x, y), GLOW[int(a * 2.4) - 1])
+            beside = any(image.getpixel(((x + dx) % 16, (y + dy) % 16))[3] for dx, dy in ((-1, -1), (-1, 1)))
+            if not beside:
+                image.putpixel((x, y), CRACK[min(3, int(a * 3.6))])
     return image
 
 
@@ -169,6 +171,38 @@ def fluff():
     return image
 
 
+def thin_smoke(seed):
+    """A soft bluish puff. The game makes it thinner still."""
+    rng = random.Random(seed)
+    image = Image.new("RGBA", (16, 16))
+    inside = blob(rng, 6.0, 1.4)
+    for x in range(16):
+        for y in range(16):
+            depth = inside(x, y)
+            if depth > 0:
+                image.putpixel((x, y), BLUE_SMOKE + (round(230 * min(1.0, depth / 5)),))
+    return image
+
+
+def charred_wood():
+    """Two pieces of a split log across each other: black and cracked, with brown wood where they broke."""
+    rng = random.Random(12)
+    image = Image.new("RGBA", (16, 16))
+    for x0, y0, step, length in ((1, 11, -0.7, 13), (2, 3, 0.7, 12)):
+        for along in range(length):
+            top = round(y0 + step * along) - 1
+            for side in range(4):
+                edge = side == 3 or along == 0
+                shade = 0 if edge else 4 - side - (rng.random() < 0.3)
+                color = COAL[max(0, shade)]
+                if along % 4 == 3 and side < 3:
+                    color = COAL[0]
+                if along >= length - 2 and side < 3:
+                    color = TWIG[(4, 3, 2)[side]] if along == length - 1 else TWIG[(2, 1, 0)[side]]
+                image.putpixel((x0 + along, top + side), color)
+    return image
+
+
 def ash_item():
     """A small heap, lit from the top left."""
     rng = random.Random(9)
@@ -189,6 +223,6 @@ def ash_item():
 for name, image in {
     "block/fire_ash": ash(), "block/fire_embers": embers(), "block/fire_char": char(), "block/fire_glow": glow(), "block/fire_stick": stick(), "block/fire_lump": lump(),
     "block/fire_grass": strips(1, 26, 9, 1, 0.5), "block/fire_bark": strips(7, 9, 8, 3, 0.5), "block/fire_litter": strips(3, 30, 3, 2, 0.2), "block/fire_fluff": fluff(),
-    "item/wood_ash": ash_item(),
+    "item/wood_ash": ash_item(), "item/charred_wood": charred_wood(), **{f"particle/thin_smoke_{i}": thin_smoke(20 + i) for i in range(3)},
 }.items():
     image.save(TEXTURES / f"{name}.png")

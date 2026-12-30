@@ -16,6 +16,31 @@
           "name": "from-ashes:woodpile"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:woodpile",
+        "state": {
+          "lit": "true",
+          "charred": "true"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:charred_wood",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        }
+      ]
     }
   ],
   "random_sequence": "from-ashes:blocks/woodpile"

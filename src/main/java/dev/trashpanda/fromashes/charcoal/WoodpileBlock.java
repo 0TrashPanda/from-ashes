@@ -32,13 +32,16 @@ import java.util.Set;
 public final class WoodpileBlock extends BaseEntityBlock implements Ignitable {
 	public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
+	/** Most of the wood is charcoal by now. The smoke turns thin, and who opens it finds charred pieces. */
+	public static final BooleanProperty CHARRED = BooleanProperty.create("charred");
 	/** The most that burn as one mound. */
 	public static final int LARGEST_MOUND = 64;
 	private static final int DEEPEST_COVER = 4;
+	private static final int THICK_PUFFS = 3;
 
 	public WoodpileBlock(final Properties properties) {
 		super(properties);
-		this.registerDefaultState(this.stateDefinition.any().setValue(AXIS, Direction.Axis.X).setValue(LIT, false));
+		this.registerDefaultState(this.stateDefinition.any().setValue(AXIS, Direction.Axis.X).setValue(LIT, false).setValue(CHARRED, false));
 	}
 
 	/** Every pile that touches this one, directly or through others. */
@@ -106,17 +109,22 @@ public final class WoodpileBlock extends BaseEntityBlock implements Ignitable {
 		}
 	}
 
-	/** Smoke finds its way out through the earth, which is how you know it is still going. */
+	/** Smoke finds its way out through the earth, which is how you know it is still going: thick and white at first, thin and bluish when it is nearly done. */
 	@Override
 	public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
-		if (!state.getValue(LIT) || random.nextInt(2) != 0) {
+		boolean thin = state.getValue(CHARRED);
+		if (!state.getValue(LIT) || thin && random.nextInt(2) != 0) {
 			return;
 		}
 
 		BlockPos out = pos.above();
 		for (int i = 0; i < DEEPEST_COVER; i++) {
 			if (!level.getBlockState(out).isSolidRender()) {
-				level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, out.getX() + random.nextDouble(), out.getY() + 0.1, out.getZ() + random.nextDouble(), 0.0, 0.03, 0.0);
+				for (int puff = thin ? 1 : THICK_PUFFS; puff > 0; puff--) {
+					level.addParticle(thin ? Charcoal.THIN_SMOKE : ParticleTypes.CAMPFIRE_COSY_SMOKE,
+						out.getX() + random.nextDouble(), out.getY() + 0.1, out.getZ() + random.nextDouble(), 0.0, 0.03, 0.0);
+				}
+
 				return;
 			}
 
@@ -146,6 +154,6 @@ public final class WoodpileBlock extends BaseEntityBlock implements Ignitable {
 
 	@Override
 	protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(AXIS, LIT);
+		builder.add(AXIS, LIT, CHARRED);
 	}
 }

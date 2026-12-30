@@ -127,6 +127,11 @@ public final class Fires implements AshesModule {
 			return InteractionResult.SUCCESS;
 		}
 
+		// Water goes over bare embers, not into them to boil.
+		if (Campfires.endsEmbers(state, campfire, held)) {
+			return InteractionResult.PASS;
+		}
+
 		// Food has nothing to lie on yet.
 		Look look = Campfires.look(campfire);
 		return look != null && !look.carriesFood() && level.recipeAccess().propertySet(RecipePropertySet.CAMPFIRE_INPUT).test(held) ? InteractionResult.FAIL : InteractionResult.PASS;

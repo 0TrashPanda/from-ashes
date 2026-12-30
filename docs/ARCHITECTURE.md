@@ -62,7 +62,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `carts` | Mine carts, trains and rails | core, geology |
 | `refining` | Crushing chunks, sorting the mineral out, and hammering copper | core, material, geology, tools |
 | `boats` | Hollowing two logs into a boat, with an axe and with fire | core |
-| `charcoal` | Woodpiles that turn into charcoal under earth | core |
+| `charcoal` | Woodpiles that turn into charcoal under earth, and charcoal saved from the embers of a campfire | core, fire, thirst |
 | `kiln` | The kiln and its heat, for pots, copper and lime | core, geology, pottery, refining |
 | `quarry` | Hammer and chisel, and cracking rock with fire and water | core, material, geology, masonry, refining, fire, thirst, warmth |
 | `ruins` | What is left in vanilla structures, and which of them exist | core, material, tools, fire, carts, refining, kiln |

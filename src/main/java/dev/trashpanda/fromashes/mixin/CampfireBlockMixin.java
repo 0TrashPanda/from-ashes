@@ -34,7 +34,7 @@ public abstract class CampfireBlockMixin extends BaseEntityBlock {
 
 	@Inject(method = "createBlockStateDefinition", at = @At("TAIL"))
 	private void fromAshes$sizes(final StateDefinition.Builder<Block, BlockState> builder, final CallbackInfo info) {
-		builder.add(FireStates.SIZE, FireStates.EMBERS);
+		builder.add(FireStates.SIZE, FireStates.EMBERS, FireStates.CLEAN);
 		// The states are made right after this, and each asks how bright it is.
 		BlockBehaviour.Properties properties = this.properties();
 		ToIntFunction<BlockState> full = ((BlockPropertiesAccessor) properties).fromAshes$light();
@@ -43,7 +43,7 @@ public abstract class CampfireBlockMixin extends BaseEntityBlock {
 
 	@Inject(method = "<init>", at = @At("TAIL"))
 	private void fromAshes$full(final CallbackInfo info) {
-		this.registerDefaultState(this.defaultBlockState().setValue(FireStates.SIZE, FireStates.FULL).setValue(FireStates.EMBERS, false));
+		this.registerDefaultState(this.defaultBlockState().setValue(FireStates.SIZE, FireStates.FULL).setValue(FireStates.EMBERS, false).setValue(FireStates.CLEAN, false));
 	}
 
 	@ModifyReturnValue(method = "getStateForPlacement", at = @At("RETURN"))

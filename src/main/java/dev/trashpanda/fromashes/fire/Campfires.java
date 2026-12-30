@@ -48,6 +48,11 @@ public final class Campfires {
 	/** Fuel without the shape of wood. */
 	private static final TagKey<Item> LUMPS = Ashes.itemTag("burns_as_lump");
 
+	/** Earth, and vessels that may hold water. */
+	private static final TagKey<Item> ENDS_EMBERS = Ashes.itemTag("ends_embers");
+	/** Fuel without flames and smoke. */
+	private static final TagKey<Item> BURNS_CLEAN = Ashes.itemTag("burns_clean");
+
 	/** How long things burn, in ticks. The first match counts. */
 	private static final Map<TagKey<Item>, Integer> FUEL = new LinkedHashMap<>();
 	private static final int THIN_AS_A_STICK = 500;
@@ -344,6 +349,32 @@ public final class Campfires {
 		return true;
 	}
 
+	/** Whether this would end bare embers. With wood on them it is only a fire that is out. Works on both sides. */
+	public static boolean endsEmbers(final BlockState state, final CampfireBlockEntity campfire, final ItemStack held) {
+		Look look = look(campfire);
+		return held.is(ENDS_EMBERS) && FireStates.glows(state) && look != null && !look.carriesFood();
+	}
+
+	/** Whether there is any charcoal in the embers. */
+	public static boolean hasCoals(final CampfireBlockEntity campfire) {
+		return pile(campfire).coals() > 0;
+	}
+
+	/** Puts out the embers and leaves their charcoal lying there. */
+	public static void saveCoals(final ServerLevel level, final BlockPos pos, final CampfireBlockEntity campfire, final boolean wet) {
+		Pile saved = pile(campfire).saved(BuiltInRegistries.ITEM.getKey(Items.CHARCOAL), fuelOf(new ItemStack(Items.CHARCOAL)));
+		change(level, pos, campfire, wet ? saved.withDamp(Pile.SOAKED) : saved);
+		if (!wet) {
+			sound(level, pos, Blocks.SAND, 0.8F);
+		}
+
+		fizzle(level, pos, wet);
+	}
+
+	private static boolean burnsClean(final Pile pile) {
+		return pile.pieces().stream().filter(Pile.Piece::alight).allMatch(piece -> new ItemStack(BuiltInRegistries.ITEM.getValue(piece.item())).is(BURNS_CLEAN));
+	}
+
 	/** Takes back the piece that was laid last, and at the end the ash. Only what does not burn. */
 	static void takeApart(final ServerLevel level, final BlockPos pos, final CampfireBlockEntity campfire, final Player player) {
 		Pile pile = pile(campfire);
@@ -439,7 +470,9 @@ public final class Campfires {
 		BlockState state = campfire.getBlockState();
 		boolean lit = pile.isLit();
 		BlockState now = state.setValue(CampfireBlock.LIT, lit).setValue(FireStates.SIZE, lit ? pile.size() : 1)
-			.setValue(FireStates.EMBERS, !lit && pile.embers() > 0 && !pile.banked());
+			.setValue(FireStates.EMBERS, !lit && pile.embers() > 0 && !pile.banked())
+			// Embers are like the fire that they come from.
+			.setValue(FireStates.CLEAN, lit ? burnsClean(pile) : pile.embers() > 0 && FireStates.burnsClean(state));
 		if (now != state) {
 			level.setBlock(pos, now, Block.UPDATE_ALL);
 		}

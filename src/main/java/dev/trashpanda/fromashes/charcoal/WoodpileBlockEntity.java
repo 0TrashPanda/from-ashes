@@ -16,6 +16,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 public final class WoodpileBlockEntity extends BlockEntity {
 	/** A third of a day. */
 	public static final int NEEDED = 8_000;
+	/** From here on it is worth something when it is dug out. */
+	public static final int CHARS = 5_000;
 	/** Half a minute to close the hole. */
 	public static final int BURNS_UP = 600;
 	private static final int INTERVAL = 20;
@@ -61,6 +63,8 @@ public final class WoodpileBlockEntity extends BlockEntity {
 		if (pile.glowed >= NEEDED) {
 			level.setBlock(pos, Charcoal.CHARCOAL_HEAP.defaultBlockState(), Block.UPDATE_ALL);
 			level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.2F, 0.6F);
+		} else if (pile.glowed >= CHARS && !state.getValue(WoodpileBlock.CHARRED)) {
+			level.setBlock(pos, state.setValue(WoodpileBlock.CHARRED, true), Block.UPDATE_ALL);
 		}
 	}
 
