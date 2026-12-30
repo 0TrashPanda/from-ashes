@@ -25,7 +25,7 @@ public class TallowScreenshots implements FabricClientGameTest {
 			run(world, "gamemode spectator @a");
 			run(world, "time set 6000");
 			Screenshots.showHud(context, false);
-			String[] items = {"fat", "tallow", "tallow_cake", "fat_scraps", "cracklings", "wooden_spoon", "cooking_pot", "unfired_pot", "jar"};
+			String[] items = {"fat", "tallow", "tallow_cake", "fat_scraps", "wooden_spoon", "jug", "cooking_pot", "unfired_pot", "jar"};
 			for (int i = 0; i < items.length; i++) {
 				run(world, "item replace entity @a hotbar." + i + " with from-ashes:" + items[i]);
 			}
@@ -112,6 +112,16 @@ public class TallowScreenshots implements FabricClientGameTest {
 			shot(context, world, "cakes_other_side", 82.0, -59.9, 4.0, 180, 38, 5.6);
 
 			context.runOnClient(client -> client.options.fov().set(fov));
+			// Dropped and in a frame.
+			String[] shown = {"cooking_pot", "unfired_pot", "jar"};
+			for (int i = 0; i < shown.length; i++) {
+				run(world, "setblock " + (183 - i) + " -59 5 stone");
+				run(world, "summon item_frame " + (183 - i) + " -59 4 {Facing:2b,Item:{id:\"from-ashes:" + shown[i] + "\",count:1}}");
+				run(world, "summon item " + (183.5 - i) + " -60 3.5 {Item:{id:\"from-ashes:" + shown[i] + "\",count:1},Motion:[0.0,0.0,0.0],PickupDelay:32767}");
+			}
+
+			context.waitTicks(20);
+			shot(context, world, "pot_dropped", 182.5, -59.2, 4.0, 0, 20, 4.5);
 			run(world, "gamemode survival @a");
 			Screenshots.showHud(context, true);
 			context.runOnClient(client -> client.player.getInventory().setSelectedSlot(6));

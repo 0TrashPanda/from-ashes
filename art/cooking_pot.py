@@ -3,13 +3,14 @@ Run from the project folder: python art/cooking_pot.py
 
 The textures are drawn by hand in few colours, like vanilla's cauldron: light on the lip and the shoulder, dark in the neck and at the foot.
 """
+import json
 import math
 import random
 
 from PIL import Image
 
 from generate_textures import from_letters, layered, palette, save
-from mesh import Mesh, full, mix, outline, rgb, shade
+from mesh import MODELS, Mesh, full, mix, outline, rgb, shade
 
 BLOCK = "from-ashes:block/"
 # From the middle to the side: the foot, the belly, the neck and the lip. How high each of them ends.
@@ -220,8 +221,65 @@ def particles():
         save(from_letters({"o": (246, 248, 250, 105), "h": (246, 248, 250, 205)}, text).crop((0, 0, 8, 8)), f"particle/steam_{i}")
 
 
+# Drawn icons for the pot and the jar in the inventory. Set to False and run this script to see the models there again.
+DRAWN_ICONS = True
+POT_ICON = """
+        ................
+        ................
+        ................
+        ...1111111111...
+        .11eeeddddccc00.
+        .1edxxxxxxxxdc0.
+        .1dxxyyyyyyxxb0.
+        .1eeeddddddccb0.
+        1d0aaaaaaaaaa0b0
+        1c1eedddcccbb0a0
+        .01eddddcccbba0.
+        .00dcdccbbbaa00.
+        ..00csccbbsa00..
+        ....00000000....
+        ................
+        ................"""
+JAR_ICON = """
+        ......1110......
+        ......1dc0......
+        ...1111111100...
+        ...1eeddddcb0...
+        ...0bbbbaaaa0...
+        ....0xxxxxx0....
+        ..11eedddccc00..
+        .1eeedddccccbb0.
+        .1eddddcccccbb0.
+        .1dddcccccbbba0.
+        .1ddcccdccbbaa0.
+        .1dccccbbbbbaa0.
+        .01cccbbbbbaa00.
+        ..00bbbbaaaa00..
+        ....00000000....
+        ................"""
+
+
+def icons():
+    """The inventory shows the drawing; the hand, the ground and an item frame show the model."""
+    outlines = {"dry": "5c5850 7a766c 4a4741 5f5b53", "fired": "3b1d12 5f2f20 2f160f 45241a"}
+    items = (("cooking_pot", "fired", POT_ICON, "item/cooking_pot"), ("unfired_pot", "dry", POT_ICON, "item/unfired_pot"),
+             ("jar", "fired", JAR_ICON, "block/pottery/jar_fired"), ("unfired_jar", "dry", JAR_ICON, "block/pottery/jar_dry"))
+    for name, state, text, model in items:
+        dark = palette(outlines[state])
+        tones = dict(zip("abcde", palette(CLAY[state]))) | dict(zip("01xy", dark))
+        tones["s"] = dark[3] if state == "fired" else tones["a"]
+        save(from_letters(tones, text), f"item/{name}")
+        flat = {"parent": "minecraft:item/generated", "textures": {"layer0": f"from-ashes:item/{name}"}}
+        (MODELS / f"item/{name}_icon.json").write_text(json.dumps(flat, indent=1) + "\n", newline="\n")
+        shape = {"type": "minecraft:model", "model": f"from-ashes:{model}"}
+        drawn = {"type": "minecraft:select", "property": "minecraft:display_context",
+                 "cases": [{"when": "gui", "model": {"type": "minecraft:model", "model": f"from-ashes:item/{name}_icon"}}], "fallback": shape}
+        (MODELS.parent / f"items/{name}.json").write_text(json.dumps({"model": drawn if DRAWN_ICONS else shape}, indent=1) + "\n", newline="\n")
+
+
 def main():
     particles()
+    icons()
     textures()
     for state in CLAY:
         pot(state)

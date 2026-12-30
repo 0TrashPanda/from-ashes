@@ -424,7 +424,7 @@ def main():
     save(cake_top(), "block/tallow_top")
     save(letters(RAW, FAT_ICON), "item/fat")
     save(letters(CREAM, TALLOW_ICON), "item/tallow")
-    save(from_letters(dict(zip("01234rb", palette("b39b6e d3bf90 eadbb4 f8f0da fffaf0 f1e6c8 b98f5c"))), CAKE_ICON), "item/tallow_cake")
+    save(from_letters(dict(zip("01234rb", palette("7d6238 bfa26c dcc896 f8f0da fffaf0 eedfb8 a5763f"))), CAKE_ICON), "item/tallow_cake")
     save(letters(SCRAP, SCRAPS), "item/fat_scraps")
     save(letters(CRISP, SCRAPS), "item/cracklings")
     save(letters(WOOD, SPOON), "item/wooden_spoon")
