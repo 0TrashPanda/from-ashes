@@ -1,0 +1,975 @@
+diff --git a/src/main/java/dev/trashpanda/fromashes/land/Lake.java b/src/main/java/dev/trashpanda/fromashes/land/Lake.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..99aa11f81999625fa2795892e52088da5d8559b9
+--- /dev/null
++++ b/src/main/java/dev/trashpanda/fromashes/land/Lake.java
+@@ -0,0 +1,202 @@
++package dev.trashpanda.fromashes.land;
++
++import java.util.Arrays;
++
++/**
++ * Still water on a river, from a pond to a lake of many hundred blocks. It lies along a line that goes up from where the river leaves it,
++ * and has bays, islands, a shallow shore and one height. Knows its places on the bent map of {@link RiverMap}. Does not touch Minecraft.
++ */
++final class Lake {
++	/** How far the shore goes in and out, for the width: broad bays, and small ones in them. */
++	private static final double BAYS = 0.24;
++	private static final double COVES = 0.10;
++	/** How many widths of the lake a broad and a small bay take. */
++	private static final double BAY = 1.7;
++	private static final double COVE = 0.55;
++	/** The shore is never further out than this many widths. */
++	static final double WIDEST = 1.0 + BAYS + COVES;
++	/** Only a lake at least half this wide has islands, and they stay so far from its shore. */
++	private static final double ISLANDS_FROM = 26.0;
++	private static final double OFFSHORE = 9.0;
++	/** Islands lie where their noise is higher than this. */
++	private static final double ISLAND = 0.52;
++	/** Blocks of water at the shore and in the middle, for half the width. */
++	private static final double DEEP = 2.0;
++	private static final double DEEPER = 0.14;
++	/** In a mountain pond the ground rises close to the water, around a great lake it is flat for a while. */
++	private static final double FLAT_SHORE = 7.0;
++
++	/** The highest block of its water. It leaves at this height. */
++	final int level;
++	/** Half the width it was made for, which its bays and depth go by. */
++	private final double size;
++	/** How steep the land around it is, from 0 to 1. */
++	final double steep;
++	final double catchment;
++	/** The line from the outlet up, and half the width of the lake along it. */
++	private final double[] x;
++	private final double[] z;
++	private final double[] wide;
++	/** Where the river goes on at the outlet. No water of the lake lies beyond it. */
++	private final double outX;
++	private final double outZ;
++	private final SlopeNoise shores;
++	private final SlopeNoise islands;
++	private final double fromX;
++	private final double toX;
++	private final double fromZ;
++	private final double toZ;
++	/** About how many square blocks it covers. */
++	final double area;
++
++	Lake(final int level, final double size, final double steep, final double catchment, final double[] x, final double[] z, final double[] wide, final double outX, final double outZ, final SlopeNoise shores, final SlopeNoise islands) {
++		this.level = level;
++		this.size = size;
++		this.steep = steep;
++		this.catchment = catchment;
++		this.x = x;
++		this.z = z;
++		this.wide = wide;
++		this.outX = outX;
++		this.outZ = outZ;
++		this.shores = shores;
++		this.islands = islands;
++		double most = WIDEST * Arrays.stream(wide).max().getAsDouble();
++		this.fromX = Arrays.stream(x).min().getAsDouble() - most;
++		this.toX = Arrays.stream(x).max().getAsDouble() + most;
++		this.fromZ = Arrays.stream(z).min().getAsDouble() - most;
++		this.toZ = Arrays.stream(z).max().getAsDouble() + most;
++		double area = 0.0;
++		for (int i = 1; i < x.length; i++) {
++			area += (wide[i] + wide[i - 1]) * Math.hypot(x[i] - x[i - 1], z[i] - z[i - 1]);
++		}
++
++		this.area = area;
++	}
++
++	/** Whether a place is no further from the box around the lake than this. */
++	boolean isNear(final double atX, final double atZ, final double far) {
++		return atX > this.fromX - far && atX < this.toX + far && atZ > this.fromZ - far && atZ < this.toZ + far;
++	}
++
++	/** Whether less than this lies between the boxes around two lakes. */
++	boolean isNear(final Lake other, final double far) {
++		return this.fromX - far < other.toX && other.fromX - far < this.toX && this.fromZ - far < other.toZ && other.fromZ - far < this.toZ;
++	}
++
++	/** Blocks beyond the outlet, below 0 on the side of the lake. */
++	private double beyond(final double atX, final double atZ) {
++		return (atX - this.x[0]) * this.outX + (atZ - this.z[0]) * this.outZ;
++	}
++
++	/** Whether the line itself stays on its side of the outlet with all of its water. */
++	boolean staysBehindItsOutlet() {
++		for (int i = 0; i < this.x.length; i++) {
++			if (-this.beyond(this.x[i], this.z[i]) < 0.6 * (this.wide[i] - this.wide[0])) {
++				return false;
++			}
++		}
++
++		return true;
++	}
++
++	/** Blocks to its shore, below 0 inside, also on its islands. */
++	double edge(final double atX, final double atZ) {
++		return Math.max(this.shore(atX, atZ), this.beyond(atX, atZ));
++	}
++
++	private double shore(final double atX, final double atZ) {
++		double shore = Double.POSITIVE_INFINITY;
++		double here = 0.0;
++		for (int i = 0; i + 1 < this.x.length; i++) {
++			double dx = this.x[i + 1] - this.x[i];
++			double dz = this.z[i + 1] - this.z[i];
++			double t = Math.clamp(((atX - this.x[i]) * dx + (atZ - this.z[i]) * dz) / Math.max(1.0E-9, dx * dx + dz * dz), 0.0, 1.0);
++			double ox = atX - this.x[i] - t * dx;
++			double oz = atZ - this.z[i] - t * dz;
++			double wide = this.wide[i] + (this.wide[i + 1] - this.wide[i]) * t;
++			double away = Math.sqrt(ox * ox + oz * oz) - wide;
++			if (away < shore) {
++				shore = away;
++				here = wide;
++			}
++		}
++
++		// Far from the shore its bays do not matter. Where the lake is as narrow as its river it has none.
++		double uneven = Math.max(0.0, here - this.wide[0]) * (1.0 - Land.ramp(shore, 0.0, 2.0 * this.size));
++		return uneven <= 0.0 ? shore : shore + uneven * (BAYS * this.shores.value(atX / (BAY * this.size), atZ / (BAY * this.size))
++			+ COVES * this.shores.value(atX / (COVE * this.size) + 50.0, atZ / (COVE * this.size)));
++	}
++
++	/** Blocks to the closest island, below 0 on it. */
++	private double island(final double atX, final double atZ, final double edge) {
++		if (this.size < ISLANDS_FROM || edge > -OFFSHORE) {
++			return Double.POSITIVE_INFINITY;
++		}
++
++		double apart = 0.85 * this.size;
++		double noise = this.islands.value(atX / apart, atZ / apart) + 0.22 * this.islands.value(atX / 17.0 + 80.0, atZ / 17.0);
++		// So many blocks until the noise falls by 1.
++		return Math.max((ISLAND - noise) * 0.4 * apart, edge + OFFSHORE);
++	}
++
++	/** How high a river may be at a place, so that it does not stand over the lake or its shore. */
++	double most(final double atX, final double atZ, final double half) {
++		double edge = this.edge(atX, atZ);
++		return this.level + (edge <= half ? 0.0 : this.valley(edge));
++	}
++
++	private double valley(final double edge) {
++		return RiverMap.valley(edge, Math.min(this.size, FLAT_SHORE), this.steep);
++	}
++
++	/**
++	 * Fills in what the lake means for a place, if it is closer than the river that is there already. In the lake it always wins.
++	 *
++	 * @param river the closest river, or null
++	 */
++	RiverMap.Water over(final RiverMap.Water river, final double atX, final double atZ) {
++		if (!this.isNear(atX, atZ, RiverMap.REACH)) {
++			return river;
++		}
++
++		double edge = this.edge(atX, atZ);
++		if (edge > RiverMap.REACH) {
++			return river;
++		}
++
++		double valley = this.level - 0.4 + 0.4 * Land.smooth(Land.ramp(edge, 1.0, 14.0)) + 1.3 + this.valley(edge);
++		if (edge >= 0.0 && river != null && river.edge <= edge) {
++			river.valley = Math.min(river.valley, valley);
++			return river;
++		}
++
++		double island = this.island(atX, atZ, edge);
++		boolean dry = island < 0.0;
++		// On an island everything is as beside the water.
++		double toWater = dry ? -island : Math.max(edge, -island);
++		RiverMap.Water water = new RiverMap.Water();
++		water.still = true;
++		water.island = dry;
++		water.edge = toWater;
++		water.half = Math.max(this.wide[0], this.size);
++		water.level = this.level;
++		water.bank = this.level - 0.4 + 0.4 * Land.smooth(Land.ramp(toWater, 1.0, 14.0));
++		water.valley = dry ? water.bank + 1.3 + this.valley(toWater) : edge >= 0.0 && river != null ? Math.min(river.valley, valley) : valley;
++		water.catchment = this.catchment;
++		water.flowX = this.outX;
++		water.flowZ = this.outZ;
++		water.along = this.beyond(atX, atZ);
++		water.across = (atZ - this.z[0]) * this.outX - (atX - this.x[0]) * this.outZ;
++		if (toWater < 0.0) {
++			double deep = DEEP + DEEPER * this.size;
++			// The outlet cuts the lake off, but it is no shore.
++			double inside = -Math.max(this.shore(atX, atZ), -island);
++			water.depth = 1 + (int) Math.round(deep * Land.smooth(Land.ramp(inside, 0.0, 0.9 * this.size)));
++			// The bed of the river goes on below the lake for as long as it is the deeper one.
++			water.depth = river == null || toWater > -1.0 ? water.depth : Math.max(water.depth, river.depth - Math.max(0, river.level - this.level));
++		}
++
++		return water;
++	}
++}
+diff --git a/src/main/java/dev/trashpanda/fromashes/land/Land.java b/src/main/java/dev/trashpanda/fromashes/land/Land.java
+index 155ee5dc3c6db0be918d416d7e1a6857f07c9096..5166973e0fe64ef2b5a6523054e4ecc1c2af61d0 100644
+--- a/src/main/java/dev/trashpanda/fromashes/land/Land.java
++++ b/src/main/java/dev/trashpanda/fromashes/land/Land.java
+@@ -12,6 +12,8 @@ public final class Land {
+ 	private static final double BEND = 80.0;
+ 	/** From how close below the side of a river valley it already bends the ground. */
+ 	private static final double SOFT = 6.0;
++	/** The least height of the middle of an island over its shore. */
++	private static final double ISLAND = 3.0;
+ 
+ 	private final double size;
+ 	private final double tall;
+@@ -101,7 +103,9 @@ public final class Land {
+ 
+ 		// Low ground beside the water is a natural dam, or the river would run out of its bed.
+ 		if (water.level > RiverMap.SEA_TOP && water.edge > 0.0) {
+-			place.height = Math.max(place.height, water.bank + 1.5 - 0.35 * Math.max(0.0, water.edge - 4.0));
++			// An island rises to its middle, also where the land would lie below the lake.
++			double rise = water.island ? Math.min(ISLAND, 0.12 * water.edge) : -0.35 * Math.max(0.0, water.edge - 4.0);
++			place.height = Math.max(place.height, water.bank + 1.5 + rise);
+ 		}
+ 
+ 		place.river = 1.0 - ramp(water.edge, -1.0, 3.0);
+diff --git a/src/main/java/dev/trashpanda/fromashes/land/RiverMap.java b/src/main/java/dev/trashpanda/fromashes/land/RiverMap.java
+index a061bfa8a3680279125ea3194274bc29026ffc25..adc9395f6a17b44aaf5f4aad659a5e2db48ec85c 100644
+--- a/src/main/java/dev/trashpanda/fromashes/land/RiverMap.java
++++ b/src/main/java/dev/trashpanda/fromashes/land/RiverMap.java
+@@ -15,6 +15,9 @@ import java.util.concurrent.ConcurrentHashMap;
+  * <p>The net is worked out one square at a time. A square is only accepted when the whole way down and the whole catchment of its
+  * rivers lie inside the part of the net that was looked at, or a larger part is taken. So neighbouring squares always agree, no matter
+  * which is asked for first and by which thread. Does not touch Minecraft.
++ *
++ * <p>A {@link Lake} takes a few points of a river. Its water is as high as the river where it leaves, so nothing below a lake changes, and
++ * whether there is one depends only on what is close to it.
+  */
+ public final class RiverMap {
+ 	/** The highest block of the sea's water. */
+@@ -55,6 +58,33 @@ public final class RiverMap {
+ 	/** So far from the water the land still says how high it can stand. */
+ 	private static final double BESIDE = 10.0;
+ 
++	/** So many of the points of rivers try to be the outlet of a lake. Most find no room for one. */
++	private static final double LAKES = 0.28;
++	/** Half the width of the smallest and the greatest lakes. Most are small. */
++	private static final double POND = 8.0;
++	private static final double GREAT = 120.0;
++	private static final double SMALL_ONES = 1.5;
++	/** The most points of the river in one lake, and how wide it has to be for each more. */
++	private static final int LONGEST = 4;
++	private static final double LONGER = 22.0;
++	/** How far the river may come down on the way through a lake, and in the point where it comes in. */
++	private static final int LEVEL = 5;
++	private static final int COMES_IN = 16;
++	/** The land beside the line of a lake may be so much higher and lower than its water. In the mountains it may be higher. */
++	private static final double RISES = 9.0;
++	private static final double RISES_STEEP = 14.0;
++	private static final double SINKS = 3.0;
++	/** It opens so fast from its outlet up. */
++	private static final double OPENS = 0.75;
++	/** Room for other rivers, and between two lakes. */
++	private static final double ROOM = 34.0;
++	private static final double BETWEEN = 190.0;
++	/** Lakes with an outlet so many points around a square matter for it. Others matter for whether they are there, and rivers for those. */
++	private static final int LAKE_REACH = 9;
++	private static final int LAKE_ROOM = 9;
++	private static final int LAKE_LOOK = 7;
++	private static final int SURE = LAKE_REACH + LAKE_ROOM + LAKE_LOOK;
++
+ 	/** The height of the land before the rivers. */
+ 	@FunctionalInterface
+ 	interface Ground {
+@@ -72,6 +102,8 @@ public final class RiverMap {
+ 		private final double[] wayX = new double[BENDS + 1];
+ 		private final double[] wayZ = new double[BENDS + 1];
+ 		private final double[] down = new double[BENDS + 1];
++		/** The land at the points between its ends. */
++		private final double[] ground = new double[BENDS + 1];
+ 		private double steepFrom;
+ 		private double steepTo;
+ 		private double catchment;
+@@ -98,6 +130,17 @@ public final class RiverMap {
+ 			}
+ 		}
+ 
++		/** Lays the water, once the land under it is known. The ends are the same for the next bend. Between them it follows the ground, as a stream has not dug deep. */
++		private void pour(final int from, final int to) {
++			int under = RiverMap.under(this.catchment);
++			this.fall = -1;
++			this.level[0] = Math.max(from, to);
++			for (int i = 1; i <= BENDS; i++) {
++				int ground = i == BENDS || this.level[i - 1] == to ? to : (int) Math.floor(this.ground[i]) - under;
++				this.level[i] = Math.clamp(ground, to, this.level[i - 1]);
++			}
++		}
++
+ 		/** Says where a place is in the picture of the water, which bends with the river. Whole pictures fit into each bend. */
+ 		private void place(final Water water, final int part, final double atX, final double atZ) {
+ 			double from = (atX - this.x[part]) * this.wayX[part] + (atZ - this.z[part]) * this.wayZ[part];
+@@ -151,7 +194,11 @@ public final class RiverMap {
+ 		}
+ 	}
+ 
+-	/** What the closest river means for one place. */
++	/** What is close to a place. */
++	private record Near(Bend[] bends, Lake[] lakes) {
++	}
++
++	/** What the closest river or lake means for one place. */
+ 	public static final class Water {
+ 		/** Blocks to the edge of the water, below 0 in it. */
+ 		public double edge = Double.POSITIVE_INFINITY;
+@@ -171,6 +218,10 @@ public final class RiverMap {
+ 		public double rush;
+ 		/** The highest the ground may be here, so that the river lies in a valley. */
+ 		public double valley = Double.POSITIVE_INFINITY;
++		/** Whether this is a lake and not a river. Its water does not move. */
++		public boolean still;
++		/** Whether this is dry ground with a lake all around it. */
++		public boolean island;
+ 		/** Where the water goes, as a vector of length 1. */
+ 		public double flowX;
+ 		public double flowZ;
+@@ -184,6 +235,10 @@ public final class RiverMap {
+ 	private final double apart;
+ 	private final SlopeNoise bendX;
+ 	private final SlopeNoise bendZ;
++	private final SlopeNoise lakeShores;
++	private final SlopeNoise lakeIslands;
++	/** Lakes are smaller where everything is closer together. */
++	private final double lakeSize;
+ 	private final ConcurrentHashMap<Long, Tile> tiles = new ConcurrentHashMap<>();
+ 
+ 	RiverMap(final long seed, final double size, final Ground ground) {
+@@ -192,6 +247,9 @@ public final class RiverMap {
+ 		this.apart = 128.0 * Math.sqrt(size);
+ 		this.bendX = new SlopeNoise(seed, 121);
+ 		this.bendZ = new SlopeNoise(seed, 122);
++		this.lakeShores = new SlopeNoise(seed, 123);
++		this.lakeIslands = new SlopeNoise(seed, 124);
++		this.lakeSize = Math.clamp(Math.sqrt(size), 0.5, 1.5);
+ 	}
+ 
+ 	private double warpX(final double x, final double z) {
+@@ -202,16 +260,24 @@ public final class RiverMap {
+ 		return 60.0 * this.bendZ.value(x / 900.0 - 17.0, z / 900.0) + 22.0 * this.bendZ.value(x / 330.0, z / 330.0) + 7.0 * this.bendZ.value(x / 130.0 + 31.0, z / 130.0);
+ 	}
+ 
+-	/** Null when no river is close enough to matter. */
++	/** Null when no river or lake is close enough to matter. */
+ 	Water at(final int blockX, final int blockZ) {
+ 		// The whole map is bent a little, which gives the rivers their turns and can never make two of them cross.
+ 		double x = blockX + this.warpX(blockX, blockZ);
+ 		double z = blockZ + this.warpZ(blockX, blockZ);
+ 		int tileX = (int) Math.floor(x / (TILE * this.apart));
+ 		int tileZ = (int) Math.floor(z / (TILE * this.apart));
+-		Bend[] bends = this.tile(tileX, tileZ).near(x, z);
+-		Water water = bends == null ? null : look(bends, x, z);
+-		if (water != null && water.depth > 0) {
++		Near near = this.tile(tileX, tileZ).near(x, z);
++		if (near == null) {
++			return null;
++		}
++
++		Water water = look(near.bends, x, z);
++		for (Lake lake : near.lakes) {
++			water = lake.over(water, x, z);
++		}
++
++		if (water != null && water.depth > 0 && !water.still) {
+ 			this.straighten(water, blockX, blockZ);
+ 		}
+ 
+@@ -319,7 +385,7 @@ public final class RiverMap {
+ 	}
+ 
+ 	/** How far the ground beside a river may rise above its bank: a flat floor and gentle sides in the lowlands, steep ones in the mountains. */
+-	private static double valley(final double edge, final double half, final double steep) {
++	static double valley(final double edge, final double half, final double steep) {
+ 		if (edge <= 0.0) {
+ 			return 0.0;
+ 		}
+@@ -337,9 +403,9 @@ public final class RiverMap {
+ 		private final double x;
+ 		private final double z;
+ 		private final int side;
+-		private final Bend[][] buckets;
++		private final Near[] buckets;
+ 
+-		private Tile(final double x, final double z, final double length, final List<Bend> bends) {
++		private Tile(final double x, final double z, final double length, final List<Bend> bends, final List<Lake> lakes) {
+ 			this.x = x;
+ 			this.z = z;
+ 			this.side = (int) Math.ceil(length / BUCKET);
+@@ -369,9 +435,13 @@ public final class RiverMap {
+ 				}
+ 			}
+ 
+-			this.buckets = new Bend[this.side * this.side][];
++			this.buckets = new Near[this.side * this.side];
+ 			for (int i = 0; i < this.buckets.length; i++) {
+-				this.buckets[i] = sorted.get(i) == null ? null : sorted.get(i).toArray(Bend[]::new);
++				double middleX = x + (i % this.side + 0.5) * BUCKET;
++				double middleZ = z + (i / this.side + 0.5) * BUCKET;
++				Lake[] close = lakes.stream().filter(lake -> lake.isNear(middleX, middleZ, REACH + BUCKET / 2.0 + 1.0)).toArray(Lake[]::new);
++				Bend[] rivers = sorted.get(i) == null ? new Bend[0] : sorted.get(i).toArray(Bend[]::new);
++				this.buckets[i] = close.length == 0 && rivers.length == 0 ? null : new Near(rivers, close);
+ 			}
+ 		}
+ 
+@@ -379,7 +449,7 @@ public final class RiverMap {
+ 			return (int) Math.floor(along / BUCKET);
+ 		}
+ 
+-		private Bend[] near(final double atX, final double atZ) {
++		private Near near(final double atX, final double atZ) {
+ 			int i = Math.clamp(this.bucket(atX - this.x), 0, this.side - 1);
+ 			int j = Math.clamp(this.bucket(atZ - this.z), 0, this.side - 1);
+ 			return this.buckets[j * this.side + i];
+@@ -402,12 +472,15 @@ public final class RiverMap {
+ 		Net net = null;
+ 		for (int margin : MARGINS) {
+ 			net = new Net(tileX * TILE - margin, tileZ * TILE - margin, TILE + 2 * margin);
+-			if (net.isSure(margin - BORDER, margin + TILE + BORDER)) {
++			if (net.isSure(margin - SURE, margin + TILE + SURE)) {
+ 				break;
+ 			}
+ 		}
+ 
+-		return new Tile(tileX * TILE * this.apart, tileZ * TILE * this.apart, TILE * this.apart, net.bends((net.side - TILE) / 2 - BORDER));
++		net.pour();
++		int from = (net.side - TILE) / 2;
++		List<Lake> lakes = net.lakes(from);
++		return new Tile(tileX * TILE * this.apart, tileZ * TILE * this.apart, TILE * this.apart, net.bends(from - BORDER, lakes), lakes);
+ 	}
+ 
+ 	/** A part of the net of points. */
+@@ -431,6 +504,11 @@ public final class RiverMap {
+ 		/** Where a river runs, from its spring on. */
+ 		private final boolean[] river;
+ 		private final int[] order;
++		/** The water halfway from each point of a river to the one below. */
++		private final int[] level;
++		/** Whether a river comes to a point from above, and the greatest of those points, or -1. */
++		private final boolean[] fed;
++		private final int[] main;
+ 
+ 		private Net(final int fromI, final int fromJ, final int side) {
+ 			this.fromI = fromI;
+@@ -449,6 +527,9 @@ public final class RiverMap {
+ 			this.up = new int[points];
+ 			this.river = new boolean[points];
+ 			this.order = new int[points];
++			this.level = new int[points];
++			this.fed = new boolean[points];
++			this.main = new int[points];
+ 			for (int j = 0; j < side; j++) {
+ 				for (int i = 0; i < side; i++) {
+ 					int at = j * side + i;
+@@ -462,7 +543,7 @@ public final class RiverMap {
+ 			this.fill();
+ 			this.run();
+ 			this.gather();
+-			this.spring();
++			this.follow();
+ 		}
+ 
+ 		private long random(final int i, final int j) {
+@@ -619,7 +700,7 @@ public final class RiverMap {
+ 		}
+ 
+ 		/** Every river starts as a rill high up, below the crest that its water comes from. */
+-		private void spring() {
++		private void follow() {
+ 			for (int at = 0; at < this.river.length; at++) {
+ 				if (!this.isFed(at)) {
+ 					continue;
+@@ -673,83 +754,372 @@ public final class RiverMap {
+ 			return this.river[at];
+ 		}
+ 
+-		/** All bends of the rivers from a point of the net on, over a square with its border. */
+-		private List<Bend> bends(final int from) {
+-			int points = this.height.length;
+-			int[] level = new int[points];
+-			Arrays.fill(level, Integer.MAX_VALUE);
+-			boolean[] fed = new boolean[points];
+-			List<Bend> bends = new ArrayList<>();
+-			int to = this.side - from;
+-			for (int o = points - 1; o >= 0; o--) {
++		/** How high the water of all rivers is, before there are lakes. */
++		private void pour() {
++			Arrays.fill(this.level, Integer.MAX_VALUE);
++			for (int o = this.order.length - 1; o >= 0; o--) {
+ 				int at = this.order[o];
+ 				if (!this.isRiver(at)) {
+ 					continue;
+ 				}
+ 
+ 				int below = this.down[at];
+-				double middleX = (this.x[at] + this.x[below]) / 2.0;
+-				double middleZ = (this.z[at] + this.z[below]) / 2.0;
+-				boolean mouth = this.isSea(below);
+ 				// The water lies a little lower than the land all along, and never rises again.
+ 				int under = under(this.catchment[at]);
+-				int own = Math.max(SEA_TOP, Math.min(level[at], (int) Math.floor(this.lowest(at, below, 0.0)) - under));
+-				own = mouth ? SEA_TOP : own;
+-				level[at] = own;
++				int own = Math.max(SEA_TOP, Math.min(this.level[at], (int) Math.floor(this.lowest(at, below, 0.0)) - under));
++				own = this.isSea(below) ? SEA_TOP : own;
++				this.level[at] = own;
+ 				// The next stretch starts halfway, so it has to fit the land from there on.
+-				level[below] = Math.min(level[below], Math.min(own, Math.max(SEA_TOP, (int) Math.floor(this.lowest(at, below, 0.5)) - under)));
+-				fed[below] = true;
+-				int i = at % this.side;
+-				int j = at / this.side;
+-				if (i < from || j < from || i >= to || j >= to) {
++				this.level[below] = Math.min(this.level[below], Math.min(own, Math.max(SEA_TOP, (int) Math.floor(this.lowest(at, below, 0.5)) - under)));
++				this.fed[below] = true;
++			}
++
++			// Where rivers meet, only the greatest of them grows to the new width.
++			Arrays.fill(this.main, -1);
++			for (int at = 0; at < this.main.length; at++) {
++				int next = this.down[at];
++				if (this.isRiver(at) && next >= 0 && (this.main[next] < 0 || this.catchment[at] > this.catchment[this.main[next]])) {
++					this.main[next] = at;
++				}
++			}
++		}
++
++		/** The lakes that matter for the square in the middle, which starts at a point of the net. Those that are here lower the rivers that run into them. */
++		private List<Lake> lakes(final int from) {
++			List<Site> sites = new ArrayList<>();
++			int first = from - LAKE_REACH - LAKE_ROOM;
++			for (int j = first; j < this.side - first; j++) {
++				for (int i = first; i < this.side - first; i++) {
++					Site site = this.site(j * this.side + i);
++					if (site != null) {
++						sites.add(site);
++					}
++				}
++			}
++
++			List<Site> chosen = new ArrayList<>();
++			for (Site site : sites) {
++				if (this.isWithin(site.outlet(), from - LAKE_REACH) && sites.stream().noneMatch(other -> other != site && other.isBefore(site) && other.lake.isNear(site.lake, BETWEEN))) {
++					chosen.add(site);
++				}
++			}
++
++			chosen.forEach(this::flood);
++			return chosen.stream().map(Site::lake).toList();
++		}
++
++		private boolean isWithin(final int at, final int from) {
++			int i = at % this.side;
++			int j = at / this.side;
++			return i >= from && j >= from && i < this.side - from && j < this.side - from;
++		}
++
++		/** A place for a lake. A greater one that is close takes it, whether or not that one has to give way itself. */
++		private record Site(Lake lake, int[] points, long tie) {
++			private int outlet() {
++				return this.points[0];
++			}
++
++			private boolean isBefore(final Site other) {
++				return this.lake.area > other.lake.area || this.lake.area == other.lake.area && this.tie > other.tie;
++			}
++		}
++
++		/** Whether the river that leaves a point could leave a lake there. Only looks at what is within a few points. Null if not. */
++		private Site site(final int outlet) {
++			if (!this.isRiver(outlet) || !this.isFed(outlet) || this.main[outlet] < 0 || this.isSea(this.down[outlet]) || this.level[outlet] <= SEA_TOP) {
++				return null;
++			}
++
++			long random = this.random(outlet % this.side, outlet / this.side) * 0x9E3779B97F4A7C15L;
++			random ^= random >>> 29;
++			if ((random & 0xFFFF) / 65536.0 >= LAKES) {
++				return null;
++			}
++
++			double large = Math.pow((random >>> 16 & 0xFFFF) / 65536.0, SMALL_ONES);
++			double size = POND * Math.pow(GREAT / POND, large) * RiverMap.this.lakeSize;
++			int level = this.level[outlet];
++			int[] points = new int[LONGEST];
++			int count = 0;
++			// Up the river, for as long as it is flat enough and there is more river above.
++			for (int at = outlet; count < LONGEST && this.main[at] >= 0 && count * LONGER * RiverMap.this.lakeSize <= size && (count == 0 || this.level[at] - level <= LEVEL); at = this.main[at]) {
++				points[count++] = at;
++			}
++
++			points = Arrays.copyOf(points, count);
++			if (this.level[this.main[points[count - 1]]] - level > COMES_IN) {
++				return null;
++			}
++
++			Lake lake = this.shape(points, size, random);
++			return lake == null || !lake.staysBehindItsOutlet() || !this.hasRoom(lake, points) ? null : new Site(lake, points, random);
++		}
++
++		/** Lays the lake along the river, as wide as the land lets it be on both sides. Null where that is too narrow. */
++		private Lake shape(final int[] points, final double size, final long random) {
++			int step = 2;
++			int half = BENDS / 2;
++			int nodes = (points.length * BENDS - half) / step + 1;
++			double[] x = new double[nodes];
++			double[] z = new double[nodes];
++			double[] far = new double[nodes];
++			for (int n = 0; n < nodes; n++) {
++				int at = points[n * step / BENDS];
++				double t = 1.0 - (double) (n * step % BENDS) / BENDS;
++				x[n] = this.curve(this.x, this.main[at], at, t);
++				z[n] = this.curve(this.z, this.main[at], at, t);
++				far[n] = n == 0 ? 0.0 : far[n - 1] + Math.hypot(x[n] - x[n - 1], z[n] - z[n - 1]);
++			}
++
++			int outlet = points[0];
++			int level = this.level[outlet];
++			double river = half(this.catchment[outlet]);
++			double steep = 0.0;
++			for (int at : points) {
++				steep += this.steep(at) / points.length;
++			}
++
++			double rises = level + RISES + RISES_STEEP * steep;
++			double[][] sides = new double[2][nodes];
++			double shift = (random >>> 32 & 0xFF) * 1.7;
++			for (int n = 0; n < nodes; n++) {
++				double wanted = Math.max(river, size * (0.85 + 0.3 * RiverMap.this.lakeShores.value(far[n] / (1.6 * size) + shift, 200.0)));
++				// Round at the upper end.
++				double end = 1.0 - 0.45 * Land.ramp(far[n], far[nodes - 1] - size, far[nodes - 1]);
++				wanted = Math.min(wanted * end, river + OPENS * far[n]);
++				int above = Math.max(0, n - 1);
++				int below = Math.min(nodes - 1, n + 1);
++				double length = Math.max(1.0E-9, Math.hypot(x[below] - x[above], z[below] - z[above]));
++				double acrossX = -(z[below] - z[above]) / length;
++				double acrossZ = (x[below] - x[above]) / length;
++				if (RiverMap.this.under(x[n], z[n]) > rises) {
++					return null;
++				}
++
++				for (int side = 0; side < 2; side++) {
++					double way = side == 0 ? wanted : -wanted;
++					double reach = 1.0;
++					for (int look = 1; look <= 3; look++) {
++						double height = RiverMap.this.under(x[n] + look / 3.0 * way * acrossX, z[n] + look / 3.0 * way * acrossZ);
++						if (height > rises || height < level - SINKS) {
++							reach = (look - 0.7) / 3.0;
++							break;
++						}
++					}
++
++					sides[side][n] = Math.max(river, wanted * reach);
++				}
++			}
++
++			double[] wide = new double[nodes];
++			double widest = 0.0;
++			for (double[] side : sides) {
++				for (int pass = 0; pass < 2; pass++) {
++					double before = side[0];
++					for (int n = 1; n < nodes; n++) {
++						double now = side[n];
++						side[n] = 0.25 * before + 0.5 * now + 0.25 * side[Math.min(n + 1, nodes - 1)];
++						before = now;
++					}
++				}
++			}
++
++			double[] lineX = x.clone();
++			double[] lineZ = z.clone();
++			for (int n = 0; n < nodes; n++) {
++				wide[n] = 0.5 * (sides[0][n] + sides[1][n]);
++				widest = Math.max(widest, wide[n]);
++				int above = Math.max(0, n - 1);
++				int below = Math.min(nodes - 1, n + 1);
++				double length = Math.max(1.0E-9, Math.hypot(x[below] - x[above], z[below] - z[above]));
++				double aside = n == 0 ? 0.0 : 0.5 * (sides[0][n] - sides[1][n]) / length;
++				lineX[n] -= aside * (z[below] - z[above]);
++				lineZ[n] += aside * (x[below] - x[above]);
++			}
++
++			if (widest < Math.max(0.8 * POND * RiverMap.this.lakeSize, 1.7 * river + 2.0)) {
++				return null;
++			}
++
++			double outX = this.x[this.down[outlet]] - this.x[outlet];
++			double outZ = this.z[this.down[outlet]] - this.z[outlet];
++			double length = Math.hypot(outX, outZ);
++			return new Lake(level, widest, steep, this.catchment[outlet], lineX, lineZ, wide, outX / length, outZ / length, RiverMap.this.lakeShores, RiverMap.this.lakeIslands);
++		}
++
++		/** One bend of a river without its small turns: from halfway the point above to halfway the point below. */
++		private double curve(final double[] of, final int above, final int at, final double t) {
++			double from = 0.5 * (of[above] + of[at]);
++			double to = 0.5 * (of[at] + of[this.down[at]]);
++			return (1.0 - t) * (1.0 - t) * from + 2.0 * t * (1.0 - t) * of[at] + t * t * to;
++		}
++
++		/** Whether a river runs into one of these points within a few points. */
++		private boolean runsInto(final int from, final int[] points) {
++			int at = from;
++			for (int i = 0; i < 2 * LAKE_LOOK && at >= 0; i++) {
++				for (int point : points) {
++					if (at == point) {
++						return true;
++					}
++				}
++
++				at = this.down[at];
++			}
++
++			return false;
++		}
++
++		/** Rivers that run into a lake may touch it, if they do not fall too deep. Others have to stay away, and so does its own further down. */
++		private boolean hasRoom(final Lake lake, final int[] points) {
++			int next = this.down[points[0]];
++			for (int at : this.around(points[0])) {
++				int above = this.main[at];
++				if (!this.isRiver(at)) {
++					if (this.isSea(at) && lake.edge(this.x[at], this.z[at]) < 2.0 * ROOM) {
++						return false;
++					}
++
+ 					continue;
+ 				}
+ 
+-				double steep = this.steep(at);
++				boolean into = this.runsInto(at, points);
++				// Its own river may be close where it leaves.
++				double from = at == next ? 0.7 : 0.0;
+ 				double half = half(this.catchment[at]);
+-				if (!fed[at]) {
+-					bends.add(this.bend(this.x[at], this.z[at], (this.x[at] + middleX) / 2.0, (this.z[at] + middleZ) / 2.0, middleX, middleZ, mouth ? SEA_TOP : Math.max(own, (int) Math.floor(this.height[at]) - under), own, RILL, half, steep, steep, this.catchment[at]));
++				for (int other : this.around(at, above)) {
++					if (into && this.level[other < 0 ? at : other] - lake.level <= COMES_IN) {
++						continue;
++					}
++
++					for (double t = from; t <= 1.0; t += 0.25) {
++						double x = other < 0 ? this.x[at] + 0.5 * t * (this.x[this.down[at]] - this.x[at]) : this.curve(this.x, other, at, t);
++						double z = other < 0 ? this.z[at] + 0.5 * t * (this.z[this.down[at]] - this.z[at]) : this.curve(this.z, other, at, t);
++						if ((at != next || other != points[0]) && lake.edge(x, z) < ROOM + half || at == next && other == points[0] && lake.edge(x, z) < 0.5 * half) {
++							return false;
++						}
++					}
++				}
++			}
++
++			return true;
++		}
++
++		/** All points of the net close to an outlet. */
++		private int[] around(final int outlet) {
++			int side = 2 * LAKE_LOOK + 1;
++			int[] around = new int[side * side];
++			for (int i = 0; i < around.length; i++) {
++				around[i] = outlet + (i / side - LAKE_LOOK) * this.side + i % side - LAKE_LOOK;
++			}
++
++			return around;
++		}
++
++		/** The points of rivers right above one, or just -1 where it springs. */
++		private int[] around(final int at, final int main) {
++			if (main < 0) {
++				return new int[]{-1};
++			}
++
++			int[] next = new int[8];
++			int count = this.neighbours(at, next);
++			return Arrays.stream(next, 0, count).filter(other -> this.isRiver(other) && this.down[other] == at).toArray();
++		}
++
++		/** Lowers the rivers to the height of the lake, from where they touch it on. */
++		private void flood(final Site site) {
++			for (int point : site.points) {
++				this.level[point] = site.lake.level;
++			}
++
++			for (int at : this.around(site.outlet())) {
++				if (!this.isRiver(at) || !this.runsInto(at, site.points)) {
++					continue;
+ 				}
+ 
+-				if (mouth) {
+-					bends.add(this.bend(middleX, middleZ, (middleX + this.x[below]) / 2.0, (middleZ + this.z[below]) / 2.0, this.x[below], this.z[below], SEA_TOP, SEA_TOP, half, half * 1.7, steep, 0.0, this.catchment[at]));
++				boolean touches = false;
++				for (int other : this.around(at, this.main[at])) {
++					Bend bend = other < 0 ? this.spring(at) : this.between(other, at);
++					for (int i = 0; i <= BENDS && !touches; i++) {
++						touches = site.lake.edge(bend.x[i], bend.z[i]) <= bend.wide[i] + GORGE;
++					}
++				}
++
++				for (int below = at; touches && below != site.outlet(); below = this.down[below]) {
++					this.level[below] = site.lake.level;
+ 				}
+ 			}
++		}
+ 
+-			// Where rivers meet, only the greatest of them grows to the new width.
+-			int[] main = new int[points];
+-			Arrays.fill(main, -1);
+-			for (int at = 0; at < points; at++) {
+-				int next = this.down[at];
+-				if (this.isRiver(at) && next >= 0 && (main[next] < 0 || this.catchment[at] > this.catchment[main[next]])) {
+-					main[next] = at;
++		/** The stretch from where a river springs to halfway the next point. */
++		private Bend spring(final int at) {
++			int below = this.down[at];
++			double middleX = (this.x[at] + this.x[below]) / 2.0;
++			double middleZ = (this.z[at] + this.z[below]) / 2.0;
++			double steep = this.steep(at);
++			int from = this.isSea(below) ? SEA_TOP : Math.max(this.level[at], (int) Math.floor(this.height[at]) - under(this.catchment[at]));
++			return this.bend(this.x[at], this.z[at], (this.x[at] + middleX) / 2.0, (this.z[at] + middleZ) / 2.0, middleX, middleZ, from, this.level[at], RILL, half(this.catchment[at]), steep, steep, this.catchment[at]);
++		}
++
++		/** The bend at a point, for the water that comes from one of those above. */
++		private Bend between(final int at, final int next) {
++			int below = this.down[next];
++			double half = half(this.catchment[at]);
++			double grown = half(this.catchment[next]);
++			return this.bend((this.x[at] + this.x[next]) / 2.0, (this.z[at] + this.z[next]) / 2.0, this.x[next], this.z[next],
++				(this.x[next] + this.x[below]) / 2.0, (this.z[next] + this.z[below]) / 2.0, this.level[at], this.level[next],
++				half, this.main[next] == at ? grown : Math.min(grown, 1.4 * half + 0.5), this.steep(at), this.steep(next), this.catchment[next]);
++		}
++
++		/** All bends of the rivers from a point of the net on, over a square with its border. */
++		private List<Bend> bends(final int from, final List<Lake> lakes) {
++			List<Bend> bends = new ArrayList<>();
++			for (int at = 0; at < this.height.length; at++) {
++				if (!this.isRiver(at) || !this.isWithin(at, from)) {
++					continue;
++				}
++
++				if (!this.fed[at]) {
++					bends.add(this.spring(at));
++				}
++
++				int below = this.down[at];
++				if (this.isSea(below)) {
++					double middleX = (this.x[at] + this.x[below]) / 2.0;
++					double middleZ = (this.z[at] + this.z[below]) / 2.0;
++					double half = half(this.catchment[at]);
++					bends.add(this.bend(middleX, middleZ, (middleX + this.x[below]) / 2.0, (middleZ + this.z[below]) / 2.0, this.x[below], this.z[below], SEA_TOP, SEA_TOP, half, half * 1.7, this.steep(at), 0.0, this.catchment[at]));
+ 				}
+ 			}
+ 
+ 			Map<Integer, List<Bend>> meetings = new TreeMap<>();
+ 			// The bends that come from the points above, now that all levels are known.
+-			for (int at = 0; at < points; at++) {
++			for (int at = 0; at < this.height.length; at++) {
+ 				int next = this.down[at];
+ 				if (!this.isRiver(at) || !this.isRiver(next)) {
+ 					continue;
+ 				}
+ 
+-				int i = next % this.side;
+-				int j = next / this.side;
+-				if (i < from || j < from || i >= to || j >= to) {
++				if (!this.isWithin(next, from)) {
+ 					continue;
+ 				}
+ 
+-				int below = this.down[next];
+-				double half = half(this.catchment[at]);
+-				double grown = half(this.catchment[next]);
+-				Bend bend = this.bend((this.x[at] + this.x[next]) / 2.0, (this.z[at] + this.z[next]) / 2.0, this.x[next], this.z[next],
+-					(this.x[next] + this.x[below]) / 2.0, (this.z[next] + this.z[below]) / 2.0, level[at], level[next],
+-					half, main[next] == at ? grown : Math.min(grown, 1.4 * half + 0.5), this.steep(at), this.steep(next), this.catchment[next]);
++				Bend bend = this.between(at, next);
+ 				bends.add(bend);
+ 				meetings.computeIfAbsent(next, k -> new ArrayList<>()).add(bend);
+ 			}
+ 
++			for (Bend bend : bends) {
++				for (Lake lake : lakes) {
++					// What comes out of a lake is as high as its water or lower, and stays as it is.
++					if (bend.level[0] > lake.level && lake.isNear(bend.x[0], bend.z[0], 2.0 * RiverMap.this.apart)) {
++						comeDown(bend, lake);
++					}
++				}
++			}
++
+ 			for (List<Bend> meeting : meetings.values()) {
+ 				// The second time for those that had to wait for another one to come down.
+ 				for (int time = 0; time < 2 && meeting.size() > 1; time++) {
+@@ -764,20 +1134,42 @@ public final class RiverMap {
+ 
+ 		/** Rivers that meet have to be equally high before they touch, or the whole side of the higher one would be a wall of water. It comes down in one fall. */
+ 		private static void meet(final Bend bend, final List<Bend> meeting) {
+-			int[] level = bend.level.clone();
+-			int first = BENDS + 1;
++			double[] mosts = new double[BENDS + 1];
++			Arrays.fill(mosts, Double.POSITIVE_INFINITY);
+ 			int touch = BENDS;
+ 			for (int i = 1; i <= BENDS; i++) {
+-				double most = level[i];
+ 				for (Bend other : meeting) {
+ 					if (other != bend) {
+ 						double wide = bend.wide[i] + GORGE;
+-						most = Math.min(most, other.most(bend.x[i], bend.z[i], wide));
++						mosts[i] = Math.min(mosts[i], other.most(bend.x[i], bend.z[i], wide));
+ 						touch = i < touch && other.edge(bend.x[i], bend.z[i]) <= wide ? i : touch;
+ 					}
+ 				}
++			}
++
++			comeDown(bend, mosts, touch);
++		}
++
++		/** The same for a river that runs into a lake. */
++		private static void comeDown(final Bend bend, final Lake lake) {
++			double[] mosts = new double[BENDS + 1];
++			int touch = BENDS;
++			for (int i = 1; i <= BENDS; i++) {
++				double wide = bend.wide[i] + GORGE;
++				mosts[i] = lake.most(bend.x[i], bend.z[i], wide);
++				touch = i < touch && lake.edge(bend.x[i], bend.z[i]) <= wide ? i : touch;
++			}
+ 
+-				level[i] = Math.max(bend.level[BENDS], Math.min(level[i - 1], (int) Math.floor(most)));
++			comeDown(bend, mosts, touch);
++		}
++
++		/** @param mosts how high it may be at each of its points
++		 * @param touch where it reaches the other water */
++		private static void comeDown(final Bend bend, final double[] mosts, final int touch) {
++			int[] level = bend.level.clone();
++			int first = BENDS + 1;
++			for (int i = 1; i <= BENDS; i++) {
++				level[i] = Math.max(bend.level[BENDS], Math.min(level[i - 1], (int) Math.floor(Math.min(level[i], mosts[i]))));
+ 				first = first > BENDS && bend.level[i] - level[i] >= 2 ? i : first;
+ 			}
+ 
+@@ -875,14 +1267,12 @@ public final class RiverMap {
+ 
+ 			this.wind(bend, Math.max(wideFrom, wideTo));
+ 			bend.measure(x1 - x0, z1 - z0, x2 - x1, z2 - z1);
+-			// The ends are the same for the next bend. Between them it follows the ground, as a stream has not dug deep.
+-			int under = under(catchment);
+-			bend.level[0] = Math.max(from, to);
+-			for (int i = 1; i <= BENDS; i++) {
+-				int ground = i == BENDS || bend.level[i - 1] == to ? to : (int) Math.floor(RiverMap.this.under(bend.x[i], bend.z[i])) - under;
+-				bend.level[i] = Math.clamp(ground, to, bend.level[i - 1]);
++			bend.catchment = catchment;
++			for (int i = 1; i < BENDS; i++) {
++				bend.ground[i] = RiverMap.this.under(bend.x[i], bend.z[i]);
+ 			}
+ 
++			bend.pour(from, to);
+ 			long random = Double.doubleToLongBits(x1 * 31.0 + z1) * 0x9E3779B97F4A7C15L;
+ 			for (int i = 0; i <= BENDS; i++) {
+ 				double t = (double) i / BENDS;
+@@ -892,7 +1282,6 @@ public final class RiverMap {
+ 
+ 			bend.steepFrom = steepFrom;
+ 			bend.steepTo = steepTo;
+-			bend.catchment = catchment;
+ 			return bend;
+ 		}
+ 	}

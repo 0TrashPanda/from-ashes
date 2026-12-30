@@ -1,0 +1,730 @@
+diff --git a/art/wound_textures.py b/art/wound_textures.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..19b77b7f8e13a4439e56e6187638f9b79f8733e5
+--- /dev/null
++++ b/art/wound_textures.py
+@@ -0,0 +1,143 @@
++"""Blood on the coat of a wounded animal. Run from the project folder: python art/wound_textures.py
++
++One picture, textures/entity/wounds.png, with a row for a scratch, a cut and a deep wound, and four different ones of each in the row. Each is 16
++pixels wide and high, as big as the pixels of the coat. The blow is at 8 across and 5 down (as in Stain.java). Blood is darkest and thickest in the
++wound, mats the hair around it in strands, and runs down in thin uneven lines that end in a drop. The hair shows through all but the middle.
++The game shows the rows one after another while it still runs, and turns the colour brown when it dries.
++"""
++import math
++import random
++from pathlib import Path
++
++from PIL import Image
++
++TEXTURES = Path(__file__).resolve().parent.parent / "src/main/resources/assets/from-ashes/textures"
++SIZE, LOOKS = 16, 4
++X, Y = 8, 5
++FLESH = (40, 8, 9)
++DARK = (66, 12, 12)
++BLOOD = (100, 18, 16)
++FRESH = (116, 24, 19)
++SHINE = (150, 46, 36)
++
++
++class Coat:
++    """How much blood there is in each pixel, 0 to 1, and which pixels are the open wound."""
++
++    def __init__(self, seed):
++        self.rng = random.Random(seed)
++        self.wet = [[0.0] * SIZE for _ in range(SIZE)]
++        self.open = set()
++        self.shine = set()
++
++    def add(self, x, y, much):
++        x, y = round(x), round(y)
++        if 0 <= x < SIZE and 0 <= y < SIZE:
++            self.wet[y][x] = max(self.wet[y][x], min(1.0, much))
++
++    def slash(self, x, y, long, slope, opening):
++        """A line that is widest in the middle. Returns its pixels."""
++        line = []
++        for i in range(long):
++            at = i - (long - 1) / 2
++            px, py = round(x + at), round(y + slope * at)
++            line.append((px, py))
++            self.add(px, py, 0.95 if opening else 0.7 - 0.25 * abs(at) / long)
++            if opening and abs(at) < long / 2 - 1:
++                self.open.add((px, py))
++        return line
++
++    def mat(self, x, y, wide, high, much):
++        """Wet hair around it: strands of one pixel wide that hang down, not a round spot."""
++        for px in range(SIZE):
++            away = abs(px - x) / wide
++            if away >= 1 or away > 0.35 and self.rng.random() < 0.3:
++                continue
++            strand = self.rng.uniform(0.6, 1.1)
++            up = high * (1 - away ** 2) * self.rng.uniform(0.3, 0.8)
++            low = high * (1 - away ** 1.5) * self.rng.uniform(0.6, 1.5)
++            for py in range(round(y - up), round(y + low) + 1):
++                far = math.hypot((px - x) / wide, (py - y) / (high * 1.3))
++                self.add(px, py, much * (1 - 0.7 * far) * strand * self.rng.uniform(0.85, 1.1))
++
++    def run(self, x, y, long, much):
++        """Follows the hair down, a pixel aside now and then, thins out and ends in a drop."""
++        for i in range(long):
++            left = 1 - i / long
++            self.add(x, y + i, much * (0.5 + 0.5 * left) * self.rng.uniform(0.85, 1.05))
++            if i and self.rng.random() < 0.16:
++                x += self.rng.choice((-1, 1))
++        self.add(x, y + long, much)
++        self.shine.add((round(x), round(y + long)))
++
++    def spots(self, count, reach):
++        for _ in range(count):
++            turn, far = self.rng.uniform(0, math.tau), self.rng.uniform(0.55, 1) * reach
++            self.add(X + far * math.cos(turn), Y + 0.8 * far * math.sin(turn), self.rng.uniform(0.3, 0.55))
++
++    def picture(self):
++        image = Image.new("RGBA", (SIZE, SIZE))
++        for y in range(SIZE):
++            for x in range(SIZE):
++                wet = self.wet[y][x]
++                if wet < 0.14:
++                    continue
++                # Thick blood is darker, and a thin layer lets the coat through.
++                shade = min(1.0, max(0.0, (wet - 0.3) / 0.65))
++                colour = [a + (b - a) * shade for a, b in zip(FRESH, DARK)] if shade < 1 else DARK
++                if (x, y) in self.open:
++                    colour = FLESH
++                elif (x, y) in self.shine or wet > 0.6 and self.rng.random() < 0.07:
++                    colour = SHINE if self.rng.random() < 0.6 else BLOOD
++                noise = self.rng.uniform(-7, 7)
++                image.putpixel((x, y), tuple(int(min(255, max(0, c + noise))) for c in colour) + (int(255 * min(0.96, 0.12 + 0.88 * wet)),))
++        return image
++
++
++def scratch(seed):
++    """Claw or edge that only went through the hair: a few thin lines, hardly wet."""
++    coat = Coat(seed)
++    rng, slope = coat.rng, coat.rng.choice((-0.7, -0.4, 0.4, 0.7))
++    for i in range(rng.choice((2, 3))):
++        line = coat.slash(X + rng.uniform(-1, 1), Y - 2 + 2 * i, rng.randint(4, 6), slope, False)
++        if rng.random() < 0.6:
++            coat.run(*rng.choice(line), rng.randint(1, 3), 0.45)
++    return coat.picture()
++
++
++def cut(seed):
++    """A gash with wet edges, and two or three lines that run from it."""
++    coat = Coat(seed)
++    rng, slope = coat.rng, coat.rng.choice((-0.55, -0.3, 0.3, 0.55))
++    coat.mat(X, Y, 4.2, 1.7, 0.6)
++    line = coat.slash(X, Y, rng.randint(6, 8), slope, True)
++    for x, y in rng.sample(line, rng.choice((2, 3))):
++        coat.run(x, y + 1, rng.randint(3, 8), 0.72)
++    coat.spots(4, 6)
++    return coat.picture()
++
++
++def deep(seed):
++    """A hole, hair soaked all around it, and blood that runs all the way down."""
++    coat = Coat(seed)
++    rng = coat.rng
++    coat.mat(X, Y + 1, 4.8, 3.0, 0.9)
++    for dx, dy in ((0, 0), (1, 0), (0, 1), (rng.choice((-1, 1)), rng.choice((-1, 0, 1)))):
++        coat.add(X + dx, Y + dy, 1)
++        coat.open.add((X + dx, Y + dy))
++    for x in rng.sample(range(X - 4, X + 5), 4):
++        coat.run(x, Y + 2, rng.randint(3, 9) if abs(x - X) > 1 else rng.randint(7, 10), 0.8)
++    coat.spots(6, 7)
++    return coat.picture()
++
++
++def sheet():
++    image = Image.new("RGBA", (SIZE * LOOKS, SIZE * 3))
++    for row, draw in enumerate((scratch, cut, deep)):
++        for look in range(LOOKS):
++            image.paste(draw(100 * row + look), (SIZE * look, SIZE * row))
++    return image
++
++
++if __name__ == "__main__":
++    sheet().save(TEXTURES / "entity/wounds.png")
+diff --git a/src/main/java/dev/trashpanda/fromashes/wounds/FractureEffect.java b/src/main/java/dev/trashpanda/fromashes/wounds/FractureEffect.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..6b895757a663201afef876770aa3317cec453867
+--- /dev/null
++++ b/src/main/java/dev/trashpanda/fromashes/wounds/FractureEffect.java
+@@ -0,0 +1,32 @@
++package dev.trashpanda.fromashes.wounds;
++
++import dev.trashpanda.fromashes.core.Conditions;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.world.effect.MobEffectCategory;
++import net.minecraft.world.entity.LivingEntity;
++
++/** Lets everybody who sees the animal know that it limps, because the game only tells players about their own effects. */
++final class FractureEffect extends Conditions.Condition {
++	private static final int INTERVAL = 20;
++
++	FractureEffect(final int color) {
++		super(MobEffectCategory.HARMFUL, color);
++	}
++
++	@Override
++	public boolean shouldApplyEffectTickThisTick(final int ticksLeft, final int amplifier) {
++		return ticksLeft % INTERVAL == 0;
++	}
++
++	@Override
++	public boolean applyEffectTick(final ServerLevel level, final LivingEntity entity, final int amplifier) {
++		var instance = entity.getEffect(Wounds.FRACTURE);
++		if (instance == null || instance.getDuration() <= INTERVAL) {
++			Marks.walkAgain(entity);
++		} else {
++			Marks.limp(entity, amplifier);
++		}
++
++		return true;
++	}
++}
+diff --git a/src/main/java/dev/trashpanda/fromashes/wounds/Mark.java b/src/main/java/dev/trashpanda/fromashes/wounds/Mark.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..e2185886cf86dc16e76b6200a2383cb06b996b65
+--- /dev/null
++++ b/src/main/java/dev/trashpanda/fromashes/wounds/Mark.java
+@@ -0,0 +1,66 @@
++package dev.trashpanda.fromashes.wounds;
++
++import com.mojang.serialization.Codec;
++import com.mojang.serialization.codecs.RecordCodecBuilder;
++
++import java.util.List;
++
++/**
++ * Blood on the coat, where a blow landed. Everything it does later follows from the game time, so it is sent only once.
++ *
++ * @param depth 0 for a scratch, 1 for a cut and 2 for a deep wound
++ * @param at    left of the middle, up from the feet and ahead of the middle, in widths and heights of the body
++ * @param way   which way the blow went, in the same directions
++ * @param made  when it landed
++ * @param dries when it stops bleeding
++ * @param heals when it begins to fade
++ * @param look  decides which picture it gets, and tells it from the others on the same body
++ */
++public record Mark(int depth, List<Float> at, List<Float> way, long made, long dries, long heals, int look) {
++	static final Codec<Mark> CODEC = RecordCodecBuilder.create(instance -> instance.group(
++		Codec.INT.fieldOf("depth").forGetter(Mark::depth),
++		Codec.FLOAT.listOf(3, 3).fieldOf("at").forGetter(Mark::at),
++		Codec.FLOAT.listOf(3, 3).fieldOf("way").forGetter(Mark::way),
++		Codec.LONG.fieldOf("made").forGetter(Mark::made),
++		Codec.LONG.fieldOf("dries").forGetter(Mark::dries),
++		Codec.LONG.fieldOf("heals").forGetter(Mark::heals),
++		Codec.INT.fieldOf("look").forGetter(Mark::look)
++	).apply(instance, Mark::new));
++
++	/** From healed or bandaged until nothing is left. */
++	static final int FADES = 6_000;
++	/** From running blood to a brown crust. */
++	static final int DRYING = 1_200;
++	/** Ticks for each pixel that it runs down. */
++	static final int RUNS = 12;
++	private static final int AT_ONCE = 7;
++
++	/** How much of it is left to see, 1 to 0. */
++	public float strength(final float now) {
++		return Math.clamp(1.0F - (now - this.heals) / FADES, 0.0F, 1.0F);
++	}
++
++	/** 0 while it bleeds, 1 when it is dry. */
++	public float dryness(final float now) {
++		return Math.clamp((now - this.dries) / DRYING, 0.0F, 1.0F);
++	}
++
++	/** Rows of the picture that the blood has reached. */
++	public int rows(final float now) {
++		return (int) Math.clamp(AT_ONCE + (Math.min(now, this.dries) - this.made) / RUNS, AT_ONCE, Stain.SIZE);
++	}
++
++	boolean isGone(final long now) {
++		return now - this.heals >= FADES;
++	}
++
++	/** Somebody put a bandage on it. */
++	Mark dressed(final long now) {
++		return new Mark(this.depth, this.at, this.way, this.made, Math.min(this.dries, now), Math.min(this.heals, now), this.look);
++	}
++
++	/** Nothing heals on a dead body. What had begun to fade goes on fading. */
++	Mark dead(final long now) {
++		return now >= this.heals ? this : new Mark(this.depth, this.at, this.way, this.made, Math.min(this.dries, now), Long.MAX_VALUE / 2, this.look);
++	}
++}
+diff --git a/src/main/java/dev/trashpanda/fromashes/wounds/Marks.java b/src/main/java/dev/trashpanda/fromashes/wounds/Marks.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..506fc49313e0a2bd180f33088707e5350b9357a6
+--- /dev/null
++++ b/src/main/java/dev/trashpanda/fromashes/wounds/Marks.java
+@@ -0,0 +1,156 @@
++package dev.trashpanda.fromashes.wounds;
++
++import dev.trashpanda.fromashes.core.Ashes;
++import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
++import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
++import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
++import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
++import net.minecraft.network.RegistryFriendlyByteBuf;
++import net.minecraft.network.codec.ByteBufCodecs;
++import net.minecraft.network.codec.StreamCodec;
++import net.minecraft.world.damagesource.DamageSource;
++import net.minecraft.world.entity.Entity;
++import net.minecraft.world.entity.LivingEntity;
++import net.minecraft.world.entity.Mob;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.phys.Vec3;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.function.UnaryOperator;
++
++/** What others see of the wounds of an animal: blood on its coat, and that it limps. */
++public final class Marks {
++	/** The oldest one makes room. */
++	private static final int MOST = 6;
++	/** A hit that nobody aimed, such as a fall on stakes, lands between these parts of the height. */
++	private static final float LOWEST = 0.15F;
++	private static final float HIGHEST = 0.45F;
++
++	private static final AttachmentType<List<Mark>> MARKS = AttachmentRegistry.create(Ashes.id("wound_marks"),
++		builder -> builder.persistent(Mark.CODEC.listOf()).syncWith(StreamCodec.of(Marks::write, Marks::read), AttachmentSyncPredicate.all()));
++	/** Strength of a broken bone, as in {@link Wounds#FRACTURE}. Not kept, because the bone itself is. */
++	private static final AttachmentType<Integer> LIMPS = AttachmentRegistry.create(Ashes.id("limps"),
++		builder -> builder.syncWith(ByteBufCodecs.VAR_INT.cast(), AttachmentSyncPredicate.all()));
++
++	private Marks() {
++	}
++
++	static void initialize() {
++		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> change(entity, mark -> mark.dead(entity.level().getGameTime())));
++	}
++
++	/** Known on both sides. */
++	public static List<Mark> of(final LivingEntity entity) {
++		return entity.getAttachedOrElse(MARKS, List.of());
++	}
++
++	/** 0 for a sound animal, 1 for a splinted bone and 2 for an open break. Known on both sides. */
++	public static int limp(final LivingEntity entity) {
++		Integer strength = entity.getAttached(LIMPS);
++		return strength == null || !entity.isAlive() ? 0 : Math.clamp(strength + 1, 1, 2);
++	}
++
++	/**
++	 * @param bleeds ticks until it stops bleeding by itself
++	 * @param heals  ticks until it is closed
++	 */
++	static void add(final LivingEntity entity, final DamageSource source, final int depth, final int bleeds, final int heals) {
++		if (!(entity instanceof Mob)) {
++			return;
++		}
++
++		long now = entity.level().getGameTime();
++		List<Mark> marks = new ArrayList<>(of(entity));
++		marks.removeIf(mark -> mark.isGone(now));
++		while (marks.size() >= MOST) {
++			marks.removeFirst();
++		}
++
++		Blow blow = blow(entity, source);
++		marks.add(new Mark(depth, inBody(entity, blow.at.subtract(entity.position()), entity.getBbWidth(), entity.getBbHeight()), inBody(entity, blow.way, 1.0F, 1.0F),
++			now, now + bleeds, now + heals, entity.getRandom().nextInt(1 << 20)));
++		entity.setAttached(MARKS, List.copyOf(marks));
++	}
++
++	static void dress(final LivingEntity entity) {
++		change(entity, mark -> mark.dressed(entity.level().getGameTime()));
++	}
++
++	static void limp(final LivingEntity entity, final int strength) {
++		if (entity instanceof Mob && !Integer.valueOf(strength).equals(entity.getAttached(LIMPS))) {
++			entity.setAttached(LIMPS, strength);
++		}
++	}
++
++	static void walkAgain(final LivingEntity entity) {
++		entity.removeAttached(LIMPS);
++	}
++
++	private static void change(final LivingEntity entity, final UnaryOperator<Mark> change) {
++		List<Mark> marks = of(entity);
++		if (!marks.isEmpty()) {
++			entity.setAttached(MARKS, marks.stream().map(change).toList());
++		}
++	}
++
++	/** Where on the body it landed. */
++	private static Blow blow(final LivingEntity entity, final DamageSource source) {
++		Entity by = source.getDirectEntity();
++		Vec3 middle = entity.getBoundingBox().getCenter();
++		if (by == null) {
++			double turn = entity.getRandom().nextDouble() * 2.0 * Math.PI;
++			Vec3 way = new Vec3(Math.cos(turn), 0.0, Math.sin(turn));
++			double up = entity.getBbHeight() * (LOWEST + (HIGHEST - LOWEST) * entity.getRandom().nextFloat());
++			return new Blow(entity.position().add(0.0, up, 0.0).subtract(way.scale(0.5 * entity.getBbWidth())), way);
++		}
++
++		boolean strikes = by instanceof LivingEntity;
++		Vec3 from = strikes ? by.getEyePosition() : by.position();
++		Vec3 way = by instanceof Player ? by.getLookAngle() : strikes ? middle.subtract(from) : by.getDeltaMovement();
++		way = way.lengthSqr() < 1.0E-4 ? middle.subtract(from) : way;
++		way = way.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : way.normalize();
++		var box = entity.getBoundingBox();
++		float[] body = {(float) (box.minX - from.x), (float) (box.minY - from.y), (float) (box.minZ - from.z),
++			(float) (box.maxX - from.x), (float) (box.maxY - from.y), (float) (box.maxZ - from.z)};
++		float far = Stain.enter(body, new float[3], new float[] {(float) way.x, (float) way.y, (float) way.z}, new int[1]);
++		// It moved on since, or was hit from close by without looking right at it.
++		Vec3 at = Float.isNaN(far) ? middle.subtract(way.scale(0.5 * entity.getBbWidth())) : from.add(way.scale(far));
++		return new Blow(at, way);
++	}
++
++	/** Left, up and ahead of the body, whichever way it stands. */
++	private static List<Float> inBody(final LivingEntity entity, final Vec3 in, final float width, final float height) {
++		double turn = Math.toRadians(entity.yBodyRot);
++		double left = in.x * Math.cos(turn) + in.z * Math.sin(turn);
++		double ahead = in.z * Math.cos(turn) - in.x * Math.sin(turn);
++		return List.of((float) left / width, (float) in.y / height, (float) ahead / width);
++	}
++
++	private static void write(final RegistryFriendlyByteBuf buffer, final List<Mark> marks) {
++		buffer.writeVarInt(marks.size());
++		for (Mark mark : marks) {
++			buffer.writeVarInt(mark.depth());
++			mark.at().forEach(buffer::writeFloat);
++			mark.way().forEach(buffer::writeFloat);
++			buffer.writeLong(mark.made());
++			buffer.writeLong(mark.dries());
++			buffer.writeLong(mark.heals());
++			buffer.writeVarInt(mark.look());
++		}
++	}
++
++	private static List<Mark> read(final RegistryFriendlyByteBuf buffer) {
++		int count = Math.min(buffer.readVarInt(), MOST);
++		List<Mark> marks = new ArrayList<>(count);
++		for (int i = 0; i < count; i++) {
++			marks.add(new Mark(buffer.readVarInt(), List.of(buffer.readFloat(), buffer.readFloat(), buffer.readFloat()),
++				List.of(buffer.readFloat(), buffer.readFloat(), buffer.readFloat()), buffer.readLong(), buffer.readLong(), buffer.readLong(), buffer.readVarInt()));
++		}
++
++		return List.copyOf(marks);
++	}
++
++	private record Blow(Vec3 at, Vec3 way) {
++	}
++}
+diff --git a/src/main/java/dev/trashpanda/fromashes/wounds/Remedy.java b/src/main/java/dev/trashpanda/fromashes/wounds/Remedy.java
+index 08b9178bd6874c49ae6e1d59f2456f9c23457a64..43a0e9c53f57197b6a0c5c20d274f7ba21d5c4e0 100644
+--- a/src/main/java/dev/trashpanda/fromashes/wounds/Remedy.java
++++ b/src/main/java/dev/trashpanda/fromashes/wounds/Remedy.java
+@@ -29,11 +29,16 @@ enum Remedy {
+ 	void treat(final LivingEntity patient) {
+ 		if (this == SPLINT) {
+ 			settle(patient, Wounds.FRACTURE);
++			if (patient.hasEffect(Wounds.FRACTURE)) {
++				Marks.limp(patient, 0);
++			}
++
+ 			return;
+ 		}
+ 
+ 		patient.removeEffect(Wounds.BLEEDING);
+ 		settle(patient, Wounds.DEEP_WOUND);
++		Marks.dress(patient);
+ 		if (this == POULTICE) {
+ 			patient.addEffect(Conditions.quiet(Wounds.MENDING, MENDING_TICKS, 0));
+ 			List.copyOf(patient.getActiveEffects()).stream().map(MobEffectInstance::getEffect).filter(effect -> effect.is(Conditions.HERBS_HELP))
+diff --git a/src/main/java/dev/trashpanda/fromashes/wounds/Stain.java b/src/main/java/dev/trashpanda/fromashes/wounds/Stain.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..c3cab2fa62c4e46d18e7f447a62c8fe78cf08cd7
+--- /dev/null
++++ b/src/main/java/dev/trashpanda/fromashes/wounds/Stain.java
+@@ -0,0 +1,171 @@
++package dev.trashpanda.fromashes.wounds;
++
++import java.util.ArrayList;
++import java.util.List;
++
++/**
++ * Where a picture of blood lies on a box of a model. It keeps to the pixels of the coat, runs down, and folds around the edges of the box, so that it
++ * never hangs in the air. Boxes are {x, y, z} of the low corner and then of the high one, and axes are 0 to 2.
++ */
++public final class Stain {
++	/** Pixels of the picture each way. One of them is as big as one of the coat. */
++	public static final int SIZE = 16;
++	/** Where in the picture the blow landed. Below it is room for blood to run. */
++	static final int ACROSS = 8;
++	static final int DOWN = 5;
++
++	private Stain() {
++	}
++
++	/**
++	 * Where a line enters a box, in lengths of the direction from its start, which may be less than 0. Or nothing if it misses.
++	 *
++	 * @param side gets the axis of the side it goes in through
++	 */
++	public static float enter(final float[] box, final float[] from, final float[] way, final int[] side) {
++		float in = Float.NEGATIVE_INFINITY;
++		float out = Float.POSITIVE_INFINITY;
++		for (int axis = 0; axis < 3; axis++) {
++			if (Math.abs(way[axis]) < 1.0E-6F) {
++				if (from[axis] < box[axis] || from[axis] > box[axis + 3]) {
++					return Float.NaN;
++				}
++
++				continue;
++			}
++
++			float one = (box[axis] - from[axis]) / way[axis];
++			float other = (box[axis + 3] - from[axis]) / way[axis];
++			if (Math.min(one, other) > in) {
++				in = Math.min(one, other);
++				side[0] = axis;
++			}
++
++			out = Math.min(out, Math.max(one, other));
++		}
++
++		return in <= out ? in : Float.NaN;
++	}
++
++	/**
++	 * @param out      the axis the side of the box looks along
++	 * @param positive whether it looks to the high end of that axis
++	 * @param down     the axis that blood runs along
++	 * @param falls    whether it runs to the high end of that axis
++	 * @param at       where the blow landed
++	 * @param rows     how many rows of the picture are there by now
++	 * @param lift     how far it lies above the box
++	 */
++	public static List<Piece> pieces(final float[] box, final int out, final boolean positive, final int down, final boolean falls, final float[] at, final int rows, final float lift) {
++		int across = 3 - out - down;
++		// Along the side from its low corner, and down it from its top.
++		float width = box[across + 3] - box[across];
++		float height = box[down + 3] - box[down];
++		float depth = box[out + 3] - box[out];
++		int left = Math.round(at[across] - box[across]) - ACROSS;
++		int top = Math.round(falls ? at[down] - box[down] : box[down + 3] - at[down]) - DOWN;
++		int right = left + SIZE;
++		int bottom = top + Math.clamp(rows, 0, SIZE);
++
++		Side side = new Side(box, out, positive, down, falls, across, lift, left, top);
++		float fromS = Math.max(0.0F, left);
++		float toS = Math.min(width, right);
++		float fromT = Math.max(0.0F, top);
++		float toT = Math.min(height, bottom);
++		List<Piece> pieces = new ArrayList<>();
++		if (fromS < toS && fromT < toT) {
++			side.flat(pieces, fromS, toS, fromT, toT);
++		}
++
++		if (fromT < toT) {
++			side.around(pieces, across, false, Math.min(depth, -left), fromT, toT);
++			side.around(pieces, across, true, Math.min(depth, right - width), fromT, toT);
++		}
++
++		if (fromS < toS) {
++			side.around(pieces, down, false, Math.min(depth, -top), fromS, toS);
++			side.around(pieces, down, true, Math.min(depth, bottom - height), fromS, toS);
++		}
++
++		return pieces;
++	}
++
++	private record Side(float[] box, int out, boolean positive, int down, boolean falls, int across, float lift, int left, int top) {
++		void flat(final List<Piece> pieces, final float fromS, final float toS, final float fromT, final float toT) {
++			float[][] corners = new float[4][];
++			float[] uv = new float[8];
++			for (int i = 0; i < 4; i++) {
++				float s = i == 0 || i == 3 ? fromS : toS;
++				float t = i < 2 ? fromT : toT;
++				corners[i] = this.point(s, t, -this.lift);
++				this.uv(uv, i, s, t);
++			}
++
++			pieces.add(Piece.of(corners, uv, this.out, this.positive));
++		}
++
++		/** What goes past an edge goes on over the next side, which starts at that edge and leads inward. */
++		void around(final List<Piece> pieces, final int axis, final boolean far, final float reach, final float from, final float to) {
++			if (reach <= 0.0F) {
++				return;
++			}
++
++			boolean sideways = axis == this.across;
++			float edge = far ? this.box[axis + 3] - this.box[axis] : 0.0F;
++			float outward = far ? 1.0F : -1.0F;
++			float[][] corners = new float[4][];
++			float[] uv = new float[8];
++			for (int i = 0; i < 4; i++) {
++				float along = i == 0 || i == 3 ? from : to;
++				float inward = i < 2 ? 0.0F : reach;
++				float beyond = edge + outward * inward;
++				float lifted = edge + outward * this.lift;
++				corners[i] = sideways ? this.point(lifted, along, inward) : this.point(along, lifted, inward);
++				this.uv(uv, i, sideways ? beyond : along, sideways ? along : beyond);
++			}
++
++			pieces.add(Piece.of(corners, uv, axis, sideways || this.falls ? far : !far));
++		}
++
++		private float[] point(final float s, final float t, final float inward) {
++			float[] point = new float[3];
++			point[this.across] = this.box[this.across] + s;
++			point[this.down] = this.falls ? this.box[this.down] + t : this.box[this.down + 3] - t;
++			point[this.out] = this.positive ? this.box[this.out + 3] - inward : this.box[this.out] + inward;
++			return point;
++		}
++
++		private void uv(final float[] uv, final int corner, final float s, final float t) {
++			uv[2 * corner] = (s - this.left) / SIZE;
++			uv[2 * corner + 1] = (t - this.top) / SIZE;
++		}
++	}
++
++	/**
++	 * A part of the picture on one side of the box.
++	 *
++	 * @param corners x, y and z of four corners, that go round against the clock seen from outside
++	 * @param uv      the same corners in the picture, 0 to 1
++	 * @param normal  which way the side looks
++	 */
++	public record Piece(float[] corners, float[] uv, float[] normal) {
++		private static Piece of(final float[][] corners, final float[] uv, final int out, final boolean positive) {
++			float[] normal = new float[3];
++			normal[out] = positive ? 1.0F : -1.0F;
++			int one = (out + 1) % 3;
++			int other = (out + 2) % 3;
++			float turn = (corners[1][one] - corners[0][one]) * (corners[2][other] - corners[0][other])
++				- (corners[1][other] - corners[0][other]) * (corners[2][one] - corners[0][one]);
++			boolean round = turn > 0.0F == positive;
++			float[] flat = new float[12];
++			float[] picture = new float[8];
++			for (int i = 0; i < 4; i++) {
++				int from = round ? i : 3 - i;
++				System.arraycopy(corners[from], 0, flat, 3 * i, 3);
++				System.arraycopy(uv, 2 * from, picture, 2 * i, 2);
++			}
++
++			return new Piece(flat, picture, normal);
++		}
++	}
++}
+diff --git a/src/main/java/dev/trashpanda/fromashes/wounds/Wounds.java b/src/main/java/dev/trashpanda/fromashes/wounds/Wounds.java
+index 9241a0f2b86a1507d15c21b03e01f2bdb3537ee8..1df473910617e632ee8609d824e798a4baf25f0d 100644
+--- a/src/main/java/dev/trashpanda/fromashes/wounds/Wounds.java
++++ b/src/main/java/dev/trashpanda/fromashes/wounds/Wounds.java
+@@ -49,7 +49,7 @@ public final class Wounds implements AshesModule {
+ 
+ 	public static final Holder<MobEffect> BLEEDING = Conditions.register("bleeding", new BleedingEffect(0x701A14));
+ 	/** Strength 1 is untreated, 0 is splinted. */
+-	public static final Holder<MobEffect> FRACTURE = Conditions.register("fracture", new Conditions.Condition(MobEffectCategory.HARMFUL, 0xCFC6AE)
++	public static final Holder<MobEffect> FRACTURE = Conditions.register("fracture", new FractureEffect(0xCFC6AE)
+ 		.addAttributeModifier(Attributes.MOVEMENT_SPEED, Ashes.id("fracture"), -0.17, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+ 	/** Strength 1 is open, 0 is dressed. */
+ 	public static final Holder<MobEffect> DEEP_WOUND = Conditions.register("deep_wound", new Conditions.Condition(MobEffectCategory.HARMFUL, 0x8C2A22)
+@@ -85,6 +85,7 @@ public final class Wounds implements AshesModule {
+ 
+ 	@Override
+ 	public void initialize() {
++		Marks.initialize();
+ 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, dealt, taken, blocked) -> {
+ 			if (AshesConfig.get().wounds && !blocked && entity.isAlive()) {
+ 				wound(entity, source, taken);
+@@ -127,14 +128,15 @@ public final class Wounds implements AshesModule {
+ 		}
+ 
+ 		switch (injury) {
+-			case SCRATCH -> bleed(entity, 0);
+-			case CUT -> bleed(entity, 1);
++			case SCRATCH -> bleed(entity, source, 0);
++			case CUT -> bleed(entity, source, 1);
+ 			case DEEP_WOUND -> {
+-				bleed(entity, 2);
++				bleed(entity, source, 2);
+ 				entity.addEffect(Conditions.quiet(DEEP_WOUND, TWO_DAYS, 1));
+ 			}
+ 			case FRACTURE -> {
+ 				entity.addEffect(Conditions.quiet(FRACTURE, TWO_DAYS, 1));
++				Marks.limp(entity, 1);
+ 				entity.level().playSound(null, entity.blockPosition(), SoundEvents.TURTLE_EGG_CRACK, entity.getSoundSource(), 1.0F, 0.6F);
+ 			}
+ 		}
+@@ -144,8 +146,10 @@ public final class Wounds implements AshesModule {
+ 		}
+ 	}
+ 
+-	private static void bleed(final LivingEntity entity, final int amplifier) {
+-		entity.addEffect(Conditions.quiet(BLEEDING, BleedingEffect.duration(amplifier), amplifier));
++	private static void bleed(final LivingEntity entity, final DamageSource source, final int amplifier) {
++		int ticks = BleedingEffect.duration(amplifier);
++		entity.addEffect(Conditions.quiet(BLEEDING, ticks, amplifier));
++		Marks.add(entity, source, amplifier, ticks, amplifier == 2 ? TWO_DAYS : ticks);
+ 	}
+ 
+ 	private static Injury.@Nullable Kind kind(final DamageSource source) {
+diff --git a/src/main/resources/assets/from-ashes/textures/entity/wounds.png b/src/main/resources/assets/from-ashes/textures/entity/wounds.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..e7f5441270c079a44ace4745c07b3bd83345fe0f
+GIT binary patch
+literal 2508
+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
+W6l0>>4a39$0000<MNUMnLSTY5Wa8QY
+
+literal 0
+HcmV?d00001
+

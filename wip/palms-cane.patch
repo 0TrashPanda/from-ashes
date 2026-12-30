@@ -1,0 +1,1172 @@
+diff --git a/art/plant_textures.py b/art/plant_textures.py
+index edb9c09dd1b80bcaa49e37a4b66de2dea2636980..3f4e8734340ad34e64be336ecd92a0cef39c211e 100644
+--- a/art/plant_textures.py
++++ b/art/plant_textures.py
+@@ -905,7 +905,7 @@ def warm_land(holm, bay):
+     save(image, "item/laurel_berries")
+ 
+ 
+-def banana(flower=False, fruit=None, cut=False):
++def banana():
+     """Twice as wide and high as a block: a thick juicy stem, and torn leaves that rise from its top and hang over."""
+     rng = random.Random("banana")
+     image = Image.new("RGBA", (32, 32))
+@@ -916,8 +916,8 @@ def banana(flower=False, fruit=None, cut=False):
+         if 0 <= x < 32 and 0 <= y < 32:
+             image.putpixel((int(x), int(y)), color)
+ 
+-    top = 22 if cut else 13
+-    for tip, high, low, shade in (() if cut else ((-15, 5, 12, 1), (15, 4, 14, 1), (-14, 12, 3, 2), (14, 13, 1, 2), (-7, 10, -6, 3), (8, 7, -8, 3))):
++    top = 13
++    for tip, high, low, shade in ((-15, 5, 12, 1), (15, 4, 14, 1), (-14, 12, 3, 2), (14, 13, 1, 2), (-7, 10, -6, 3), (8, 7, -8, 3)):
+         torn = [rng.random() < 0.22 for _ in range(40)]
+         for step in range(31):
+             part = step / 30
+@@ -935,26 +935,6 @@ def banana(flower=False, fruit=None, cut=False):
+         half = 1 + (y > 20) + (y > 28)
+         for x in range(-half, half + 1):
+             at(15 + x, y, stem[max(0, min(3, 2 - (x > 0) + (x == -half) - (y % 6 == 0)))])
+-    if cut:
+-        for x in range(13, 18):
+-            at(x, top, stem[3])
+-        for side in (-1, 1):
+-            for step in range(6):
+-                at(15 + side * (2 + step // 2), 30 - step, leaf[2 + step // 3])
+-    if flower or fruit:
+-        for step in range(5):
+-            at(18 + step // 2, 13 + step, stem[1])
+-        if fruit:
+-            for row in range(4):
+-                for finger in range(4 - row // 2):
+-                    x, y = 18 + finger + row % 2, 15 + row * 2
+-                    at(x, y, fruit[2])
+-                    at(x, y + 1, fruit[1])
+-                    at(x, y + 2, fruit[0])
+-        end = 24 if fruit else 18
+-        bud = palette("4a1c33 73304c 9c4a66")
+-        for dx, dy, tone in ((0, 0, 1), (1, 0, 0), (0, 1, 2), (1, 1, 1), (-1, 1, 1), (0, 2, 1), (1, 2, 0), (0, 3, 0)):
+-            at(20 + dx, end + dy, bud[tone])
+     return image
+ 
+ 
+@@ -1003,11 +983,8 @@ def rattan(top):
+ 
+ 
+ def jungle():
+-    yellow = palette("8a6a14 d3a826 f3d65a")
++    # In the world both are put together from the parts in tall_plants.py. These are for the hand.
+     save(banana(), "block/banana_plant")
+-    save(banana(flower=True), "block/banana_plant_bloom")
+-    save(banana(fruit=yellow), "block/banana_plant_ripe")
+-    save(banana(cut=True), "block/banana_plant_cut")
+     save(taro(), "block/taro")
+     save(rattan(False), "block/rattan")
+     save(rattan(True), "block/rattan_top")
+diff --git a/art/tall_plants.py b/art/tall_plants.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..f55be3b7debe302944d6bd7457d1b2d8f9dcd51b
+--- /dev/null
++++ b/art/tall_plants.py
+@@ -0,0 +1,176 @@
++"""Draws the parts of the plants that are taller than a block: banana, taro and sugar cane. Run from the project root: python art/tall_plants.py
++
++The client puts them together (TallPlants, PalmFronds). A leaf stands with its root at the bottom of the picture and its tip at the top.
++"""
++import math
++import random
++
++from PIL import Image
++
++from generate_textures import palette, save
++from plant_textures import bowl_of
++
++
++def leaf(name, colors, rib, size, outline, vein, torn=0.0, stalk=0):
++    """`outline` gives half the width, from 0 to 1, for how far along the leaf it is. Veins lean to the tip, and tears follow them."""
++    rng = random.Random(name)
++    width, length = size
++    middle = (width - 1) / 2
++    image = Image.new("RGBA", size)
++    tears = {(side, step) for side in (-1, 1) for step in range(length) if rng.random() < torn}
++    for y in range(length):
++        along = (length - 1 - y - stalk) / max(1, length - 1 - stalk)
++        for x in range(width):
++            side = -1 if x < middle else 1
++            away = abs(x - middle)
++            if along < 0:
++                if away < 1:
++                    image.putpixel((x, y), rib[1 if side < 0 else 0])
++                continue
++            half = outline(along) * (middle + 0.5)
++            if away > half:
++                continue
++            # Which vein this is part of: they run out and up.
++            line = round(length - 1 - y - away * vein)
++            if (side, line) in tears and away > 2 + (line * 7 % 5):
++                continue
++            tone = 2 + (side < 0) - (away > half - 1.2) - (line % 4 == 0)
++            image.putpixel((x, y), colors[max(0, min(4, tone))])
++            if away < 1:
++                image.putpixel((x, y), rib[2 if side < 0 else 1])
++    save(image, f"block/{name}")
++    return image
++
++
++def banana():
++    green = palette("2a6420 387c2a 4b9636 66ae44 8cc95c")
++    rib = palette("7f9a3c a9bf58 cfdc84")
++    leaf("banana_leaf", green, rib, (32, 64), lambda t: min(1.0, (t * 7) ** 0.6) * min(1.0, ((1 - t) * 3.2) ** 0.55), 0.3, torn=0.07, stalk=5)
++
++    # The stem is the stalks of old leaves around each other, with their dry brown edges.
++    rng = random.Random("banana stem")
++    stem = palette("55702c 6f8f3a 8aa84a a5c05e 75603a 8f7a48")
++    image = Image.new("RGBA", (16, 16))
++    for x in range(16):
++        for y in range(16):
++            image.putpixel((x, y), stem[1 + (x % 5 in (1, 2)) + (rng.random() < 0.25)])
++    for x in (0, 5, 10):
++        for y in range(16):
++            image.putpixel((x + (y + x) // 9 % 2, y), stem[0])
++    for _ in range(5):
++        x, y, long = rng.randrange(16), rng.randrange(16), rng.randint(2, 5)
++        for step in range(long):
++            image.putpixel((x, (y + step) % 16), stem[4 + (step % 3 == 0)])
++    save(image, "block/banana_stem")
++
++    # The stalk with the flower, and with the fruit above it. Seen from any side it is the same.
++    yellow = palette("8f7216 c79a22 e4bd3a f6de6c 5a5a1c")
++    bud = palette("3f1730 662645 8a3b5b ad5c78")
++    for name, fruit in (("banana_flower", False), ("banana_bunch", True)):
++        image = Image.new("RGBA", (16, 32))
++        for y in range(24):
++            image.putpixel((7, y), rib[0])
++            image.putpixel((8, y), palette("66802e")[0])
++        if fruit:
++            for row, half in enumerate((3, 5, 6, 6, 5, 4)):
++                y = 3 + row * 3
++                for x in range(8 - half, 8 + half):
++                    curl = abs(x - 7.5) > half - 2
++                    for step in range(4):
++                        tone = 1 + (x % 2 == 0) + (step < 2) - (step == 3)
++                        image.putpixel((x, y + step - curl), yellow[max(0, min(3, tone))])
++                    if (x + row) % 2 == 0:
++                        image.putpixel((x, y + 3 - curl), yellow[4])
++        for step in range(8):
++            half = (1, 2, 3, 3, 3, 2, 2, 1)[step]
++            for x in range(8 - half, 8 + half):
++                image.putpixel((x, 23 + step), bud[max(0, min(3, 2 - (x > 8) + (x == 8 - half) - (step > 5)))])
++        save(image, f"block/{name}")
++
++
++def taro():
++    green = palette("1f5226 2f6c31 418540 5b9f50 84bf70")
++    rib = palette("5c8a4a 86b068 b5d490")
++
++    def heart(t):
++        # Two lobes that reach back past the stalk, and a long tip.
++        return min(1.0, 0.45 + t * 3.2) * min(1.0, ((1 - t) * 1.55) ** 0.8)
++
++    image = leaf("taro_leaf", green, rib, (16, 16), heart, 0.8)
++    for y in (14, 15):
++        for x in range(8 - (y - 13), 8 + (y - 13)):
++            image.putpixel((x, y), (0, 0, 0, 0))
++    save(image, "block/taro_leaf")
++    stalk = palette("5a5a34 75703f 8d7a58 6e4a52")
++    image = Image.new("RGBA", (16, 16))
++    for x in range(16):
++        for y in range(16):
++            image.putpixel((x, y), stalk[3 if y > 12 else (x * 3 + y // 5) % 3])
++    save(image, "block/taro_stalk")
++
++
++def sugar_cane():
++    green = palette("3f6a2a 55863a 6da14a 88b95e a9cf7c")
++    straw = palette("7a6236 97794a b39561 cdb27e e0cb9c")
++
++    def blade(t):
++        return min(1.0, 0.55 + t * 3) * min(1.0, ((1 - t) * 1.5) ** 0.7)
++
++    leaf("cane_leaf", green, palette("8fb56a c6dd9c e2efc0"), (8, 64), blade, 1.2)
++    leaf("cane_leaf_dry", straw, palette("a08a5c d8c594 eadcb4"), (8, 64), blade, 1.2, torn=0.12)
++    # Joints every few pixels, each with a dark ring and a pale bloom of wax under it.
++    for name, colors in (
++        ("cane_green", palette("6b7a2c 8f9c38 adb748 c9cd62 e3e08a")),
++        ("cane_purple", palette("3e1c30 5e2b45 7b3d58 97556d b98a90")),
++    ):
++        image = Image.new("RGBA", (16, 16))
++        for x in range(16):
++            for y in range(16):
++                row = y % 5
++                image.putpixel((x, y), colors[0 if row == 0 else 4 if row == 1 else 2 + (x * 5 % 7 < 2) - (x * 3 % 5 == 0)])
++        save(image, f"block/{name}")
++    # The plume: a loose silver feather, open at the bottom.
++    rng = random.Random("cane plume")
++    silver = palette("9d929c bdb3ba d8d1d4 eeeaea")
++    image = Image.new("RGBA", (16, 32))
++    for y in range(32):
++        image.putpixel((7, y), palette("a9a878")[0])
++    for y in range(1, 28, 2):
++        reach = 7.5 * min(1.0, y / 14) * (1.0 if y < 22 else 0.75)
++        for side in (-1, 1):
++            for step in range(int(reach * rng.uniform(0.75, 1.0)) + 1):
++                x, down = 7 + side * step, y + step // 2 + (step > 4)
++                if 0 <= x < 16 and down < 32 and rng.random() < 0.9:
++                    image.putpixel((x, down), silver[min(3, rng.choice((1, 2, 2, 3)) - (step == 0))])
++    save(image, "block/cane_plume")
++
++    # For the hand.
++    colors = palette("6b7a2c 8f9c38 adb748 c9cd62 e3e08a")
++    image = Image.new("RGBA", (16, 16))
++    for start, end in (((2, 11), (11, 2)), ((5, 14), (14, 5))):
++        for step in range(10):
++            x, y = start[0] + step, start[1] - step
++            ring = step in (3, 7)
++            image.putpixel((x, y), colors[0 if ring else 3])
++            image.putpixel((x, y + 1), colors[0 if ring else 1])
++            image.putpixel((x + 1, y + 1), colors[1 if ring else 2])
++            if step == 9:
++                image.putpixel((x + 1, y), colors[4])
++    save(image, "item/sugar_cane")
++    image = Image.new("RGBA", (16, 16))
++    for tip, base, tone in (((1, 5), 13, 1), ((14, 3), 12, 2), ((5, 1), 13, 3), ((10, 1), 13, 2)):
++        for step in range(29):
++            t = step / 28
++            x = 7.5 + (tip[0] - 7.5) * t ** 1.4
++            y = 15 + (tip[1] - 15) * t
++            image.putpixel((int(x), int(y)), green[tone])
++            if 0.15 < t < 0.8:
++                image.putpixel((int(x) + 1, int(y)), green[tone + 1])
++    save(image, "item/cane_leaves")
++    save(bowl_of(palette("8a8f3c a9ad54 c4c773 dbdc95")), "item/cane_juice")
++
++
++if __name__ == "__main__":
++    banana()
++    taro()
++    sugar_cane()
+diff --git a/docs/ARCHITECTURE.md b/docs/ARCHITECTURE.md
+index 280d575cf543fe7e6b210b6919689e7ce36c16da..ab17fab2cefdcf390dd5f8d95ac2e0c6cb6b3576 100644
+--- a/docs/ARCHITECTURE.md
++++ b/docs/ARCHITECTURE.md
+@@ -197,9 +197,9 @@ It becomes an ordinary advancement in `advancement/guide`. Put it after another
+ ## Textures
+ 
+ `art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), `art/masonry_textures.py` draws what is built of rock, and `art/vanilla_textures.py` redraws vanilla ones that clash. All explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
+-`art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), `art/plant_textures.py` puts wild plants together from stalks, leaves and flowers, `art/crop_textures.py` redraws vanilla's crops in the same hand, and `art/vanilla_textures.py` redraws other vanilla ones that clash. They explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
++`art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), `art/plant_textures.py` puts wild plants together from stalks, leaves and flowers, `art/crop_textures.py` redraws vanilla's crops in the same hand, `art/tall_plants.py` draws the leaves and stems that the client bends into tall plants (`TallPlants`), and `art/vanilla_textures.py` redraws other vanilla ones that clash. They explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
+ `art/generate_textures.py` draws the mod's textures, `art/animals.py` draws and shapes our own animals, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), and `art/vanilla_textures.py` redraws vanilla ones that clash. Both explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
+-`art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), `art/plant_textures.py` puts wild plants together from stalks, leaves and flowers, `art/crop_textures.py` redraws vanilla's crops in the same hand, `art/fire_textures.py` draws tinder, embers and ash, `art/hide_textures.py` draws hides and writes the models and blockstates of the frames and hangings, and `art/vanilla_textures.py` redraws other vanilla ones that clash. They explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
++`art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), `art/plant_textures.py` puts wild plants together from stalks, leaves and flowers, `art/crop_textures.py` redraws vanilla's crops in the same hand, `art/tall_plants.py` draws the leaves and stems that the client bends into tall plants (`TallPlants`), `art/fire_textures.py` draws tinder, embers and ash, `art/hide_textures.py` draws hides and writes the models and blockstates of the frames and hangings, and `art/vanilla_textures.py` redraws other vanilla ones that clash. They explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
+ 
+ ## Checks
+ 
+diff --git a/docs/DESIGN.md b/docs/DESIGN.md
+index d3f9e788d7d79c62b9b2245df35339fc8e2c1029..e2dfec2c79bf334f18f65b057e05801003235699 100644
+--- a/docs/DESIGN.md
++++ b/docs/DESIGN.md
+@@ -630,8 +630,8 @@ The mod's name does not have to be part of the lore. It means starting with noth
+ 
+ - **Common reed:** stands in shallow water of rivers, lakes and swamps, from the far north to where the year gets warm. Green in summer, brown with plumes in autumn and winter, and then it rustles. Only the brown stems are good to cut; the root shoots again in spring. Reeds are woven like willow, make bedding, catch fire like dry grass, and are straight enough for arrows and hollow enough for a blowpipe. Bundled they are *thatch*, a roof with stairs and slabs.
+ - **Jungle:** the richest land feeds you all year, without a summer or winter.
+-  - *Banana plant:* taller than you, with long arching leaves. A purple flower comes first, then a yellow bunch, twice a year and not all plants at once. Cut the leaves with a knife and they grow back.
+-  - *Taro:* heart-shaped leaves on wet ground, in jungles and warm swamps. The root has to be baked, stewed or crushed first.
++  - *Banana plant:* three to five blocks high, a thick round stem with eight to ten broad leaves that bend over all around it. A purple flower comes first, then a yellow bunch above it, twice a year and not all plants at once. Cut the leaves with a knife and they grow back.
++  - *Taro:* heart-shaped leaves that hang from tall stalks, on wet ground, in jungles and warm swamps. The root has to be baked, stewed or crushed first.
+   - *Rattan:* a thin cane that climbs along a trunk into the tree. It holds back whoever walks through it, and pricks. It is the best thing to weave and to bind with.
+   - *Ebony:* a rare dark tree with nearly black wood, in jungles and in the savanna.
+ - **Plants of vanilla:** they grow in new land only where they could live. Pumpkins need a mild year (12 degrees), melons and sugar cane a warm one (16 degrees): savanna, warm plains, warm water. From the start of the world the nearest pumpkin is at most some 2200 blocks away, melons and cane some 3700.
+diff --git a/src/client/java/dev/trashpanda/fromashes/client/BushyLeaves.java b/src/client/java/dev/trashpanda/fromashes/client/BushyLeaves.java
+index 14e6a28b877c9b466aec544093e369b83751aab1..a72d0834577b9bdd38c0e20be7294e5ecadc612f 100644
+--- a/src/client/java/dev/trashpanda/fromashes/client/BushyLeaves.java
++++ b/src/client/java/dev/trashpanda/fromashes/client/BushyLeaves.java
+@@ -108,6 +108,11 @@ public final class BushyLeaves {
+ 					return new WillowTwigs(model);
+ 				}
+ 
++				BlockStateModel tall = TallPlants.of(model, baking.state());
++				if (tall != null) {
++					return tall;
++				}
++
+ 				if (baking.state().is(Blocks.VINE)) {
+ 					return new VineModel(model);
+ 				}
+diff --git a/src/client/java/dev/trashpanda/fromashes/client/PalmFronds.java b/src/client/java/dev/trashpanda/fromashes/client/PalmFronds.java
+index 9049421e37cb7de4e3dfc41cd84c6cdc52e4aa73..a94d8138d1e46e4e9ce3f9abcb7c0a1cfeb15f06 100644
+--- a/src/client/java/dev/trashpanda/fromashes/client/PalmFronds.java
++++ b/src/client/java/dev/trashpanda/fromashes/client/PalmFronds.java
+@@ -39,13 +39,13 @@ final class PalmFronds {
+ 		Vector3f root = new Vector3f(trunk.getX() - pos.getX() + 0.5F, trunk.getY() - pos.getY() + 1.0F, trunk.getZ() - pos.getZ() + 0.5F);
+ 		if (away >= 1.9F) {
+ 			Vector3f tip = new Vector3f(0.5F + BushyLeaves.part(hash, 0) * 0.6F + 0.4F * x / away, 0.2F + BushyLeaves.part(hash, 8) * 0.5F, 0.5F + BushyLeaves.part(hash, 16) * 0.6F + 0.4F * z / away);
+-			frond(emitter, sprite, root, tip, 1.2F + BushyLeaves.part(hash, 4) * 0.7F, BushyLeaves.grey(0.94F + BushyLeaves.part(hash, 12) * 0.12F));
++			frond(emitter, sprite, root, tip, 1.2F + BushyLeaves.part(hash, 4) * 0.7F, HALF_WIDTH, FOLD, BushyLeaves.grey(0.94F + BushyLeaves.part(hash, 12) * 0.12F));
+ 		} else if (away == 0.0F && pos.getY() == trunk.getY() + 1) {
+ 			// The youngest still stand upright.
+ 			for (int i = 0; i < YOUNG; i++) {
+ 				float angle = (i + BushyLeaves.part(hash, i * 3)) * Mth.TWO_PI / YOUNG;
+ 				Vector3f tip = new Vector3f(root).add(Mth.cos(angle) * 1.5F, 1.7F, Mth.sin(angle) * 1.5F);
+-				frond(emitter, sprite, root, tip, 0.5F, -1);
++				frond(emitter, sprite, root, tip, 0.5F, HALF_WIDTH, FOLD, -1);
+ 			}
+ 		}
+ 
+@@ -93,20 +93,32 @@ final class PalmFronds {
+ 			back * back * root.z + 2.0F * back * along * z + along * along * tip.z);
+ 	}
+ 
+-	private static void frond(final QuadEmitter emitter, final TextureAtlasSprite sprite, final Vector3f root, final Vector3f tip, final float rise, final int color) {
+-		Vector3f across = new Vector3f(tip.z - root.z, 0.0F, root.x - tip.x).normalize(HALF_WIDTH);
++	/**
++	 * Any leaf that bends over, whose picture has its root at the bottom.
++	 *
++	 * @param rise how far above its ends it goes
++	 * @param half its width on each side of the rib
++	 * @param fold how far its edges hang below the rib
++	 */
++	static void frond(final QuadEmitter emitter, final TextureAtlasSprite sprite, final Vector3f root, final Vector3f tip, final float rise, final float half, final float fold, final int color) {
++		frond(emitter, sprite, root, tip, rise, half, fold, color, PIECES);
++	}
++
++	/** @param pieces how many it is bent from: fewer for a small leaf, of which there are many */
++	static void frond(final QuadEmitter emitter, final TextureAtlasSprite sprite, final Vector3f root, final Vector3f tip, final float rise, final float half, final float fold, final int color, final int pieces) {
++		Vector3f across = new Vector3f(tip.z - root.z, 0.0F, root.x - tip.x).normalize(half);
+ 		Vector3f from = root;
+-		for (int piece = 0; piece < PIECES; piece++) {
+-			Vector3f to = bend(root, tip, rise, (piece + 1.0F) / PIECES);
+-			float v0 = sprite.getV(1.0F - (float) piece / PIECES);
+-			float v1 = sprite.getV(1.0F - (piece + 1.0F) / PIECES);
++		for (int piece = 0; piece < pieces; piece++) {
++			Vector3f to = bend(root, tip, rise, (piece + 1.0F) / pieces);
++			float v0 = sprite.getV(1.0F - (float) piece / pieces);
++			float v1 = sprite.getV(1.0F - (piece + 1.0F) / pieces);
+ 			for (int side = -1; side <= 1; side += 2) {
+ 				for (int face = 0; face < 2; face++) {
+ 					for (int corner = 0; corner < 4; corner++) {
+ 						int at = face == 0 ? corner : 3 - corner;
+ 						Vector3f rib = at < 2 ? from : to;
+ 						boolean edge = at == 1 || at == 2;
+-						emitter.pos(corner, rib.x + (edge ? side * across.x : 0.0F), rib.y - (edge ? FOLD : 0.0F), rib.z + (edge ? side * across.z : 0.0F));
++						emitter.pos(corner, rib.x + (edge ? side * across.x : 0.0F), rib.y - (edge ? fold : 0.0F), rib.z + (edge ? side * across.z : 0.0F));
+ 						emitter.uv(corner, sprite.getU(edge ? (side + 1) / 2.0F : 0.5F), at < 2 ? v0 : v1);
+ 						emitter.color(corner, color);
+ 					}
+diff --git a/src/client/java/dev/trashpanda/fromashes/client/TallPlants.java b/src/client/java/dev/trashpanda/fromashes/client/TallPlants.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..a9be88ba4e53c51d724e6c31ae4dfac8aec7d8b9
+--- /dev/null
++++ b/src/client/java/dev/trashpanda/fromashes/client/TallPlants.java
+@@ -0,0 +1,210 @@
++package dev.trashpanda.fromashes.client;
++
++import dev.trashpanda.fromashes.core.Ashes;
++import dev.trashpanda.fromashes.growing.Foliage;
++import dev.trashpanda.fromashes.growing.Stage;
++import dev.trashpanda.fromashes.growing.YearlyPlant;
++import dev.trashpanda.fromashes.plants.Plants;
++import dev.trashpanda.fromashes.plants.SugarCaneBlock;
++import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
++import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
++import net.minecraft.client.renderer.block.BlockAndTintGetter;
++import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
++import net.minecraft.client.renderer.texture.TextureAtlasSprite;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.Direction;
++import net.minecraft.util.Mth;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.level.block.state.BlockState;
++import org.joml.Vector3f;
++import org.jspecify.annotations.Nullable;
++
++import java.util.function.Predicate;
++
++/** Plants with round stems and leaves that bend, each put together a little differently by its place. The pictures are from art/tall_plants.py. */
++final class TallPlants extends WrapperBlockStateModel {
++	/** Each leaf is turned this far from the last, so that none lies over another. */
++	private static final float GOLDEN_ANGLE = 2.39996F;
++
++	// The banana plant. Its leaves go from the youngest, which stands, to the oldest, which hangs.
++	private static final float BANANA_STEM = 2.1F;
++	private static final float BANANA_STEMS_DIFFER = 0.9F;
++	private static final float BANANA_THICK = 0.2F;
++	private static final float BANANA_THIN = 0.11F;
++	private static final int BANANA_PIECES = 4;
++	private static final int FEWEST_LEAVES = 8;
++	private static final float LEAF_HALF = 0.5F;
++	private static final int LEFT_WHEN_CUT = 3;
++	private static final float BUNCH_LONG = 1.15F;
++	private static final float BUNCH_HALF = 0.31F;
++
++	private static final int FEWEST_SHIELDS = 6;
++
++	// Sugar cane, from half grown to in flower.
++	private static final float[] CANES_HIGH = {1.25F, 2.5F, 2.7F};
++	private static final float[] CANE_LEAVES = {1.15F, 1.4F, 1.25F};
++	private static final int FEWEST_CANES = 4;
++	private static final float CANE_THICK = 0.05F;
++	private static final float CANE_THIN = 0.035F;
++	private static final int LEAVES_ON_A_CANE = 5;
++	private static final float PLUME = 1.05F;
++	/** More than half of the patches are yellow-green, the others purple. */
++	private static final float PURPLE = 0.6F;
++
++	private TallPlants(final BlockStateModel model) {
++		super(model);
++	}
++
++	/** Null for every other block. */
++	static @Nullable BlockStateModel of(final BlockStateModel model, final BlockState state) {
++		return state.is(Plants.BANANA_PLANT) || state.is(Plants.TARO) || state.is(Plants.SUGAR_CANE) ? new TallPlants(model) : null;
++	}
++
++	private static TextureAtlasSprite sprite(final String name) {
++		return BushyLeaves.sprite(Ashes.id("block/" + name));
++	}
++
++	@Override
++	public void emitQuads(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random, final Predicate<@Nullable Direction> cull) {
++		int hash = BushyLeaves.hash(pos);
++		if (state.is(Plants.BANANA_PLANT)) {
++			banana(emitter, hash, state.getValue(YearlyPlant.STAGE));
++		} else if (state.is(Plants.SUGAR_CANE)) {
++			int age = state.getValue(SugarCaneBlock.AGE);
++			if (age < SugarCaneBlock.JOINTED) {
++				shoots(emitter, hash, age > 0);
++			} else {
++				canes(emitter, hash, age, Foliage.patch(pos.getX(), pos.getZ()) > PURPLE);
++			}
++		} else if (state.getValue(YearlyPlant.STAGE) == Stage.PICKED) {
++			this.wrapped.emitQuads(emitter, level, pos, state, random, cull);
++		} else {
++			taro(emitter, hash);
++		}
++	}
++
++	private static Vector3f outward(final float angle) {
++		return new Vector3f(Mth.cos(angle), 0.0F, Mth.sin(angle));
++	}
++
++	/** Three to five blocks high, on a stem of rolled up stalks. */
++	private static void banana(final QuadEmitter emitter, final int hash, final Stage stage) {
++		TextureAtlasSprite stem = sprite("banana_stem");
++		TextureAtlasSprite leaf = sprite("banana_leaf");
++		Vector3f foot = new Vector3f(0.5F, 0.0F, 0.5F);
++		Vector3f top = new Vector3f(0.5F + 0.3F * BushyLeaves.part(hash, 8), BANANA_STEM + BANANA_STEMS_DIFFER * BushyLeaves.part(hash, 0), 0.5F + 0.3F * BushyLeaves.part(hash, 16));
++		for (int piece = 0; piece < BANANA_PIECES; piece++) {
++			float low = (float) piece / BANANA_PIECES;
++			float high = (piece + 1.0F) / BANANA_PIECES;
++			Limbs.limb(emitter, stem, new Vector3f(foot).lerp(top, low), new Vector3f(foot).lerp(top, high), Mth.lerp(low, BANANA_THICK, BANANA_THIN), Mth.lerp(high, BANANA_THICK, BANANA_THIN), Limbs.ROUND);
++		}
++
++		boolean cut = stage == Stage.PICKED;
++		int count = cut ? LEFT_WHEN_CUT : FEWEST_LEAVES + (hash >>> 20) % 3;
++		float turn = Mth.TWO_PI * BushyLeaves.part(hash, 4);
++		Vector3f root = new Vector3f(top).sub(0.0F, 0.12F, 0.0F);
++		for (int i = 0; i < count; i++) {
++			float age = i / (count - 1.0F) * (cut ? 0.3F : 1.0F);
++			float length = cut ? 0.9F : Mth.lerp(age, 1.7F, 2.4F) * (1.0F + 0.25F * BushyLeaves.part(hash, i * 2 + 1));
++			Vector3f tip = outward(turn + i * GOLDEN_ANGLE).mul(length * Mth.lerp(age, 0.3F, 0.95F)).add(top).add(0.0F, length * Mth.lerp(age, 0.85F, -0.3F), 0.0F);
++			PalmFronds.frond(emitter, leaf, root, tip, Mth.lerp(age, 0.15F, 0.8F), cut ? 0.4F * LEAF_HALF : LEAF_HALF, 0.12F, BushyLeaves.grey(1.0F - 0.18F * age));
++		}
++
++		if (stage == Stage.BLOOM || stage == Stage.RIPE) {
++			// Between two leaves, where it is seen.
++			Vector3f knee = outward(turn + (count - 0.5F) * GOLDEN_ANGLE).mul(0.5F).add(top).add(0.0F, 0.1F, 0.0F);
++			Limbs.limb(emitter, stem, new Vector3f(top).sub(0.0F, 0.1F, 0.0F), knee, 0.045F, 0.04F, 5);
++			for (int sheet = 0; sheet < 3; sheet++) {
++				sheet(emitter, sprite(stage == Stage.RIPE ? "banana_bunch" : "banana_flower"), knee, new Vector3f(knee).sub(0.0F, BUNCH_LONG, 0.0F),
++					outward(sheet * Mth.PI / 3.0F).mul(BUNCH_HALF), BushyLeaves.grey(1.0F - 0.06F * sheet));
++			}
++		}
++	}
++
++	/** Shields that hang from tall stalks. */
++	private static void taro(final QuadEmitter emitter, final int hash) {
++		TextureAtlasSprite stalk = sprite("taro_stalk");
++		TextureAtlasSprite leaf = sprite("taro_leaf");
++		int count = FEWEST_SHIELDS + (hash >>> 20) % 3;
++		for (int i = 0; i < count; i++) {
++			float age = i / (count - 1.0F);
++			Vector3f out = outward(Mth.TWO_PI * BushyLeaves.part(hash, 4) + i * GOLDEN_ANGLE);
++			float away = Mth.lerp(age, 0.1F, 0.5F) * (1.0F + 0.4F * BushyLeaves.part(hash, i * 2));
++			Vector3f top = new Vector3f(0.5F, Mth.lerp(age, 1.05F, 0.5F) * (1.0F + 0.3F * BushyLeaves.part(hash, i + 9)), 0.5F).add(out.x * away, 0.0F, out.z * away);
++			Limbs.limb(emitter, stalk, new Vector3f(0.5F + 0.06F * out.x, 0.0F, 0.5F + 0.06F * out.z), top, 0.03F, 0.02F, 5);
++			PalmFronds.frond(emitter, leaf, new Vector3f(top).add(-0.1F * out.x, 0.04F, -0.1F * out.z), new Vector3f(top).add(0.42F * out.x, -0.12F - 0.3F * age, 0.42F * out.z),
++				0.06F, 0.27F, 0.07F, BushyLeaves.grey(1.0F - 0.2F * age));
++		}
++	}
++
++	/** Nothing but leaves out of the ground, first short and then long. */
++	private static void shoots(final QuadEmitter emitter, final int hash, final boolean young) {
++		TextureAtlasSprite leaf = sprite("cane_leaf");
++		int count = young ? 7 : 4;
++		for (int i = 0; i < count; i++) {
++			Vector3f out = outward(Mth.TWO_PI * BushyLeaves.part(hash, 4) + i * GOLDEN_ANGLE);
++			float length = (young ? 1.15F : 0.45F) * (1.0F + 0.4F * BushyLeaves.part(hash, i * 3));
++			Vector3f root = new Vector3f(0.5F + 0.08F * out.x, 0.0F, 0.5F + 0.08F * out.z);
++			Vector3f tip = new Vector3f(out).mul(0.55F * length).add(root).add(0.0F, (young ? 0.6F : 0.75F) * length, 0.0F);
++			PalmFronds.frond(emitter, leaf, root, tip, 0.45F * length, young ? 0.08F : 0.05F, 0.02F, BushyLeaves.grey(1.0F - 0.03F * i), 3);
++		}
++	}
++
++	/** Jointed canes that lean apart, with their green leaves at the top and, when they are ripe, dry ones below. */
++	private static void canes(final QuadEmitter emitter, final int hash, final int age, final boolean purple) {
++		TextureAtlasSprite cane = sprite(purple ? "cane_purple" : "cane_green");
++		TextureAtlasSprite leaf = sprite("cane_leaf");
++		TextureAtlasSprite dry = sprite("cane_leaf_dry");
++		TextureAtlasSprite plume = sprite("cane_plume");
++		int count = FEWEST_CANES + (hash >>> 20) % 2;
++		float length = CANE_LEAVES[age - SugarCaneBlock.JOINTED];
++		for (int i = 0; i < count; i++) {
++			float turn = Mth.TWO_PI * BushyLeaves.part(hash, 6) + i * GOLDEN_ANGLE;
++			Vector3f away = outward(turn);
++			float out = 0.12F + 0.2F * i / count;
++			float high = CANES_HIGH[age - SugarCaneBlock.JOINTED] * (1.0F + 0.35F * BushyLeaves.part(hash, i * 4));
++			Vector3f foot = new Vector3f(0.5F + away.x * out, 0.0F, 0.5F + away.z * out);
++			Vector3f top = new Vector3f(foot).add(0.1F * high * away.x + 0.2F * BushyLeaves.part(hash, 3), high, 0.1F * high * away.z + 0.2F * BushyLeaves.part(hash, 11));
++			Vector3f middle = new Vector3f(foot).lerp(top, 0.5F).sub(0.05F * away.x, 0.0F, 0.05F * away.z);
++			Limbs.limb(emitter, cane, foot, middle, CANE_THICK, 0.95F * CANE_THICK, 5);
++			Limbs.limb(emitter, cane, middle, top, 0.95F * CANE_THICK, CANE_THIN, 5);
++			for (int each = 0; each < LEAVES_ON_A_CANE; each++) {
++				Vector3f root = new Vector3f(top).lerp(middle, 0.12F * each);
++				Vector3f tip = outward(turn + each * GOLDEN_ANGLE).mul(length * (0.35F + 0.11F * each)).add(root).add(0.0F, length * (0.55F - 0.22F * each), 0.0F);
++				PalmFronds.frond(emitter, leaf, root, tip, 0.4F * length, 0.08F, 0.02F, BushyLeaves.grey(1.0F - 0.05F * each), 3);
++			}
++
++			for (int each = 0; age >= SugarCaneBlock.RIPE && each < 2; each++) {
++				Vector3f root = new Vector3f(foot).lerp(middle, 0.95F - 0.35F * each);
++				Vector3f tip = outward(turn + 1.0F + each * 3.1F).mul(0.3F).add(root).sub(0.0F, 0.62F, 0.0F);
++				PalmFronds.frond(emitter, dry, root, tip, 0.14F, 0.055F, 0.02F, BushyLeaves.grey(1.0F), 2);
++			}
++
++			for (int each = 0; age == SugarCaneBlock.IN_FLOWER && i < 3 && each < 2; each++) {
++				sheet(emitter, plume, new Vector3f(top).add(0.0F, PLUME, 0.0F), top, outward(turn + each * Mth.HALF_PI).mul(0.24F), BushyLeaves.grey(1.0F));
++			}
++		}
++	}
++
++	/** A flat picture seen from both sides, from its upper edge to its lower one. */
++	private static void sheet(final QuadEmitter emitter, final TextureAtlasSprite sprite, final Vector3f top, final Vector3f bottom, final Vector3f across, final int color) {
++		for (int side = -1; side <= 1; side += 2) {
++			for (int corner = 0; corner < 4; corner++) {
++				Vector3f middle = corner == 0 || corner == 3 ? top : bottom;
++				float way = corner < 2 ? -side : side;
++				emitter.pos(corner, middle.x + across.x * way, middle.y + across.y * way, middle.z + across.z * way);
++				emitter.uv(corner, sprite.getU((way + 1.0F) / 2.0F), sprite.getV(middle == top ? 0.0F : 1.0F));
++				emitter.color(corner, color);
++			}
++
++			BushyLeaves.finish(emitter, -1);
++			emitter.emit();
++		}
++	}
++
++	/** Depends on the place. */
++	@Override
++	public @Nullable Object createGeometryKey(final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random) {
++		return null;
++	}
++}
+diff --git a/src/gametest/java/dev/trashpanda/fromashes/test/CloseUpScreenshots.java b/src/gametest/java/dev/trashpanda/fromashes/test/CloseUpScreenshots.java
+index e4b14254e97ee0d5d7e09ddfb4005447098e082e..b64ce36890d85b9a32d3587f05a9e3bd39d3b029 100644
+--- a/src/gametest/java/dev/trashpanda/fromashes/test/CloseUpScreenshots.java
++++ b/src/gametest/java/dev/trashpanda/fromashes/test/CloseUpScreenshots.java
+@@ -31,6 +31,12 @@ public class CloseUpScreenshots implements FabricClientGameTest {
+ 			"place feature from-ashes:willow_tree 25 219 16", "place feature from-ashes:willow_tree 32 219 18", "place feature from-ashes:willow_tree 40 219 16"
+ 		), List.of(SUMMER, WINTER), List.of(
+ 			new View("side", "0.5 219 -15 0 -12"), new View("corner", "11 220 11 135 -10"), new View("under", "2.5 219 -2.5 35 -25"), new View("strands", "0.5 220 -8.5 0 -5"), new View("water", "31 220 -5 0 -7")
++		)),
++		new Scene("banana", List.of(
++			"setblock 0 219 0 from-ashes:banana_plant[stage=green]", "setblock 4 219 1 from-ashes:banana_plant[stage=bloom]", "setblock 8 219 0 from-ashes:banana_plant[stage=ripe]",
++			"setblock 12 219 1 from-ashes:banana_plant[stage=picked]", "setblock 4 219 -4 from-ashes:taro[stage=ripe]", "setblock 5 219 -4 from-ashes:taro[stage=ripe]"
++		), List.of(SUMMER), List.of(
++			new View("side", "6.5 220 -9 0 -8"), new View("ripe", "8.5 219 -3.5 0 -20"), new View("taro", "5 219 -7 0 20")
+ 		))
+ 	);
+ 
+diff --git a/src/main/java/dev/trashpanda/fromashes/plants/AnyAgeProvider.java b/src/main/java/dev/trashpanda/fromashes/plants/AnyAgeProvider.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..de7f2aacb8d0ccc0a368982292b63aa803a965cc
+--- /dev/null
++++ b/src/main/java/dev/trashpanda/fromashes/plants/AnyAgeProvider.java
+@@ -0,0 +1,25 @@
++package dev.trashpanda.fromashes.plants;
++
++import com.mojang.serialization.MapCodec;
++import net.minecraft.core.BlockPos;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.level.LevelAccessor;
++import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
++
++/** For world generation: sugar cane that has been growing there for a while, some of it longer than the rest. */
++record AnyAgeProvider(BlockState state) implements BlockStateProvider {
++	static final MapCodec<AnyAgeProvider> CODEC = BlockState.CODEC.fieldOf("state").xmap(AnyAgeProvider::new, AnyAgeProvider::state);
++	/** Mostly ripe. */
++	private static final int[] AGES = {0, 1, 2, 2, 3, 3, 3, 4};
++
++	@Override
++	public MapCodec<AnyAgeProvider> codec() {
++		return CODEC;
++	}
++
++	@Override
++	public BlockState getState(final LevelAccessor level, final RandomSource random, final BlockPos pos) {
++		return this.state.setValue(SugarCaneBlock.AGE, AGES[random.nextInt(AGES.length)]);
++	}
++}
+diff --git a/src/main/java/dev/trashpanda/fromashes/plants/Plants.java b/src/main/java/dev/trashpanda/fromashes/plants/Plants.java
+index 02a7dc9f509cb359476b81cd5e93b95f38ee0a53..372fa9b359cd7dbf6af73ddc011a95f66de222cb 100644
+--- a/src/main/java/dev/trashpanda/fromashes/plants/Plants.java
++++ b/src/main/java/dev/trashpanda/fromashes/plants/Plants.java
+@@ -14,16 +14,20 @@ import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+ import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
+ import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+ import net.minecraft.core.Registry;
++import net.minecraft.core.component.DataComponents;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.resources.ResourceKey;
++import net.minecraft.sounds.SoundEvents;
+ import net.minecraft.tags.BlockTags;
+ import net.minecraft.tags.TagKey;
+ import net.minecraft.world.food.FoodProperties;
+ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.Item;
++import net.minecraft.world.item.ItemUseAnimation;
+ import net.minecraft.world.item.Items;
++import net.minecraft.world.item.component.Consumable;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.Blocks;
+ import net.minecraft.world.level.block.SlabBlock;
+@@ -111,6 +115,12 @@ public final class Plants implements AshesModule {
+ 	public static final ReedBlock COMMON_REED = grown("common_reed", properties -> new ReedBlock(properties,
+ 		Rhythm.of(from(0.0, Stage.RIPE), from(0.35, Stage.GREEN), from(1.6, Stage.BLOOM), from(2.2, Stage.RIPE)).between(-12.0F, 17.0F)), plant().randomTicks());
+ 	public static final Item REEDS = gathered("reeds");
++	/** In warm land. Takes the place of vanilla's, which is a column of blocks. The canes are planted again, chewed, pressed and woven. */
++	public static final SugarCaneBlock SUGAR_CANE = Ashes.block("sugar_cane", SugarCaneBlock::new, plant().randomTicks());
++	public static final Item SUGAR_CANES = Ashes.item("sugar_cane", item -> new BlockItem(SUGAR_CANE, item), new Item.Properties().compostable(ContextIntProviders.COMPOSTABLE_LOW).food(raw(1)));
++	public static final Item CANE_LEAVES = gathered("cane_leaves");
++	/** Pressed out of the canes. */
++	public static final Item CANE_JUICE = drink("cane_juice", 3);
+ 	public static final Block THATCH = thatch("thatch", Block::new);
+ 	public static final Block THATCH_STAIRS = thatch("thatch_stairs", properties -> new StairBlock(THATCH.defaultBlockState(), properties));
+ 	public static final Block THATCH_SLAB = thatch("thatch_slab", SlabBlock::new);
+@@ -245,6 +255,7 @@ public final class Plants implements AshesModule {
+ 				Ashes.key(Registries.PLACED_FEATURE, name));
+ 		}
+ 
++		Registry.register(BuiltInRegistries.BLOCK_STATE_PROVIDER_TYPE, Ashes.id("any_age"), AnyAgeProvider.CODEC);
+ 		Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, Ashes.id("round_crown"), RoundCrown.TYPE);
+ 		Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, Ashes.id("palm_crown"), PalmCrown.TYPE);
+ 		Registry.register(BuiltInRegistries.TREE_DECORATOR_TYPE, Ashes.id("hanging_twigs"), HangingTwigs.TYPE);
+@@ -337,6 +348,12 @@ public final class Plants implements AshesModule {
+ 			.food(raw(nutrition)));
+ 	}
+ 
++	/** In a bowl, which is left. How much it does against thirst is in the tags {@code water}. */
++	private static Item drink(final String name, final int nutrition) {
++		return Ashes.item(name, Item::new, new Item.Properties().stacksTo(1).usingConvertsTo(Items.BOWL).food(raw(nutrition))
++			.component(DataComponents.CONSUMABLE, Consumable.builder().animation(ItemUseAnimation.DRINK).sound(SoundEvents.GENERIC_DRINK).hasConsumeParticles(false).build()));
++	}
++
+ 	private static FoodProperties raw(final int nutrition) {
+ 		return new FoodProperties.Builder().nutrition(nutrition).saturationModifier(0.3F).build();
+ 	}
+diff --git a/src/main/java/dev/trashpanda/fromashes/plants/ReedBlock.java b/src/main/java/dev/trashpanda/fromashes/plants/ReedBlock.java
+index be3fdfe26135724d84bba66679e35e801fd52eb5..ea8a1322c0921d379eae3eb491bd8574b45f3832 100644
+--- a/src/main/java/dev/trashpanda/fromashes/plants/ReedBlock.java
++++ b/src/main/java/dev/trashpanda/fromashes/plants/ReedBlock.java
+@@ -38,7 +38,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
+ /** Stands in shallow water and at its edge, taller than whoever cuts it. One block, but it is drawn two high. */
+ public final class ReedBlock extends VegetationBlock implements YearlyPlant, SimpleWaterloggedBlock {
+ 	private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+-	private static final TagKey<Block> GROUND = Ashes.blockTag("reed_ground");
++	static final TagKey<Block> GROUND = Ashes.blockTag("reed_ground");
+ 	private static final VoxelShape STUBBLE = Block.column(12.0, 0.0, 6.0);
+ 	private static final VoxelShape GROWN = Block.column(12.0, 0.0, 30.0);
+ 	/** For each moment that vanilla lets a block do something for the eye or the ear. */
+@@ -68,7 +68,7 @@ public final class ReedBlock extends VegetationBlock implements YearlyPlant, Sim
+ 	}
+ 
+ 	/** Ice counts, or it would die every winter. */
+-	private static boolean isAtTheEdge(final LevelReader level, final BlockPos pos) {
++	static boolean isAtTheEdge(final LevelReader level, final BlockPos pos) {
+ 		for (Direction side : Direction.Plane.HORIZONTAL) {
+ 			BlockPos beside = pos.below().relative(side);
+ 			if (level.getFluidState(beside).is(FluidTags.WATER) || level.getBlockState(beside).is(BlockTags.ICE)) {
+diff --git a/src/main/java/dev/trashpanda/fromashes/plants/SugarCaneBlock.java b/src/main/java/dev/trashpanda/fromashes/plants/SugarCaneBlock.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..a9e1abbd0f37672287217b824cae216cd0d15f93
+--- /dev/null
++++ b/src/main/java/dev/trashpanda/fromashes/plants/SugarCaneBlock.java
+@@ -0,0 +1,109 @@
++package dev.trashpanda.fromashes.plants;
++
++import dev.trashpanda.fromashes.core.BlockNoises;
++import dev.trashpanda.fromashes.core.CuttingTools;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.Direction;
++import net.minecraft.network.chat.Component;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.InteractionResult;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.level.BlockGetter;
++import net.minecraft.world.level.Level;
++import net.minecraft.world.level.LevelReader;
++import net.minecraft.world.level.ScheduledTickAccess;
++import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.block.Blocks;
++import net.minecraft.world.level.block.VegetationBlock;
++import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.block.state.StateDefinition;
++import net.minecraft.world.level.block.state.properties.IntegerProperty;
++import net.minecraft.world.phys.BlockHitResult;
++import net.minecraft.world.phys.shapes.CollisionContext;
++import net.minecraft.world.phys.shapes.VoxelShape;
++
++/**
++ * Goes by its age and not by the date: a shoot, long leaves, canes with joints, ripe canes, and a plume. Cut low it comes up again from its
++ * root. What each age gives is in its loot table. One block, but it is drawn up to four high.
++ */
++public final class SugarCaneBlock extends VegetationBlock {
++	public static final int JOINTED = 2;
++	public static final int RIPE = 3;
++	public static final int IN_FLOWER = 4;
++	public static final IntegerProperty AGE = IntegerProperty.create("age", 0, IN_FLOWER);
++
++	/** In random ticks, of which a block gets about 18 in a day. So some two days for each age, and six from the root to ripe canes. */
++	private static final int GROWS_ONE_IN = 35;
++	/** Ripe canes stay good for a while before they flower. */
++	private static final int FLOWERS_ONE_IN = 90;
++	private static final int[] HEIGHTS = {6, 14, 24, 32, 32};
++
++	SugarCaneBlock(final Properties properties) {
++		super(properties);
++		this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
++	}
++
++	@Override
++	protected boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos) {
++		return state.is(ReedBlock.GROUND);
++	}
++
++	@Override
++	protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
++		return super.canSurvive(state, level, pos) && ReedBlock.isAtTheEdge(level, pos);
++	}
++
++	@Override
++	protected BlockState updateShape(final BlockState state, final LevelReader level, final ScheduledTickAccess ticks, final BlockPos pos, final Direction side, final BlockPos neighbourPos, final BlockState neighbour, final RandomSource random) {
++		return state.canSurvive(level, pos) ? super.updateShape(state, level, ticks, pos, side, neighbourPos, neighbour, random) : Blocks.AIR.defaultBlockState();
++	}
++
++	@Override
++	protected boolean isRandomlyTicking(final BlockState state) {
++		return state.getValue(AGE) < IN_FLOWER;
++	}
++
++	/** How warm it has to be is up to the tag {@code grows_in_warmth}. */
++	@Override
++	protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
++		int age = state.getValue(AGE);
++		if (random.nextInt(age == RIPE ? FLOWERS_ONE_IN : GROWS_ONE_IN) == 0) {
++			level.setBlock(pos, state.setValue(AGE, age + 1), Block.UPDATE_CLIENTS);
++		}
++	}
++
++	/** A sharp edge takes all of it and leaves the root. */
++	@Override
++	protected InteractionResult useItemOn(final ItemStack held, final BlockState state, final Level level, final BlockPos pos, final Player player, final InteractionHand hand, final BlockHitResult hit) {
++		boolean sharp = held.is(CuttingTools.TAG);
++		if (hand != InteractionHand.MAIN_HAND || state.getValue(AGE) == 0 || !sharp && !held.isEmpty()) {
++			return InteractionResult.PASS;
++		}
++
++		if (level instanceof ServerLevel server) {
++			if (sharp) {
++				Block.getDrops(state, server, pos, null, player, held).forEach(stack -> Block.popResource(server, pos, stack));
++				server.setBlock(pos, state.setValue(AGE, 0), Block.UPDATE_ALL);
++				BlockNoises.place(server, pos, this, 0.8F, 1.3F);
++				CuttingTools.wear(held, player);
++			} else {
++				player.sendOverlayMessage(Component.translatable("message.from-ashes.yearly.needs_knife"));
++			}
++		}
++
++		return InteractionResult.SUCCESS;
++	}
++
++	@Override
++	protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
++		return Block.column(12.0, 0.0, HEIGHTS[state.getValue(AGE)]);
++	}
++
++	@Override
++	protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
++		builder.add(AGE);
++	}
++}
+diff --git a/src/main/resources/assets/from-ashes/blockstates/banana_plant.json b/src/main/resources/assets/from-ashes/blockstates/banana_plant.json
+index badd4408389620a9e7f12771d931792c23a9bdbc..5d872af644dfd7fa2c209b166ef81f57430f6b91 100644
+--- a/src/main/resources/assets/from-ashes/blockstates/banana_plant.json
++++ b/src/main/resources/assets/from-ashes/blockstates/banana_plant.json
+@@ -7,16 +7,16 @@
+       "model": "from-ashes:block/banana_plant"
+     },
+     "stage=bloom": {
+-      "model": "from-ashes:block/banana_plant_bloom"
++      "model": "from-ashes:block/banana_plant"
+     },
+     "stage=green": {
+       "model": "from-ashes:block/banana_plant"
+     },
+     "stage=ripe": {
+-      "model": "from-ashes:block/banana_plant_ripe"
++      "model": "from-ashes:block/banana_plant"
+     },
+     "stage=picked": {
+-      "model": "from-ashes:block/banana_plant_cut"
++      "model": "from-ashes:block/banana_plant"
+     }
+   }
+ }
+diff --git a/src/main/resources/assets/from-ashes/models/block/banana_plant_bloom.json b/src/main/resources/assets/from-ashes/models/block/banana_plant_bloom.json
+deleted file mode 100644
+index cc948f80ec36d9302e7730ae04a9ca5d64cbedec..0000000000000000000000000000000000000000
+--- a/src/main/resources/assets/from-ashes/models/block/banana_plant_bloom.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "parent": "from-ashes:block/twice_as_wide",
+-  "textures": {
+-    "cross": "from-ashes:block/banana_plant_bloom"
+-  }
+-}
+diff --git a/src/main/resources/assets/from-ashes/models/block/banana_plant_cut.json b/src/main/resources/assets/from-ashes/models/block/banana_plant_cut.json
+deleted file mode 100644
+index b69f848344ea0d595d0557829880dd89e9fddc4f..0000000000000000000000000000000000000000
+--- a/src/main/resources/assets/from-ashes/models/block/banana_plant_cut.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "parent": "from-ashes:block/twice_as_wide",
+-  "textures": {
+-    "cross": "from-ashes:block/banana_plant_cut"
+-  }
+-}
+diff --git a/src/main/resources/assets/from-ashes/models/block/banana_plant_ripe.json b/src/main/resources/assets/from-ashes/models/block/banana_plant_ripe.json
+deleted file mode 100644
+index 22192d0e00c51bf359f88ff7e97090f3fc1e13cf..0000000000000000000000000000000000000000
+--- a/src/main/resources/assets/from-ashes/models/block/banana_plant_ripe.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "parent": "from-ashes:block/twice_as_wide",
+-  "textures": {
+-    "cross": "from-ashes:block/banana_plant_ripe"
+-  }
+-}
+diff --git a/src/main/resources/assets/from-ashes/textures/block/banana_bunch.png b/src/main/resources/assets/from-ashes/textures/block/banana_bunch.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..be616a2273842a733b94d847ec7919c3de324c75
+GIT binary patch
+literal 483
+zcmV<90UZ8`P)<h;3K|Lk000e1NJLTq000mG001Be1^@s68;SVL00051Nkl<ZcwV(s
+zJ4gdT5S@sfT`G&DI8Q7iq*H^9u`#8jiFV@I*w_R+E#(RuyTf#nPOz7NSg4hSm5RB5
+zNg)Xcf>>C%GJEXa{y8wdW^ecA^WMzt0yuCGRY-7HA}*T=*Uv041{ib}$ydC~Gpl<M
+zldde={tx7<%kbX2x0)FP^t*2WkUFV*5t0N(_3rT#nypvrh}qfRB*n;}UYms-uS}iu
+zUK#2&;CmHP02ft+=|2yERmY5p5rTcE>&ewOoL0*)=m06K+~m+olQ3Uh<J2(-N?>ca
+zr8k2YQO<6MYR4I{OsRn`0p%gXq{T7KqDc@bs}jW7U>KhSq*wH(rFOBliS0v%&DMp^
+zU?GTUTM!rs4b_#Q-5zk;KM#_07jWj2A_DJ**fwN@cf@*`_Kt^~nkvCWAE7-cwt=#p
+zYjc1V$C(d(b&!CbXU1(bLmG_&VQXeb5m{bk=bKo%uE12U4*(BV0@i2!d~=_4sWU(@
+zw`!GO3?Mo)*n(IYWX1mkSU)?;`Cd^X5j|h>DHUPu0v7OPG^DmqAET^_WQ0o_#MObZ
+Z;1}0p3*S?hn<W4M002ovPDHLkV1l2C)RO=J
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/from-ashes/textures/block/banana_flower.png b/src/main/resources/assets/from-ashes/textures/block/banana_flower.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..6da733fd976a92846363ea6e60ecd8688c8e63fe
+GIT binary patch
+literal 192
+zcmV;x06+hUP)<h;3K|Lk000e1NJLTq000mG001Be1^@s68;SVL0001oNkl<ZcwS>*
+zzys=M+5Asy(EE>14HG^|V!)^Y45MK%8U|o6niodHfGX*L1z*XlcgTi;`~G7F28K&G
+zmElZ@Yhx<@-vw)CU`SJQ#aTCCH2_&N4B#?kkmiNpB^`{)in1sHH|y4JMr<L8GZsJr
+uc<1#iu%4SAUt`lt7<5@j|Hl^tQ~>~Ke<oB5aeDj!0000<MNUMnLSTYAvPE71
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/from-ashes/textures/block/banana_leaf.png b/src/main/resources/assets/from-ashes/textures/block/banana_leaf.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..e723c25c3879840b57c01a68ce23c2bf1ef280a9
+GIT binary patch
+literal 715
+zcmV;+0yO=JP)<h;3K|Lk000e1NJLTq001BW002M;1^@s6dyaLk0007#Nkl<ZcwX&U
+zze__g5RUSuB3)dHF3ue~ii3lLxCjnT{sAKB-%xPr?&eUO++5t;6jyO@5UJpxf+$6B
+zDdPIdwO+YibC*l$50QLJDet}9moHx~m&Ca#V`iB6o5#!fVyWo%D{JoQ?ZKTsKD)1v
+zZ+BB`M7Nj45Ll^}^ZA82@e_F7YW}#!$*Y-&nE>`0@!o7XSLyzP-Xk&iEmjM;RgGDT
+z0z5bXh5*4;f&ZX}rR^XAY^c*?BR~;Ad3PyDLLCCH?7yH2;4pASEW=^;0GD0z07u9R
+zB7x8tY96>axb4k?(9G}>pwiQ^=dyEPU`jq(0SHbTra?6_U_1;=gJOGVOiswFfYj3g
+zGM+pDD)3GKz>r9SqAz3lKGbBVsaS$9C{<xV0Uj{M0|*+FCn-*-N5Gfuyi+eC5BMN@
+z03Ez{zAk1jiwC5cf#B1!qX6xFefzS{7ZRbEJU~gokkAY{-~k?x64KP+$%m(92^mPD
+zIh_X83`vuZRx?myuvlgAveoIscz}b>f?}!A^?;P^_%kU(YCY!Dj=l@eCY}d4GGL*3
+zKvKt24}<{qWAZ@qz*Ic|8<>gb0dX~ymRW0-q@c-1s|g`}k0lRiL21?Xa`!oU571Q+
+zmwHK^k*)<aFzw~U)&ePLXlWjc2SPy+X)Q?gK=MHHK=MHHK=Q!f@ql#~96Beo9!dc4
+zf+NEM5-%g7HmaU;!Vq}P*xQ-`5h$zpvAje`J0qgt0imPfIU$~MTDRm9v;sA_F~N`V
+z<jhKjURv=JSM5Sey<EbEe8T`kRomF=+?pL--FpjB>42I-y|CbF#GDaXuklm@2tKBg
+xF|9%W56-T4^27RS@McUy@Y-(NNCc*?KpRMbk_GF33U2@a002ovPDHLkV1hr{M<D<J
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/from-ashes/textures/block/banana_plant_bloom.png b/src/main/resources/assets/from-ashes/textures/block/banana_plant_bloom.png
+deleted file mode 100644
+index b313786ce46259e0b4e72ec3a73a5af9d822af60..0000000000000000000000000000000000000000
+GIT binary patch
+literal 0
+HcmV?d00001
+
+literal 770
+zcmV+d1O5DoP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80008XNkl<Zc$~#o
+zKWG|J9RBVIg-$80Lu-?uk|onsyM#uhi%Usy=#b69Stqw{T_j7Vb9Qjc;2<rb;1-Nz
+zsrIHoD3_x)CWC=GWy|YOe$V&by}R=g+kPPE^LM}R`+k3(2>fRl%T8G76d1j4y*rA`
+zZ~iTE-De#F73v-ib0o&+GARJS(DfppTUj(20H6a&lrC{DlR~%e002sP3q#jKrBh%*
+zBD4Z@<U`l<ISYy{<t^!47f<l1BKPEkl8FLD5mJR9m%TYEvu@wPdUBPYseIZYB=TO(
+zF#w?3cQBsJcxef0Lbd1BY}@G79AiA0>1Y5b6{vIyj2wx5tY+Ihu4r3KEOD3s5k=c#
+z>&aE$ciI^s@?Om`dT>y*t;ltXn)qJLF`A<?YvD*b_q9MIFWMGcgq$#*%tFQLhLH;p
+z%TMHDU@33$mpThW*Mr#SAQ3c};u&v&ICx?L>UZnlgg;c-+m;gNGAZOT^UvM>pSIBu
+zhd~M;ViKVvCwzGQ7T<rI!}YFkd^^RCnZWVwlnWGFsXp5rl^G4Tp&pWmQr_|r5BJY_
+z{HHH<Mgr`{z^J`{#Yh0*$@7PSA_!&>xk@aO>tHtq#*UegVy`c5w6WqGm;m^mi%Q9T
+z6mbwl5$aHi_X@87Fu!E(N=~g1MMUM0Dxh-^1nU2}_e(l|aQGN+)?P}EbybiA0DkvT
+z*xX1XlX{AD>JdMyzu0A4$t1QC&wOS|c}pw8cNO2Y=K%2W+h?PWU3NOX^nKSlIN@6%
+z!UW>GrxhfKeLtOE;_&BJZA-5&ZlK<TCNQ7=`?x3Q$VCzAHO{wSQTNLRAHq29X#;2r
+z)J+J3+J+TCzlLGh+(^d>moVHvGb(%A^P5l|ihqG>w#|Q*&A9HDDFRsXKchIH3dDA=
+z-T|(6#oybFLF{~?e@t|s4IsqXfTaky&j#r58zncnliG?5d;kCd07*qoM6N<$f<ZxP
+A<p2Nx
+
+diff --git a/src/main/resources/assets/from-ashes/textures/block/banana_plant_cut.png b/src/main/resources/assets/from-ashes/textures/block/banana_plant_cut.png
+deleted file mode 100644
+index 1c5faa8e1c017898235f98cee72d1b97628dd439..0000000000000000000000000000000000000000
+GIT binary patch
+literal 0
+HcmV?d00001
+
+literal 262
+zcmV+h0r~!kP)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80002ZNkl<Zc${Nk
+z7zLwX6pVsVFbYP&C>RB!V59>^ax`t;QT!iW%-5rrEVEe1(Zs;Oz;Nf$eFg>w28MeN
+zUXW`9`3|`A=sw)y`wu=)<Nzj86eq2<`_I6@z@Q?h$e^Sk!Jwod!Jw!hz@VrgfFe&b
+z2hakLoN$uX+WimYHpNH-UyWH9<^>-j**ua%;PJDMB#Beq0ePw}43lo}K@qzl`ISNA
+zIX77jAUPMH2mSpA9~c-US;@`~Bs)MwPLaXu5d#B*0+Qf!G(HIc09HafieFK5v;Y7A
+M07*qoM6N<$f>aY_x&QzG
+
+diff --git a/src/main/resources/assets/from-ashes/textures/block/banana_plant_ripe.png b/src/main/resources/assets/from-ashes/textures/block/banana_plant_ripe.png
+deleted file mode 100644
+index ac68a3f0dc93537edcaad5f438877dffbc70bb3e..0000000000000000000000000000000000000000
+GIT binary patch
+literal 0
+HcmV?d00001
+
+literal 843
+zcmV-R1GM~!P)<h;3K|Lk000e1NJLTq001BW001Be1^@s6b9#F80009LNkl<Zc$~#o
+zKS&!<9RA+n;^bhbh;16Wbm`U5L2O97WGJ*`=pabRklC9A2e&SgrPBqwWyt1`A#Ksp
+zEG0y7NH0AHg;3&AHCl*Lad7i>kl*v&-MhP-we*97doS<z`@Y}5cLey)V7KkCSj%#H
+zue@$X`q%yyxoWLKphA^#SVZ#qbSen|uzF6U-N>-c001?(M5!F7Q%TfYHUJ=>(P8x*
+z6l+-?Btj`bMQ-&RUt~dN^BLW>uR2fgsiNp95^^RBkVUvM1b5oYodU17Y)mG`#GaQ=
+z*@Q&iFl+_@^_GqO{+UQE!Rydl^ZBVNYZx}$@1Ln?0C+M`tYtYxB-e3%sw&RqOr6Uq
+z4ig|FXX<=1G3NVC*#ku0Fl^R<jhv}Rj#E^}Hw>GVI|W`r)3xs_flQt=bv_I^VZVPC
+zDpu8uLV%opB9{;5GrD-Zy<qhm$aM}9L5(Tzi4w?-Cp(~eS5~)#QE_(K<v5*6BAvQk
+z*IQR*qb3f6>i`jx2o*Wu?ekao@pBJ7=NKE813cC4VB>Ni1j?oK+Lk*7PL0jHn<OHi
+z(S5{LsVmNZ{Jg+PfVsTMjHMY)0tn+1qk$p_BSGXr#6eholLU|y>u1$AP7W`G2pMt)
+zGyr1GWu+ATFysK>Y`0wx*_|9-_?l9_S2R)tTwgMA$pK)!d5YwtC*nEZnd4Te%c6XY
+zcoh+%45|Km&Tjy~;>v)%$hMW^M_Ewyf*3<@^ig<l_r7a=zB4Dt-<Q9*ezQv5tNAzK
+z6XCmx<D^}Nv)vZ&iz@@4kIL$nvLQ7fe)Keg1Y>E2%RL}xgJ6}q?BwtQ%A2rZ*eu`C
+z`Awq-!h1j#F+MTs7f|jL_^{E3VZC`8+eUnh;zUmqKvN)3!mrI~eEo1Q(AHaqz%dMi
+zcLE3tk6-eKi39*(?Lcj7mAb4rJ1qog-lq5)y!-x%?e_cF9UO(8o1dzR&$1Rb`Y7xU
+zj<9y{Ez+m!TX35gh8(!Q{$oe)y#spAv3NI^H)Hz?{bQm6O#p!=;HHQzAZP+^ia&Gm
+V=z053GGhP$002ovPDHLkV1mLLjsE}u
+
+diff --git a/src/main/resources/assets/from-ashes/textures/block/banana_stem.png b/src/main/resources/assets/from-ashes/textures/block/banana_stem.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..272f948f1701f0fe93b57405d5bbae2c75f0f700
+GIT binary patch
+literal 344
+zcmV-e0jK_nP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0003WNkl<ZcwT)|
+zv5LY#5FLZI;ffQ^9C#_N6qEzOPq4JHzfbV<`~*1*!P-Ivqo75ww78QuW;QSDULGXw
+zu5aGVyqz?rv)<oi@+F7UMb7hF+T#~lF7}e<v95u`G1uR0cNK7dRvUTmJpPOHUEtO)
+z*A@&IS;bBlCkkN|utN|nn+CqU>K+e^FkA&jW|(jtoB)%Pk63*$_?1~(IInn62fqbt
+zwbFubSZME`HJw@Ht`9c0wf>cD`|2o9w-5r##|#WdUCFXCSg(-{<4lIo8T(P|0j^f(
+zq?knP2j8FJIe-UtU7W$6Lh!h%C_Tqc5e9KaBUc2AssO}BYzo$FSjYz+IPjka$;z{8
+q{>yHN_zO&uvK_08`}MyK#NGi|(Vwtut6@U`0000<MNUMnLSTYPwwGi8
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/from-ashes/textures/block/cane_green.png b/src/main/resources/assets/from-ashes/textures/block/cane_green.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..eebc566c52ae60a36400986c31b7b035d8cbab1e
+GIT binary patch
+literal 128
+zcmV-`0Du39P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0000-Nkl<ZcwS@7
+zuG0C>KmlNU{Gf{>16WR7-v_r}Mofy~$*X4!kDh*DkdqdG^RWSt+GFRhF)&f!dN82a
+i0LIZk91X<bkrDv_G(3jv?fcsR0000<MNUMnLSTX=ST5iI
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/from-ashes/textures/block/cane_leaf.png b/src/main/resources/assets/from-ashes/textures/block/cane_leaf.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..3c7a071b0eea48b0a8c47741043348bc15e710fd
+GIT binary patch
+literal 304
+zcmV-00nh%4P)<h;3K|Lk000e1NJLTq000O8002M;1^@s6Cj>T%0002@Nkl<ZcwS>*
+zpf7mz{=olZcjx>^wv~yH6NZ_B+=X6n|A)3&!P&%n^TpE-@GyJz1i^-zAR#RPS0E;X
+zU=wczE&w-S(7OQ?%;@0&3vS}V0pvw#2@!ZufJ}o0H`oM_z|$9R;0iz*V8IQy0^I}{
+zAl?n=V3@f9IS-%%`z)>hOrT&!PHr#&3I|Yd6O0QMkPhT{fJGh%fJ|n>W<0VrU^gH~
+zH4MO_9P9>=73k>!mIMi>hfz0x!O#hZvuE#MB-l$QA3)ON<oIojxXOpsRmT_!rw0tP
+z(EwNhu6zLwNmw#Rb|}n&a0M`j!T`wiAP2$~-~#|+KE>xB>+u%=0000<MNUMnLSTYi
+CLv=|2
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/from-ashes/textures/block/cane_leaf_dry.png b/src/main/resources/assets/from-ashes/textures/block/cane_leaf_dry.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..a4b0e3dbfd23e2eb2f88a61ff459120090982598
+GIT binary patch
+literal 345
+zcmV-f0jB<mP)<h;3K|Lk000e1NJLTq000O8002M;1^@s6Cj>T%0003XNkl<ZcwS>*
+zpf7lJXUqQ^N2mNpwv~yH6NZ_B%~KQM{-0jy1!oiQ%_mP@!o%$G%QtW~+yogJak!wY
+zxCo{KTwoZv0Tj&W;Q$M6;=Bn8W+_=&cvyi<g9SI(1dzb9$B*F(KpNWSonizDz^y<x
+zfpj;Z1A=aVMLAA4zyR^#Ktnem=K*w3m1Opx2^7r8Ngf73;Q;a~&bWYu0}Dt8ay-By
+z4+KCaGhs6x*&47LkfRy~KpNq009k>a9$-n3a9j)zH~41HXT%#0pnPfU*92As1IYOl
+z91dqU)uGf8gEB5o9Y2GSV2_`@3P}&3aKKhRfFv{9w=oh<4;W^n0k8sWi3Vgmya)oh
+r0okD-2ci@~Fo(hb%z-F{7%l(+a;MWXFOvDL00000NkvXXu0mjf%zl5$
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/from-ashes/textures/block/cane_plume.png b/src/main/resources/assets/from-ashes/textures/block/cane_plume.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..423aaf373b5c7056dd31762bcde22cacbc0d7837
+GIT binary patch
+literal 362
+zcmV-w0hRuVP)<h;3K|Lk000e1NJLTq000mG001Be1^@s68;SVL0003oNkl<ZcwVJd
+zu?oUK3~gQAL>v^H9R&YD!Oj2iJDhcM(AiDUe<%n#3px~Wb5>G#5_4&Chi_}Id3kxs
+zrCDZRyP3bOa~GH5<PtP2mg2m2lb8hU=GawX5<FhVY%m(;mW<j%)PK9)v&n2~k_32`
+zWn~_^aM<l#GgT4_^g0oEK-np<)#>E$fS!|85D{fZIY~e^cmOh&gv*5NWa%VZDxi0s
+znHBg)Fq11VNpQ&Pg$G<!6baPGIfx1-1==K{6w_2$?`pC9G0&U{9BN(Qfzb*G@?&_Q
+zdSNNxbD##}rSw2{fhVcm0T>{@5BQ~06###Af%h3%wA&acpg^rQv{T+td1nG}$72-K
+zZd+vT^}FBIPD*LjnTti6MBdJ*y#UCct9BR6Ka+$eKZ!uY2hvKlB7^hW6#xJL07*qo
+IM6N<$f+f_OJ^%m!
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/from-ashes/textures/block/cane_purple.png b/src/main/resources/assets/from-ashes/textures/block/cane_purple.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..3b1f22bf211fd44a9cb375f9ce374f9ab94810c4
+GIT binary patch
+literal 128
+zcmeAS@N?(olHy`uVBq!ia0y~yU=RRd4mJh`2Kmqb6B!s7+&x_!Ln`8uw@fztao&M3
+z;m%FdMkVG5zFa%T?eT6-Qy!k|zRuHse{bppQK7ca8yP3udVD?4z##BJmBE4=496}y
+g$nYL{I8lgElFwpwUG7f~1_lNOPgg&ebxsLQ0G;(K)Bpeg
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/from-ashes/textures/block/taro_leaf.png b/src/main/resources/assets/from-ashes/textures/block/taro_leaf.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..d22e8c60f3eff3d38f11f06a06cacf11e043840e
+GIT binary patch
+literal 286
+zcmV+(0pb3MP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0002xNkl<ZcwS>*
+zpe5LPWy1fq4H^IO*};TMQa{HKu2DWn4W}V2*bH!Nb@(qOB><OFGL~WxkmCM-amsl{
+zboCf60NISJ83u$T`LVhL#Q>1aI>z!0&z^n2aM-)&AHgm`_8JIa4Fix1kPQK82Dtzm
+zfE$2rGO{<&H6sTqI1rHo4P-O6FaQCVOF#y~0+k7y&A7q<n@gCm`Hk2x5Rl@AgaJ$g
+zvdy@{0OSqiK!qnHm<D3P02wgtuRg$tZZk1q0CEK=Wuhca^w<Cy4zdjt(6F$AX~dbq
+kK!$)Yx&n|P=rINY05lwWrp{eSPyhe`07*qoM6N<$f(svO4FCWD
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/from-ashes/textures/block/taro_stalk.png b/src/main/resources/assets/from-ashes/textures/block/taro_stalk.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..0f9dfed59279939a0eb36d30cff389c0e4e49387
+GIT binary patch
+literal 107
+zcmeAS@N?(olHy`uVBq!ia0y~yU=RRd4mJh`2Kmqb6B!s7j67W&Ln`8ud%BE%o_AnO
+zSmdBD!NbfPvE=9uO|G^?0XC89M%O0qq7HVY(}%hDx9t#T;1FQdZ;yO%nt_3V!PC{x
+JWt~$(698JJ9a{hZ
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/from-ashes/textures/item/cane_juice.png b/src/main/resources/assets/from-ashes/textures/item/cane_juice.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..5672fd6d9a7df5fabae5ca4410376f20e961840a
+GIT binary patch
+literal 248
+zcmV<U00;kxP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0002LNkl<ZcwS>*
+z7zGpqMr<bJ+N%G@CO-M_O$_xc$O>T^WrIW+<mDv5QV$=!fGf#mU;rD8Y!KW4kY<oZ
+z5CCbGmXe2Sgc$;pw|?;Y|Ix?qz^*}Y!RMWyA-1|hY=*f424M2Y0L1`pB}s-yFW$iw
+zUSWV32m`!a><l*^zd;d02^4=VssE7<dRSuyWH3nc%@-dSV9o~tj8L_f6#@s8zo`m?
+yoP-cq5lHjK(|5pZWX)I&fB~36Fo3Rc7y$svBS(CGWLLQW0000<MNUMnLSTZ2vRpm@
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/from-ashes/textures/item/cane_leaves.png b/src/main/resources/assets/from-ashes/textures/item/cane_leaves.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..51db0561590d8072539dc9331fb01adb5a255e1f
+GIT binary patch
+literal 235
+zcmV<H02Kd;P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV00028Nkl<ZcwS>*
+zpatmI8TTLA+}wp;|3Mg=T};F}U~>F6Mv4r;<szIeSb4q%#mO*l!Mp-<5!isxHY=?D
+z0~vzN@6r+?a0kI%fNV&G`y$5suO7h_fi!@`K!(BCFiEfhtE-NI1@MJ7!B_wp^5W?S
+zu)(+#quUMwD1nG<2s*%~8N&dWcVI3d2C(2#^z_9WFouOVC=iKGNcg;h4sf~v25{Mo
+l5{=jZENTe>qB9dN00659R%^sJx>5iD002ovPDHLkV1m-GTe$!L
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/from-ashes/textures/item/sugar_cane.png b/src/main/resources/assets/from-ashes/textures/item/sugar_cane.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..bb9c684ce40cecf5b7cda69ed288817c0a7e590c
+GIT binary patch
+literal 214
+zcmV;{04e{8P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0001;Nkl<ZcwS>*
+z7*gQm*`)uEA9Vdkb~FpIJ^*PxcK#ZJob)pkEsVq%kX@zoUqy+BK~7qLA=q;ViXJ9H
+z27qjasX^8Z^A27YAe@bAGqN~N18`|Z_YPJsfD}Oj4AW+G?_d~!&(9!3oor<o3R6zN
+zU5?@fV*HFA3vdI7^)q^`!M#ANpV0w^i7<f6ML1o642abX0$8IFn|E*l069W@zlhJO
+Qg#Z8m07*qoM6N<$f>88L;Q#;t
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/data/from-ashes/worldgen/placed_feature/banana_plant.json b/src/main/resources/data/from-ashes/worldgen/placed_feature/banana_plant.json
+index e7c14e597983d40dbafca7a8e7b626081d631ae9..94690a2d69e5ad7d7edc44654d52e133c8c922b7 100644
+--- a/src/main/resources/data/from-ashes/worldgen/placed_feature/banana_plant.json
++++ b/src/main/resources/data/from-ashes/worldgen/placed_feature/banana_plant.json
+@@ -53,6 +53,15 @@
+             "type": "minecraft:matching_block_tag",
+             "tag": "minecraft:air"
+           },
++          {
++            "type": "minecraft:matching_block_tag",
++            "tag": "minecraft:air",
++            "offset": [
++              0,
++              2,
++              0
++            ]
++          },
+           {
+             "type": "minecraft:would_survive",
+             "state": "from-ashes:banana_plant"
