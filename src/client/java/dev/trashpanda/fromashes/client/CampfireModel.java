@@ -155,7 +155,7 @@ final class CampfireModel extends WrapperBlockStateModel {
 
 	private static void lump(final QuadEmitter emitter, final Look.Piece piece, final boolean damp, final int seed) {
 		String name = piece.item().getPath();
-		int color = name.contains("fat") ? 0xFFF3E6C4 : name.contains("kelp") ? 0xFF4E5A35 : 0xFF3A3432;
+		int color = name.contains("fat") || name.contains("tallow") ? 0xFFF3E6C4 : name.contains("kelp") ? 0xFF4E5A35 : 0xFF3A3432;
 		float around = piece.place() * 2.4F + part(seed, 0);
 		float out = 1.6F + piece.place() * 0.35F;
 		float size = 1.7F * THICK[piece.stage()];

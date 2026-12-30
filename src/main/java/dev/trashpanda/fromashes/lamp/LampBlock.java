@@ -41,12 +41,14 @@ public final class LampBlock extends BaseEntityBlock implements Ignitable {
 	/** Lumps of fat, the one that is burning included. */
 	public static final IntegerProperty FAT = IntegerProperty.create("fat", 0, LampBlockEntity.LUMPS);
 	public static final BooleanProperty SHADED = BooleanProperty.create("shaded");
+	/** There is raw fat in it. */
+	public static final BooleanProperty SMOKY = BooleanProperty.create("smoky");
 	private static final VoxelShape SHAPE = Block.box(4.0, 0.0, 4.0, 12.0, 5.0, 12.0);
 	private static final double FLAME = 0.45;
 
 	public LampBlock(final Properties properties) {
 		super(properties);
-		this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false).setValue(FAT, 0).setValue(SHADED, false));
+		this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false).setValue(FAT, 0).setValue(SHADED, false).setValue(SMOKY, false));
 	}
 
 	@Override
@@ -125,7 +127,12 @@ public final class LampBlock extends BaseEntityBlock implements Ignitable {
 		double y = pos.getY() + FLAME;
 		double z = pos.getZ() + 0.5;
 		level.addParticle(ParticleTypes.SMALL_FLAME, x, y, z, 0.0, 0.0, 0.0);
-		if (random.nextInt(3) == 0) {
+		boolean smoky = state.getValue(SMOKY);
+		if (smoky && random.nextInt(2) == 0) {
+			level.addParticle(ParticleTypes.LARGE_SMOKE, x, y + 0.1, z, 0.0, 0.01, 0.0);
+		}
+
+		if (smoky || random.nextInt(3) == 0) {
 			level.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0, 0.0, 0.0);
 		}
 
@@ -137,7 +144,7 @@ public final class LampBlock extends BaseEntityBlock implements Ignitable {
 	@Override
 	public BlockState getStateForPlacement(final BlockPlaceContext context) {
 		return this.defaultBlockState().setValue(FAT, LampBlockEntity.lumps(context.getItemInHand().getOrDefault(Lamps.LEFT, 0)))
-			.setValue(SHADED, context.getItemInHand().getOrDefault(Lamps.SHADE, false));
+			.setValue(SHADED, context.getItemInHand().getOrDefault(Lamps.SHADE, false)).setValue(SMOKY, context.getItemInHand().getOrDefault(Lamps.SMOKES, 0) > 0);
 	}
 
 	@Override
@@ -169,6 +176,6 @@ public final class LampBlock extends BaseEntityBlock implements Ignitable {
 
 	@Override
 	protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(LIT, FAT, SHADED);
+		builder.add(LIT, FAT, SHADED, SMOKY);
 	}
 }

@@ -9,7 +9,7 @@
     "minecraft:crafting_table",
     "minecraft:ladder",
     "minecraft:mangrove_roots",
-    "from-ashes:fat",
+    "#from-ashes:works_as_fat",
     "from-ashes:pole"
   ]
 }

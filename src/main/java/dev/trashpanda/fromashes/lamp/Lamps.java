@@ -20,8 +20,13 @@ import net.minecraft.world.level.material.PushReaction;
 public final class Lamps implements AshesModule {
 	/** What burns on a wick, and keeps water out of leather. */
 	static final TagKey<Item> FUEL = Ashes.itemTag("fat_or_wax");
+	/** Burns shorter than the rest, and smokes. */
+	static final TagKey<Item> SMOKY_FUEL = Ashes.itemTag("smoky_lamp_fuel");
 	/** Ticks that the lamp can still burn, kept when you pick it up. An empty lamp has none. */
 	public static final DataComponentType<Integer> LEFT = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Ashes.id("lamp_fuel"),
+		new DataComponentType.Builder<Integer>().persistent(ExtraCodecs.POSITIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+	/** How many of those ticks it will smoke, because raw fat is in it. */
+	public static final DataComponentType<Integer> SMOKES = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Ashes.id("lamp_smoke"),
 		new DataComponentType.Builder<Integer>().persistent(ExtraCodecs.POSITIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 	/** Panes of mica around the flame, which keep the rain off it. */
 	public static final DataComponentType<Boolean> SHADE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Ashes.id("lamp_shade"),

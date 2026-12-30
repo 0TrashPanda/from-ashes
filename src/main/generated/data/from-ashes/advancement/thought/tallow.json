@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "from-ashes:tallow",
+              "from-ashes:tallow_cake"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}

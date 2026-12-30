@@ -1,0 +1,11 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "equipment",
+  "tool": "#from-ashes:cutting_tools",
+  "ingredients": [
+    "#from-ashes:carving_wood"
+  ],
+  "result": {
+    "id": "from-ashes:wooden_spoon"
+  }
+}

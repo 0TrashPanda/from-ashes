@@ -47,7 +47,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `hides` | Scraping and drying hides, pelts, leather, fur clothes, the pelt bed and the leaf bed | core, climate, butchering |
 | `hides` | Scraping and drying hides in a small and a large frame (`Lashing` makes the large one from four poles, `Quarters` holds its rules without the game), pelts, leather, fur clothes, the pelt bed and hangings | core, climate, butchering, youngtrees |
 | `pottery` | Building, drying and firing clay pots; jars | core, climate, thirst |
-| `cooking` | The cooking pot: stews, dye baths, boiled water, salt; flour, dough and bread | core, thirst, food, pottery, refining |
+| `cooking` | The cooking pot and how hot it is: stews, dye baths, tallow, boiled water, salt; flour, dough and bread | core, climate, thirst, food, pottery, refining |
 | `preserving` | The drying rack, smoking and salting | core, climate, thirst, food |
 | `baskets` | Willow, baskets, the gathering basket and fish traps | core, climate, food |
 | `flax` | Growing flax, soaking, combing and spinning it; rope and linen | core, climate, harvest, preserving |
@@ -123,6 +123,8 @@ Splitting is worth it once a second mod really exists. Until then one project is
 **A form of cut stone:** a line in `Form` with the parts it has, a recipe in `MasonryFiles`, a picture in `art/masonry_textures.py` and names. All rocks get it. The whitewashed forms are no recipe: `Form.bare()` says what lies under the lime.
 
 **A second use:** everything needs at least two. Many jobs are an item tag, so that a module does not have to know the item: `temper`, `loosens_hair`, `cures_hides`, `whitewash`, `lamp_panes`, `chisels` (and `brittle_chisels` for what breaks soon). What the kiln makes is a line in `Kilns`. `TwoUsesTests` counts the uses of everything that comes out of the ground; a new tag that is a job goes in its list.
+
+**A fat or oil:** the item tag `works_as_fat` makes it do for hides, lamps, waterskins, stew and as fuel, whatever fat does. Put it in `lasting_fat` instead when it does not go bad: that one is part of `works_as_fat`, and pemmican needs it. An item that comes in a bowl is not for hides, which do not give the bowl back. `renders` is what melts to tallow in the cooking pot, `scoops` takes things out of hot liquid, and `smoky_lamp_fuel` burns shorter in a lamp.
 
 **A way of mining:** a line in `Extraction` says how much comes out as chunks, bits and dust, and how much is lost. `quarry` has the two besides digging. Ask `GeologyBlocks.untouched` before changing rock that nobody hit: plain rock that a player laid has `laid=true` and is not ground.
 

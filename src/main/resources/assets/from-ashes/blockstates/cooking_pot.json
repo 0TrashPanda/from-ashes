@@ -52,6 +52,46 @@
       "apply": {
         "model": "from-ashes:block/pottery/pot_dye"
       }
+    },
+    {
+      "when": {
+        "content": "fat"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_fat"
+      }
+    },
+    {
+      "when": {
+        "content": "soft_fat"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_soft_fat"
+      }
+    },
+    {
+      "when": {
+        "content": "golden_fat"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_golden_fat"
+      }
+    },
+    {
+      "when": {
+        "content": "clear_fat"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_clear_fat"
+      }
+    },
+    {
+      "when": {
+        "content": "tallow"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_tallow"
+      }
     }
   ]
 }

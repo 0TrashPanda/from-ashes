@@ -73,7 +73,7 @@ public final class LargeHideBlockEntity extends BlockEntity {
 			this.scrape(level, player, held, stages, at);
 		} else if (held.is(HideBlockEntity.LOOSENS_HAIR)) {
 			this.loosen(level, player, held, stages, at);
-		} else if (held.is(Butchering.FAT) || Hides.isTannin(held)) {
+		} else if (held.is(Butchering.WORKS_AS_FAT) || Hides.isTannin(held)) {
 			this.rub(level, player, held, stages, at);
 		} else {
 			HideBlockEntity.say(player, Quarters.whatNext(stages));
@@ -181,7 +181,7 @@ public final class LargeHideBlockEntity extends BlockEntity {
 	private void rub(final ServerLevel level, final Player player, final ItemStack rubbed, final HideStage[] stages, final int at) {
 		boolean hairy = Quarters.all(stages, stage -> stage == HideStage.FLESHED || stage == HideStage.DRYING_FUR);
 		boolean bare = Quarters.all(stages, stage -> stage == HideStage.BARE || stage == HideStage.DRYING_BARE);
-		if (!bare && !(hairy && rubbed.is(Butchering.FAT))) {
+		if (!bare && !(hairy && rubbed.is(Butchering.WORKS_AS_FAT))) {
 			HideBlockEntity.say(player, Quarters.whatNext(stages));
 			return;
 		} else if (rubbed.getCount() < Hides.needed(rubbed)) {

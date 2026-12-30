@@ -11,11 +11,11 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
-    "has_fat": {
+    "has_lasting_fat": {
       "conditions": {
         "items": [
           {
-            "items": "from-ashes:fat"
+            "items": "#from-ashes:lasting_fat"
           }
         ]
       },
@@ -42,8 +42,8 @@
     [
       "has_the_recipe",
       "has_berries",
-      "has_pemmican_meat",
-      "has_fat"
+      "has_lasting_fat",
+      "has_pemmican_meat"
     ]
   ],
   "rewards": {

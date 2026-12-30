@@ -22,11 +22,16 @@ import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 
-/** A pot over the fire: stews, clean water by the jug, and salt from the sea. And bread, from grain that is ground and baked. */
+/** A pot over the fire: stews, clean water by the jug, tallow from fat, and salt from the sea. And bread, from grain that is ground and baked. */
 public final class Cooking implements AshesModule {
 	/** Things you would not eat as they are, but that belong in a stew. */
 	static final TagKey<Item> INGREDIENTS = Ashes.itemTag("stew_ingredients");
 	static final TagKey<Item> NOT_IN_STEW = Ashes.itemTag("not_in_stew");
+
+	/** Melts out in the pot when nothing else is in it. */
+	static final TagKey<Item> RENDERS = Ashes.itemTag("renders");
+	/** Takes things out of hot liquid. */
+	static final TagKey<Item> SCOOPS = Ashes.itemTag("scoops");
 
 	static final DataComponentType<Stew> KIND = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Ashes.id("stew"),
 		new DataComponentType.Builder<Stew>().persistent(StringRepresentable.fromEnum(Stew::values))
@@ -41,6 +46,18 @@ public final class Cooking implements AshesModule {
 	public static final Item STEW = Ashes.item("stew", StewItem::new, new Item.Properties().stacksTo(1)
 		.food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).build()).usingConvertsTo(Items.BOWL));
 	public static final Item SALT = Ashes.item("salt", Item::new, new Item.Properties());
+
+	/** A piece of melted fat that has set. Works wherever fat does, and never goes bad. */
+	public static final Item TALLOW = Ashes.item("tallow", Item::new, new Item.Properties());
+	public static final TallowCakeBlock TALLOW_CAKE = Ashes.block("tallow_cake", TallowCakeBlock::new,
+		BlockBehaviour.Properties.of().noOcclusion().strength(0.3F).sound(BlockSoundSets.MUD).pushReaction(PushReaction.POPPED));
+	public static final BlockItem TALLOW_CAKE_ITEM = Ashes.item("tallow_cake", properties -> new BlockItem(TALLOW_CAKE, properties), new Item.Properties().useBlockDescriptionPrefix().stacksTo(16));
+	/** What does not melt. A campfire makes it crisp. */
+	public static final Item FAT_SCRAPS = Ashes.item("fat_scraps", Item::new, new Item.Properties());
+	public static final Item CRACKLINGS = Ashes.item("cracklings", Item::new, new Item.Properties()
+		.food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.6F).build()));
+	/** Has holes in it, so what is solid stays on it. */
+	public static final Item WOODEN_SPOON = Ashes.item("wooden_spoon", Item::new, new Item.Properties().stacksTo(1));
 
 	/** Grain ground on a crushing stone. Dry, so it keeps like the grain does. */
 	public static final Item FLOUR = Ashes.item("flour", Item::new, new Item.Properties());

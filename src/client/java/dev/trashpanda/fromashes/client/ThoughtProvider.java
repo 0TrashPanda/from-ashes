@@ -116,6 +116,9 @@ public class ThoughtProvider implements DataProvider {
 		this.thought("leather", "Leather. Light clothes, or something that holds water.", has("minecraft:leather")).unless(has("from-ashes:waterskin", "minecraft:leather_helmet", "minecraft:leather_chestplate", "minecraft:leather_leggings", "minecraft:leather_boots"));
 		this.thought("rabbit_hide", "So small. A few sewn together would be worth something.", has("minecraft:rabbit_hide")).unless(has("from-ashes:raw_hide"));
 		this.thought("fat", "Fat. It burns, and it makes hides soft.", has("from-ashes:fat"));
+		this.thought("raw_fat", "Fat goes bad like meat. Melted in a pot, it would keep.", has("from-ashes:fat")).unless(has("from-ashes:tallow", "from-ashes:tallow_cake"));
+		this.thought("tallow", "Hard, white and clean. This will never rot.", has("from-ashes:tallow", "from-ashes:tallow_cake"));
+		this.thought("wooden_spoon", "Holes in it. The liquid runs out, and the rest stays.", has("from-ashes:wooden_spoon"));
 		this.thought("tendon", "Sinew. It binds tighter than any cord.", has("from-ashes:tendon"));
 		this.thought("bone", "Hard and light. A blade could carve a point on this.", has("minecraft:bone")).unless(has("from-ashes:bone_needle", "from-ashes:bone_awl"));
 		this.thought("bone_needle", "With this, furs could become clothes.", has("from-ashes:bone_needle")).unless(has("from-ashes:fur_hat", "from-ashes:fur_coat", "from-ashes:fur_trousers", "from-ashes:fur_boots"));

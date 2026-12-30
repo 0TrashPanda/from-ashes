@@ -6,7 +6,7 @@
     "minecraft:pumpkin",
     "minecraft:kelp",
     "minecraft:bone",
-    "from-ashes:fat",
+    "#from-ashes:works_as_fat",
     "from-ashes:nettle_tops",
     "from-ashes:acorn",
     "from-ashes:hazelnuts",
@@ -23,6 +23,7 @@
     "from-ashes:sweet_acorns",
     "from-ashes:laurel_sprig",
     "from-ashes:taro_root",
-    "from-ashes:taro_leaves"
+    "from-ashes:taro_leaves",
+    "from-ashes:fat_scraps"
   ]
 }

@@ -1,0 +1,32 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "content": "from-ashes:block/pot_soft_fat",
+  "particle": "from-ashes:block/pot_soft_fat"
+ },
+ "elements": [
+  {
+   "from": [
+    4,
+    7.5,
+    4
+   ],
+   "to": [
+    12,
+    7.5,
+    12
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      4,
+      4,
+      12,
+      12
+     ],
+     "texture": "#content"
+    }
+   }
+  }
+ ]
+}

@@ -110,6 +110,7 @@ public class GuideProvider implements DataProvider {
 		this.step("pot", "fired", "from-ashes:cooking_pot", "What Is Cooking?", "Fire a cooking pot and set it over a campfire.", has("from-ashes:cooking_pot"));
 		this.step("stew", "pot", "from-ashes:stew", "A Bit of Everything", "Pour water into the pot, add some food and wait. Take it out with a bowl.", has("from-ashes:stew"));
 		this.step("salt", "pot", "from-ashes:salt", "Salt of the Sea", "Boil sea water dry in the pot. Salt keeps meat and fish.", has("from-ashes:salt"));
+		this.step("tallow", "pot", "from-ashes:tallow_cake", "Fat That Keeps", "Melt fat with water in the pot. Scoop out the scraps with a wooden spoon, let the fire go out, and lift out the tallow when it is white.", has("from-ashes:tallow", "from-ashes:tallow_cake"));
 		this.step("wicker", "root", "from-ashes:willow_shoots", "Bends, Never Breaks", "Cut willow by the water with a knife. Reeds, hazel rods and rattan can be woven too.", has("#from-ashes:wicker"));
 		this.step("basket", "wicker", "from-ashes:basket", "Room for More", "Weave a basket to store things in.", has("from-ashes:basket"));
 		this.step("gathering_basket", "wicker", "from-ashes:gathering_basket", "Hands Free", "Weave a gathering basket. Hold it, and the plants you pick go straight in.", has("from-ashes:gathering_basket"));

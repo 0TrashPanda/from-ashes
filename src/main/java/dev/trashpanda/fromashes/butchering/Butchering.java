@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -46,6 +47,9 @@ public final class Butchering implements AshesModule {
 	public static final Item RAW_HIDE = Ashes.item("raw_hide", Item::new, new Item.Properties());
 	/** The hide of a large animal in one piece. */
 	public static final Item LARGE_RAW_HIDE = Ashes.item("large_raw_hide", Item::new, new Item.Properties());
+	/** Whatever does what fat does, for hides and more. Oils and other fats can join. */
+	public static final TagKey<Item> WORKS_AS_FAT = Ashes.itemTag("works_as_fat");
+	/** Goes bad, unless it is melted in a pot. */
 	public static final Item FAT = Ashes.item("fat", Item::new, new Item.Properties());
 	public static final Item TENDON = Ashes.item("tendon", Item::new, new Item.Properties());
 

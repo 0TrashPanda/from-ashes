@@ -87,7 +87,7 @@ public final class HideBlockEntity extends BlockEntity {
 			this.loosen(level, player, held);
 		} else if (stage == HideStage.BARE && Hides.isTannin(held) && held.getCount() < Hides.needed(held)) {
 			say(player, "more_tannin");
-		} else if (held.is(Butchering.FAT) && stage.greased() != null || stage == HideStage.BARE && Hides.isTannin(held)) {
+		} else if (held.is(Butchering.WORKS_AS_FAT) && stage.greased() != null || stage == HideStage.BARE && Hides.isTannin(held)) {
 			held.consume(Hides.needed(held), player);
 			this.dried = 0.0F;
 			this.clock = level.getOverworldClockTime();

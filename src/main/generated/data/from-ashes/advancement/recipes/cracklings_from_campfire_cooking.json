@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_fat_scraps": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:fat_scraps"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:cracklings_from_campfire_cooking"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_fat_scraps"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:cracklings_from_campfire_cooking"
+    ]
+  }
+}

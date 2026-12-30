@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "pieces=1": {
+      "model": "from-ashes:block/tallow_cake_1"
+    },
+    "pieces=2": {
+      "model": "from-ashes:block/tallow_cake_2"
+    },
+    "pieces=3": {
+      "model": "from-ashes:block/tallow_cake_3"
+    },
+    "pieces=4": {
+      "model": "from-ashes:block/tallow_cake_4"
+    },
+    "pieces=5": {
+      "model": "from-ashes:block/tallow_cake_5"
+    },
+    "pieces=6": {
+      "model": "from-ashes:block/tallow_cake_6"
+    },
+    "pieces=7": {
+      "model": "from-ashes:block/tallow_cake_7"
+    },
+    "pieces=8": {
+      "model": "from-ashes:block/tallow_cake_8"
+    }
+  }
+}

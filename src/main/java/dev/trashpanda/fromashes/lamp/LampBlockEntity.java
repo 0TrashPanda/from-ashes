@@ -25,11 +25,15 @@ import net.minecraft.world.level.storage.ValueOutput;
 public final class LampBlockEntity extends BlockEntity {
 	/** One lump of fat: a day and a night. */
 	public static final int LUMP = 24_000;
+	/** Raw fat: only just the longest night. */
+	static final int RAW_LUMP = 16_000;
 	static final int LUMPS = 3;
 	private static final int INTERVAL = 20;
 	private static final int ALMOST_EMPTY = 1_800;
 
 	private int left;
+	/** How much of that is raw fat, which burns first. */
+	private int smokes;
 	private long clock;
 
 	public LampBlockEntity(final BlockPos pos, final BlockState state) {
@@ -50,6 +54,7 @@ public final class LampBlockEntity extends BlockEntity {
 		lamp.clock = now;
 		if (AshesConfig.get().firesBurnOut) {
 			lamp.left = Math.max(0, lamp.left - passed);
+			lamp.smokes = Math.max(0, lamp.smokes - passed);
 		}
 
 		if (lamp.left == 0 || !state.getValue(LampBlock.SHADED) && level.isRainingAt(pos)) {
@@ -77,7 +82,13 @@ public final class LampBlockEntity extends BlockEntity {
 			return;
 		}
 
-		this.left += LUMP;
+		if (fat.is(Lamps.SMOKY_FUEL)) {
+			this.left += RAW_LUMP;
+			this.smokes += RAW_LUMP;
+		} else {
+			this.left += LUMP;
+		}
+
 		ItemStackTemplate vessel = fat.getItem().getCraftingRemainder();
 		fat.consume(1, player);
 		if (vessel != null && !player.hasInfiniteMaterials()) {
@@ -90,7 +101,7 @@ public final class LampBlockEntity extends BlockEntity {
 
 	private void show(final boolean lit) {
 		this.setChanged();
-		BlockState state = this.getBlockState().setValue(LampBlock.LIT, lit).setValue(LampBlock.FAT, lumps(this.left));
+		BlockState state = this.getBlockState().setValue(LampBlock.LIT, lit).setValue(LampBlock.FAT, lumps(this.left)).setValue(LampBlock.SMOKY, this.smokes > 0);
 		if (this.level != null && state != this.getBlockState()) {
 			this.level.setBlock(this.worldPosition, state, Block.UPDATE_ALL);
 		}
@@ -112,6 +123,7 @@ public final class LampBlockEntity extends BlockEntity {
 	protected void applyImplicitComponents(final DataComponentGetter components) {
 		super.applyImplicitComponents(components);
 		this.left = Math.min(LUMPS * LUMP, components.getOrDefault(Lamps.LEFT, 0));
+		this.smokes = Math.min(this.left, components.getOrDefault(Lamps.SMOKES, 0));
 	}
 
 	@Override
@@ -119,6 +131,10 @@ public final class LampBlockEntity extends BlockEntity {
 		super.collectImplicitComponents(components);
 		if (this.left > 0) {
 			components.set(Lamps.LEFT, this.left);
+		}
+
+		if (this.smokes > 0) {
+			components.set(Lamps.SMOKES, this.smokes);
 		}
 
 		if (this.getBlockState().getValue(LampBlock.SHADED)) {
@@ -130,12 +146,14 @@ public final class LampBlockEntity extends BlockEntity {
 	public void removeComponentsFromTag(final ValueOutput output) {
 		super.removeComponentsFromTag(output);
 		output.discard("left");
+		output.discard("smokes");
 	}
 
 	@Override
 	protected void saveAdditional(final ValueOutput output) {
 		super.saveAdditional(output);
 		output.putInt("left", this.left);
+		output.putInt("smokes", this.smokes);
 		output.putLong("clock", this.clock);
 	}
 
@@ -143,6 +161,7 @@ public final class LampBlockEntity extends BlockEntity {
 	protected void loadAdditional(final ValueInput input) {
 		super.loadAdditional(input);
 		this.left = input.getIntOr("left", 0);
+		this.smokes = input.getIntOr("smokes", 0);
 		this.clock = input.getLongOr("clock", 0L);
 	}
 }

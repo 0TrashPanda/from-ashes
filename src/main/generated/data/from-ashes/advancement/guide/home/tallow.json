@@ -1,0 +1,36 @@
+{
+  "parent": "from-ashes:guide/home/pot",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "from-ashes:tallow",
+              "from-ashes:tallow_cake"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.home.tallow.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:tallow_cake"
+    },
+    "title": {
+      "translate": "guide.from-ashes.home.tallow"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

@@ -46,7 +46,15 @@ public final class CookingPotBlock extends BaseEntityBlock {
 		STEW,
 		SALT,
 		/** Water with dye stuffs in it, or the dyes that came out of them. */
-		DYE;
+		DYE,
+		/** Cubes of raw fat, heaped in water. */
+		FAT,
+		SOFT_FAT,
+		/** Melted, with the scraps still in it. */
+		GOLDEN_FAT,
+		CLEAR_FAT,
+		/** Cold and solid. */
+		TALLOW;
 
 		@Override
 		public String getSerializedName() {

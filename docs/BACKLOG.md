@@ -149,19 +149,6 @@ Order: the fire first (most important), then sherds and looks, shaping last.
 - **Shaping**: one hand turns the lump, the other pinches the wall thin: hold use and the pot opens up, about 5 seconds for a bowl, 15 for a jar. The amount of clay still decides the shape. No separate screen; keep it simple, see the warning at "Cord by hand".
 - Rejected by the user: patterns scratched in the clay. Also left out: drying and grinding the clay, days of waiting, a water filter.
 
-## Tallow: melt fat so that it keeps (user, 2026-12-28: "add it")
-From a video, as inspiration, not to copy. Transcript: `tallow.txt`; screenshots from the user: folder `tallow`. Not built; numbers are first guesses. Belongs with the big animals in "Fewer, bigger jobs": meat to the rack, fat to the pot, hide to the frame.
-Now: raw fat never spoils (`from-ashes:fat` has no `keeps/...` tag) and does everything: lamp, hides, waterskin, stew, pemmican.
-Path: cut fat from the animal -> into the cooking pot with water -> about 2 minutes on the fire -> scoop out the scraps -> cool -> lift out the cake.
-- **Raw fat spoils** in about 4 warm days, slower in the cold. It still works for hides, and in a lamp shorter and smokier, so nobody is stuck without a pot. Pemmican needs tallow, because it never goes bad.
-- **In the pot**, like a stew: water first, then fat. The look tells how far it is, no text: heaped pale yellow cubes; shiny soft lumps in water; golden liquid with pale scraps; clear deep gold; a solid cream-white top when cold.
-- **Scraps**: scoop them out with a tool while it is hot and the liquid gets clear; never with the hand (user: "you cant put your hand in boiling liquid"). Skipping it does no harm, they come out with the cake. Roasted on a campfire they become crisp bits: a snack, or for the stew.
-- **Cooling**: faster off the fire and in the cold, slower in summer.
-- **Cake of tallow**: a full pot gives one, worth 8 pieces of fat; a smaller filling gives less. It keeps forever, can be put down as a block, and pieces are cut off with a knife or shard, so you see the supply shrink. Works wherever fat does.
-- **Hot liquid burns** (follows from the user's remark; the details are a proposal). A bare hand in a hot pot hurts a little and gets nothing, with a thought: "Too hot. I need something to scoop with." Off the fire it cools, and then the hand works, so nobody is stuck. Counts for every hot pot: the dye bath now gives its dyes to an empty hand while it is hot, so that changes too.
-- **A wooden spoon with holes: yes** (user, 2026-12-28; first a "maybe, if we find more uses"). Carved from a piece of wood with a knife or shard. Uses: scraps out of the hot fat, dyes out of the hot bath, curds out of the milk (see "Cheese"). More ideas, not agreed: salt out of a pot of boiled sea water, pieces out of a hot stew, herbs out of a tea. A bowl still ladles stew and water.
-- Left out: hours of cooking, melting it twice, mice, the special belly fat.
-
 ## Smoke tent (user, 2026-12-28: "add it")
 From a video, as inspiration, not to copy. Transcript: `smoking.txt`; screenshots from the user: folder `smoking`. Not built; numbers are first guesses. Needed for "Fewer, bigger jobs": a deer gives about 25 meat and a rack holds 4.
 Now (`preserving/`): a rack over any burning campfire smokes in about 5 minutes, however big the fire is, and smoked food keeps as long as dried food (32 days).

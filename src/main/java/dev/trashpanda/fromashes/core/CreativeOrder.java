@@ -51,7 +51,7 @@ public enum CreativeOrder {
 		yam taro_root cattail_roots tulip_bulb kale garlic_leaves nettle_tops peas lentils
 		small_game fowl venison bear_meat wild_egg
 		cooked_small_game cooked_fowl cooked_venison cooked_bear_meat roasted_egg baked_yam baked_taro
-		flour dough stew honey_bowl fat oil
+		flour dough stew honey_bowl fat tallow tallow_cake fat_scraps cracklings oil
 		dried_meat dried_fish dried_fruit dried_peas smoked_meat smoked_fish salted_meat salted_fish salted_olives pemmican rotten_food
 		water_bowl barley_water needle_tea rose_hip_tea
 		willow_tea yarrow_tea iceland_moss_tea poppy_tea peony_tea madder_tea
@@ -66,7 +66,7 @@ public enum CreativeOrder {
 		mine_cart wooden_rail copper_topped_rail
 		"""),
 	HOME("cooking_pot", """
-		cooking_pot jar jug unfired_pot unfired_jar unfired_jug unfired_bowl kiln
+		cooking_pot wooden_spoon jar jug unfired_pot unfired_jar unfired_jug unfired_bowl kiln
 		basket gathering_basket waterskin fat_lamp
 		drying_rack hide_frame woodpile charcoal_heap charred_wood nest
 		leaf_bed pelt_bed leather_hanging fur_hanging

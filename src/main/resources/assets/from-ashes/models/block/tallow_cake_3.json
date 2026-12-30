@@ -1,0 +1,213 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "tallow": "from-ashes:block/tallow",
+  "particle": "from-ashes:block/tallow"
+ },
+ "elements": [
+  {
+   "from": [
+    4.5,
+    0,
+    4.5
+   ],
+   "to": [
+    6,
+    1,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      10,
+      15,
+      11.5,
+      16
+     ],
+     "texture": "#tallow"
+    },
+    "south": {
+     "uv": [
+      4.5,
+      15,
+      6,
+      16
+     ],
+     "texture": "#tallow"
+    },
+    "west": {
+     "uv": [
+      4.5,
+      15,
+      11.5,
+      16
+     ],
+     "texture": "#tallow"
+    },
+    "east": {
+     "uv": [
+      4.5,
+      15,
+      11.5,
+      16
+     ],
+     "texture": "#tallow"
+    },
+    "up": {
+     "uv": [
+      4.5,
+      4.5,
+      6,
+      11.5
+     ],
+     "texture": "#tallow"
+    },
+    "down": {
+     "uv": [
+      4.5,
+      4.5,
+      6,
+      11.5
+     ],
+     "texture": "#tallow"
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    1,
+    4
+   ],
+   "to": [
+    6,
+    5,
+    12
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      10,
+      11,
+      12,
+      15
+     ],
+     "texture": "#tallow"
+    },
+    "south": {
+     "uv": [
+      4,
+      11,
+      6,
+      15
+     ],
+     "texture": "#tallow"
+    },
+    "west": {
+     "uv": [
+      4,
+      11,
+      12,
+      15
+     ],
+     "texture": "#tallow"
+    },
+    "east": {
+     "uv": [
+      4,
+      11,
+      12,
+      15
+     ],
+     "texture": "#tallow"
+    },
+    "up": {
+     "uv": [
+      4,
+      4,
+      6,
+      12
+     ],
+     "texture": "#tallow"
+    },
+    "down": {
+     "uv": [
+      4,
+      4,
+      6,
+      12
+     ],
+     "texture": "#tallow"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    0,
+    4.5
+   ],
+   "to": [
+    8,
+    5,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      8,
+      11,
+      10,
+      16
+     ],
+     "texture": "#tallow"
+    },
+    "south": {
+     "uv": [
+      6,
+      11,
+      8,
+      16
+     ],
+     "texture": "#tallow"
+    },
+    "west": {
+     "uv": [
+      4.5,
+      11,
+      8,
+      16
+     ],
+     "texture": "#tallow"
+    },
+    "east": {
+     "uv": [
+      8,
+      11,
+      11.5,
+      16
+     ],
+     "texture": "#tallow"
+    },
+    "up": {
+     "uv": [
+      6,
+      4.5,
+      8,
+      8
+     ],
+     "texture": "#tallow"
+    },
+    "down": {
+     "uv": [
+      6,
+      8,
+      8,
+      11.5
+     ],
+     "texture": "#tallow"
+    }
+   }
+  }
+ ]
+}

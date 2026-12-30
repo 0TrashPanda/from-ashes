@@ -2,7 +2,7 @@
   "values": [
     "#minecraft:coals",
     "minecraft:dried_kelp_block",
-    "from-ashes:fat",
-    "from-ashes:charred_wood"
+    "from-ashes:charred_wood",
+    "#from-ashes:works_as_fat"
   ]
 }

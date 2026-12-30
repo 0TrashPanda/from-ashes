@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:wooden_spoon"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}

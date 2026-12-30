@@ -2,7 +2,6 @@ package dev.trashpanda.fromashes.test;
 
 import com.mojang.serialization.JsonOps;
 import dev.trashpanda.fromashes.baskets.Baskets;
-import dev.trashpanda.fromashes.butchering.Butchering;
 import dev.trashpanda.fromashes.climate.SeasonTime;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
@@ -677,7 +676,7 @@ public class PlantTests {
 
 	@GameTest
 	public void theNewPlantsAreGoodForSomething(final GameTestHelper helper) {
-		craft(helper, Plants.PEMMICAN, Preserving.DRIED_MEAT, Butchering.FAT, Plants.LINGONBERRIES);
+		craft(helper, Plants.PEMMICAN, Preserving.DRIED_MEAT, Cooking.TALLOW, Plants.LINGONBERRIES);
 		craft(helper, Items.DYE.pick(DyeColor.PURPLE), Plants.BILBERRIES, Plants.BILBERRIES);
 		craft(helper, Items.DYE.pick(DyeColor.MAGENTA), Plants.PRICKLY_PEAR, Plants.PRICKLY_PEAR);
 		craft(helper, Wounds.POULTICE, Wounds.BANDAGE, Plants.ALOE_LEAF);

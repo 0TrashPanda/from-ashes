@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "#from-ashes:pemmican_meat",
-    "from-ashes:fat",
+    "#from-ashes:lasting_fat",
     "#from-ashes:berries"
   ],
   "result": {
