@@ -10,6 +10,7 @@ import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.hides.FrameBlock;
 import dev.trashpanda.fromashes.hides.HideStage;
 import dev.trashpanda.fromashes.hides.Hides;
+import dev.trashpanda.fromashes.thirst.Drinking;
 import dev.trashpanda.fromashes.warmth.Warmth;
 import dev.trashpanda.fromashes.youngtrees.YoungTrees;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -230,6 +231,75 @@ public class CampfireTests {
 			.thenSucceed();
 	}
 
+	@GameTest(maxTicks = 100)
+	public void earthOnEmbersSavesCharcoal(final GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		burntOut(helper, 6_000, 30_000);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(FireStates.glows(helper.getBlockState(FIRE)), "no embers"))
+			.thenExecute(() -> {
+				use(helper, player, Blocks.DIRT.asItem(), 1, FIRE);
+				helper.assertTrue(player.getMainHandItem().isEmpty() && helper.getBlockState(FIRE.above()).isAir(), "the earth is not on the embers");
+				helper.assertTrue(!FireStates.glows(helper.getBlockState(FIRE)) && look(helper).has(Pile.Kind.LUMP), "no charcoal lies there");
+				digOut(helper, player);
+			})
+			.thenSucceed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void waterOnEmbersSavesCharcoal(final GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		burntOut(helper, 6_000, 30_000);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(FireStates.glows(helper.getBlockState(FIRE)), "no embers"))
+			.thenExecute(() -> {
+				use(helper, player, Drinking.WATER_BOWL, 1, FIRE);
+				helper.assertTrue(player.getMainHandItem().is(Items.BOWL) && !FireStates.glows(helper.getBlockState(FIRE)), "the water is not on the embers");
+				helper.assertTrue(look(helper).damp(), "it is dry");
+				digOut(helper, player);
+			})
+			.thenSucceed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void aSmallFireLeavesNoCharcoal(final GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		burntOut(helper, 6_000);
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(FireStates.glows(helper.getBlockState(FIRE)), "no embers"))
+			.thenExecute(() -> {
+				use(helper, player, Blocks.DIRT.asItem(), 1, FIRE);
+				helper.assertTrue(player.getMainHandItem().getCount() == 1 && FireStates.glows(helper.getBlockState(FIRE)), "the earth is wasted");
+			})
+			.thenSucceed();
+	}
+
+	@GameTest(maxTicks = 600)
+	public void onlyCharcoalBurnsClean(final GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		lay(helper, player, 1, 3, Items.CHARCOAL, 2);
+		use(helper, player, Fires.LIT_TORCH, 1, FIRE);
+		helper.assertTrue(lit(helper) && !FireStates.burnsClean(helper.getBlockState(FIRE)), "tinder and sticks smoke");
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertTrue(alight(helper, Pile.Kind.LUMP), "the charcoal does not catch"))
+			.thenExecute(() -> {
+				CompoundTag saved = entity(helper).saveWithFullMetadata(helper.getLevel().registryAccess());
+				CompoundTag pile = saved.getCompoundOrEmpty("fabric:attachments").getCompoundOrEmpty("from-ashes:fire_pile");
+				// Long enough for the sticks, and not for the charcoal.
+				pile.putLong("clock", helper.getLevel().getOverworldClockTime() - 2_000L);
+				load(helper, saved);
+			})
+			.thenWaitUntil(() -> helper.assertTrue(lit(helper) && FireStates.burnsClean(helper.getBlockState(FIRE)) && size(helper) == 3, "it is not clean and hot"))
+			.thenSucceed();
+	}
+
+	private static void digOut(final GameTestHelper helper, final ServerPlayer player) {
+		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		TestPlayers.sneak(player);
+		click(helper, player, FIRE);
+		helper.assertTrue(player.getInventory().countItem(Items.CHARCOAL) == 1, "no charcoal in the hand");
+	}
+
 	@GameTest(environment = "from-ashes-test:midsummer", maxTicks = 100)
 	public void ashIsWorthPickingUp(final GameTestHelper helper) {
 		ServerPlayer player = player(helper);
@@ -343,12 +413,18 @@ public class CampfireTests {
 
 	/** Lets a fire of this much wood burn down at once. */
 	private static void burntOut(final GameTestHelper helper, final int fuel) {
+		burntOut(helper, fuel, 0);
+	}
+
+	/** @param ash of the wood that burnt here before */
+	private static void burntOut(final GameTestHelper helper, final int fuel, final int ash) {
 		helper.setBlock(FIRE, Blocks.CAMPFIRE.defaultBlockState());
 		Campfires.setFuel(entity(helper), fuel);
 		CompoundTag saved = entity(helper).saveWithFullMetadata(helper.getLevel().registryAccess());
 		CompoundTag pile = saved.getCompoundOrEmpty("fabric:attachments").getCompoundOrEmpty("from-ashes:fire_pile");
 		helper.assertTrue(!pile.isEmpty(), "the pile is not saved");
 		pile.putLong("clock", helper.getLevel().getOverworldClockTime() - Campfires.pile(entity(helper)).pieces().size() * 40L - fuel);
+		pile.putInt("ash", ash);
 		load(helper, saved);
 	}
 

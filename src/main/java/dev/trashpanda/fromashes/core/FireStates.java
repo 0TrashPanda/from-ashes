@@ -11,7 +11,11 @@ public final class FireStates {
 	public static final IntegerProperty SIZE = IntegerProperty.create("size", 1, 3);
 	/** No flames, but warm. */
 	public static final BooleanProperty EMBERS = BooleanProperty.create("embers");
+	/** Only charcoal burns or glows in it: hot, but with hardly any flames or smoke. */
+	public static final BooleanProperty CLEAN = BooleanProperty.create("clean");
 	public static final int FULL = 3;
+	/** One puff of a clean fire for this many of a full one. */
+	public static final int CLEAN_SMOKES_LESS = 15;
 	private static final int EMBERS_LIGHT = 3;
 
 	private FireStates() {
@@ -37,6 +41,11 @@ public final class FireStates {
 			case 2 -> 0.8F;
 			default -> 1.0F;
 		};
+	}
+
+	/** Nothing gets smoked over this one. */
+	public static boolean burnsClean(final BlockState state) {
+		return state.getValueOrElse(CLEAN, false);
 	}
 
 	public static boolean glows(final BlockState state) {

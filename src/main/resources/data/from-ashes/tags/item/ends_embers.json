@@ -1,0 +1,20 @@
+{
+  "values": [
+    "minecraft:dirt",
+    "minecraft:coarse_dirt",
+    "minecraft:rooted_dirt",
+    "minecraft:mud",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:gravel",
+    "from-ashes:iron_stained_soil",
+    "from-ashes:copper_stained_soil",
+    "from-ashes:limestone_soil",
+    "from-ashes:sandstone_soil",
+    "from-ashes:granite_soil",
+    "from-ashes:basalt_soil",
+    "from-ashes:water_bowl",
+    "from-ashes:waterskin",
+    "from-ashes:jug"
+  ]
+}

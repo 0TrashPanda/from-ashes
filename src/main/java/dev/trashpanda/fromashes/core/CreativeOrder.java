@@ -68,7 +68,7 @@ public enum CreativeOrder {
 	HOME("cooking_pot", """
 		cooking_pot jar jug unfired_pot unfired_jar unfired_jug unfired_bowl kiln
 		basket gathering_basket waterskin fat_lamp
-		drying_rack hide_frame woodpile charcoal_heap nest
+		drying_rack hide_frame woodpile charcoal_heap charred_wood nest
 		leaf_bed pelt_bed leather_hanging fur_hanging
 		fur_hat fur_coat fur_trousers fur_boots
 		"""),

@@ -107,10 +107,11 @@ public class FromAshes implements ModInitializer {
 		new Regrowth(),
 		new Carts(),
 		new Refining(),
-		new Charcoal(),
 		new Boats(),
 		new Kilns(),
 		new Quarry(),
+		// After the quarry, because water on hot rock comes before water on embers.
+		new Charcoal(),
 		new Ruins(),
 		new Thoughts(),
 		new Currents(),

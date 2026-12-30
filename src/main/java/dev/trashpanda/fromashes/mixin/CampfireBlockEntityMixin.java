@@ -65,14 +65,14 @@ public abstract class CampfireBlockEntityMixin extends BlockEntity implements Lo
 		}
 	}
 
-	/** A small fire hardly smokes, and a damp one smokes a lot. */
+	/** A small fire hardly smokes, charcoal even less, and a damp one smokes a lot. */
 	@Inject(method = "particleTick", at = @At("HEAD"), cancellable = true)
 	private static void fromAshes$smoke(final Level level, final BlockPos pos, final BlockState state, final CampfireBlockEntity entity, final CallbackInfo info) {
 		RandomSource random = level.getRandom();
 		Look look = Campfires.look(entity);
 		if (look != null && look.damp()) {
 			level.addParticle(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.3 + 0.4 * random.nextDouble(), pos.getY() + 0.4, pos.getZ() + 0.3 + 0.4 * random.nextDouble(), 0.0, 0.05, 0.0);
-		} else if (random.nextInt(FireStates.FULL) >= state.getValue(FireStates.SIZE)) {
+		} else if (FireStates.burnsClean(state) ? random.nextInt(FireStates.CLEAN_SMOKES_LESS) != 0 : random.nextInt(FireStates.FULL) >= state.getValue(FireStates.SIZE)) {
 			info.cancel();
 		}
 	}

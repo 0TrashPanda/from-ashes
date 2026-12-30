@@ -107,6 +107,22 @@ public class CopperTests {
 			.thenSucceed();
 	}
 
+	@GameTest(maxTicks = 100)
+	public void aWoodpileOpenedTooEarlyIsCharred(final GameTestHelper helper) {
+		ServerPlayer player = mound(helper);
+		light(helper, player, AT);
+		helper.setBlock(AT.above(), Blocks.DIRT);
+		change(helper, helper.getBlockEntity(AT, WoodpileBlockEntity.class), tag -> tag.putInt("glowed", WoodpileBlockEntity.CHARS));
+		helper.startSequence()
+			.thenWaitUntil(() -> helper.assertBlockProperty(AT, WoodpileBlock.CHARRED, true))
+			.thenExecute(() -> {
+				helper.assertBlockProperty(AT.east(), WoodpileBlock.CHARRED, false);
+				helper.getLevel().destroyBlock(helper.absolutePos(AT), true, player);
+			})
+			.thenWaitUntil(() -> helper.assertItemEntityPresent(Charcoal.CHARRED_WOOD))
+			.thenSucceed();
+	}
+
 	@GameTest(maxTicks = 200)
 	public void copperIsBeatenFlat(final GameTestHelper helper) {
 		helper.setBlock(AT, Refining.CRUSHING_STONE);

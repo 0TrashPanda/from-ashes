@@ -1,5 +1,6 @@
 {
   "values": [
-    "#minecraft:logs_that_burn"
+    "#minecraft:logs_that_burn",
+    "from-ashes:charred_wood"
   ]
 }

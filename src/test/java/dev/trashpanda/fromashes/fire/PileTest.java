@@ -15,6 +15,7 @@ class PileTest {
 	private static final int PINE = 6_000;
 	private static final int OAK = 9_600;
 	private static final int POLE = 1_500;
+	private static final int CHARCOAL = 12_000;
 	/** From sunset until it is light enough to get up: usual, and in midwinter. */
 	private static final int NIGHT = 11_000;
 	private static final int LONGEST_NIGHT = 15_300;
@@ -112,6 +113,29 @@ class PileTest {
 		assertFalse(covered.isLit());
 		assertEquals(burning.fuel(), pass(covered, NIGHT).fuel());
 		assertTrue(pass(covered, NIGHT / 2).embers() > 0);
+	}
+
+	@Test
+	void earthOnTheEmbersSavesSomeCharcoal() {
+		assertEquals(0, burntDown(1, OAK).coals(), "one log is too little");
+		Pile embers = burntDown(3, OAK);
+		assertEquals(2, embers.coals());
+		assertTrue(embers.coals() < 3 * 2.5F / 3, "a woodpile of three logs gives more");
+		Pile saved = embers.saved(ANY, CHARCOAL);
+		assertEquals(0, saved.embers());
+		assertEquals(embers.ash() - 2 * Pile.COAL_TAKES, saved.ash(), "what is charcoal is not ash");
+		assertEquals(2, saved.pieces().size());
+		assertTrue(saved.pieces().stream().allMatch(piece -> piece.kind() == Kind.LUMP && piece.isWhole() && !piece.alight()));
+		assertEquals(0, saved.coals(), "only once");
+		assertEquals(0, pass(embers, Pile.LONG_EMBERS_GLOW).coals(), "left alone they burn to ash");
+	}
+
+	@Test
+	void charcoalDoesNotMakeItselfAgain() {
+		assertTrue(Pile.COAL_TAKES > CHARCOAL);
+		Pile one = blazing(Pile.empty(0).with(ANY, Kind.LUMP, CHARCOAL));
+		assertEquals(2, one.size(), "as hot as a log");
+		assertEquals(1, blazing(Pile.empty(0).with(ANY, Kind.LUMP, POLE)).size(), "fat is not");
 	}
 
 	@Test

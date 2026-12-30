@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.preserving;
 
 import dev.trashpanda.fromashes.climate.Drying;
 import dev.trashpanda.fromashes.core.BlockNoises;
+import dev.trashpanda.fromashes.core.FireStates;
 import dev.trashpanda.fromashes.core.Rough;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
@@ -148,9 +149,10 @@ public final class RackBlockEntity extends BlockEntity {
 		}
 	}
 
+	/** Charcoal gives no smoke to speak of. */
 	private boolean isSmoked(final ServerLevel level) {
 		BlockState below = level.getBlockState(this.worldPosition.below());
-		return below.is(BlockTags.CAMPFIRES) && below.getValueOrElse(CampfireBlock.LIT, false);
+		return below.is(BlockTags.CAMPFIRES) && below.getValueOrElse(CampfireBlock.LIT, false) && !FireStates.burnsClean(below);
 	}
 
 	private void show() {

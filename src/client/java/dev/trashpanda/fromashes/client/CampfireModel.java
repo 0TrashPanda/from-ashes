@@ -88,7 +88,8 @@ final class CampfireModel extends WrapperBlockStateModel {
 		}
 
 		if (lit) {
-			this.flames(emitter, look, state.getValue(FireStates.SIZE), seed);
+			// Over charcoal only a few small ones dance.
+			this.flames(emitter, look, FireStates.burnsClean(state) ? 1 : state.getValue(FireStates.SIZE), seed);
 		}
 	}
 
