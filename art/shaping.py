@@ -313,7 +313,7 @@ def views(name, texture, parts, poses, image, extra):
     yield look([("graze", 1)], yaw=70)
     yield look([("alert", 1)], yaw=30)
     yield look([(stride(1.2, parts), 1)], yaw=80)
-    yield look([("dead", 1)], yaw=60, pitch=30, roll=-90, lift=side, aside=height)
+    yield look([("dead", 1)], yaw=60, pitch=30, roll=90, lift=side, aside=-height)
     if "charge" in poses:
         yield look([("charge", 1)], yaw=50)
     if "kick" in poses:

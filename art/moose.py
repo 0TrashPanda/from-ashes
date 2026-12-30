@@ -8,11 +8,11 @@ CALF = palette("4a2a19 5a3420 6a3f27 7a4a2e 8a5636 99633f a7714a b48059 c08f69")
 LEG = palette("4a4036 5a4f43 6b5f51 7c6f60 8d8070 9d9080 ac9f8f baae9f")
 MUZZLE = palette("2b221c 3a2f27 4a3d33 5b4c40 6c5b4d 7d6b5c 8e7c6c 9f8d7d")
 ANTLER = palette("5f4a34 77603f 90764f a68b63 b99f78 cab38e d9c5a4 e6d6ba f1e6d0")
-VELVET = palette("3d2e25 4b392d 5a4537 69523f 785f4c 886e5a")
+VELVET = palette("4a392e 5a4638 6b5443 7b624e 8b715b 9b806a")
 HOOF = palette("14100e 1f1916 2c2520")
 BLACK = palette("0b0807")[0]
-GLINT = palette("a08f7d")[0]
-IRIS = palette("2e2018")[0]
+GLINT = palette("9a8672")[0]
+IRIS = palette("3c281c")[0]
 
 BODY = (0, -5, 0)
 FRONT, HIND = (4.6, -1, -11), (4.0, -4, 10)
@@ -42,35 +42,84 @@ def tufts(wide, long, *heights):
 # ---------------------------------------------------------------- antlers
 
 
-def point(number, pivot, turn, long=5):
-    """Thick where it grows from the palm, thin at its end, and bent up a little."""
-    base = math.ceil(long / 2)
-    return {f"left_point_{number}": part(pivot, box((-1, -1, -1), (base + 1, 2, 2), -0.25, "point"), turn=turn,
-        **{f"left_tip_{number}": part((base, 0, 0), box((-0.6, -0.5, -0.5), (long - base + 1, 1, 1), 0.1, "tip"), turn=(0, 0, -14))})}
+def flute(number, turn, height, inner, outer, bend, long):
+    """One ray of the palm: it starts at the beam, bends up towards the edge, and most run out into a point that gets thinner. The rays
+    lie over each other like the fingers of a hand, so that no edge runs along the whole palm."""
+    tip = {}
+    if long:
+        tip = {f"left_point_{number}": part((outer[0] - 0.8, 0, 0), box((-1, -1, -1), (3, 2, 2), -0.2, "point"), turn=(0, 0, -10),
+            **{f"left_tip_{number}": part((1.8, 0, 0), box((-0.6, -0.5, -0.5), (max(1, long - 2), 1, 1), 0.2, "tip"), box((long - 2.8, -0.5, -0.5), (2, 1, 1), -0.12, "end"), turn=(0, 0, -12))})}
+    return {f"left_flute_{number}": part((0, height, 0), box((0, -1, -inner[1] / 2), (inner[0], 2, inner[1]), -0.2, "flute"), turn=turn,
+        **{f"left_edge_{number}": part((inner[0] - 0.7, 0, 0), box((0, -0.5, -outer[1] / 2), (outer[0], 1, outer[1]), 0.22, "edge"), turn=(0, 0, -bend), **tip)})}
+
+
+def palm():
+    """A bowl of seven rays, of which no two are equally long, and a small hand of three that reaches forward over the face."""
+    return dict(
+        left_palm=part((4.4, 0, 0.4), turn=(24, 0, -14),
+            **flute(1, (-6, 58, -2), -0.1, (5, 4), (3, 3), 30, 3), **flute(2, (-4, 36, -4), 0.15, (6, 4), (4, 4), 26, 5), **flute(3, (-2, 15, -5), -0.05, (7, 5), (4, 4), 24, 4),
+            **flute(4, (2, -5, -5), 0.2, (7, 5), (5, 4), 28, 5), **flute(5, (3, -25, -5), 0, (7, 4), (4, 4), 25, 3), **flute(6, (5, -46, -3), 0.25, (6, 4), (4, 3), 27, 5), **flute(7, (6, -70, -1), 0.05, (5, 4), (2, 3), 24, 3)),
+        left_hand=part((3.6, 0, -0.6), turn=(-14, -8, -12), **flute(8, (0, 104, 0), 0.1, (4, 3), (2, 2), 16, 4), **flute(9, (0, 78, 0), -0.1, (5, 3), (2, 3), 20, 5), **flute(0, (0, 52, 0), 0.2, (4, 3), (2, 2), 18, 2)))
 
 
 def shovel(level):
-    """The left one. A round beam to the side, then a bowl that opens to the front and rises to the outside. Its edge is made of strips
-    that get shorter, so that it is round, and the points stand around it like the fingers of a fan."""
-    rim = part((6, 0, 0), box((-0.5, -1, -6), (4, 2, 15), 0, "palm"), box((3, -0.95, -4.4), (2, 2, 12), -0.05, "palm"), turn=(0, 0, -30),
-        **point(1, (2.6, 0, -5), (0, 40, -8), 4),
-        **point(2, (4.6, 0, -2.4), (0, 16, -14), 4),
-        **point(3, (4.8, 0, 1.2), (0, -4, -16), 5),
-        **point(4, (4.6, 0, 4.8), (0, -26, -14), 4),
-        **point(5, (2.4, 0, 7.8), (0, -54, -8), 4))
-    palm = part((5, 0, 0.5), box((0, -1, -3.5), (3, 2, 9), 0.05, "palm"), box((2, -1, -5), (5, 2, 13), 0, "palm"), turn=(26, 0, -16), left_rim=rim,
-        **point(6, (4, 0, 7.2), (0, -80, -4), 3))
-    hand = part((3.5, 0, -1), box((-1.5, -1, -4), (4, 2, 4), 0, "palm"), box((-1, -0.95, -6), (4, 2, 3), -0.05, "palm"), turn=(-14, -16, -14),
-        **point(7, (-0.2, 0, -5.4), (0, 100, 0), 4), **point(8, (2.2, 0, -5), (0, 66, 0), 5))
-    return part((3, -3, -1.5), box((-0.5, -1.5, -1.5), (6, 3, 3), 0, "beam"), turn=(level, 0, 0), left_palm=palm, left_hand=hand)
+    """The left one: a round beam to the side, then the bowl, which opens to the front and rises to the outside."""
+    return part((3, -3, -1.5), box((-0.5, -1.5, -1.5), (6, 3, 3), 0, "beam"), turn=(level, 0, 0), **palm())
+
+
+def soft_ray(number, turn, long, wide, knob):
+    """Thick and round, and it ends in a knob instead of a point."""
+    return {f"left_soft_ray_{number}": part((0, 0, 0), box((0, -1, -wide / 2), (long, 2, wide), 0.3 + 0.06 * (number % 2), "soft"), turn=turn,
+        **{f"left_soft_edge_{number}": part((long - 0.8, 0, 0), box((0, -1, -wide / 2 + 0.5), (3, 2, wide - 1), 0.2, "soft"), box((2, -1, -1), (knob, 2, 2), 0.05, "knob"), turn=(0, 0, -26))})}
 
 
 def soft_shovel(level):
-    """In summer: short, round and covered in skin."""
+    """In summer: short, thick, round and covered in skin."""
     return part((3, -3, -1.5), box((-0.5, -1.5, -1.5), (6, 3, 3), 0.2, "beam"), turn=(level, 0, 0),
-        left_soft_palm=part((5, 0, 0), *mass((0, -1.5, -4), (6, 3, 10), 1, "soft"), turn=(22, 0, -20),
-            left_soft_rim=part((5.5, 0, 0.5), *mass((-0.5, -1.5, -3), (4, 3, 8), 1, "soft"), turn=(0, 0, -26))),
-        left_soft_hand=part((4, 0, -1), *mass((-1.5, -1.5, -5), (4, 3, 5), 1, "soft"), turn=(-14, -14, -10)))
+        left_soft_palm=part((4.4, 0, 0.2), turn=(24, 0, -16),
+            **soft_ray(1, (-5, 44, -3), 4, 4, 2), **soft_ray(2, (-2, 14, -5), 6, 4, 3), **soft_ray(3, (2, -16, -5), 6, 4, 2), **soft_ray(4, (5, -48, -3), 5, 4, 3)),
+        left_soft_hand=part((3.6, 0, -0.6), turn=(-14, -8, -10), **soft_ray(5, (0, 86, 0), 4, 3, 2)))
+
+
+def shed_antler():
+    """The block of one that has fallen off, made of the same rays, lying on its back: a model with elements, and its texture."""
+    size = 64
+    parts = {"left_antler": part((0, 0, 0), box((-1.5, -1.5, -1.5), (7, 3, 3), 0, "beam"), box((-2, -2, -2), (2, 4, 4), -0.2, "beam"), turn=(-16, 0, 12), **palm())}
+    lay_out(parts, size, size)
+    image = paint(parts, antler_coat, size, size)
+    small, elements = 0.82, []
+    sides = {"top": "up", "bottom": "down", "front": "south", "back": "north"}
+
+    def visit(level, chain):
+        for piece in level.values():
+            here = chain + [(piece["pivot"], piece["rotation"], 1.0)]
+            # Up is down in an animal, so the whole is turned around x.
+            place = [small * c * f for c, f in zip(placed((0, 0, 0), here), (1, -1, -1))]
+            x, y, z = ([a - b for a, b in zip(placed(axis, here), placed((0, 0, 0), here))] for axis in ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
+            angles = [math.degrees(a) for a in (math.atan2(y[2], z[2]), math.asin(x[2]), -math.atan2(x[1], x[0]))]
+            for b in piece["boxes"]:
+                low = [small * (a - b["grow"]) for a in b["from"]]
+                high = [small * (a + w + b["grow"]) for a, w in zip(b["from"], b["size"])]
+                skins, first = {}, True
+                for face, u, v, w, h, *_ in faces(b):
+                    if face == "side":
+                        face, first = ("west" if first else "east"), False
+                    uv = [16 * c / size for c in ((u, v + h, u + w, v) if face == "bottom" else (u, v, u + w, v + h))]
+                    skins[sides.get(face, face)] = {"uv": uv, "texture": "#antler"}
+                elements.append((place, angles, [low[0], -high[1], -high[2]], [high[0], -low[1], -low[2]], skins, [placed(c, here) for f in faces(b) for c in f[5:]]))
+            visit(piece["parts"], here)
+
+    visit(parts, [])
+    ends = [[small * c * f for c, f in zip(p, (1, -1, -1))] for e in elements for p in e[5]]
+    lowest = [min(p[i] for p in ends) for i in range(3)]
+    highest = [max(p[i] for p in ends) for i in range(3)]
+    shift = [8 - (lowest[0] + highest[0]) / 2, 0.05 - lowest[1], 8 - (lowest[2] + highest[2]) / 2]
+    tidy = lambda numbers: [round(n, 3) for n in numbers]
+    model = {"ambientocclusion": False, "textures": {"antler": "from-ashes:block/moose_antler", "particle": "from-ashes:block/moose_antler"}, "elements": [
+        {"from": tidy(a + c + m for a, c, m in zip(low, place, shift)), "to": tidy(a + c + m for a, c, m in zip(high, place, shift)),
+            "rotation": {"origin": tidy(c + m for c, m in zip(place, shift)), **dict(zip("xyz", tidy(angles)))}, "faces": skins}
+        for place, angles, low, high, skins, _ in elements]}
+    return model, image
 
 
 # ---------------------------------------------------------------- bodies
@@ -79,7 +128,7 @@ def soft_shovel(level):
 def moose_head(bull, level):
     n = 0 if bull else 1
     ear = part((3.2 - n / 2, -2.4, 1.6), box((0, -1.5, -0.5), (6, 3, 1), 0, "ear"), box((1, -2, -0.45), (4, 4, 1), -0.05, "ear"), turn=(0, 34, 2) if bull else (0, 30, -24))
-    eye = part((3.6 - n / 2, -1.6, -4.4), box((-0.5, -1, -1), (1, 2, 2), -0.1, "eye"), box((-0.5, -2, -1.5), (1, 1, 3), 0.15, "brow"))
+    eye = part((3.9 - n / 2, -1.1, -5), box((-0.5, -1, -1), (1, 2, 2), 0.05, "eye"), box((-0.7, -1.8, -1.4), (1, 1, 3), 0.1, "brow"))
     return part((0, -2.5, -11.5), *mass((-4 + n / 2, -4, -6.5), (8 - n, 9, 8), 1, "skull"), *mass((-3, -3.4, -13), (6, 8, 8), 1, "face"),
         box((-2, 3, -16), (4, 2, 11), 0, "jaw"), turn=(52, 0, 0),
         # Like a loaf: it swells, bends down, and hangs over the mouth.
@@ -149,24 +198,17 @@ def shade(colors, tone, s, rough=0.07):
 
 
 def antler_coat(s):
-    grain = soft(s.lx * 0.35, s.lz * 0.9, 0, plain(s.name)[:4], "grain") - 0.5
+    # From place to place, not per box: the grain runs over the seams between the rays.
+    grain = soft(s.x * 0.45, s.y * 0.45, s.z * 0.45, "bone") + 0.5 * soft(s.x * 1.1, s.y * 1.1, s.z * 1.1, "fine") - 0.75
     if s.within("velvet"):
-        return VELVET[max(0, min(5, int(3.2 + 2.4 * grain + 0.6 * (s.face == "top") - (s.face == "bottom"))))]
-    if s.box == "tip":
-        return ANTLER[8 if s.lx > 1.4 else 7]
-    if s.box == "point":
-        tone = 5.4 + 0.5 * s.lx
-    elif s.box == "beam":
-        tone = 1.8 + 0.42 * s.lx
-    else:
-        # Bone with veins that run outwards, shaded in the middle of the bowl, and rubbed pale along the edge.
-        out = (s.lx + (6 if s.within("rim") else 0)) / 10 if s.within("palm") else -s.lz / 7
-        tone = 3.1 + 2.1 * out + (0.9 if s.face in ("front", "back") else 0)
-        if s.face in ("top", "bottom") and s.within("rim") and (s.row in (0, s.h - 1) or s.lx > 3):
-            tone += 0.8
-        if s.face in ("top", "bottom") and chances(math.floor(s.lz), "vein", s.name) > 0.72:
-            tone -= 0.8
-    return ANTLER[max(0, min(8, int(tone + 1.7 * grain)))]
+        return VELVET[max(0, min(5, int(3 + 2.6 * grain + (s.box == "knob") + 0.4 * (s.face == "bottom"))))]
+    # Brown at the beam, bone further out, and rubbed pale at the edge and the points. The game draws the lower side darker.
+    out = {"beam": 0.4 * s.lx - 2, "flute": s.lx, "edge": s.lx + 6.3, "point": s.lx + 10, "tip": s.lx + 13, "end": 16}[s.box]
+    tone = 2.2 + 0.36 * out + (0.8 if s.face == "bottom" else 0)
+    if s.box in ("flute", "edge") and s.face in ("front", "back") or s.box == "flute" and s.face == "side":
+        # The narrow sides and ends of the rays, or the light would draw every seam.
+        tone -= 1.6
+    return ANTLER[max(0, min(8, int(tone + 2.6 * grain)))]
 
 
 def eye_coat(s, fur):
@@ -184,9 +226,9 @@ def head_coat(s, fur):
         return fur[5 if s.face == "top" else 4]
     under = rises(s.ly, -1, 5)
     if s.box == "skull":
-        # A dark hollow around the eye makes it look out from under its brow.
-        hollow = 0.16 * near(s.lz, -4.4, 2) * near(s.ly, -1.2, 2) * (s.face == "side")
-        return shade(fur, 0.52 - 0.18 * under - hollow, s)
+        # Paler skin around the eye, so that you find it in the dark face.
+        ring = 0.32 * near(s.lz, -5, 2.4) * near(s.ly, -0.9, 2) * (s.face == "side")
+        return shade(fur, 0.52 - 0.18 * under + ring, s)
     if s.box == "face":
         return shade(fur, 0.56 - 0.2 * under + 0.06 * (s.face == "top"), s)
     if s.box == "jaw":
@@ -212,7 +254,7 @@ def leg_coat(s, fur, tone):
     # The dark of the body runs out into the pale legs in long points, further down on the outside.
     pale = rises(s.y + 3 * strands(s) + (2.5 if s.face == "side" and s.side < 4 else 0), 3, 12)
     if 0.8 * chances(math.floor(s.z), math.floor(s.x), s.face, "mix") < 1.9 * pale - 0.45:
-        light = 0.62 - 0.16 * (s.face == "back")
+        light = 0.62 - 0.16 * (s.face == "back") - 0.2 * (s.face == "top")
         if s.box in ("knee", "hock"):
             light += 0.1 if s.row < 2 else -0.06
         if s.box == "fetlock":
@@ -283,7 +325,8 @@ def moose_poses(bull):
         "call": {"neck": [-2, 0, 0], "head": [-40, 0, 0], "left_ear": [0, -26, 14], "right_ear": [0, 26, -14]},
         # In deep water it holds its nose up.
         "wade": {"neck": [-24, 0, 0, 0, -2, 1], "head": [-14, 0, 0]},
-        "dead": {"neck": [20, -6 if bull else -12, 0], "head": [-10, -6 if bull else -22, 0], "left_front_leg": [-22, 0, 0], "right_front_leg": [8, 0, -10], "left_front_shin": [34, 0, 0],
+        # The head of a bull turns onto its cheek, so that one antler lies on the ground instead of in it.
+        "dead": {"neck": [10, 8, 0] if bull else [20, -2, 0], "head": [-33.3, 6.3, -47.5] if bull else [-10, -4, 0], **({} if bull else {"left_ear": [10, -64, 40]}), "left_front_leg": [-22, 0, 0], "right_front_leg": [8, 0, -10], "left_front_shin": [34, 0, 0],
                  "right_front_shin": [14, 0, 0], "left_hind_leg": [-6, 0, 0], "right_hind_leg": [18, 0, -8], "left_hind_shin": [12, 0, 0], "right_hind_shin": [4, 0, 0]},
     }
 
@@ -297,13 +340,18 @@ def calf_parts():
         left_front_shin=part((0, 8, 0), box((-1, -1, -1), (2, 2, 2), 0.3, "knee"), box((-1, 1, -1), (2, 7, 2), -0.1, "shin"), box((-1, 7.9, -1.6), (2, 1, 3), 0.1, "hoof")))
     hind = part((1.8, 6.5, 4), *mass((-1.5, -3.5, -2.6), (3, 8, 6), 1, "haunch"), box((-1, 4, -0.5), (2, 4, 3), 0.1, "haunch"),
         left_hind_shin=part((0, 8, 1.2), box((-1, -1, -0.8), (2, 2, 3), 0.15, "hock"), box((-1, 1, -0.8), (2, 8, 2), -0.1, "shin"), box((-1, 8.4, -1.6), (2, 1, 3), 0.1, "hoof")))
-    head = part((0, -1, -5), *mass((-2.5, -2.5, -3.5), (5, 5, 5), 1, "skull"), turn=(44, 0, 0),
-        nose=part((0, -1.9, -3), *mass((-2, 0, -4.5), (4, 5, 6), 1, "nose", True), turn=(14, 0, 0)),
+    head = part((0, -1, -5), *mass((-2.5, -2.5, -3.5), (5, 5, 5), 1, "skull"), turn=(40, 0, 0),
+        nose=part((0, -1.7, -2.6), box((-2, 0.8, -2.4), (4, 3, 3), -0.1, "nose"), box((-1.5, 0.1, -2.4), (3, 4, 3), 0, "nose"), turn=(10, 0, 0),
+            lip=part((0, 0.2, -2.4), box((-1.5, 0.9, -1.8), (3, 2, 3), 0.32, "nose"), box((-1, 0.1, -1.9), (2, 3, 3), 0.2, "nose"), box((-1, 3, -1.3), (2, 1, 2), 0.3, "chin"), turn=(20, 0, 0))),
         **pairs(left_ear=part((2, -1.8, 0.4), box((0, -1, -0.5), (5, 2, 1), 0, "ear"), box((1, -1.5, -0.45), (3, 3, 1), -0.05, "ear"), turn=(0, 28, -22)),
             left_eye=part((2.4, -0.7, -1.9), box((-0.5, -1, -0.5), (1, 1, 1), 0, "eye"))))
     return {
-        "body": part(middle, *mass((-3.5, -4.5, -6.5), (7, 9, 8), 1, "ribs"), *mass((-3, -4.2, -0.5), (6, 8, 7), 1, "rump"),
-            hump=on(middle, (0, 1.9, -3.5), box((-1.5, -1.6, -3), (3, 4, 9), 0, "ribs"), turn=(-9, 0, 0)),
+        "body": part(middle, *mass((-3, -4.3, -6.5), (6, 9, 8), 2, "ribs"),
+            hump=on(middle, (0, 2.4, -3.4), *mass((-2, -1.4, -3.4), (4, 4, 8), 1, "ribs"), turn=(-13, 0, 0)),
+            barrel=on(middle, (0, 5.4, 0.4), *mass((-3.5, -3.6, -3.6), (7, 8, 7), 2, "ribs"), turn=(-4, 0, 0)),
+            belly=on(middle, (0, 8.6, -2), *mass((-2, -2, -2), (4, 3, 7), 1, "ribs"), turn=(12, 0, 0)),
+            rump=on(middle, (0, 5, 4), *mass((-3, -3.2, -2.8), (6, 8, 6), 1, "rump"), turn=(-13, 0, 0)),
+            **pairs(left_shoulder=on(middle, (2.3, 4.8, -4), *mass((-1.3, -3, -2.3), (3, 7, 5), 1, "ribs"), turn=(10, 0, 0))),
             neck=on(middle, (0, 4, -5), *mass((-2, -2.5, -5.5), (4, 6, 7), 1, "neck"), turn=(-26, 0, 0), head=head),
             tail=on(middle, (0, 3, 6), box((-1, 0, -0.5), (2, 2, 1), 0, "tail"), turn=(14, 0, 0))),
         **pairs(left_front_leg=front, left_hind_leg=hind),
@@ -317,31 +365,43 @@ def calf_coat(s):
         return GLINT if s.face == "top" and s.lz < 0 else BLACK
     if s.name == "ear":
         return LEG[4] if s.face == "front" and 0 < s.col < s.w - 1 and (s.h == 2 or 0 < s.row < s.h - 1) else CALF[2]
-    if s.name == "nose":
-        if s.ly > 3.6:
+    if s.box == "chin":
+        return MUZZLE[1]
+    if s.name == "lip":
+        if 0.9 < s.ly < 2 and s.side > 0.9 and (s.face == "front" or s.face == "side" and s.lz < -1):
             return MUZZLE[0]
-        if s.face == "front" and 1 < s.ly < 2 and s.side > 1:
-            return BLACK
-        return shade(MUZZLE, 0.6 - 0.05 * s.ly, s, 0.04) if s.lz + strands(s) < -1.4 else shade(CALF, 0.62, s)
+        return shade(MUZZLE, 0.7 - 0.05 * s.ly - 0.04 * s.side, s, 0.04)
+    if s.name == "nose":
+        # The red of the face runs out into the grey of the nose.
+        grey = rises(-s.lz + 0.8 * strands(s), 0.2, 3)
+        return tuple(round(a + (b - a) * round(3 * grey) / 3) for a, b in zip(shade(CALF, 0.66 - 0.05 * s.ly, s, 0.05), shade(MUZZLE, 0.62 - 0.05 * s.ly, s, 0.04)))
     if s.box == "skull":
         # Dark around the eyes, as calves have it.
         ring = 0.2 * near(s.lz, -1.9, 1.3) * near(s.ly, -0.8, 1.3) * (s.face == "side")
         return shade(CALF, 0.7 - 0.05 * s.ly - ring, s, 0.05)
-    tone = 0.76 - 0.3 * rises(s.y, 1, 10) - (0.17 if s.face == "top" else 0) + 0.05 * near(s.z, -3.5, 2) + 0.05 * near(s.z, 4.5, 2) - 0.07 * near(s.z, 0.8, 1.2)
+    tone = 0.76 - 0.3 * rises(s.y, 1, 10) + 0.05 * near(s.z, -3.5, 2) + 0.05 * near(s.z, 4.5, 2) - 0.07 * near(s.z, 0.8, 1.2)
     if s.box in ("arm", "haunch", "knee", "hock", "shin"):
         # Paler and greyer further down, without a border.
         down = rises(s.y + strands(s), 9, 18)
-        fur, leg = shade(CALF, tone if s.box in ("arm", "haunch") else tone + 0.06, s, 0.07), shade(LEG, 0.66 - 0.1 * (s.face == "back"), s, 0.05)
+        fur, leg = shade(CALF, tone if s.box in ("arm", "haunch") else tone + 0.06, s, 0.07), shade(LEG, 0.66 - 0.1 * (s.face == "back") - 0.24 * (s.face == "top"), s, 0.05)
         down = round(4 * down) / 4
         return tuple(round(a + (b - a) * down) for a, b in zip(fur, leg))
-    return shade(CALF, tone, s, 0.09)
+    color = shade(CALF, tone, s, 0.06)
+    if s.face == "top":
+        # The game draws what faces up much lighter. Towards the sides that would show every step of the round back as a bright line.
+        dim = 1 - 0.46 * rises(s.side, 0.8, 2.6)
+        return tuple(round(c * dim) for c in color[:3]) + (255,)
+    if s.face in ("front", "back"):
+        # And what faces forward darker, which would show the steps of the chest and the haunch as bars.
+        return tuple(min(255, round(c * (1.22 if s.face == "front" else 1.08))) for c in color[:3]) + (255,)
+    return color
 
 
 CALF_POSES = {
     "graze": {"neck": [88, 0, 0, 0, 3, 0], "head": [-24, 0, 0], "body": [18, 0, 0, 0, 2.6, 0], "left_front_leg": [-30, 0, -10, 0, 2.6, 0], "right_front_leg": [24, 0, 10, 0, 2.2, 0]},
     "alert": {"neck": [-14, 0, 0], "head": [4, 0, 0], "left_ear": [0, -34, -12], "right_ear": [0, 34, 12]},
     "wade": {"neck": [-20, 0, 0], "head": [-14, 0, 0]},
-    "dead": {"neck": [22, -14, 0], "head": [0, -20, 0], "left_front_leg": [-20, 0, 0], "right_front_leg": [10, 0, -14], "right_hind_leg": [16, 0, -14], "left_hind_shin": [16, 0, 0]},
+    "dead": {"neck": [22, -4, 0], "head": [0, -4, 0], "left_ear": [10, -64, 40], "left_front_leg": [-20, 0, 0], "right_front_leg": [10, 0, -14], "right_hind_leg": [16, 0, -14], "left_hind_shin": [16, 0, 0]},
 }
 
 ANIMALS = {

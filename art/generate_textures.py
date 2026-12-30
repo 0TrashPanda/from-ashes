@@ -1430,13 +1430,11 @@ def mark(kind, faded):
 
 
 def moose_antler_block():
-    """The colours of the animal's own antler, from the brown beam on the left to the pale points on the right."""
+    """The texture and, because the two belong together, the model of the antler that lies on the ground."""
+    import json
     import moose
-    image = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            grain = moose.chances(x // 3, y // 2, "shed") - 0.5
-            image.putpixel((x, y), moose.ANTLER[max(0, min(7, int(2 + 0.34 * x + 1.3 * grain)))])
+    model, image = moose.shed_antler()
+    (moose.ASSETS / "models/block/moose_antler.json").write_text(json.dumps(model, indent=1) + "\n", encoding="utf-8", newline="\n")
     return image
 
 

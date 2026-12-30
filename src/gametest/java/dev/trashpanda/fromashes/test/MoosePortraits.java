@@ -53,6 +53,26 @@ public class MoosePortraits implements FabricClientGameTest {
 				shot(context, "pose_" + posture.pose());
 			}
 
+			// In summer, with antlers that grow, and dead.
+			for (int antlers = 1; antlers < 3; antlers++) {
+				this.clear(server);
+				server.runCommand("execute at @p run summon from-ashes:moose ~ ~ ~4 {NoAI:1b,Rotation:[135f,0f],Male:1b,Antlers:%d}".formatted(antlers));
+				context.waitTicks(8);
+				shot(context, "velvet_" + antlers);
+			}
+
+			for (var who : WHO.entrySet()) {
+				this.clear(server);
+				server.runCommand("execute at @p run summon from-ashes:moose ~1 ~ ~4 {NoAI:1b,Rotation:[90f,0f],%s}".formatted(who.getValue()));
+				context.waitTicks(5);
+				server.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 18");
+				server.runCommand("kill @e[type=from-ashes:moose]");
+				// A calf is gone a moment later.
+				context.waitTicks(who.getKey().equals("calf") ? 16 : 40);
+				shot(context, "dead_" + who.getKey());
+				server.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 4");
+			}
+
 			this.clear(server);
 			this.moves(context, server, "walk", 1.0);
 			this.moves(context, server, "gallop", 1.8);
