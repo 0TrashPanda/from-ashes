@@ -1,0 +1,30 @@
+{
+  "criteria": {
+    "known": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:antler_spade"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "noticed": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:moose_antler"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "noticed",
+      "known"
+    ]
+  ]
+}

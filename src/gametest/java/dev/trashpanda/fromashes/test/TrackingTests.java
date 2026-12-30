@@ -26,6 +26,11 @@ public class TrackingTests {
 	}
 
 	@GameTest(maxTicks = 60)
+	public void mooseHaveTheirOwnPrints(final GameTestHelper helper) {
+		walk(helper, Wildlife.MOOSE, Blocks.SAND, false, MarkBlock.Kind.MOOSE, false);
+	}
+
+	@GameTest(maxTicks = 60)
 	public void boarHaveTheirOwnPrints(final GameTestHelper helper) {
 		walk(helper, Wildlife.WILD_BOAR, Blocks.SAND, false, MarkBlock.Kind.BOAR, false);
 	}

@@ -57,6 +57,8 @@ public final class Animals implements AshesModule {
 	private static final double WITH_YOUNG = 10.0;
 	/** Blocks from which birds see that somebody takes their eggs. */
 	private static final double EGGS_MATTER = 12.0;
+	/** How much more room a bull wants in the rut. */
+	private static final double RUT = 1.5;
 	private static final double WOLF_NOSE = 24.0;
 	/** Blocks around a dead animal within which a hunter calls it its own. */
 	private static final double ITS_MEAL = 6.0;
@@ -208,7 +210,7 @@ public final class Animals implements AshesModule {
 
 	/** Whether this is a moment in which it rather fights than runs from somebody who comes close. */
 	static boolean standsItsGround(final PathfinderMob mob) {
-		return !mob.isBaby() && (mob.getHealth() < WOUNDED * mob.getMaxHealth() || hasYoung(mob) || guards(mob));
+		return !mob.isBaby() && (mob.getHealth() < WOUNDED * mob.getMaxHealth() || hasYoung(mob) || guards(mob) || isInRut(mob));
 	}
 
 	private static boolean hasYoung(final PathfinderMob mob) {
@@ -216,9 +218,28 @@ public final class Animals implements AshesModule {
 			each -> each.getType() == mob.getType() && each.isBaby() && each.isAlive()).isEmpty();
 	}
 
-	/** A hunter with young or a meal stays where it is, and lets you see what it thinks of you. */
+	/** A hunter with young or a meal, or a moose with a calf or in the rut, stays where it is, and lets you see what it thinks of you. */
 	static boolean guards(final PathfinderMob mob) {
-		return isHunter(mob) && !mob.isBaby() && (hasYoung(mob) || Butchering.nearestWithMeat(mob, ITS_MEAL) != null);
+		return !mob.isBaby() && (isHunter(mob) && (hasYoung(mob) || Butchering.nearestWithMeat(mob, ITS_MEAL) != null) || kicks(mob) && (hasYoung(mob) || isInRut(mob)));
+	}
+
+	/** Those that threaten before they attack. */
+	static boolean warns(final PathfinderMob mob) {
+		return isHunter(mob) || kicks(mob);
+	}
+
+	static boolean kicks(final PathfinderMob mob) {
+		return mob instanceof WildAnimal animal && animal.kind().has(Habit.KICKS);
+	}
+
+	/** Bulls have the worst temper in the season in which they fight each other. */
+	static boolean isInRut(final PathfinderMob mob) {
+		return kicks(mob) && ((WildAnimal) mob).isInRut();
+	}
+
+	/** Blocks around it in which it does not want you. */
+	static double room(final PathfinderMob mob, final Species species) {
+		return species.defends() * wildness(mob) * (isInRut(mob) ? RUT : 1.0);
 	}
 
 	static boolean isHunter(final PathfinderMob mob) {

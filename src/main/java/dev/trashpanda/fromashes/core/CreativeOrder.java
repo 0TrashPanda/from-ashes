@@ -59,7 +59,7 @@ public enum CreativeOrder {
 		"""),
 	TOOLS("axe", """
 		knife_blade celt_head hammer_head spear_head arrow_tip
-		knife axe hammer spear chisel digging_stick antler_hammer crushing_stone claw bone_awl bone_needle
+		knife axe hammer spear chisel digging_stick antler_spade antler_hammer crushing_stone claw bone_awl bone_needle
 		hand_drill bow_drill flint_and_pyrite blowpipe torch lit_torch
 		yew_bow atlatl snare fish_trap pit_cover stakes
 		spindle flax_comb washing_pan sluice tally_bone shadow_post
@@ -73,7 +73,7 @@ public enum CreativeOrder {
 		fur_hat fur_coat fur_trousers fur_boots
 		"""),
 	MATERIALS("pelt", """
-		raw_hide large_raw_hide pelt large_pelt large_leather tendon antler boar_tusk
+		raw_hide large_raw_hide pelt large_pelt large_leather tendon antler moose_antler boar_tusk
 		cord rope linen pole ash_stave yew_stave ebony_stave
 		wood_ash hammered_copper
 		{animal}_spawn_egg
@@ -84,7 +84,7 @@ public enum CreativeOrder {
 		{"{wood}", "alder", "ash", "beech", "lime", "maple", "willow", "walnut", "sweet_cherry", "fruitwood", "holm_oak", "olive", "laurel", "pine", "yew", "ebony", "date_palm"},
 		{"{sapling}", "alder", "ash", "beech", "lime", "maple", "willow", "pine", "yew", "ebony"},
 		{"{leaf}", "alder", "ash", "beech", "lime", "maple", "willow", "walnut", "hazel", "cherry", "plum", "pear", "apple", "holm_oak", "olive", "fig", "laurel", "pine", "yew", "ebony", "date", "banana", "taro"},
-		{"{animal}", "red_deer", "wild_boar", "brown_bear", "wolverine", "lynx", "hare", "squirrel", "partridge", "wood_pigeon", "duck", "goose"},
+		{"{animal}", "red_deer", "wild_boar", "moose", "brown_bear", "wolverine", "lynx", "hare", "squirrel", "partridge", "wood_pigeon", "duck", "goose"},
 	};
 
 	private final String icon;

@@ -13,7 +13,6 @@ Listed by how far they look, judging from the files only.
 | Patch | Lines added | What is in it | Still missing, as far as the files show |
 |---|---|---|---|
 | tallow | 3240 | pot heat, rendering, the cake block, lamps, hides, texts, tests | a full check |
-| moose | 3484 | the old work from `deer-boar-wip` (its CI failed) plus fixes, a browse goal, tests | the failing game test, a full check |
 | small-looks | 940 | flowers that wither and return, config, tests | the later half was not committed by its agent; drying of dye flowers to be checked |
 | palms-cane | 591 | fuller banana and taro (done), sugar cane started | the rest of the cane, coconut |
 | young-tree | 756 | chopping, falling, trimming, strain, wearing shards | `ShardItem` is not used by any other file; textures, texts, tests |

@@ -44,7 +44,9 @@ record Species(float health, float sight, double sprint, float anger, float dama
 		// The nose tells it that you come. It leaves, unless there is something to defend.
 		Map.entry(Wildlife.BROWN_BEAR, new Species(46.0F, 15.0F, 1.8, 0.8F, 8.0F, 24.0F, 9.0F, 14.0)),
 		Map.entry(Wildlife.LYNX, new Species(14.0F, 20.0F, 2.1, 0.3F, 3.0F, 30.0F, 4.0F, 10.0)),
-		Map.entry(Wildlife.WOLVERINE, new Species(16.0F, 11.0F, 1.7, 0.9F, 4.0F, 17.0F, 6.0F, 10.0))
+		Map.entry(Wildlife.WOLVERINE, new Species(16.0F, 11.0F, 1.7, 0.9F, 4.0F, 17.0F, 6.0F, 10.0)),
+		// Knows how large it is. It lets you come rather close, and then walks off, or does not.
+		Map.entry(Wildlife.MOOSE, new Species(54.0F, 10.0F, 1.7, 0.6F, 9.0F, 14.0F, 8.0F, 12.0))
 	);
 	/** They already know how to behave, and only get tougher. */
 	private static final Map<EntityType<?>, Float> TOUGH = Map.of(

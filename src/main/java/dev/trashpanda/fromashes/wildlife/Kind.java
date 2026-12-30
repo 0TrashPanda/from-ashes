@@ -11,6 +11,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.Nullable;
 
 import java.util.EnumSet;
@@ -30,6 +31,8 @@ public final class Kind {
 	private final EntityDimensions carcass;
 	private final TagKey<Item> food;
 	private final TagKey<EntityType<?>> prey;
+	private final TagKey<EntityType<?>> weakPrey;
+	private final TagKey<Block> browse;
 	private final Set<Habit> habits = EnumSet.noneOf(Habit.class);
 	private double speed = 0.2;
 	private Voice voice = Voice.SILENT;
@@ -37,6 +40,9 @@ public final class Kind {
 	private @Nullable Season calls;
 	private int family = 6;
 	private int shy = 4;
+	private float fertile = 1.0F;
+	private float female = 1.0F;
+	private float hottest = Float.MAX_VALUE;
 	private int generations;
 	private Wings wings = Wings.NONE;
 	private @Nullable Supplier<? extends EntityType<? extends Animal>> tamed;
@@ -67,6 +73,8 @@ public final class Kind {
 	Kind(final String name, final EntityDimensions adult, final EntityDimensions young, final EntityDimensions carcass) {
 		this.food = Ashes.itemTag("food/" + name);
 		this.prey = TagKey.create(Registries.ENTITY_TYPE, Ashes.id("prey/" + name));
+		this.weakPrey = TagKey.create(Registries.ENTITY_TYPE, Ashes.id("prey/" + name + "_weak"));
+		this.browse = TagKey.create(Registries.BLOCK, Ashes.id("browse/" + name));
 		this.adult = adult;
 		this.young = young;
 		this.carcass = carcass;
@@ -93,6 +101,24 @@ public final class Kind {
 	/** With this many together no more young are born. */
 	Kind family(final int most) {
 		this.family = most;
+		return this;
+	}
+
+	/** Part of the springs in which she has young. */
+	Kind fertile(final float chance) {
+		this.fertile = chance;
+		return this;
+	}
+
+	/** How large females are compared to males. */
+	Kind females(final float size) {
+		this.female = size;
+		return this;
+	}
+
+	/** It is only found where the average of the whole year is not above this, in degrees. */
+	Kind upTo(final float yearAverage) {
+		this.hottest = yearAverage;
 		return this;
 	}
 
@@ -150,6 +176,27 @@ public final class Kind {
 
 	TagKey<EntityType<?>> prey() {
 		return this.prey;
+	}
+
+	/** What it only catches when it is young. */
+	TagKey<EntityType<?>> weakPrey() {
+		return this.weakPrey;
+	}
+
+	TagKey<Block> browse() {
+		return this.browse;
+	}
+
+	float fertile() {
+		return this.fertile;
+	}
+
+	float female() {
+		return this.female;
+	}
+
+	float hottest() {
+		return this.hottest;
 	}
 
 	Voice voice() {

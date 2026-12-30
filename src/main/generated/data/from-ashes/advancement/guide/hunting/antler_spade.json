@@ -1,0 +1,33 @@
+{
+  "parent": "from-ashes:guide/hunting/root",
+  "criteria": {
+    "done_1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:antler_spade"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "guide.from-ashes.hunting.antler_spade.text"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "from-ashes:antler_spade"
+    },
+    "title": {
+      "translate": "guide.from-ashes.hunting.antler_spade"
+    }
+  },
+  "requirements": [
+    [
+      "done_1"
+    ]
+  ]
+}

@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -156,7 +157,8 @@ public class PredatorTests {
 	/** There are people and dead animals in the tests next door, and the first day of spring can be cold enough to sleep on. */
 	private static void undisturbed(final WildAnimal bear) {
 		bear.befriend();
-		bear.getGoalSelector().removeAllGoals(goal -> Set.of("ScavengeGoal", "RestGoal").contains(goal.getClass().getSimpleName()));
+		// Trusting people, it would follow any of them who holds meat, also in the tests next door.
+		bear.getGoalSelector().removeAllGoals(goal -> goal instanceof TemptGoal || Set.of("ScavengeGoal", "RestGoal").contains(goal.getClass().getSimpleName()));
 	}
 
 	private static void ground(final GameTestHelper helper) {

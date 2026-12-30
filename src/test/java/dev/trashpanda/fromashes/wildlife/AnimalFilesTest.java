@@ -62,6 +62,13 @@ class AnimalFilesTest {
 		}
 	}
 
+	/** You have to see it coming. */
+	@Test
+	void aMooseThreatensAndKicks() throws IOException {
+		JsonObject poses = JsonParser.parseString(Files.readString(ASSETS.resolve("animal_models/moose.json"))).getAsJsonObject().getAsJsonObject("poses");
+		assertTrue(poses.has("charge") && poses.has("kick"), "it strikes without a warning");
+	}
+
 	private static void collect(final JsonObject parts, final Set<String> names) {
 		for (String name : parts.keySet()) {
 			names.add(name);

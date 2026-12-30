@@ -377,7 +377,7 @@ public class WildlifeNatureScreenshots implements FabricClientGameTest {
 		server.runCommand("time set " + SPRING);
 		context.waitTicks(200);
 		this.tickTime(world, "with what lives here");
-		String[] names = {"red_deer", "wild_boar", "hare", "squirrel", "partridge", "wood_pigeon", "duck", "goose", "brown_bear", "lynx", "wolverine", "hare"};
+		String[] names = {"red_deer", "wild_boar", "hare", "squirrel", "partridge", "wood_pigeon", "duck", "goose", "brown_bear", "lynx", "wolverine", "moose"};
 		for (int i = 0; i < 240; i++) {
 			String name = names[i % names.length];
 			server.runCommand("execute at @p positioned ~%d ~ ~%d positioned over motion_blocking_no_leaves run summon from-ashes:%s ~ ~ ~ {Settled:1b}".formatted(i % 16 * 6 - 45, i / 16 * 6 - 42, name));

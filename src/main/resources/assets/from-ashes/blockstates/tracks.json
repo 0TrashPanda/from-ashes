@@ -719,6 +719,66 @@
     "facing=west,faded=true,kind=scat,on_snow=true": {
       "model": "from-ashes:block/tracks_scat_faded_on_snow",
       "y": 270
+    },
+    "facing=north,faded=false,kind=moose,on_snow=false": {
+      "model": "from-ashes:block/tracks_moose"
+    },
+    "facing=east,faded=false,kind=moose,on_snow=false": {
+      "model": "from-ashes:block/tracks_moose",
+      "y": 90
+    },
+    "facing=south,faded=false,kind=moose,on_snow=false": {
+      "model": "from-ashes:block/tracks_moose",
+      "y": 180
+    },
+    "facing=west,faded=false,kind=moose,on_snow=false": {
+      "model": "from-ashes:block/tracks_moose",
+      "y": 270
+    },
+    "facing=north,faded=true,kind=moose,on_snow=false": {
+      "model": "from-ashes:block/tracks_moose_faded"
+    },
+    "facing=east,faded=true,kind=moose,on_snow=false": {
+      "model": "from-ashes:block/tracks_moose_faded",
+      "y": 90
+    },
+    "facing=south,faded=true,kind=moose,on_snow=false": {
+      "model": "from-ashes:block/tracks_moose_faded",
+      "y": 180
+    },
+    "facing=west,faded=true,kind=moose,on_snow=false": {
+      "model": "from-ashes:block/tracks_moose_faded",
+      "y": 270
+    },
+    "facing=north,faded=false,kind=moose,on_snow=true": {
+      "model": "from-ashes:block/tracks_moose_on_snow"
+    },
+    "facing=east,faded=false,kind=moose,on_snow=true": {
+      "model": "from-ashes:block/tracks_moose_on_snow",
+      "y": 90
+    },
+    "facing=south,faded=false,kind=moose,on_snow=true": {
+      "model": "from-ashes:block/tracks_moose_on_snow",
+      "y": 180
+    },
+    "facing=west,faded=false,kind=moose,on_snow=true": {
+      "model": "from-ashes:block/tracks_moose_on_snow",
+      "y": 270
+    },
+    "facing=north,faded=true,kind=moose,on_snow=true": {
+      "model": "from-ashes:block/tracks_moose_faded_on_snow"
+    },
+    "facing=east,faded=true,kind=moose,on_snow=true": {
+      "model": "from-ashes:block/tracks_moose_faded_on_snow",
+      "y": 90
+    },
+    "facing=south,faded=true,kind=moose,on_snow=true": {
+      "model": "from-ashes:block/tracks_moose_faded_on_snow",
+      "y": 180
+    },
+    "facing=west,faded=true,kind=moose,on_snow=true": {
+      "model": "from-ashes:block/tracks_moose_faded_on_snow",
+      "y": 270
     }
   }
 }

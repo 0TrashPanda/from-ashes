@@ -7,7 +7,6 @@ The user approved all of this but wants to save tokens: start nothing here until
 ## Asked for by the user themselves (first)
 - Lakes on the rivers; beaver ponds in new land; dams that raise the water, breakable, also buildable by hand, limited, never flooding what a player built. Branch `rivers`. Lakes: from mountain pond to very large, bays, islands, calm water, out at the lowest rim.
 - Beavers that build and mend dams and a lodge, gnaw thin trees, tail slap; without them the dam decays into a meadow. Branch `deer-boar`, needs the dam interface of `rivers`.
-- Giant moose: 2.3 blocks at the shoulder, shovel antlers up to 2 blocks, warns, then charges; taiga, swamps, shores.
 - Willow with real hanging strands: fountain crown, separate strands 4 to 8 blocks, gaps, bare strands in winter (see `wild-plants` or `wild-plants-wip`).
 - Banana plant is too flat: thick round stem, 8 to 10 broad bent leaves with depth all around, 3 to 5 blocks; check taro and date palm.
 - Sugar cane with five ages: shoot, young with long leaves, half grown with joints, ripe yellow-green or purple with dry leaves below, in flower with a silvery plume. Cut low it regrows from the root; ripe gives most; chew, press for juice, leaves for thatch and bedding.
@@ -22,7 +21,7 @@ The user approved all of this but wants to save tokens: start nothing here until
 7. Pole walls keep the wind out.
 
 ## Running jobs that were parked
-- Animals: small list fixes (foxes in plains, flower forest, cherry grove; goats on stony peaks; no llamas in windswept hills); red deer 3 hides; counts with the real north-south setting; bats, bees, droppings with guano as a real material; desert and savanna; jungle; shared tags `eaten_by/...` with the plants; `grazers` tag with deer.
+- Animals: red deer 3 hides; counts with the real north-south setting; bats, bees, droppings with guano as a real material; desert and savanna; jungle; shared tags `eaten_by/...` with the plants; `grazers` tag with deer.
 - Plants: steps 3 to 8 of docs/PLANTS_BY_BIOME.md; calmer yew planks; differences between woods.
 - Far view: soft thaw without a checkerboard (if not done), rivers in the far view, dotted holes where near land ends.
 - Weather: ordinary and rain clouds as one sky (if not done), shader pack test.
@@ -31,7 +30,7 @@ The user approved all of this but wants to save tokens: start nothing here until
 
 ## State after the playtest build (2026-12-25)
 - All branches are merged in local `playtest` (checkout `from-ashes-preview`); 479 game tests and unit tests pass. Not merged into `stone-age`, nothing pushed.
-- Moose half-built on `deer-boar-wip` 2ba4a142 (never run). Large hide frame cannot take ochre yet.
+- Large hide frame cannot take ochre yet.
 - Weather: shader pack, Sodium/Iris and speed not tested; an overcast sky can look nearly clear. Willow twigs do not sway.
 - Bananas (also check taro, date palm) still flat. `GroundTests.oldChunksLearnTheirGround` and its code can go.
 - New worlds start in melting snow on spring day 1: ask the user whether that start is wanted.
