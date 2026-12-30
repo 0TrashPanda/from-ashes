@@ -1,10 +1,9 @@
-"""Round things as models: lathed pots, soft lumps and crooked sticks, written as loose quads for the game's own mesh model type.
+"""What boxes cannot make: pots with cut corners, chunks thrown down anyhow and crooked sticks, written as loose quads for the game's own mesh model type.
 
-Lengths are in sixteenths of a block. The light is in the colours of the corners, because a block has only six directions to be lit from.
+Lengths are in sixteenths of a block. The light is in the colours of the quads, as strong as vanilla's: a side has one light and no gradient.
 """
 import json
 import math
-import random
 from pathlib import Path
 
 MODELS = Path(__file__).resolve().parent.parent / "src/main/resources/assets/from-ashes/models"
@@ -25,6 +24,30 @@ def lit(color, normal, dark=(0.62, 0.60, 0.62), alpha=255):
     nx, ny, nz = normal
     light = max(0.0, ny) ** 2 + (0.62 * nz * nz + 0.38 * nx * nx) * 1.0
     return tuple(c * (d + (1 - d) * min(1.0, light)) for c, d in zip(color, dark)) + (alpha,)
+
+
+def shade(normal):
+    """The light that vanilla gives the sides of a block. A cut corner is between two of them."""
+    x, y, z = (abs(c) for c in normal)
+    light = (1.0 if normal[1] > 0 else 0.5) if y > 0.5 else 0.6 + 0.2 * z * z
+    return 255 * light, 255 * light, 255 * light, 255
+
+
+def full(normal):
+    """For items, which the game lights itself."""
+    return 255, 255, 255, 255
+
+
+def outline(half, corner=None):
+    """A square around the middle of the block with its corners cut off, going round. The straight sides stay six long unless a corner is given."""
+    c = half - 3 if corner is None else corner
+    a = half - c
+    quarter = [(half, a), (a, half)]
+    points = []
+    for _ in range(4):
+        points += [(8 + x, 8 + z) for x, z in quarter]
+        quarter = [(-z, x) for x, z in quarter]
+    return points
 
 
 def sub(a, b):
@@ -66,76 +89,43 @@ class Mesh:
             numbers += [round(x, 3), round(y, 3), round(z, 3), round(u, 2), round(v, 2), a << 24 | r << 16 | g << 8 | b]
         self.groups.setdefault((layer, texture, tint), []).append(numbers)
 
-    def lathe(self, texture, profile, color, sides=16, inward=False, uneven=None, start=0.0, end=TAU, middle=(8.0, 8.0), layer="cutout", wide=2.0, top=16.0, tint=-1, flat=False, facets=False):
-        """Turns a profile of (height, radius) around. `color(point, normal, ring, turn)` gives rgba, `uneven(turn, ring)` the change of (height, radius).
-        `flat` takes the texture from above and not from around. With `facets` each side has one light, like the logs of a campfire."""
-        uneven = uneven or (lambda turn, ring: (0.0, 0.0))
-        rows = []
-        along = [0.0]
-        for (y0, r0), (y1, r1) in zip(profile, profile[1:]):
-            along.append(along[-1] + math.hypot(y1 - y0, r1 - r0))
-        for side in range(sides + 1):
-            turn = start + (end - start) * side / sides
-            row = []
-            for ring, (y, radius) in enumerate(profile):
-                up, out = uneven(turn % TAU, ring)
-                radius = max(0.0, radius + (out if radius > 0 else 0))
-                before, after = profile[max(0, ring - 1)], profile[min(len(profile) - 1, ring + 1)]
-                dy, dr = after[0] - before[0], after[1] - before[1]
-                normal = unit((dy * math.cos(turn), -dr, dy * math.sin(turn)))
-                if inward:
-                    normal = tuple(-n for n in normal)
-                point = (middle[0] + math.cos(turn) * radius, y + up, middle[1] + math.sin(turn) * radius)
-                row.append((point, normal, color(point, normal, ring, turn % TAU)))
-            rows.append(row)
-        for side in range(sides):
-            u = side * wide % 16.0
-            for ring in range(len(profile) - 1):
-                four = [rows[side][ring], rows[side][ring + 1], rows[side + 1][ring + 1], rows[side + 1][ring]]
-                if flat:
-                    uvs = [(max(0, min(16, p[0])), max(0, min(16, p[2]))) for p, _, _ in four]
-                else:
-                    v0, v1 = (max(0.0, top - a) for a in along[ring:ring + 2])
-                    uvs = [(u, v0), (u, v1), (u + wide, v1), (u + wide, v0)]
-                out = unit(tuple(sum(c) for c in zip(*(n for _, n, _ in four))))
-                if facets:
-                    middle_turn = start + (end - start) * (side + 0.5) / sides
-                    four = [(p, out, color(p, out, ring + (i in (1, 2)), middle_turn % TAU)) for i, (p, _, _) in enumerate(four)]
-                self.quad(texture, [p for p, _, _ in four], uvs, [c for _, _, c in four], out, layer, tint)
+    def wall(self, texture, outline, low, high, inward=False, light=None, tint=-1, skip=lambda a, b: False):
+        """Straight up along an outline. A straight side takes its place in the texture, a cut corner the first columns."""
+        for (x0, z0), (x1, z1) in zip(outline, outline[1:] + outline[:1]):
+            if skip((x0, z0), (x1, z1)):
+                continue
+            out = unit((z1 - z0, 0.0, x0 - x1))
+            if inward:
+                out = tuple(-c for c in out)
+            if abs(out[0]) > 0.01 and abs(out[2]) > 0.01:
+                u0, u1 = 0.0, math.hypot(x1 - x0, z1 - z0)
+            else:
+                u0, u1 = (x0, x1) if abs(out[2]) > 0.5 else (z0, z1)
+            points = [(x0, high, z0), (x0, low, z0), (x1, low, z1), (x1, high, z1)]
+            self.quad(texture, points, [(u0, 16 - high), (u0, 16 - low), (u1, 16 - low), (u1, 16 - high)], [(light or shade)(out)] * 4, out, tint=tint)
 
-    def lump(self, texture, at, size, color, rng, uneven=0.15, sides=7, whole=False, layer="cutout", dark=(0.70, 0.62, 0.52), alpha=255, shine=0.0, small=False):
-        """A soft lump: the upper half of a flattened ball, or all of it. A small one needs fewer sides."""
-        turned = rng.random() * TAU
-        rings = [(-0.95, 0.35), (-0.4, 0.9)] if whole else [(-0.35, 0.95)]
-        rings = [(-0.2, 1.0), (0.62, 0.72)] if small else rings + [(0.15, 1.0), (0.65, 0.76), (0.94, 0.34)]
-        bumps = [[1 + uneven * (rng.random() * 2 - 1) for _ in range(sides)] for _ in rings]
-        points = []
-        for (up, out), bump in zip(rings, bumps):
-            points.append([])
-            for side in range(sides):
-                turn = turned + TAU * side / sides
-                normal = unit((math.cos(turn) * out / size[0], up / size[1], math.sin(turn) * out / size[2]))
-                points[-1].append(((at[0] + math.cos(turn) * out * size[0] * bump[side], at[1] + up * size[1] * (0.6 + 0.4 * bump[side]), at[2] + math.sin(turn) * out * size[2] * bump[side]), normal))
+    def cover(self, texture, outline, height, up=True, light=None, layer="cutout", tint=-1):
+        """What lies inside an outline, in strips from one corner to the next. The texture is seen from above."""
+        out = (0.0, 1.0 if up else -1.0, 0.0)
+        rows = sorted({z for _, z in outline})
+        for z0, z1 in zip(rows, rows[1:]):
+            ends = []
+            for z in (z0, z1):
+                # Just inside the strip, where every side of the outline is met once.
+                inside = z0 + (z1 - z0) * (0.001 if z == z0 else 0.999)
+                hits = sorted(round(ax + (bx - ax) * (inside - az) / (bz - az), 1) for (ax, az), (bx, bz) in zip(outline, outline[1:] + outline[:1]) if min(az, bz) < inside < max(az, bz))
+                ends.append((hits[0], hits[-1]))
+            (a, b), (c, d) = ends
+            flat = [(a, z0), (c, z1), (d, z1), (b, z0)]
+            self.quad(texture, [(x, height, z) for x, z in flat], flat, [(light or shade)(out)] * 4, out, layer, tint)
 
-        def paint(normal):
-            light = lit(color, normal, dark, alpha)
-            return mix(light[:3], (255, 255, 250), shine * max(0.0, dot(normal, unit((-0.4, 1.0, -0.5)))) ** 6) + (alpha,)
-
-        def uv(point):
-            return (point[0] + point[1] * 0.5) % 8 + 4, (point[2] + point[1] * 0.5) % 8 + 4
-
-        def put(four):
-            uvs = [uv(p) for p, _ in four]
-            if max(u for u, _ in uvs) - min(u for u, _ in uvs) > 4 or max(v for _, v in uvs) - min(v for _, v in uvs) > 4:
-                uvs = [(4 + (u - 4) % 1, 4 + (v - 4) % 1) for u, v in uvs]
-            self.quad(texture, [p for p, _ in four], uvs, [paint(n) for _, n in four], sub(tuple(sum(c) / 4 for c in zip(*(p for p, _ in four))), at), layer)
-
-        for low, high in zip(points, points[1:]):
-            for side in range(sides):
-                put([low[side], high[side], high[(side + 1) % sides], low[(side + 1) % sides]])
-        cap = ((at[0], at[1] + size[1], at[2]), (0.0, 1.0, 0.0))
-        for side in range(0, sides, 2):
-            put([points[-1][side], points[-1][(side + 1) % sides], points[-1][(side + 2) % sides] if side + 1 < sides else cap, cap])
+    def rim(self, texture, outer, inner, height, up=True, light=None):
+        """The flat ring between two outlines with the same number of corners."""
+        out = (0.0, 1.0 if up else -1.0, 0.0)
+        count = len(outer)
+        for i in range(count):
+            flat = [outer[i], outer[(i + 1) % count], inner[(i + 1) % count], inner[i]]
+            self.quad(texture, [(x, height, z) for x, z in flat], flat, [(light or shade)(out)] * 4, out)
 
     def chunk(self, texture, at, size, color, rng, dark=(0.78, 0.70, 0.63), skew=0.28):
         """Cut with a blade: six sides, none of them square, thrown down anyhow."""
@@ -169,22 +159,6 @@ class Mesh:
                 if dot(normal, out) < 0:
                     normal = tuple(-n for n in normal)
                 self.quad(texture, points, [(u, v), (u, min(16, v + h)), (min(16, u + w), min(16, v + h)), (min(16, u + w), v)], [lit(tone[key], normal, dark) for key in keys], out)
-
-    def disc(self, texture, at, radius, inner, outer, rng, uneven=0.12, sides=8, layer="translucent"):
-        """Something flat that floats, with a rim that can be seen."""
-        turned = rng.random() * TAU
-        rim = [radius * (1 + uneven * (rng.random() * 2 - 1)) for _ in range(sides)]
-
-        def at_turn(side, part):
-            turn = turned + TAU * (side % sides) / sides
-            return at[0] + math.cos(turn) * rim[side % sides] * part, at[1], at[2] + math.sin(turn) * rim[side % sides] * part
-
-        for side in range(sides):
-            points = [at_turn(side, 0.7), at_turn(side, 1), at_turn(side + 1, 1), at_turn(side + 1, 0.7)]
-            self.quad(texture, points, [(p[0], p[2]) for p in points], [inner, outer, outer, inner], (0, 1, 0), layer)
-        for side in range(0, sides, 2):
-            points = [at, at_turn(side, 0.7), at_turn(side + 1, 0.7), at_turn(side + 2, 0.7)]
-            self.quad(texture, points, [(p[0], p[2]) for p in points], [inner] * 4, (0, 1, 0), layer)
 
     def stick(self, texture, points, thick, color, sides=6, roll=0.0, wide=1.5, ends=True, dark=(0.50, 0.48, 0.48)):
         """Follows its points. `thick` and `color` are asked with how far along it is, from 0 to 1, and where."""
@@ -235,9 +209,3 @@ class Mesh:
         print(name, count)
         return count
 
-
-def wobble(seed, size, waves=(2, 3, 5)):
-    """Uneven all the way around, without a seam."""
-    rng = random.Random(seed)
-    parts = [(wave, rng.random() * TAU, size / (i + 1)) for i, wave in enumerate(waves)]
-    return lambda turn: sum(math.sin(turn * wave + shift) * much for wave, shift, much in parts)

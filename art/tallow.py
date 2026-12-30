@@ -1,26 +1,24 @@
 """Fat that melts in the cooking pot, the cake it sets into, and what belongs to it: textures and models.
 Run from the project folder: python art/tallow.py
 
-In the pot the look alone tells how far it is: a heap of cut fat; half melted lumps in cloudy water, with rings of fat on it; a yellow broth that simmers;
-gold with brown scraps and foam; clear and deep, down to the bottom of the pot; and white, sunken and dull when it has set.
+In the pot the look alone tells how far it is: a heap of cut fat; small chunks in cloudy water, with rings of fat on it; a yellow broth with the last bits;
+gold with brown scraps and foam; pale and clear, with the pot showing through; and white and sunken when it has set. All surfaces are flat, with few colours.
 """
 import math
 import random
 
 from PIL import Image
 
-from cooking_pot import BLOCK, FULL, REACH, surface
+from cooking_pot import BLOCK, FULL, INSIDE
 from generate_textures import from_letters, layered, palette, save
-from mesh import Mesh, lit, mix, rgb, wobble
+from mesh import Mesh, outline, rgb
 
 RAW = palette("b08f7c d9b7a0 eeddc6 f6ebd6 fdf8ea")
 CREAM = palette("b39b6e d9c598 eadbb4 f4e9ca fcf6e2")
 WOOD = palette("4a3420 6e4f30 8d6a42 a98455 c39d6b")
 SCRAP = palette("4f3018 7d5229 a5753d c69a5c e2c48b")
 CRISP = palette("3c1f10 6b3b1a 98592a bd7f3d dfae66")
-WHITE = (255, 255, 255)
 FAT = rgb("fbf3df")
-WAX = rgb("f6e9c6")
 
 SCRAPS = """
         ................
@@ -115,232 +113,298 @@ def raw_fat():
     return image
 
 
-def cake_side():
-    """The top rows are against the wall of the pot, the lowest ones are a little darker."""
-    image = grey(layered("tallow side", palette("000000 111111 222222 333333"), (12, 34, 36, 18), ((8, 1, 0.6), (4, 2, 0.5), (2, 1, 0.2))), 232, 255)
-    rng = random.Random(15)
-    for y, share in ((15, 0.6), (14, 0.5), (13, 0.3), (12, 0.1)):
-        for x in range(16):
-            if rng.random() < share:
-                image.putpixel((x, y), rng.choice(palette("f3e8d2 f6eddb efe2c8")))
+def on(image, colors, text):
+    """Draws letters over a texture."""
+    drawn = from_letters(colors, text)
+    image.paste(drawn, (0, 0), drawn)
     return image
 
 
-# The pot, seen from above ------------------------------------------------------------------------------------------------------------
+# The pot, seen from above. What is in it shows from the third pixel to the thirteenth ----------------------------------------------------
+
+# Rings of fat on cloudy water.
+RINGS = """
+        ................
+        ................
+        ................
+        ......oo........
+        .....oiio....o..
+        .....oiio...oio.
+        ....o.oo.....o..
+        ................
+        ...o......oo....
+        ..oio....oiio...
+        ...o.....oiio...
+        ..........oo....
+        ....oo..o.......
+        ...oiio.........
+        ....oo..........
+        ................"""
+# The same, melted together, with the first brown bits.
+POOLS = """
+        ................
+        ................
+        ................
+        .....ooo........
+        ....oiiio..b....
+        ....oiiio.......
+        .....oo...ooo...
+        ..b......oiiio..
+        .........oiiio..
+        ....oo....ooo...
+        ...oiio.........
+        ...oiio..B......
+        ....oo......oo..
+        .......oo...oo..
+        ........b.......
+        ................"""
+BITS = """
+        ................
+        ................
+        ................
+        ......bB....b...
+        .....bB.........
+        ...........bBb..
+        ...b...h....b...
+        ...Bb.....h.....
+        ........b.......
+        ....h..bBB...b..
+        ........b...bB..
+        ...bb...........
+        ...bBb....h.....
+        ....b.....Bb....
+        .......b........
+        ................"""
+GLINTS = """
+        ................
+        ................
+        ................
+        ................
+        ................
+        .....hhh........
+        .....h..........
+        ................
+        ................
+        ................
+        ..........h.....
+        ........hhh.....
+        ................
+        ................
+        ................
+        ................"""
+# Foam against the wall, while it is hot.
+FOAM = """
+        ................
+        ................
+        ................
+        .....ffFf.ffF...
+        ....Ff..f...ff..
+        ...ff........f..
+        ...F.........F..
+        ...ff...........
+        ...f.........f..
+        ...F........fF..
+        ...ff........f..
+        ....fF.....f....
+        .....fFf.fFf....
+        ................
+        ................
+        ................"""
+LESS_FOAM = """
+        ................
+        ................
+        ................
+        .......fF.......
+        ............f...
+        ................
+        ................
+        ...f.........f..
+        ...F............
+        ................
+        ............f...
+        ....f......F....
+        ......f.........
+        ................
+        ................
+        ................"""
 
 
-def fat(particle):
-    return Mesh({"raw": BLOCK + "raw_fat", "wax": BLOCK + "wax", "liquid": BLOCK + "fat_liquid", "particle": BLOCK + particle})
+def liquids():
+    save(layered("fat water", palette("7f8f90 8b9a99 98a5a1 a7b1aa"), (16, 34, 32, 18), ((8, 2, 0.6), (4, 1, 0.4))), "block/pot_fat_water")
+    cloudy = layered("cloudy water", palette("97968a a5a395 b3b0a0 c0bca9"), (16, 34, 32, 18), ((8, 2, 0.6), (4, 1, 0.4)))
+    save(on(cloudy, dict(zip("oi", palette("e0c67c f2e2ae"))), RINGS), "block/pot_soft_fat")
+    broth = layered("broth", palette("bf9148 cda257 d9b169 e3c07c"), (16, 34, 32, 18), ((4, 4, 0.6), (4, 2, 0.4)))
+    save(on(broth, dict(zip("oibB", palette("edc45e f6da8a 9a6330 7d4a1e"))), POOLS), "block/pot_melting_fat")
+    # Streaks like vanilla's honey.
+    gold = layered("golden fat", palette("d08a1c dc9a2a e8ac3c f2bf54"), (16, 34, 32, 18), ((8, 4, 0.7), (4, 2, 0.3)), slant=1.0)
+    save(on(gold, dict(zip("bBh", palette("a5662a 7a4419 fbdc8c"))), BITS), "block/pot_golden_fat")
+    clear = layered("clear fat", palette("eda52c f3b43c f8c452"), (24, 46, 30), ((8, 4, 0.7), (4, 2, 0.3)), slant=1.0)
+    # The bottom of the pot shows through, only a little.
+    clear.putalpha(215)
+    clear = on(clear, {"h": palette("ffe08c")[0]}, GLINTS)
+    save(clear, "block/pot_clear_fat")
+    for name, text in (("golden", FOAM), ("clear", LESS_FOAM)):
+        save(from_letters(dict(zip("fF", palette("f6e3ae fff6dc"))), text), f"block/pot_{name}_foam")
+    save(layered("set tallow", palette("eadcb6 f2e7c8 f8f0d8 fdf8e8"), (12, 34, 38, 16), ((4, 4, 0.7), (2, 2, 0.3))), "block/pot_tallow")
 
 
-def spread(rng, count, reach, near=0.0, apart=1.0):
-    """Places in the pot that keep away from each other."""
-    found = []
-    tries = 0
-    while len(found) < count:
-        tries += 1
-        turn, out = rng.random() * math.tau, near + (reach - near) * math.sqrt(rng.random())
-        at = 8 + math.cos(turn) * out, 8 + math.sin(turn) * out
-        if all(math.dist(at, other) > apart * 0.995 ** tries for other in found):
-            found.append(at)
-    return found
-
-
-def liquid(mesh, middle, edge, patches, much, alpha=255, level=FULL, layer="cutout", texture="#liquid"):
-    """From one colour in the middle to another at the wall, with clouds of a third drifting through it."""
-    drift = wobble(patches[0] + 77, 0.5, (1, 2, 3))
-
-    def color(reach, turn):
-        base = mix(middle, edge, reach ** 2.2)
-        clouded = mix(base, patches[1], much * max(0.0, drift(turn + reach * 2.0) + 0.25))
-        if alpha == 255:
-            return clouded + (alpha,)
-        # Where it climbs the wall a little, the light catches it: that shows how high it stands.
-        return mix(clouded, rgb("ffe9ac"), 0.8 * reach ** 14) + (alpha + 110 * reach ** 14,)
-
-    surface(mesh, texture, color, lambda reach, turn: level, (0.0, 0.3, 0.6, 0.86, 1.0) if alpha == 255 else (0.0, 0.3, 0.6, 0.84, 0.93, 1.0), layer)
-
-
-def shine(mesh, rng, alpha, level=FULL):
-    """The sky in something wet: a pale gleam along two sides."""
-    for start, size, out in ((3.7, 1.5, 3.5), (0.7, 1.2, 3.4)):
-        steps = 6
-        for i in range(steps):
-            for way in (-0.5, 0.5):
-                corners = []
-                for k, d in ((i, 0.0), (i, way), (i + 1, way), (i + 1, 0.0)):
-                    t, much = start + size * k / steps, math.sin(math.pi * k / steps)
-                    # Fades towards its edges, so that it is a gleam and not a thing.
-                    corners.append(((8 + math.cos(t) * (out + d * much), level + 0.05, 8 + math.sin(t) * (out + d * much)), (255, 236, 178, 0 if d else alpha * much)))
-                mesh.quad("#liquid", [p for p, _ in corners], [(p[0], p[2]) for p, _ in corners], [c for _, c in corners], (0, 1, 0), "translucent")
-
-
-def foam(mesh, rng, count, color, level=FULL, small=0.16, big=0.46):
-    """Bubbles that gather against the wall, more of them on one side."""
-    for i in range(count):
-        turn = 2.4 + (rng.random() + rng.random() - 1.0) * math.pi * 1.1
-        size = small + (big - small) * rng.random() ** 2
-        out = 4.55 - size * 0.6 - 0.9 * rng.random() ** 2.5
-        tone = mix(color, WHITE, 0.3 * rng.random())
-        mesh.lump("#wax", (8 + math.cos(turn) * out, level - 0.05, 8 + math.sin(turn) * out), (size, size * 0.6, size), tone, rng, uneven=0.05, sides=6, dark=(0.82, 0.70, 0.46), shine=0.25, small=True)
-
-
-def scraps(mesh, rng, places, level, sink, dark=0.0):
-    for x, z in places:
-        size = 0.38 + 0.38 * rng.random()
-        color = mix(mix(rgb("8a4d1c"), rgb("cf9448"), rng.random()), rgb("5a3310"), dark)
-        mesh.lump("#wax", (x, level - sink * rng.random(), z), (size * 1.35, size * 0.6, size * 0.8), color, rng, uneven=0.35, sides=6, small=True, dark=(0.66, 0.52, 0.38), shine=0.12)
+def fat(texture):
+    return Mesh({"raw": BLOCK + "raw_fat", "content": BLOCK + texture, "particle": BLOCK + texture})
 
 
 def stages():
     rng = random.Random(12)
-    raw = fat("raw_fat")
-    liquid(raw, rgb("a9b2a8"), rgb("6f7a76"), (1, rgb("ccc9b6")), 0.7, texture="#wax", level=FULL - 0.5)
+    raw = fat("pot_fat_water")
+    raw.cover("#content", outline(INSIDE), FULL)
     ring = [(3.1, i * math.tau / 9) for i in range(9)] + [(1.6, 0.5 + i * math.tau / 5) for i in range(5)]
     for out, turn in ring:
         turn += (rng.random() - 0.5) * 0.35
-        raw.chunk("#raw", (8 + math.cos(turn) * out, 6.75 + 0.45 * rng.random(), 8 + math.sin(turn) * out), tuple(0.8 + 0.4 * rng.random() for _ in range(3)), FAT, rng)
+        raw.chunk("#raw", (8 + math.cos(turn) * out, 5.75 + 0.45 * rng.random(), 8 + math.sin(turn) * out), tuple(0.8 + 0.4 * rng.random() for _ in range(3)), FAT, rng)
     for i in range(6):
         turn, out = 0.4 + i * math.tau / 6 + (rng.random() - 0.5) * 0.4, 2.15 + 0.3 * rng.random()
-        raw.chunk("#raw", (8 + math.cos(turn) * out, 8.05 + 0.4 * rng.random(), 8 + math.sin(turn) * out), tuple(0.75 + 0.45 * rng.random() for _ in range(3)), FAT, rng)
+        raw.chunk("#raw", (8 + math.cos(turn) * out, 7.05 + 0.4 * rng.random(), 8 + math.sin(turn) * out), tuple(0.75 + 0.45 * rng.random() for _ in range(3)), FAT, rng)
     for turn in (0.7, 3.0, 5.1):
-        raw.chunk("#raw", (8 + math.cos(turn) * 0.95, 9.1 + 0.3 * rng.random(), 8 + math.sin(turn) * 0.95), tuple(0.7 + 0.35 * rng.random() for _ in range(3)), FAT, rng)
+        raw.chunk("#raw", (8 + math.cos(turn) * 0.95, 8.1 + 0.3 * rng.random(), 8 + math.sin(turn) * 0.95), tuple(0.7 + 0.35 * rng.random() for _ in range(3)), FAT, rng)
     raw.save("block/pottery/pot_fat")
 
-    soft = fat("raw_fat")
-    liquid(soft, rgb("c3bda5"), rgb("958f7c"), (2, rgb("ddd5b8")), 0.8, texture="#wax")
-    lumps = spread(rng, 8, 3.5, apart=2.1)
-    for i, (x, z) in enumerate(lumps):
-        size = (1.55, 1.3, 1.15, 0.95, 0.85, 0.7, 0.6, 0.5)[i]
-        soft.disc("#wax", (x, FULL + 0.04, z), size * 1.45, (240, 214, 140, 150), (250, 226, 150, 70), rng, uneven=0.2)
-        soft.lump("#wax", (x, FULL - 0.1, z), (size, 0.35 + size * 0.28, size * (0.6 + 0.3 * rng.random())), mix(rgb("fbf1d8"), rgb("f3dba6"), 0.5 * rng.random()), rng, uneven=0.16, sides=9, dark=(0.78, 0.66, 0.48), shine=0.35)
-    for x, z in spread(rng, 15, 4.2, apart=0.95):
-        if all(math.dist((x, z), lump) > 1.2 for lump in lumps):
-            soft.disc("#wax", (x, FULL + 0.06, z), 0.3 + 0.4 * rng.random(), (236, 200, 104, 130), (255, 240, 178, 215), rng, uneven=0.08)
+    # Half melted: the same chunks, smaller, and deep in the water.
+    soft = fat("pot_soft_fat")
+    soft.cover("#content", outline(INSIDE), FULL)
+    for x, z, size in ((6.0, 9.6, 1.25), (9.6, 6.2, 1.15), (10.3, 10.6, 0.9), (4.9, 6.4, 0.85), (7.9, 7.7, 0.75), (7.6, 11.6, 0.7), (11.9, 8.2, 0.6)):
+        soft.chunk("#raw", (x, FULL - 0.1, z), (size, size * 0.6, size * (0.75 + 0.3 * rng.random())), FAT, rng)
     soft.save("block/pottery/pot_soft_fat")
-
-    melting = fat("fat_liquid")
-    liquid(melting, rgb("e6c071"), rgb("b98a42"), (3, rgb("f0dba6")), 0.9)
-    left = spread(rng, 4, 2.9, apart=2.2)
-    for x, z in left:
-        size = 0.6 + 0.35 * rng.random()
-        melting.lump("#wax", (x, FULL - 0.12, z), (size * 1.3, size * 0.32, size * 0.8), rgb("f6e2ac"), rng, uneven=0.25, sides=9, dark=(0.84, 0.72, 0.50), shine=0.3)
-    for x, z in spread(rng, 9, 3.9, apart=1.3):
-        if all(math.dist((x, z), lump) > 1.2 for lump in left):
-            melting.disc("#wax", (x, FULL + 0.05, z), 0.45 + 0.55 * rng.random(), (236, 176, 60, 100), (255, 232, 150, 150), rng, uneven=0.1, sides=10)
-    scraps(melting, rng, spread(rng, 5, 3.6, 1.0, 1.6), FULL - 0.05, 0.1)
-    shine(melting, rng, 90)
+    melting = fat("pot_melting_fat")
+    melting.cover("#content", outline(INSIDE), FULL)
+    for x, z, size in ((9.4, 5.2, 0.8), (6.2, 10.6, 0.75), (10.6, 10.4, 0.55)):
+        melting.chunk("#raw", (x, FULL - 0.1, z), (size, size * 0.6, size), rgb("f6e2ac"), rng)
     melting.save("block/pottery/pot_melting_fat")
 
-    golden = fat("fat_liquid")
-    # What shines through from below, and between that and the surface the scraps that sink.
-    liquid(golden, rgb("e0a032"), rgb("9a5c18"), (4, rgb("efb94c")), 0.6, level=FULL - 1.9)
-    scraps(golden, rng, spread(rng, 7, 3.4, apart=1.3), FULL - 0.9, 0.6, 0.25)
-    liquid(golden, rgb("f8c860"), rgb("dca040"), (5, rgb("ffe08c")), 0.8, 128, layer="translucent")
-    scraps(golden, rng, spread(rng, 9, 3.9, 0.6, 1.35), FULL + 0.02, 0.12)
-    shine(golden, rng, 150)
+    golden = fat("pot_golden_fat")
+    golden.cover("#content", outline(INSIDE), FULL)
     golden.save("block/pottery/pot_golden_fat")
-
-    clear = fat("fat_liquid")
-    liquid(clear, rgb("b06a14"), rgb("5a300c"), (6, rgb("c98222")), 0.5, level=2.6)
-    liquid(clear, rgb("e09a22"), rgb("a8640f"), (7, rgb("f0b440")), 0.6, 120, layer="translucent")
-    shine(clear, rng, 150)
+    clear = fat("pot_clear_fat")
+    clear.cover("#content", outline(INSIDE), FULL, layer="translucent")
     clear.save("block/pottery/pot_clear_fat")
+    for name in ("golden", "clear"):
+        foam = fat(f"pot_{name}_foam")
+        foam.cover("#content", outline(INSIDE), FULL + 0.1)
+        foam.save(f"block/pottery/pot_{name}_foam")
 
-    for name, count in (("golden", 32), ("clear", 11)):
-        mesh = fat("fat_liquid")
-        foam(mesh, random.Random(31), count, rgb("f4cf78"))
-        mesh.save(f"block/pottery/pot_{name}_foam")
-
-    # Set: it shrinks as it cools, so it lies lowest in the middle and still sticks to the wall.
-    tallow = fat("wax")
-    climbs, dent = wobble(9, 0.22), wobble(14, 0.10, (2, 3))
-
-    def height(reach, turn):
-        return FULL - 0.95 + 0.75 * reach ** 2 + (0.5 + climbs(turn)) * reach ** 10 + dent(turn) * reach * (1 - reach) * 2
-
-    def color(reach, turn):
-        # The hollow turns away from the light on one side; the thin film on the wall lets the clay through.
-        slope = 0.22 * (1.0 + math.cos(turn - 0.9)) * reach ** 2 * (1.0 if reach < 0.88 else 0.3)
-        tone = mix(rgb("eadcb6"), rgb("faf1d8"), min(1.0, reach * 1.15) ** 2)
-        tone = mix(tone, rgb("c9b485"), slope)
-        return (mix(tone, rgb("c39a6c"), 0.7) if reach > 0.99 else tone) + (255,)
-
-    surface(tallow, "#marble", color, height, (0.0, 0.2, 0.4, 0.6, 0.78, 0.9, 0.96, 1.0))
-    tallow.textures["marble"] = BLOCK + "tallow"
+    # Set: it shrinks as it cools, so it lies lower and leaves a rim on the wall.
+    tallow = fat("pot_tallow")
+    # A hair inside the neck of the pot, which would shine through otherwise.
+    hollow = outline(3.9)
+    tallow.rim("#content", outline(INSIDE), hollow, FULL)
+    tallow.wall("#content", hollow, FULL - 1, FULL, inward=True)
+    tallow.cover("#content", hollow, FULL - 1)
     tallow.save("block/pottery/pot_tallow")
 
 
 # The cake ----------------------------------------------------------------------------------------------------------------------------
 
-# Height and radius of the cake, which is the inside of the pot: round below, and with a soft edge above.
-SHAPE = ((0.0, 2.9), (0.35, 3.75), (1.3, 4.55), (2.8, 4.95), (4.1, 4.85), (4.65, 4.6), (4.9, 4.15))
-TOP = ((4.9, 4.15), (4.72, 3.2), (4.55, 1.8), (4.5, 0.0))
+HIGH = 5
+# Where the knife goes: four strips from the west, each in two halves, the southern one first.
+CUTS = (3, 6, 8, 10, 13)
+CAKE_SIDE = """
+        dddddddddddddddd
+        dddddddddddddddd
+        dddddddddddddddd
+        dddddddddddddddd
+        dddddddddddddddd
+        dddddddddddddddd
+        dddddddddddddddd
+        dddddddddddddddd
+        dddddddddddddddd
+        dddddddddddddddd
+        dddddddddddddddd
+        ddeddeeddedeeded
+        cdcdddcddddcddcd
+        bccdccbcccdccbcc
+        bcbbccbbcbbcbbcb
+        abxababbxbababxa"""
+CAKE_CUT = """
+        dddddddddddddddd
+        dddddddddddddddd
+        dddddddddddddddd
+        dddddddddddddddd
+        dddddddddddddddd
+        dddddddddddddddd
+        dddddddddddddddd
+        dddddddddddddddd
+        dddddddddddddddd
+        dddddddddddddddd
+        dddddddddddddddd
+        deeeedeeeeeedeee
+        eeeedeeeeedeeeee
+        eedeeeeeddeeeeed
+        dedddeeddedddeed
+        cbdxcbcdcbxcdbcd"""
 
 
-def cake(pieces, item=False):
-    """Cut like a round cheese, one wedge after the other."""
-    mesh = Mesh({"side": BLOCK + "tallow_side", "top": BLOCK + "tallow", "cut": BLOCK + "tallow_cut", "particle": BLOCK + "tallow"}, "from-ashes:item/cake_shape" if item else "minecraft:block/block")
-    out, up = wobble(17, 0.13), wobble(23, 0.09, (1, 2, 5))
-    dark = (0.93, 0.86, 0.72) if item else (0.80, 0.70, 0.52)
+def cut(shape, axis, at, sign):
+    """The part of an outline on one side of a line."""
+    result = []
+    for a, b in zip(shape, shape[1:] + shape[:1]):
+        inside, next_inside = sign * (a[axis] - at) >= 0, sign * (b[axis] - at) >= 0
+        if inside:
+            result.append(a)
+        if inside != next_inside and a[axis] != at and b[axis] != at:
+            part = (at - a[axis]) / (b[axis] - a[axis])
+            result.append(tuple(p + (q - p) * part for p, q in zip(a, b)))
+    return result
 
-    def uneven(turn, height, radius):
-        return up(turn) * max(0.0, (height - 3.0) / 1.9) * radius / 4.15, out(turn) * min(1.0, height / 1.3) * radius / 4.9
 
-    # The first wedge goes from the side of whoever stands in the south.
-    start = math.pi / 2
-    end = start + math.tau * pieces / 8
+def cake(pieces):
+    """What the pot leaves, in its shape. It is cut straight, like vanilla's."""
+    mesh = Mesh({name: f"{BLOCK}tallow_{name}" for name in ("side", "top", "cut")} | {"particle": BLOCK + "tallow_top"})
+    gone = 8 - pieces
+    south, north = CUTS[(gone + 1) // 2], CUTS[gone // 2]
+    for start, sign in ((south, 1), (north, -1)):
+        if start == CUTS[-1]:
+            continue
+        half = cut(cut(outline(INSIDE), 1, 8, sign), 0, start, 1)
+        is_middle = lambda a, b: a[1] == b[1] == 8
+        is_cut = lambda a, b: a[0] == b[0] == start != CUTS[0]
+        mesh.wall("#side", half, 0, HIGH, skip=lambda a, b: is_middle(a, b) or is_cut(a, b))
+        mesh.wall("#cut", half, 0, HIGH, skip=lambda a, b: not is_cut(a, b))
+        mesh.cover("#top", half, HIGH)
+        mesh.cover("#side", half, 0, up=False)
+    if north < south:
+        mesh.wall("#cut", [(south, 8), (north, 8)], 0, HIGH, skip=lambda a, b: a[0] < b[0])
+    mesh.save(f"block/tallow_cake_{pieces}")
 
-    def side(point, normal, ring, turn):
-        edge = 0.35 if ring >= 5 else 0.0
-        # Browner towards the foot, where the last of the broth was.
-        return lit(mix(mix(WAX, rgb("fffaf0"), edge), rgb("d9b47c"), 0.55 * max(0.0, 1.0 - point[1] / 2.6)), normal, dark)
 
-    def top(point, normal, ring, turn):
-        # Hollow in the middle, where a little less light gets.
-        return lit(mix(rgb("fdf5de"), rgb("f3e5c0"), 0.55 if ring >= 2 else 0.15 * ring), (0, 1, 0), dark)
+def cake_top():
+    """Smooth, with a paler rim where it stuck to the pot."""
+    image = layered("cake top", palette("efe3c2 f6edd3 fbf5e2"), (18, 50, 32), ((4, 4, 0.6), (2, 2, 0.4)))
+    for x in range(16):
+        for y in range(16):
+            dx, dy = abs(x - 7.5), abs(y - 7.5)
+            out = max(dx, dy, dx + dy - 3)
+            if out > 3.6:
+                image.putpixel((x, y), palette("fffcf2 fbf5e2")[(x * 5 + y * 3) % 4 == 0])
+            elif out > 2.6:
+                image.putpixel((x, y), palette("e6d8b2 efe3c2")[(x * 3 + y * 5) % 3 == 0])
+    return image
 
-    mesh.lathe("#side", SHAPE, side, sides=2 * pieces, start=start, end=end, uneven=lambda turn, ring: uneven(turn, *SHAPE[ring]), top=16.0 - 0.0, wide=1.9)
-    mesh.lathe("#top", TOP, top, sides=2 * pieces, start=start, end=end, uneven=lambda turn, ring: uneven(turn, *TOP[ring]), flat=True)
-    # Scraps that were too heavy to float, stuck in its foot.
-    rng = random.Random(44)
-    for i in range(16):
-        turn, high = start + math.tau * (i + 0.15 + 0.7 * rng.random()) / 16, 0.35 + 1.0 * rng.random() ** 1.5
-        size, tone = 0.16 + 0.16 * rng.random(), mix(rgb("9a6330"), rgb("cfa468"), rng.random())
-        reach = 3.65 + 0.85 * min(1.0, (high - 0.35) / 0.95)
-        if turn < end - 0.08:
-            mesh.lump("#cut", (8 + math.cos(turn) * reach, high, 8 + math.sin(turn) * reach), (size, size * 0.7, size), tone, rng, uneven=0.3, sides=6, small=True, dark=(0.8, 0.7, 0.55))
-    if pieces < 8:
-        for turn, way in ((start, 1), (end, -1)):
-            normal = (math.sin(turn) * way, 0.0, -math.cos(turn) * way)
 
-            def at(height, radius):
-                rises, grows = uneven(turn % math.tau, height, radius)
-                radius = radius + grows if radius else 0.0
-                return 8 + math.cos(turn) * radius, height + rises, 8 + math.sin(turn) * radius
-
-            face = lit(rgb("fbf0cf"), normal, (0.88, 0.80, 0.64))
-            low = lit(rgb("eed9a8"), normal, (0.88, 0.80, 0.64))
-            outline = [at(*p) for p in SHAPE] + [at(*p) for p in TOP[1:-1]]
-            heights = [p[1] for p in outline]
-            reach = [math.hypot(p[0] - 8, p[2] - 8) for p in outline]
-            axis = at(*TOP[-1])[1]
-            # Under the shoulder in level strips, and above it a fan along the hollow top.
-            widest = len(SHAPE) - 3
-            for i in range(len(SHAPE) - 1):
-                points = [(8, heights[i], 8), outline[i], outline[i + 1], (8, heights[i + 1], 8)]
-                if heights[i + 1] > axis:
-                    points[3] = (8, axis, 8)
-                if heights[i] > axis:
-                    points[0] = (8, axis, 8)
-                uvs = [(0, 16 - points[0][1]), (reach[i], 16 - heights[i]), (reach[i + 1], 16 - heights[i + 1]), (0, 16 - points[3][1])]
-                tones = [mix(low, face, p[1] / 1.6)[:3] + (255,) for p in points]
-                mesh.quad("#cut", points, uvs, tones, normal)
-            rim = outline[len(SHAPE) - 1:]
-            for a, b in zip(rim, rim[1:]):
-                points = [(8, axis, 8), a, b, (8, axis, 8)]
-                mesh.quad("#cut", points, [(math.hypot(p[0] - 8, p[2] - 8), 16 - p[1]) for p in points], [face] * 4, normal)
-    mesh.save("item/tallow_cake" if item else f"block/tallow_cake_{pieces}")
+CAKE_ICON = """
+        ................
+        ....11111111....
+        ..114444444411..
+        .14433333333441.
+        1443322222233441
+        1443222222223441
+        1443322222233441
+        1444433333344441
+        1144444444444411
+        1222444444442221
+        0222233333322220
+        0222223332222220
+        01b22222222b1220
+        .0112b111b11210.
+        ..00o111111o00..
+        ....oooooooo...."""
 
 
 def letters(colors, text):
@@ -350,19 +414,20 @@ def letters(colors, text):
 def main():
     save(raw_fat(), "block/raw_fat")
     save(grey(layered("wax", palette("000000 111111 222222 333333"), (10, 30, 38, 22), ((4, 4, 0.6), (4, 2, 0.4), (2, 2, 0.2))), 232, 255), "block/wax")
-    save(grey(layered("fat liquid", palette("000000 111111 222222 333333 444444"), (10, 24, 34, 22, 10), ((8, 4, 0.7), (4, 2, 0.4))), 222, 255), "block/fat_liquid")
-    save(grey(layered("tallow top", palette("000000 111111 222222 333333 444444"), (6, 22, 38, 24, 10), ((4, 4, 0.7), (2, 4, 0.4), (2, 2, 0.2))), 224, 255), "block/tallow")
-    save(cake_side(), "block/tallow_side")
-    save(grey(layered("tallow cut", palette("000000 111111 222222"), (14, 42, 44), ((8, 2, 0.7), (4, 1, 0.4))), 242, 255), "block/tallow_cut")
+    liquids()
+    tones = dict(zip("abcdex", palette("c9a76c dcc28c ead8ac f4e8c8 fdf7e4 94622f")))
+    save(from_letters(tones, CAKE_SIDE), "block/tallow_side")
+    save(from_letters(tones, CAKE_CUT), "block/tallow_cut")
+    save(cake_top(), "block/tallow_top")
     save(letters(RAW, FAT_ICON), "item/fat")
     save(letters(CREAM, TALLOW_ICON), "item/tallow")
+    save(from_letters(dict(zip("01234bo", palette("b39b6e d3bf90 eadbb4 f6ecd0 fffaf0 94622f 7d6440"))), CAKE_ICON), "item/tallow_cake")
     save(letters(SCRAP, SCRAPS), "item/fat_scraps")
     save(letters(CRISP, SCRAPS), "item/cracklings")
     save(letters(WOOD, SPOON), "item/wooden_spoon")
     stages()
     for pieces in range(1, 9):
         cake(pieces)
-    cake(8, item=True)
 
 
 if __name__ == "__main__":

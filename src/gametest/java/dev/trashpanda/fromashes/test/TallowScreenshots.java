@@ -52,6 +52,20 @@ public class TallowScreenshots implements FabricClientGameTest {
 			run(world, "setblock 36 -60 4 from-ashes:kiln");
 			shot(context, world, "pot_with_others", 40.0, -59.6, 4.5, 0, 22, 8.5);
 
+			// Beside vanilla's own, up close and from where a player stands.
+			String[] beside = {"cauldron", "from-ashes:cooking_pot", "water_cauldron[level=3]", "from-ashes:cooking_pot[content=water]", "from-ashes:jar", "from-ashes:fired_pottery[shape=jug]"};
+			String[] below = {"cake", "from-ashes:tallow_cake", "cake[bites=3]", "from-ashes:tallow_cake[pieces=5]", "from-ashes:cooking_pot[content=clear_fat]", "honey_block"};
+			for (int i = 0; i < beside.length; i++) {
+				run(world, "setblock " + (143 - i) + " -60 5 " + beside[i]);
+				run(world, "setblock " + (143 - i) + " -60 3 " + below[i]);
+			}
+
+			shot(context, world, "pot_vanilla", 141.0, -59.6, 4.5, 0, 35, 8.4);
+			shot(context, world, "pot_vanilla_close", 142.5, -59.6, 5.5, 20, 35, 4.6);
+			context.runOnClient(client -> client.options.fov().set(70));
+			shot(context, world, "pot_vanilla_play", 141.0, -59.6, 4.5, 15, 32, 4.5);
+			context.runOnClient(client -> client.options.fov().set(30));
+
 			// Fires of each size and a dead one.
 			String[] pots = {"content=fat,boiling=true]{" + FAT + ",progress:300}", "content=soft_fat,boiling=true]{" + FAT + ",progress:1000}", "content=melting_fat,boiling=true]{" + FAT + ",progress:1750}",
 				"content=golden_fat,boiling=true]{" + MELTED + ",scraps:4}"};

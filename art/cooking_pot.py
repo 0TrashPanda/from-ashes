@@ -1,108 +1,156 @@
-"""The cooking pot: built by hand, so it is round and nowhere quite even. With what is in it, except fat (tallow.py), and the sticks it hangs from.
+"""The cooking pot: a square with cut corners, in four steps from the foot to the lip. With what is in it, except fat (tallow.py), and the sticks it hangs from.
 Run from the project folder: python art/cooking_pot.py
+
+The textures are drawn by hand in few colours, like vanilla's cauldron: light on the lip and the shoulder, dark in the neck and at the foot.
 """
 import math
 import random
 
-from mesh import Mesh, lit, mix, rgb, wobble
+from PIL import Image
+
+from generate_textures import from_letters, layered, palette, save
+from mesh import Mesh, full, mix, outline, rgb, shade
 
 BLOCK = "from-ashes:block/"
-# Height and radius, from the foot to the rim, and down again on the inside.
-OUTSIDE = ((0.0, 3.3), (0.9, 4.75), (2.6, 5.95), (4.6, 6.05), (6.3, 5.2), (7.1, 5.15), (7.9, 5.65))
-RIM = ((7.9, 5.65), (8.4, 5.5), (8.4, 4.95))
-INSIDE = ((8.4, 4.95), (7.1, 4.7), (5.0, 5.2), (2.4, 5.1), (0.9, 3.8), (0.9, 0.0))
-SIDES = 12
-# How high the food stands, and how far it reaches: just into the wall, so that there is never a gap.
-FULL = 7.1
-REACH = 4.9
-SOOT = (38, 31, 28)
+# From the middle to the side: the foot, the belly, the neck and the lip. How high each of them ends.
+FOOT, BELLY, NECK, LIP = 5, 6, 5, 6
+FOOT_TOP, BELLY_TOP, NECK_TOP, TOP = 1, 5, 6, 7
+# The surface of what is in it: as high as the neck, one pixel below the edge of the lip. A hair more, or the two would flicker.
+FULL = 6.1
+INSIDE = 5
 
-belly = wobble(3, 0.12)
-lip = wobble(8, 0.13, (1, 3, 4))
-smoke = wobble(21, 0.9, (2, 3, 7))
-
-
-def uneven(turn, height):
-    high = max(0.0, (height - 6.0) / 2.35)
-    return lip(turn) * high, belly(turn) * min(1.0, height / 2)
-
-
-def clay(mesh, soot, item=False):
-    """An item is lit by the game as well, so its own light is only half as strong."""
-    dark = (0.94, 0.92, 0.92) if item else (0.50, 0.47, 0.47)
-
-    def outside(point, normal, ring, turn):
-        color = lit((255, 255, 255), normal, dark)
-        if soot:
-            # Licked by the flames from below, higher in some places than in others.
-            black = 1.0 - (point[1] - 0.6 - smoke(turn)) / 4.6
-            color = mix(color[:3], SOOT, (0.30 if item else 0.86) * max(0.0, min(1.0, black))) + (255,)
-        return color
-
-    def inside(point, normal, ring, turn):
-        light = (0.74 if item else 0.40) + (0.26 if item else 0.50) * max(0.0, point[1] / 8.0) ** 1.5
-        return tuple(255 * light * c for c in (1.0, 0.96, 0.95)) + (255,)
-
-    for profile, color, inward in ((OUTSIDE, outside, False), (RIM, lambda p, n, r, t: lit((255, 255, 255), n, (0.6, 0.57, 0.57)), False), (INSIDE, inside, True)):
-        mesh.lathe("#clay", profile, color, sides=SIDES, wide=3.0, facets=not inward, uneven=lambda turn, ring, p=profile: uneven(turn, p[ring][0]), top=13.0 if inward else 16.0)
-    # The foot, for whoever sees it hang.
-    mesh.lathe("#clay", ((0.0, 0.0), (0.0, 3.3)), lambda p, n, r, t: (SOOT if soot else (120, 114, 114)) + (255,), sides=SIDES, flat=True)
-    # Lugs that the cords go through.
-    for side in (-1, 1):
-        path = [(8 + side * out, up, 8.0) for out, up in ((5.2, 5.1), (6.5, 5.45), (6.5, 6.7), (5.0, 7.0))]
-        mesh.stick("#clay", path, lambda part: 0.62 - 0.12 * math.sin(part * math.pi), lambda part, at: (250, 250, 250), sides=5, ends=False, dark=dark)
+# From the lip down to the foot. The outer columns are for the cut corners, s and S are soot.
+SIDE = """
+        ccddddcccbbccccd
+        bbcccccddddccbbb
+        aabbbbaaaabbbaaa
+        bcccddddcccccbbc
+        bbbccccccdddccbb
+        aabbbbcccbbbbbaa
+        aaaabbbbaaaabbaa
+        ccddddcccbbccccd
+        bbcccccddddccbbb
+        cdddccdddeeddccc
+        aazzzaaazzzzaaaz
+        ccdddcddeeeddccb
+        bcccddddccccdccb
+        bbccccbbcccccsbb
+        sbssbbbsssbbsssb
+        SSssSSSSsSSSssSS"""
+CLAY = {"wet": "626a71 6e767c 798187 858c91 93999c", "dry": "9b978f a6a29a b0ada4 bab7ae c5c2b9", "fired": "744029 844b31 92573a 9f6343 ad7150"}
 
 
-def surface(mesh, texture, color, height=lambda reach, turn: FULL, rings=(0.0, 0.35, 0.7, 1.0), layer="cutout", tint=-1, reach=REACH):
-    """What is in the pot from above. `color(reach, turn)` gives rgba."""
-    profile = [(0.0, reach * ring) for ring in reversed(rings)]
-    mesh.lathe(texture, profile, lambda p, n, ring, turn: color(rings[len(rings) - 1 - ring], turn), uneven=lambda turn, ring: (height(rings[len(rings) - 1 - ring], turn), 0.0),
-               layer=layer, tint=tint, flat=True, sides=SIDES)
+def textures():
+    for state, colors in CLAY.items():
+        tones = dict(zip("abcde", palette(colors)))
+
+        def darker(part, to=(30, 24, 24)):
+            return tuple(round(c) for c in mix(tones["a"][:3], to, part)) + (255,)
+
+        tones |= {"z": darker(0.25), "y": darker(0.4), "x": darker(0.52), "s": darker(0.5) if state == "fired" else tones["a"], "S": darker(0.72) if state == "fired" else darker(0.2)}
+        save(from_letters(tones, SIDE), f"block/pot_side_{state}")
+        rng = random.Random(3)
+        top, inner = Image.new("RGBA", (16, 16)), Image.new("RGBA", (16, 16))
+        for x in range(16):
+            for y in range(16):
+                dx, dy = abs(x - 7.5), abs(y - 7.5)
+                out = max(dx, dy, (dx + dy) - 3)
+                # The lip is light, the ledge of the neck inside it is dark.
+                top.putpixel((x, y), tones[rng.choice("ddded" if out > 4.6 else "aaaba")])
+                inner.putpixel((x, y), tones[rng.choice("zzzaz" if out > 3.6 else "zyyzy" if out > 2 else "yxyyx")])
+        # The walls inside, from the lip down.
+        wall = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            letters = ("ccbcc", "bbabb", "zazzz", "zzyzz", "yzyyz", "yyyxy", "xyxxy", "xxxxx")[y % 8]
+            for x in range(16):
+                wall.putpixel((x, y), tones[rng.choice(letters)])
+        save(top, f"block/pot_top_{state}")
+        save(inner, f"block/pot_floor_{state}")
+        save(wall, f"block/pot_inside_{state}")
 
 
-def shore(reach, turn):
-    """A little darker under the wall."""
-    light = 255 * (1.0 - 0.28 * reach ** 4)
-    return light, light, light, 255
+def pot(state, item=False):
+    names = {name: f"{BLOCK}pot_{name}_{state}" for name in ("side", "top", "floor", "inside")}
+    mesh = Mesh(names | {"particle": f"{BLOCK}pot_side_{state}"}, "from-ashes:item/low_block" if item else "minecraft:block/block")
+    light = full if item else shade
+    low = 0
+    for half, high in ((FOOT, FOOT_TOP), (BELLY, BELLY_TOP), (NECK, NECK_TOP), (LIP, TOP)):
+        mesh.wall("#side", outline(half), low, high, light=light)
+        low = high
+    mesh.cover("#floor", outline(FOOT), 0, up=False, light=light)
+    mesh.rim("#floor", outline(BELLY), outline(FOOT), FOOT_TOP, up=False, light=light)
+    mesh.rim("#top", outline(BELLY), outline(NECK), BELLY_TOP, light=light)
+    mesh.rim("#top", outline(LIP), outline(NECK), NECK_TOP, up=False, light=light)
+    mesh.rim("#top", outline(LIP), outline(INSIDE), TOP, light=light)
+    # Inside: down from the lip, over the ledge of the neck, to the floor.
+    mesh.wall("#inside", outline(INSIDE), NECK_TOP, TOP, inward=True, light=light)
+    mesh.rim("#top", outline(INSIDE), outline(4), NECK_TOP, light=light)
+    mesh.wall("#inside", outline(4), BELLY_TOP, NECK_TOP, inward=True, light=light)
+    mesh.wall("#inside", outline(INSIDE), FOOT_TOP, BELLY_TOP, inward=True, light=light)
+    mesh.cover("#floor", outline(INSIDE), FOOT_TOP, light=light)
+    # The ears that the cords go around.
+    for x in (1, 13):
+        ear = [(x, 7), (x, 9), (x + 2, 9), (x + 2, 7)][::-1]
+        mesh.wall("#side", ear, 3, 5, light=light)
+        mesh.cover("#top", ear, 5, light=light)
+        mesh.cover("#side", ear, 3, up=False, light=light)
+    mesh.save((f"item/{'cooking' if state == 'fired' else 'unfired'}_pot") if item else f"block/pottery/pot_{state}")
 
 
-def content(texture):
-    return Mesh({"content": f"{BLOCK}{texture}", "food": f"{BLOCK}wax", "particle": f"{BLOCK}{texture}"})
+def content(texture, **more):
+    return Mesh({"content": f"{BLOCK}{texture}", "particle": f"{BLOCK}{texture}"} | {name: BLOCK + other for name, other in more.items()})
+
+
+# Pieces of food in the stew: meat, roots and greens.
+STEW = """
+        ................
+        ................
+        ................
+        .....m...g......
+        ....mMm.....r...
+        .....m..rr..R...
+        ...g....RR....g.
+        ..........mm....
+        ...rr....mMMm...
+        ...RR..g..mm....
+        ............g...
+        ....g..mM.......
+        .......Mm..rr...
+        .....r.....RR...
+        ................
+        ................"""
 
 
 def contents():
     water = content("pot_water")
-    surface(water, "#content", shore)
+    water.cover("#content", outline(INSIDE), FULL)
     water.save("block/pottery/pot_water")
     dye = content("pot_dye")
-    surface(dye, "#content", shore, tint=0)
+    dye.cover("#content", outline(INSIDE), FULL, tint=0)
     dye.save("block/pottery/pot_dye")
+    stew = layered("pot stew", palette("85522a 8f5b2f 986435 a16d3c"), (14, 32, 36, 18), ((4, 4, 0.5), (2, 1, 0.5), (1, 1, 0.2)))
+    food = from_letters(dict(zip("mMrRgG", palette("7a3a26 9c4f3c cf8a3e b06f2c 8a9a4a 6d7d38"))), STEW)
+    stew.paste(food, (0, 0), food)
+    save(stew, "block/pot_stew")
+    mesh = content("pot_stew")
+    mesh.cover("#content", outline(INSIDE), FULL)
+    mesh.save("block/pottery/pot_stew")
 
     rng = random.Random(5)
-    pieces = (("9c4f3c", 2), ("cf8a3e", 2), ("8a9a4a", 2), ("d6c08c", 2))
-    raw = content("pot_water")
-    surface(raw, "#content", shore)
-    stew = content("pot_stew")
-    surface(stew, "#content", shore)
-    for mesh, deep in ((raw, 0.0), (stew, 0.28)):
-        spots = [(1.0 + i * 2.4, r) for i, r in enumerate((3.4, 1.2, 3.0, 2.2, 3.6, 3.2, 2.0, 3.5))]
-        for i, (turn, out) in enumerate(spots):
-            color = rgb(pieces[i % 4][0])
-            if mesh is stew:
-                color = mix(color, rgb("8a5426"), 0.35)
-            size = 0.75 + 0.35 * rng.random()
-            at = (8 + math.cos(turn) * out, FULL - deep, 8 + math.sin(turn) * out)
-            mesh.lump("#food", at, (size, size * 0.65, size * (0.7 + 0.3 * rng.random())), color, rng, uneven=0.22, sides=6, dark=(0.6, 0.55, 0.55), shine=0.3)
+    raw = content("pot_water", food="wax")
+    raw.cover("#content", outline(INSIDE), FULL)
+    for i, out in enumerate((3.2, 1.0, 3.0, 2.2, 3.4, 3.2, 1.8, 3.3)):
+        turn, color = 1.0 + i * 2.4, ("9c4f3c", "cf8a3e", "8a9a4a", "d6c08c")[i % 4]
+        raw.chunk("#food", (8 + math.cos(turn) * out, FULL, 8 + math.sin(turn) * out), tuple(0.65 + 0.35 * rng.random() for _ in range(3)), rgb(color), rng)
     raw.save("block/pottery/pot_raw")
-    stew.save("block/pottery/pot_stew")
 
-    # Salt that the sea left: a crust that climbs up the wall.
+    # Salt that the sea left on the floor, heaped a little.
     salt = content("pot_salt")
-    crust = wobble(4, 0.25)
-    surface(salt, "#content", lambda reach, turn: (255 * (0.93 - 0.25 * reach ** 3),) * 3 + (255,), lambda reach, turn: 1.7 + 0.9 * reach ** 3 + crust(turn) * reach, reach=5.3)
-    for i in range(6):
-        turn, out = i * 2.4, 0.8 + 0.5 * i
-        salt.lump("#content", (8 + math.cos(turn) * out, 1.9, 8 + math.sin(turn) * out), (0.9, 0.55, 0.8), (245, 245, 245), rng, uneven=0.3, sides=6, dark=(0.75, 0.75, 0.78))
+    low = FOOT_TOP
+    for half, corner, high in ((INSIDE, 2, 2), (3, 1, 3)):
+        salt.wall("#content", outline(half, corner), low, high)
+        salt.cover("#content", outline(half, corner), high)
+        low = high
     salt.save("block/pottery/pot_salt")
 
 
@@ -146,13 +194,14 @@ def frame(number):
     first, last = left[0] - out[0], right[0] + out[1]
     mesh.stick("#bark", [branch(first + (last - first) * i / 8) for i in range(9)], lambda part: 0.62 - 0.14 * part, lambda part, at: tones[0], roll=0.4)
 
-    # From the lug up, twice around the branch.
+    # Around the ear, up past the lip, and twice around the branch.
     cord = lambda part, at: (236, 226, 204)
     for side in (-1, 1):
-        lug = (8 + side * 6.15, 6.35, 8.0)
-        up = branch(8 + side * (5.6 + 0.3 * rng.random()))
+        ear = 8 + side * 6.5
+        up = branch(8 + side * (5.8 + 0.3 * rng.random()))
+        mesh.stick("#cord", [(ear, 5.15, 6.85), (ear, 2.85, 6.85), (ear, 2.85, 9.15), (ear, 5.15, 9.15), (ear, 5.15, 6.85)], lambda part: 0.22, cord, sides=3, ends=False, wide=1.0)
         for z in (-0.28, 0.28):
-            mesh.stick("#cord", [(lug[0], lug[1] - 0.7, 8 + z), (lug[0], lug[1] + 0.7, 8 + z * 1.6), (up[0] + z * 0.4, up[1] - 1.5, up[2] + z), (up[0] + z, up[1] - 0.2, up[2] + z * 2.2)],
+            mesh.stick("#cord", [(ear, 5.1, 8 + z), (ear, 7.0, 8 + z), (up[0] + z * 0.4, up[1] - 1.5, up[2] + z), (up[0] + z, up[1] - 0.2, up[2] + z * 2.2)],
                        lambda part: 0.22, cord, sides=3, ends=False, wide=1.0)
         for shift in (-0.3, 0.12):
             loop = [(up[0] + shift + 0.1 * math.sin(a), up[1] + 0.72 * math.cos(a), up[2] + 0.72 * math.sin(a)) for a in (math.tau * i / 5 for i in range(6))]
@@ -162,36 +211,22 @@ def frame(number):
 
 def particles():
     """Bubbles are drawn pale: the game gives them the colour of what they come out of."""
-    from PIL import Image
-
-    from generate_textures import from_letters, save
-
     colors = {"o": (255, 255, 255, 200), "h": (255, 255, 255, 255), "i": (235, 235, 235, 70), "d": (170, 170, 170, 190)}
     frames = ("...... ...... ..oo.. ..dd.. ...... ......", "...... ..oo.. .ohio. .oiio. ..dd.. ......", ".oooo. ohhiio ohiiio oiiiio diiiid .dddd.", "o.oo.o ...... o....o o....o ...... d.dd.d")
     for i, text in enumerate(frames):
         save(from_letters(colors, text).crop((0, 0, 6, 6)), f"particle/pot_bubble_{i}")
-    for i in range(3):
-        rng = random.Random(60 + i)
-        edge = wobble(60 + i, 0.9)
-        image = Image.new("RGBA", (16, 16))
-        for x in range(16):
-            for y in range(16):
-                depth = 6.2 + edge(math.atan2(y - 7.5, x - 7.5)) - math.hypot(x - 7.5, y - 7.5)
-                if depth > 0:
-                    image.putpixel((x, y), (246, 248, 250, round(235 * min(1.0, depth / 5.0) * (0.85 + 0.15 * rng.random()))))
-        save(image, f"particle/steam_{i}")
+    # Steam: a few pale pixels, thinner at the edge.
+    for i, text in enumerate(("..oo.... .ohho... ohhhhoo. ohhhhho. .ohhhhho ..ohhho. ...ohho. ....oo..", "...oo... ..ohho.. .ohhhho. ohhhhhho .ohhhhho .ohhhho. ..ohoo.. ...o....", "........ ..ooo... .ohhhoo. ohhhhhho ohhhhho. .ohhhho. ..ooho.. ....o...")):
+        save(from_letters({"o": (246, 248, 250, 105), "h": (246, 248, 250, 205)}, text).crop((0, 0, 8, 8)), f"particle/steam_{i}")
 
 
 def main():
     particles()
-    for state, texture in (("wet", "clay_wet"), ("dry", "clay_dry"), ("fired", "pottery")):
-        pot = Mesh({"clay": BLOCK + texture, "particle": BLOCK + texture})
-        clay(pot, state == "fired")
-        pot.save(f"block/pottery/pot_{state}")
+    textures()
+    for state in CLAY:
+        pot(state)
         if state != "wet":
-            pot = Mesh({"clay": BLOCK + texture, "particle": BLOCK + texture}, "from-ashes:item/low_block")
-            clay(pot, state == "fired", item=True)
-            pot.save(f"item/{'cooking' if state == 'fired' else 'unfired'}_pot")
+            pot(state, item=True)
     contents()
     for number in range(3):
         frame(number)

@@ -28,7 +28,7 @@ public final class FiredBlock extends Block {
 		return switch (shape) {
 			case BOWL -> Block.box(4.0, 0.0, 4.0, 12.0, 5.0, 12.0);
 			case JUG -> Block.box(4.0, 0.0, 4.0, 12.0, 11.0, 12.0);
-			case POT -> Block.box(2.0, 0.0, 2.0, 14.0, 10.0, 14.0);
+			case POT -> Block.box(2.0, 0.0, 2.0, 14.0, 7.0, 14.0);
 			case JAR -> Block.box(3.0, 0.0, 3.0, 13.0, 15.0, 13.0);
 		};
 	}

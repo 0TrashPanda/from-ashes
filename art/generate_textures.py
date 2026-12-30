@@ -2052,10 +2052,8 @@ def pot_content(kind):
         return layered("pot salt", palette("c9c6c0 d9d6d0 e6e4df f1f0ec fbfaf8"), (10, 20, 30, 25, 15), ((2, 2, 0.6), (1, 1, 0.6)))
     if kind == "dye":
         # Grey: the game gives it the colour of the dye.
-        return layered("pot water", palette("a8a8a8 bdbdbd d0d0d0 e4e4e4 f8f8f8"), (12, 26, 34, 20, 8), ((8, 2, 0.6), (4, 1, 0.4)))
-    if kind == "stew":
-        return layered("pot stew", palette("85522a 8f5b2f 986435 a16d3c ac7946"), (12, 24, 32, 22, 10), ((4, 4, 0.5), (2, 1, 0.5), (1, 1, 0.3)))
-    return layered("pot water", palette("33607f 3d6f91 4a7da0 5c8eae 7ba8c2"), (12, 26, 34, 20, 8), ((8, 2, 0.6), (4, 1, 0.4)))
+        return layered("pot water", palette("bcbcbc cacaca d6d6d6 e2e2e2 f4f4f4"), (10, 26, 36, 22, 6), ((4, 2, 0.5), (4, 1, 0.5)))
+    return layered("pot water", palette("3b6c8e 437698 4a7da0 5587a9 6b9ab7"), (10, 26, 36, 22, 6), ((4, 2, 0.5), (4, 1, 0.5)))
 
 
 SALT = """
@@ -3248,7 +3246,7 @@ def main():
         save(clay, f"block/clay_{state}")
         save(tempered(clay, *palette("c9c3b4 45423d" if state == "wet" else "ece7da 6f6a61")), f"block/clay_{state}_tempered")
     save(layered("pottery", palette("744029 844b31 92573a 9f6343 ad7150"), (8, 24, 36, 24, 8), bands), "block/pottery")
-    for kind in ("water", "stew", "salt", "dye"):
+    for kind in ("water", "salt", "dye"):
         save(pot_content(kind), f"block/pot_{kind}")
     for kind in ("meat", "vegetable", "hearty"):
         save(water_bowl(f"stew_{kind}"), f"item/stew_{kind}")

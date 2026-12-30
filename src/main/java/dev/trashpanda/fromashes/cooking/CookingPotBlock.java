@@ -74,9 +74,9 @@ public final class CookingPotBlock extends BaseEntityBlock {
 	/** Only means something for a dye bath. */
 	public static final EnumProperty<DyeColor> COLOR = EnumProperty.create("color", DyeColor.class);
 	/** Of the round belly and the neck, and open above. */
-	private static final VoxelShape SHAPE = Shapes.join(Shapes.or(Block.box(4.0, 0.0, 4.0, 12.0, 1.5, 12.0), Block.box(2.5, 1.5, 2.5, 13.5, 8.5, 13.5)), Block.box(4.0, 7.0, 4.0, 12.0, 8.5, 12.0), BooleanOp.ONLY_FIRST);
+	private static final VoxelShape SHAPE = Shapes.join(Shapes.or(Block.box(3.0, 0.0, 3.0, 13.0, 1.0, 13.0), Block.box(2.0, 1.0, 3.0, 14.0, 7.0, 13.0), Block.box(3.0, 1.0, 2.0, 13.0, 7.0, 14.0)), Block.box(3.0, 6.0, 3.0, 13.0, 7.0, 13.0), BooleanOp.ONLY_FIRST);
 	/** How high the food stands, in blocks. */
-	private static final double SURFACE = 0.45;
+	private static final double SURFACE = 0.39;
 	private static final double WIDE = 0.25;
 
 	public CookingPotBlock(final Properties properties) {

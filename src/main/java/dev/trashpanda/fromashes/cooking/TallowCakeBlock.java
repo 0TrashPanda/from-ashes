@@ -31,11 +31,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class TallowCakeBlock extends Block {
 	static final int WHOLE = 8;
 	public static final IntegerProperty PIECES = IntegerProperty.create("pieces", 1, WHOLE);
-	/** For each number of quarters, going round from the south by way of the west. */
-	private static final VoxelShape[] SHAPES = Block.boxes(WHOLE / 2, quarters -> Shapes.or(Block.box(3.5, 0.0, 8.0, 8.0, 4.75, 12.5),
-		quarters > 1 ? Block.box(3.5, 0.0, 3.5, 8.0, 4.75, 8.0) : Shapes.empty(),
-		quarters > 2 ? Block.box(8.0, 0.0, 3.5, 12.5, 4.75, 8.0) : Shapes.empty(),
-		quarters > 3 ? Block.box(8.0, 0.0, 8.0, 12.5, 4.75, 12.5) : Shapes.empty()));
+	/** Where the knife goes: four strips from the west, each in two halves, the southern one first. */
+	private static final double[] CUTS = {3.0, 6.0, 8.0, 10.0, 13.0};
+	private static final VoxelShape[] SHAPES = Block.boxes(WHOLE, pieces -> {
+		int gone = WHOLE - pieces;
+		return pieces == 0 ? Shapes.empty() : Shapes.or(Block.box(CUTS[gone / 2], 0.0, 3.0, 13.0, 5.0, 8.0),
+			pieces == 1 ? Shapes.empty() : Block.box(CUTS[(gone + 1) / 2], 0.0, 8.0, 13.0, 5.0, 13.0));
+	});
 
 	public TallowCakeBlock(final Properties properties) {
 		super(properties);
@@ -83,7 +85,7 @@ public final class TallowCakeBlock extends Block {
 
 	@Override
 	protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
-		return SHAPES[Math.ceilDiv(state.getValue(PIECES), 2)];
+		return SHAPES[state.getValue(PIECES)];
 	}
 
 	@Override
