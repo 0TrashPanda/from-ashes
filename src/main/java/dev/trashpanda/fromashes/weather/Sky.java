@@ -5,6 +5,8 @@ public final class Sky {
 	/** From here on it counts as rain for everything that asks yes or no. The same as in vanilla. */
 	public static final float RAINS = 0.2F;
 	public static final float THUNDERS = 0.35F;
+	/** Less than this is only a drizzle. */
+	public static final float POURS = 0.42F;
 
 	/** How much of the sky the clouds take, from 0 to 1. */
 	public float cover;
@@ -34,7 +36,7 @@ public final class Sky {
 		}
 
 		if (this.rain > RAINS) {
-			return this.rain > 0.75F ? Kind.DOWNPOUR : this.rain > 0.42F ? Kind.RAIN : Kind.DRIZZLE;
+			return this.rain > 0.75F ? Kind.DOWNPOUR : this.rain > POURS ? Kind.RAIN : Kind.DRIZZLE;
 		}
 
 		return this.mist > 0.35F ? Kind.FOG : this.cover > 0.7F ? Kind.OVERCAST : this.cover > 0.3F ? Kind.CLOUDS : Kind.CLEAR;

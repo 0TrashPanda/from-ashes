@@ -99,8 +99,13 @@ public final class Warmth implements AshesModule {
 	public static float feelsLike(final ServerPlayer player) {
 		ServerLevel level = player.level();
 		BlockPos head = BlockPos.containing(player.getEyePosition());
-		return WarmthMath.feelsLike(Climate.temperature(level, head), Surroundings.shelter(level, head), Surroundings.heat(level, player),
-			wetness(player), insulation(player), Effort.of(player));
+		return feelsLike(level, player, head, Climate.temperature(level, head), Surroundings.heat(level, player), wetness(player));
+	}
+
+	private static float feelsLike(final ServerLevel level, final ServerPlayer player, final BlockPos head, final float air, final float heat, final float wetness) {
+		float insulation = insulation(player);
+		float inWind = WarmthMath.inWind(air, Surroundings.wind(level, head), wetness, insulation);
+		return WarmthMath.feelsLike(inWind, Surroundings.shelter(level, head), heat, wetness, insulation, Effort.of(player));
 	}
 
 	private static void tick(final ServerLevel level, final ServerPlayer player) {
@@ -135,7 +140,7 @@ public final class Warmth implements AshesModule {
 		float air = Climate.temperature(level, head);
 		float heat = Surroundings.heat(level, player);
 		float wetness = WarmthMath.wetnessAfter(before.wetness(), player.isInWater(), player.isInWaterOrRain(), air, heat, seconds);
-		float felt = WarmthMath.feelsLike(air, Surroundings.shelter(level, head), heat, wetness, insulation(player), Effort.of(player));
+		float felt = feelsLike(level, player, head, air, heat, wetness);
 		float settlesAt = WarmthMath.settlesAt(felt);
 		Body body = new Body(WarmthMath.warmthAfter(before.warmth(), settlesAt, seconds), wetness, clock);
 		player.setAttached(BODY, body);

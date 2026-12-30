@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.animals;
 
+import dev.trashpanda.fromashes.weather.LocalWeather;
 import dev.trashpanda.fromashes.wildlife.WildAnimal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.PathfinderMob;
@@ -152,7 +153,7 @@ final class FleeGoal extends Goal {
 		boolean still = player.getKnownMovement().horizontalDistanceSqr() < 1.0E-4;
 		boolean luring = mob instanceof Animal animal && animal.isFood(player.getMainHandItem());
 		float sight = mob.level().canSeeSky(BlockPos.containing(mob.getEyePosition())) ? species.open() : species.sight();
-		sight *= Animals.wildness(mob);
+		sight = Senses.inMist(sight * Animals.wildness(mob), LocalWeather.mist(mob.level(), mob.blockPosition()));
 		return Senses.range(sight, player.isCrouching(), still, player.isSprinting(), facing, luring, alert);
 	}
 }

@@ -45,7 +45,7 @@ A share of the year with rain at one place, over 40 places and four seasons: des
 | `HeldWeather` | What `/weather` ordered. It lies over the whole world and fades like vanilla's |
 | `LocalWeather` | Where everybody asks |
 
-**For other modules.** `level.isRainingAt(pos)` and `level.precipitationAt(pos)` are right for their place, as always. `level.isRaining()` has no place: it says whether it rains on any player. For a place without looking at the roof there is `LocalWeather.isRaining(level, pos)`; for wind, clouds and mist `LocalWeather.sky(level, x, z)`; for the past `LocalWeather.rainedShare(level, pos, ticks)`. `Drying.since` already uses the past. Whether snow falls is asked with `SnowAndIce.isSnowing`.
+**For other modules.** `level.isRainingAt(pos)` and `level.precipitationAt(pos)` are right for their place, as always. `level.isRaining()` has no place: it says whether it rains on any player. For a place without looking at the roof there is `LocalWeather.isRaining(level, pos)`; for wind, clouds and mist `LocalWeather.sky(level, x, z)`; for the past `LocalWeather.rainedShare(level, pos, ticks)`; for heavy rain that the wind brings `LocalWeather.isDarkening(level, pos)`. `Drying.since` already uses the past. Whether snow falls is asked with `SnowAndIce.isSnowing`.
 
 **Commands.** `/weather clear`, `rain` and `thunder` work as in vanilla, everywhere and for their time. After that the natural weather returns; `/weather natural` calls it back at once. `gamerule advance_weather false` stops the sky as it is. A world where it was off from the start has a clear sky.
 

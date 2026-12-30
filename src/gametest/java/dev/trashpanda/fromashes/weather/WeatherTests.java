@@ -4,14 +4,23 @@ import dev.trashpanda.fromashes.climate.Drying;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.hides.Hides;
 import dev.trashpanda.fromashes.test.TestPlayers;
+import dev.trashpanda.fromashes.thirst.Drinking;
+import dev.trashpanda.fromashes.thirst.Vessels;
+import dev.trashpanda.fromashes.thirst.WaterQuality;
+import dev.trashpanda.fromashes.warmth.Warmth;
+import dev.trashpanda.fromashes.youngtrees.PoleBlock;
+import dev.trashpanda.fromashes.youngtrees.YoungTrees;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.block.Block;
@@ -235,6 +244,91 @@ public class WeatherTests {
 		} finally {
 			players.forEach(player -> player.level().getServer().getPlayerList().remove(player));
 		}
+	}
+
+	/** One wall of poles on every side, and the wind no longer matters. A single pole does nothing. */
+	@GameTest(environment = "from-ashes-test:midwinter", skyAccess = true)
+	public void windChillsUntilPolesKeepItOut(final GameTestHelper helper) {
+		ServerPlayer player = TestPlayers.survival(helper, PLACE);
+		helper.setBlock(PLACE.below(), Blocks.STONE);
+		BlockPos head = PLACE.above();
+		// The test area sits in a box of barriers, which is a good windbreak.
+		for (BlockPos pos : BlockPos.betweenClosed(head.offset(-8, 0, -8), head.offset(8, 0, 8))) {
+			if (helper.getBlockState(pos).is(Blocks.BARRIER)) {
+				helper.setBlock(pos.immutable(), Blocks.AIR);
+			}
+		}
+
+		naturally(helper, level -> {
+			BlockPos pos = helper.absolutePos(head);
+			BlockState[] sides = {Blocks.AIR.defaultBlockState(), YoungTrees.POLES.defaultBlockState(), YoungTrees.POLES.defaultBlockState().setValue(PoleBlock.TWO, true)};
+			float[] chills = new float[sides.length];
+			for (int i = 0; i < sides.length; i++) {
+				for (Direction side : Direction.Plane.HORIZONTAL) {
+					helper.setBlock(head.relative(side), sides[i].is(Blocks.AIR) ? sides[i] : sides[i].setValue(PoleBlock.EAST, side.getAxis() == Direction.Axis.Z));
+				}
+
+				until(helper, pos, sky -> sky.wind() < 0.25F);
+				float calm = Warmth.feelsLike(player);
+				until(helper, pos, sky -> sky.wind() > 0.6F);
+				chills[i] = calm - Warmth.feelsLike(player);
+			}
+
+			helper.assertTrue(chills[0] > 1.0F, "the wind takes only " + chills[0] + " degrees");
+			helper.assertTrue(chills[1] > 1.0F, "single poles keep the wind out");
+			helper.assertTrue(Math.abs(chills[2]) < 0.1F, "through walls of poles the wind takes " + chills[2] + " degrees");
+		});
+	}
+
+	@GameTest(environment = SUMMER, skyAccess = true)
+	public void rainIsCaughtSipBySip(final GameTestHelper helper) {
+		ServerPlayer player = TestPlayers.survival(helper, PLACE);
+		helper.setBlock(PLACE.below(), Blocks.STONE);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Drinking.WATERSKIN));
+		player.lookAt(EntityAnchorArgument.Anchor.EYES, player.getEyePosition().add(0.0, 10.0, 0.0));
+		naturally(helper, level -> {
+			until(helper, helper.absolutePos(PLACE), sky -> sky.rain > 0.5F);
+			helper.setBlock(PLACE.above(4), Blocks.STONE);
+			player.gameMode.useItem(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
+			helper.assertTrue(Vessels.amount(player.getMainHandItem()) == 0, "rain through a roof");
+			helper.setBlock(PLACE.above(4), Blocks.AIR);
+			for (int i = 0; i < 3; i++) {
+				player.gameMode.useItem(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
+			}
+
+			helper.assertTrue(Vessels.amount(player.getMainHandItem()) == 1, "sips in one tick: " + Vessels.amount(player.getMainHandItem()));
+			helper.assertTrue(Vessels.quality(player.getMainHandItem()) == WaterQuality.FRESH, "rain is not fresh");
+		});
+	}
+
+	/** Not every dark sky keeps its word, because showers die on the way. */
+	@GameTest(environment = SUMMER)
+	public void aDarkSkyBringsRain(final GameTestHelper helper) {
+		naturally(helper, level -> {
+			BlockPos pos = helper.absolutePos(PLACE);
+			int dark = 0;
+			int kept = 0;
+			for (long now = 1_000_000; now < 40_000_000 && dark < 20; now += HOUR / 2) {
+				LocalWeather.jump(level, now);
+				if (!LocalWeather.isDarkening(level, pos)) {
+					continue;
+				}
+
+				helper.assertFalse(LocalWeather.isRaining(level, pos), "it rains already");
+				dark++;
+				for (int later = 200; later <= 6_000; later += 200) {
+					LocalWeather.jump(level, now + later);
+					if (LocalWeather.isRaining(level, pos)) {
+						kept++;
+						break;
+					}
+				}
+
+				now += 10 * HOUR;
+			}
+
+			helper.assertTrue(dark > 0 && kept * 2 >= dark, "rain after " + kept + " of " + dark + " dark skies");
+		});
 	}
 
 	/** By day, which only works in a thunderstorm. */

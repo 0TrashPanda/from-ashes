@@ -10,8 +10,15 @@ final class Senses {
 	private static final float LURING = 0.12F;
 	/** Once it runs, it keeps an eye on you. */
 	private static final float ALERT = 1.4F;
+	/** The share of its sight that the thickest mist takes. The rest is ears and nose. */
+	private static final float MIST_HIDES = 0.6F;
 
 	private Senses() {
+	}
+
+	/** @param mist from 0 to 1 */
+	static float inMist(final float sight, final float mist) {
+		return sight * (1.0F - MIST_HIDES * mist);
 	}
 
 	/** @param facing 1 when the animal looks straight at you, -1 when you are right behind it */

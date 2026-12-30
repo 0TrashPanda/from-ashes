@@ -147,6 +147,7 @@ public class ThoughtProvider implements DataProvider {
 		this.thought("bare_trees", "Bare trees. Little grows now, and the nights are cold.", notice("'leaves':'bare'"));
 		this.thought("snow", "Snow. In this cold, food will keep for a long time.", sees("minecraft:snow", "minecraft:snow_block"));
 		this.thought("bitter_cold", "My breath freezes. Without fur I will not go far.", notice("'air':{'max':-5.0}")).urgent().unless(has("from-ashes:fur_hat", "from-ashes:fur_coat", "from-ashes:fur_trousers", "from-ashes:fur_boots"));
+		this.thought("dark_sky", "The sky is turning dark. I want a roof over me.", notice("'darkening':true,'dark':false"));
 
 		// Clay
 		this.thought("clay", "Soft and sticky. It keeps any shape I give it.", sees("minecraft:clay"), has("minecraft:clay_ball")).unless(has("from-ashes:unfired_bowl", "from-ashes:unfired_jug", "from-ashes:unfired_pot", "from-ashes:unfired_jar"));

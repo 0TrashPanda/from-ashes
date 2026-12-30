@@ -2,6 +2,8 @@ package dev.trashpanda.fromashes.warmth;
 
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.FireStates;
+import dev.trashpanda.fromashes.weather.LocalWeather;
+import dev.trashpanda.fromashes.weather.Sky;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -15,6 +17,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Looks around a player for walls and fires. */
 final class Surroundings {
@@ -22,7 +25,7 @@ final class Surroundings {
 	static final TagKey<Block> STRONG_HEAT = Ashes.blockTag("strong_heat");
 	/** Things that mostly keep their heat to themselves. */
 	static final TagKey<Block> WEAK_HEAT = Ashes.blockTag("weak_heat");
-	/** Too soft for a wall, but the wind does not get past while it hangs shut. */
+	/** Too soft or too thin for a wall, but the wind does not get past where it fills the gap from side to side. */
 	private static final TagKey<Block> KEEPS_WIND_OUT = Ashes.blockTag("keeps_wind_out");
 	private static final float STRONG = 26.0F;
 	private static final float WEAK = 9.0F;
@@ -31,6 +34,8 @@ final class Surroundings {
 	private static final float EXTRA_FIRES = 0.25F;
 	private static final int REACH = (int) WarmthMath.HEAT_REACH;
 	private static final int WALL_DISTANCE = 7;
+	/** With this much above your head you are in a cave, where the air stands still. */
+	private static final int DEEP = 20;
 
 	private Surroundings() {
 	}
@@ -40,19 +45,55 @@ final class Surroundings {
 		// The same test as rain uses, so glass keeps the cold out as well.
 		boolean roofed = level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) > pos.getY();
 		float closed = roofed ? 2.0F : 0.0F;
-		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 		for (Direction direction : Direction.Plane.HORIZONTAL) {
-			for (int distance = 1; distance <= WALL_DISTANCE; distance++) {
-				cursor.setWithOffset(pos, direction.getStepX() * distance, 0, direction.getStepZ() * distance);
-				BlockState state = level.getBlockState(cursor);
-				if (state.isFaceSturdy(level, cursor, direction.getOpposite()) || state.is(KEEPS_WIND_OUT) && !state.getValueOrElse(BlockStateProperties.OPEN, false)) {
-					closed++;
-					break;
-				}
-			}
+			closed += hasWall(level, pos, direction) ? 1.0F : 0.0F;
 		}
 
 		return closed / 6.0F;
+	}
+
+	/** The wind that reaches this place: 0 for none, 1 for a storm. A wall only helps on the side it blows from. */
+	static float wind(final ServerLevel level, final BlockPos pos) {
+		if (!level.canHaveWeather() || level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) - pos.getY() > DEEP) {
+			return 0.0F;
+		}
+
+		Sky sky = LocalWeather.sky(level, pos.getX(), pos.getZ());
+		float wind = sky.wind();
+		if (wind == 0.0F) {
+			return 0.0F;
+		}
+
+		// The two sides it comes from share it, and the shares add up to 1.
+		float open = 0.0F;
+		for (Direction direction : Direction.Plane.HORIZONTAL) {
+			float against = -(direction.getStepX() * sky.windX + direction.getStepZ() * sky.windZ) / wind;
+			if (against > 0.0F && !hasWall(level, pos, direction)) {
+				open += against * against;
+			}
+		}
+
+		return wind * open;
+	}
+
+	private static boolean hasWall(final ServerLevel level, final BlockPos pos, final Direction direction) {
+		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+		for (int distance = 1; distance <= WALL_DISTANCE; distance++) {
+			cursor.setWithOffset(pos, direction.getStepX() * distance, 0, direction.getStepZ() * distance);
+			BlockState state = level.getBlockState(cursor);
+			if (state.isFaceSturdy(level, cursor, direction.getOpposite())
+				|| state.is(KEEPS_WIND_OUT) && !state.getValueOrElse(BlockStateProperties.OPEN, false) && fillsGap(state.getShape(level, cursor), direction)) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/** Two poles next to each other do, one pole or a beam does not. */
+	private static boolean fillsGap(final VoxelShape shape, final Direction direction) {
+		Direction.Axis side = direction.getClockWise().getAxis();
+		return shape.min(side) <= 0.0 && shape.max(side) >= 1.0 && shape.min(Direction.Axis.Y) <= 0.0 && shape.max(Direction.Axis.Y) >= 1.0;
 	}
 
 	static float heat(final ServerLevel level, final ServerPlayer player) {

@@ -77,6 +77,16 @@ public final class WaterCarrierItem extends Item {
 			return InteractionResult.SUCCESS;
 		}
 
+		if (amount(skin) < this.room && Rain.fallsOn(player)) {
+			if (!Rain.gathers(player)) {
+				return InteractionResult.FAIL;
+			}
+
+			pour(skin, WaterQuality.FRESH, 1);
+			level.playSound(player, player.blockPosition(), SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 0.3F, 1.1F);
+			return InteractionResult.SUCCESS;
+		}
+
 		if (amount(skin) == 0) {
 			if (!level.isClientSide()) {
 				player.sendOverlayMessage(Component.translatable("message.from-ashes.thirst.empty_carrier"));

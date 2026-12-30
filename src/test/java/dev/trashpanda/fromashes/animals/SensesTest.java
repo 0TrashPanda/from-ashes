@@ -18,6 +18,12 @@ class SensesTest {
 	}
 
 	@Test
+	void mistHidesYouButNotAltogether() {
+		assertTrue(Senses.inMist(14, 0) == 14);
+		assertTrue(Senses.inMist(14, 1) < 7 && Senses.inMist(14, 1) > 3);
+	}
+
+	@Test
 	void foodBringsThemCloseUnlessYouRun() {
 		assertTrue(Senses.range(13, false, false, false, 1, true, false) < 2.5F);
 		assertTrue(Senses.range(13, false, false, true, 1, true, false) > 13.0F);

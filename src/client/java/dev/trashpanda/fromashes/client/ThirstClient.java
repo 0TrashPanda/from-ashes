@@ -17,7 +17,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.SwingAnimation;
 
-/** The row of drops above the food, and drinking by holding use on water with an empty hand. */
+/** The row of drops above the food, and drinking by holding use on water, or up into the rain, with an empty hand. */
 final class ThirstClient {
 	private static final Identifier BAR = Ashes.id("water");
 	private static final Identifier EMPTY = Ashes.id("hud/water_empty");
@@ -69,7 +69,7 @@ final class ThirstClient {
 			return;
 		}
 
-		wait = Drinking.SIP;
+		wait = Drinking.sipTakes(client.player);
 		client.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 		ClientPlayNetworking.send(new Drinking.Sip());
 	}

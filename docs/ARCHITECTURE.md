@@ -21,10 +21,10 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `climate` | Seasons and temperature | core |
 | `weather` | Rain, storms, clouds, mist and wind that belong to a place and move, see [WEATHER.md](WEATHER.md) | core, climate |
 | `far` | The season in the far land of Distant Horizons, if that mod is there | core, climate |
-| `warmth` | Body temperature: weather, walls, fires, water and clothes | core, climate |
-| `fire` | Campfires that are laid piece by piece (`Pile` holds the rules without the game, `Campfires` puts them in the world, `Look` is what clients see), fire tools and torches that burn down | core |
+| `warmth` | Body temperature: weather, walls, fires, water and clothes | core, climate, weather |
+| `fire` | Campfires that are laid piece by piece (`Pile` holds the rules without the game, `Campfires` puts them in the world, `Look` is what clients see), fire tools and torches that burn down | core, weather |
 | `lamp` | The fat lamp: filling, burning by the clock, and light | core |
-| `thirst` | Drinking, water quality and boiling | core, climate, warmth |
+| `thirst` | Drinking, water quality and boiling | core, climate, warmth, weather |
 | `food` | Spoiling and a varied diet | core, climate |
 | `wounds` | Bleeding, broken bones and deep wounds, their treatment, and slow healing | core, warmth, thirst, food |
 | `disease` | Upset stomach, infection, chill and scurvy | core, warmth, thirst, food, wounds |
@@ -33,10 +33,10 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `butchering` | Dead animals, cutting them up and dragging them home | core, food, wildlife |
 | `tally` | Counting days by cutting notches in a bone. It may not ask for the season or the time | core |
 | `shadows` | The shadow post and the rocks that mark its tip. It draws no conclusion from the shadow: no text, no number | core, climate, geology |
-| `animals` | Fleeing, charging and scavenging animals, winning their trust, and shearing | core, wounds, corpse, butchering, wildlife |
+| `animals` | Fleeing, charging and scavenging animals, winning their trust, and shearing | core, wounds, corpse, butchering, wildlife, weather |
 | `shadows` | The shadow post and the rocks that mark its tip, and the hanging lodestone. It draws no conclusion from the shadow: no text, no number | core, climate, geology |
 | `shadows` | The shadow post and the rocks that mark its tip. It draws no conclusion from the shadow: no text, no number | core, climate, weather, geology |
-| `animals` | Fleeing, charging and scavenging animals, winning their trust, and shearing | core, wounds, corpse, butchering |
+| `animals` | Fleeing, charging and scavenging animals, winning their trust, and shearing | core, wounds, corpse, butchering, weather |
 | `tracking` | Footprints and blood trails | core, wounds, butchering |
 | `balance` | How many of each kind live in every area: hunting makes them rare, time brings them back | core, animals, wildlife |
 | `tracking` | Footprints, droppings and blood trails | core, wounds, butchering |
@@ -67,7 +67,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `quarry` | Hammer and chisel, and cracking rock with fire and water | core, material, geology, masonry, refining, fire, thirst, warmth |
 | `ruins` | What is left in vanilla structures, and which of them exist | core, material, tools, fire, carts, refining, kiln |
 | `growing` | When plants grow, freeze, spread and shed their leaves; rich soil and compost | core, climate |
-| `thoughts` | What the character thinks, once per player, and waiting for a quiet moment to say it | core, climate, warmth, thirst, growing, fire |
+| `thoughts` | What the character thinks, once per player, and waiting for a quiet moment to say it | core, climate, warmth, thirst, growing, fire, weather |
 | `vanilla` | Vanilla things that are removed or changed | core |
 | `debug` | `/fromashes here` and `/fromashes survey` | core, geology, climate, warmth, thirst |
 | `mixin` | Hooks into Minecraft. They only pass calls on | core, animals, baskets, biomes, butchering, climate, corpse, fire, geology, growing, harvest, land, ruins, whetstone, wounds |

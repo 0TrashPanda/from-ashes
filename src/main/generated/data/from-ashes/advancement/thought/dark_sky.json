@@ -1,0 +1,16 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {
+        "dark": false,
+        "darkening": true
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}

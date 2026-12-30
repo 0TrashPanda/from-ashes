@@ -10,6 +10,7 @@ import dev.trashpanda.fromashes.thirst.Thirst;
 import dev.trashpanda.fromashes.thirst.WaterQuality;
 import dev.trashpanda.fromashes.warmth.Feeling;
 import dev.trashpanda.fromashes.warmth.Warmth;
+import dev.trashpanda.fromashes.weather.LocalWeather;
 import net.minecraft.advancements.predicates.BlockPredicate;
 import net.minecraft.advancements.predicates.MinMaxBounds;
 import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
@@ -100,10 +101,11 @@ public final class NoticeTrigger extends SimpleCriterionTrigger<NoticeTrigger.In
 	 * @param thirst 20 is not thirsty at all
 	 * @param asleep vanilla only tells of beds that you wake up in after dying
 	 * @param dyingFire whether a fire near the player is about to go out
+	 * @param darkening whether the player stands under the open sky and heavy rain is on its way
 	 */
 	public record Instance(Optional<Holder<LootItemCondition>> player, Optional<BlockPredicate> seen, Optional<WaterQuality> water, Optional<Leaves> leaves,
 		MinMaxBounds.Doubles air, List<Feeling.Level> feeling, MinMaxBounds.Ints thirst, Optional<Boolean> dark, Optional<Boolean> asleep,
-		Optional<Boolean> dyingFire) implements SimpleCriterionTrigger.SimpleInstance {
+		Optional<Boolean> dyingFire, Optional<Boolean> darkening) implements SimpleCriterionTrigger.SimpleInstance {
 		static final Codec<Instance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			LootItemCondition.CODEC.optionalFieldOf("player").forGetter(Instance::player),
 			BlockPredicate.CODEC.optionalFieldOf("looking_at").forGetter(Instance::seen),
@@ -114,7 +116,8 @@ public final class NoticeTrigger extends SimpleCriterionTrigger<NoticeTrigger.In
 			MinMaxBounds.Ints.CODEC.optionalFieldOf("thirst", MinMaxBounds.Ints.ANY).forGetter(Instance::thirst),
 			Codec.BOOL.optionalFieldOf("dark").forGetter(Instance::dark),
 			Codec.BOOL.optionalFieldOf("asleep").forGetter(Instance::asleep),
-			Codec.BOOL.optionalFieldOf("dying_fire").forGetter(Instance::dyingFire)
+			Codec.BOOL.optionalFieldOf("dying_fire").forGetter(Instance::dyingFire),
+			Codec.BOOL.optionalFieldOf("darkening").forGetter(Instance::darkening)
 		).apply(instance, Instance::new));
 
 		/** Whether it is still true a while later. What was seen counts for as long as the player stays near it, and sleep is only thought of afterwards. */
@@ -125,7 +128,8 @@ public final class NoticeTrigger extends SimpleCriterionTrigger<NoticeTrigger.In
 		private boolean feels(final Senses senses) {
 			return this.air.matches(senses.air) && this.thirst.matches(senses.thirst) && (this.feeling.isEmpty() || this.feeling.contains(senses.feeling))
 				&& (this.dark.isEmpty() || this.dark.get() == senses.dark) && (this.asleep.isEmpty() || this.asleep.get() == senses.asleep)
-				&& (this.dyingFire.isEmpty() || this.dyingFire.get() == Campfires.diesDownNear(senses.level, senses.head, BY_THE_FIRE));
+				&& (this.dyingFire.isEmpty() || this.dyingFire.get() == Campfires.diesDownNear(senses.level, senses.head, BY_THE_FIRE))
+				&& (this.darkening.isEmpty() || this.darkening.get() == (senses.level.canSeeSky(senses.head) && LocalWeather.isDarkening(senses.level, senses.head)));
 		}
 
 		private boolean sees(final ServerLevel level, final @Nullable BlockPos pos) {

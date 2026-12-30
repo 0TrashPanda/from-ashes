@@ -242,6 +242,11 @@ public record Pile(List<Piece> pieces, int embers, boolean banked, int ash, int 
 		return flames >= 8 ? 3 : flames >= 4 || flames + sticks >= 5 ? 2 : 1;
 	}
 
+	/** How large they are while something falls on them. Rain keeps them down. */
+	int size(final boolean rain) {
+		return rain ? Math.max(1, this.size() - 1) : this.size();
+	}
+
 	/** Lays one more piece on it, or returns null when there is no place left. */
 	@Nullable Pile with(final Identifier item, final Kind kind, final int full) {
 		List<Integer> taken = this.pieces.stream().filter(piece -> piece.kind == kind && !piece.hasSlumped()).map(Piece::place).toList();
