@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.client.CameraType;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import org.jspecify.annotations.Nullable;
@@ -60,6 +61,15 @@ public class FireScreenshots implements FabricClientGameTest {
 				strokes(context, server, TOOLS[i] + "_down");
 			}
 
+			// Yourself, from behind.
+			context.runOnClient(client -> client.player.getInventory().setSelectedSlot(1));
+			server.runCommand("tp @a 0.5 -60 1.3 0 50");
+			for (CameraType view : new CameraType[]{CameraType.THIRD_PERSON_BACK}) {
+				context.runOnClient(client -> client.options.setCameraType(view));
+				strokes(context, server, "self_" + view.name().toLowerCase(java.util.Locale.ROOT));
+			}
+
+			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
 			friend(context, server);
 			server.runCommand("tp @a 0.5 -60 0.5 0 35");
 			server.runCommand("setblock 0 -60 2 campfire[lit=true]");
@@ -90,8 +100,8 @@ public class FireScreenshots implements FabricClientGameTest {
 
 	private static void moments(final ClientGameTestContext context, final String name) {
 		context.waitTicks(20);
-		for (int moment = 0; moment < 4; moment++) {
-			context.waitTicks(3);
+		for (int moment = 0; moment < 8; moment++) {
+			context.waitTicks(1);
 			shot(context, "fire_" + name + moment);
 		}
 	}
@@ -108,24 +118,26 @@ public class FireScreenshots implements FabricClientGameTest {
 		});
 		Screenshots.showHud(context, false);
 		for (String tool : TOOLS) {
-			look(context, server, tool, "side", 1.4, 0, "2.9 -60 1.7 95 25");
-			look(context, server, tool, "front", 0.6, 0, "-1.0 -60 2.7 -145 30");
+			look(context, server, tool, "side", 1.4, 0, "2.6 -60 2.1 95 32");
+			look(context, server, tool, "front", 0.6, 0, "0.0 -60 2.4 -162 45");
 			look(context, server, tool, "back", 0.6, 0, "1.9 -60 -1.2 40 30");
 		}
 
 		// The way down and the way up.
+		server.runCommand("setblock 0 -60 2 campfire[lit=false]");
+		server.runCommand("item replace entity friend weapon.mainhand with from-ashes:hand_drill");
 		server.runCommand("tp @a[name=!friend] 2.9 -60 1.2 95 25");
 		context.waitTicks(10);
 		server.runOnServer(minecraft -> friend.startUsingItem(InteractionHand.MAIN_HAND));
-		for (int moment = 0; moment < 4; moment++) {
-			context.waitTicks(3);
+		for (int moment = 0; moment < 6; moment++) {
+			context.waitTicks(2);
 			shot(context, "fire_way_down" + moment);
 		}
 
 		context.waitTicks(10);
 		server.runOnServer(minecraft -> friend.stopUsingItem());
-		for (int moment = 0; moment < 4; moment++) {
-			context.waitTicks(3);
+		for (int moment = 0; moment < 6; moment++) {
+			context.waitTicks(2);
 			shot(context, "fire_way_up" + moment);
 		}
 
@@ -165,9 +177,10 @@ public class FireScreenshots implements FabricClientGameTest {
 		});
 		context.waitTicks(12);
 		server.runOnServer(minecraft -> friend.startUsingItem(InteractionHand.MAIN_HAND));
-		context.waitTicks(20);
-		for (int moment = 0; moment < 2; moment++) {
-			context.waitTicks(4);
+		// Late enough to smoke, and before it is over.
+		context.waitTicks(tool.startsWith("flint") ? 20 : tool.startsWith("bow") ? 44 : 78);
+		for (int moment = 0; moment < 6; moment++) {
+			context.waitTicks(name.equals("side") ? 1 : 3);
 			shot(context, "fire_" + tool + "_" + name + moment);
 		}
 

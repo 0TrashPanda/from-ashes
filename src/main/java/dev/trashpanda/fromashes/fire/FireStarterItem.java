@@ -145,7 +145,7 @@ public final class FireStarterItem extends Item {
 			}
 
 			if (progress > SMOKES) {
-				server.sendParticles(viewer, ParticleTypes.SMOKE, false, false, at.x, at.y, at.z, 1 + (int) (4 * progress), 0.05, 0.02, 0.05, 0.005);
+				server.sendParticles(viewer, Fires.WISP, false, false, at.x, at.y + 0.03, at.z, strikes ? 1 : 1 + (int) (2 * progress), 0.02, 0.01, 0.02, 0.0);
 			}
 		}
 	}

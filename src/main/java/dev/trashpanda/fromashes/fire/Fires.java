@@ -64,6 +64,9 @@ public final class Fires implements AshesModule {
 	/** Flies off when flint hits pyrite. */
 	public static final SimpleParticleType SPARK = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Ashes.id("spark"), FabricParticleTypes.simple());
 
+	/** A thin thread of smoke from tinder that is not burning yet. */
+	public static final SimpleParticleType WISP = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Ashes.id("wisp"), FabricParticleTypes.simple());
+
 	/** What is left of wood. It keeps embers for a night, feeds a field like bone meal, and loosens the hair of a hide. */
 	public static final AshItem WOOD_ASH = Ashes.item("wood_ash", AshItem::new, new Item.Properties().dispensed(DispenseBehaviorIds.BONE_MEAL));
 
