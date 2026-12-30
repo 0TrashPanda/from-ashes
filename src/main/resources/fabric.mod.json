@@ -34,5 +34,10 @@
 		"minecraft": "~26.4.1",
 		"java": ">=25",
 		"fabric-api": "*"
+	},
+	"custom": {
+		"lithium:options": {
+			"mixin.world.block_entity_ticking.sleeping.campfire": false
+		}
 	}
 }
