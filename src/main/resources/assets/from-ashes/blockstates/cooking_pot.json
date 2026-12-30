@@ -9,9 +9,17 @@
       "when": {
         "hanging": "true"
       },
-      "apply": {
-        "model": "from-ashes:block/pottery/pot_poles"
-      }
+      "apply": [
+        {
+          "model": "from-ashes:block/pottery/pot_frame_1"
+        },
+        {
+          "model": "from-ashes:block/pottery/pot_frame_2"
+        },
+        {
+          "model": "from-ashes:block/pottery/pot_frame_3"
+        }
+      ]
     },
     {
       "when": {
@@ -71,6 +79,14 @@
     },
     {
       "when": {
+        "content": "melting_fat"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_melting_fat"
+      }
+    },
+    {
+      "when": {
         "content": "golden_fat"
       },
       "apply": {
@@ -91,6 +107,24 @@
       },
       "apply": {
         "model": "from-ashes:block/pottery/pot_tallow"
+      }
+    },
+    {
+      "when": {
+        "content": "golden_fat",
+        "boiling": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_golden_foam"
+      }
+    },
+    {
+      "when": {
+        "content": "clear_fat",
+        "boiling": "true"
+      },
+      "apply": {
+        "model": "from-ashes:block/pottery/pot_clear_foam"
       }
     }
   ]

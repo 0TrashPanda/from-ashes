@@ -6,6 +6,8 @@ final class Rendering {
 	static final int TAKES = 2_400;
 	/** From here on the lumps are soft and shiny. */
 	private static final int SOFTENS = 900;
+	/** From here on most of it is liquid, and most of the water is gone. */
+	private static final int MELTS = 1_700;
 	/** Pieces of fat for one scrap. */
 	private static final int FAT_PER_SCRAP = 2;
 
@@ -14,6 +16,10 @@ final class Rendering {
 
 	static boolean isSoft(final int progress) {
 		return progress >= SOFTENS;
+	}
+
+	static boolean isMelting(final int progress) {
+		return progress >= MELTS;
 	}
 
 	/** Even one piece leaves something behind. */

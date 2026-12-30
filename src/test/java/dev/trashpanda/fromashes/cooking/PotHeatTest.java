@@ -61,6 +61,8 @@ class PotHeatTest {
 	void theLumpsSoftenOnTheWay() {
 		assertFalse(Rendering.isSoft(0));
 		assertTrue(Rendering.isSoft(Rendering.TAKES / 2));
+		assertFalse(Rendering.isMelting(Rendering.TAKES / 2));
+		assertTrue(Rendering.isMelting(Rendering.TAKES - 1));
 	}
 
 	@Test

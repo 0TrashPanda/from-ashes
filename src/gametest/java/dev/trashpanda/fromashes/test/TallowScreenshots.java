@@ -2,51 +2,118 @@ package dev.trashpanda.fromashes.test;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.phys.Vec3;
 
-/** Fat in the pot from raw to set, the cake from whole to its last piece, and the items. */
+/** The cooking pot with everything that can be in it, on the ground and over a fire, the frame it hangs from, and the cake of tallow from whole to its last piece. */
 public class TallowScreenshots implements FabricClientGameTest {
+	private static final String FAT = "water:4,quality:\"clean\",ingredients:[{id:\"from-ashes:fat\",count:8}],heat:100.0f,clock:6000L";
+	private static final String MELTED = "tallow:8,ingredients:[{id:\"from-ashes:fat\",count:8}],heat:100.0f,clock:6000L";
+
 	@Override
 	public void runTest(final ClientGameTestContext context) {
 		if (!Screenshots.wanted(this)) {
 			return;
 		}
 
-		Screenshots.showHud(context, true);
 		try (var world = context.worldBuilder().create()) {
-			var server = world.getServer();
-			server.runCommand("gamerule send_command_feedback false");
-			server.runCommand("gamemode survival @a");
-			server.runCommand("time set 6000");
-			String[] looks = {"fat", "soft_fat", "golden_fat", "clear_fat", "tallow"};
-			for (int i = 0; i < looks.length; i++) {
-				server.runCommand("setblock " + (2 - i) + " -60 3 from-ashes:cooking_pot[content=" + looks[i] + "]");
+			run(world, "gamerule send_command_feedback false");
+			run(world, "gamerule advance_time false");
+			run(world, "gamemode spectator @a");
+			run(world, "time set 6000");
+			Screenshots.showHud(context, false);
+			String[] items = {"fat", "tallow", "tallow_cake", "fat_scraps", "cracklings", "wooden_spoon", "cooking_pot", "unfired_pot", "jar"};
+			for (int i = 0; i < items.length; i++) {
+				run(world, "item replace entity @a hotbar." + i + " with from-ashes:" + items[i]);
 			}
+
+			String[] fat = {"fat", "soft_fat", "melting_fat", "golden_fat", "clear_fat", "tallow"};
+			row(world, 0, fat);
+			row(world, 20, "nothing", "water", "raw", "stew", "salt", "dye,color=purple");
+			// From nearby, so that everything is seen without the bend at the edges.
+			int fov = context.computeOnClient(client -> client.options.fov().get());
+			context.runOnClient(client -> client.options.fov().set(30));
+			shot(context, world, "pot_fat_ground", 0.5, -59.6, 3.5, 0, 45, 7.2);
+			shot(context, world, "pot_fat_close_1", 2.5, -59.55, 3.5, 0, 55, 3.6);
+			shot(context, world, "pot_fat_close_2", -0.5, -59.55, 3.5, 0, 55, 3.6);
+			shot(context, world, "pot_food_ground", 21.0, -59.6, 3.5, 0, 45, 7.2);
+
+			// Together with the other things of clay, and before it is fired.
+			run(world, "setblock 43 -60 4 from-ashes:fired_pottery[shape=bowl]");
+			run(world, "setblock 42 -60 4 from-ashes:fired_pottery[shape=jug]");
+			run(world, "setblock 41 -60 4 from-ashes:cooking_pot");
+			run(world, "setblock 40 -60 4 from-ashes:jar");
+			run(world, "setblock 39 -60 4 from-ashes:unfired_pottery[shape=pot,stage=wet]");
+			run(world, "setblock 38 -60 4 from-ashes:unfired_pottery[shape=pot,stage=dry]");
+			run(world, "setblock 37 -61 4 from-ashes:unfired_pottery[shape=pot,stage=ready]");
+			run(world, "setblock 36 -60 4 from-ashes:kiln");
+			shot(context, world, "pot_with_others", 40.0, -59.6, 4.5, 0, 22, 8.5);
+
+			// Fires of each size and a dead one.
+			String[] pots = {"content=fat,boiling=true]{" + FAT + ",progress:300}", "content=soft_fat,boiling=true]{" + FAT + ",progress:1000}", "content=melting_fat,boiling=true]{" + FAT + ",progress:1750}",
+				"content=golden_fat,boiling=true]{" + MELTED + ",scraps:4}"};
+			for (int i = 0; i < pots.length; i++) {
+				run(world, "setblock " + (62 - i) + " -60 4 campfire[lit=" + (i < 3) + ",size=" + Math.max(1, 3 - i) + "]");
+				run(world, "setblock " + (62 - i) + " -59 4 from-ashes:cooking_pot[hanging=true," + pots[i]);
+			}
+
+			run(world, "setblock 66 -60 4 campfire[lit=true]");
+			run(world, "setblock 66 -59 4 from-ashes:cooking_pot[hanging=true,content=stew]");
+			context.waitTicks(60);
+			shot(context, world, "pot_fire_row", 61.0, -59.0, 4.5, 0, 18, 6.6);
+			shot(context, world, "pot_fire_inside", 61.0, -58.6, 4.5, 0, 48, 5.2);
+			shot(context, world, "pot_fire_side", 66.5, -58.9, 4.5, -50, 25, 4.8);
+			shot(context, world, "pot_fire_end", 66.5, -58.9, 4.5, 90, 15, 4.8);
+			shot(context, world, "pot_fire_back", 61.0, -59.0, 4.5, 160, 22, 6.6);
+
+			run(world, "fill 118 -60 0 126 -60 8 snow[layers=2]");
+			row(world, 120, "nothing", "water", "tallow");
+			run(world, "setblock 120 -60 3 from-ashes:cooking_pot[content=stew,hanging=true]");
+			run(world, "setblock 120 -61 3 dirt");
+			shot(context, world, "pot_in_snow", 122.0, -59.6, 3.5, 0, 30, 5.6);
 
 			for (int pieces = 1; pieces <= 8; pieces++) {
-				server.runCommand("setblock " + ((pieces - 1) % 4 * -1 + 12) + " -60 " + (pieces > 4 ? 3 : 2) + " from-ashes:tallow_cake[pieces=" + pieces + "]");
+				run(world, "setblock " + (83 - (pieces - 1) % 4) + " -60 " + (pieces > 4 ? 3 : 4) + " from-ashes:tallow_cake[pieces=" + pieces + "]");
 			}
 
-			String[] items = {"fat", "tallow", "tallow_cake", "fat_scraps", "cracklings", "wooden_spoon"};
-			for (int i = 0; i < items.length; i++) {
-				server.runCommand("item replace entity @a hotbar." + i + " with from-ashes:" + items[i]);
-			}
+			shot(context, world, "cakes", 82.0, -59.9, 4.0, 0, 38, 5.6);
+			shot(context, world, "cakes_other_side", 82.0, -59.9, 4.0, 180, 38, 5.6);
 
-			context.runOnClient(client -> client.player.getInventory().setSelectedSlot(5));
-			server.runCommand("tp @a 0.5 -60 1.3 0 45");
-			context.waitTicks(30);
-			world.getConnection().waitForChunksRender();
-			shot(context, "tallow_pots");
-			server.runCommand("tp @a 11.0 -60 0.4 0 45");
-			context.waitTicks(20);
-			world.getConnection().waitForChunksRender();
-			shot(context, "tallow_cakes");
+			context.runOnClient(client -> client.options.fov().set(fov));
+			run(world, "gamemode survival @a");
+			Screenshots.showHud(context, true);
+			context.runOnClient(client -> client.player.getInventory().setSelectedSlot(6));
+			run(world, "tp @a 100.5 -60 4.0 0 15");
+			context.waitTicks(12);
+			context.takeScreenshot(TestScreenshotOptions.of("pot_in_hand").disableCounterPrefix());
+			context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+			context.waitTicks(5);
+			context.takeScreenshot(TestScreenshotOptions.of("pot_items").disableCounterPrefix());
+			context.setScreen(() -> null);
 		}
 
 		Screenshots.showHud(context, false);
 	}
 
-	private static void shot(final ClientGameTestContext context, final String name) {
-		context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix());
+	private static void row(final TestSingleplayerContext world, final int x, final String... contents) {
+		for (int i = 0; i < contents.length; i++) {
+			run(world, "setblock " + (x + 3 - i) + " -60 3 from-ashes:cooking_pot[content=" + contents[i] + "]");
+		}
+	}
+
+	private static void run(final TestSingleplayerContext world, final String command) {
+		world.getServer().runCommand(command);
+	}
+
+	/** Looks at a place from so far away. */
+	private static void shot(final ClientGameTestContext context, final TestSingleplayerContext world, final String name, final double x, final double y, final double z, final int yaw, final int pitch, final double away) {
+		Vec3 from = new Vec3(x, y, z).subtract(Vec3.directionFromRotation(pitch, yaw).scale(away)).subtract(0.0, 1.62, 0.0);
+		run(world, "tp @a %.3f %.3f %.3f %d %d".formatted(from.x, from.y, from.z, yaw, pitch));
+		context.waitTicks(12);
+		world.getConnection().waitForChunksRender();
+		context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix().withSize(1600, 900));
 	}
 }

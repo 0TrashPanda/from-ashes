@@ -84,6 +84,8 @@ public class FromAshesClient implements ClientModInitializer {
 		SnowAround.register();
 		Waterfalls.register();
 		ThinSmoke.register();
+		PotParticles.register();
+		MeshModel.register();
 		if (FarLand.isDrawn()) {
 			FarSeasons.register();
 		}

@@ -783,23 +783,6 @@ PLAIN |= {
         .0320.0220.0210.
         ..00...00...00..
         ................""".replace(" 0", "0")),
-    "fat": (palette("6b5a3c a8956a cdbd92 e2d6b0 f0e8cb faf6e6"), """
-        ................
-        ................
-        ................
-        ......000000....
-        ....00444433 0..
-        ...0455544332 0.
-        ..045554443332 0
-        ..045544344322 0
-        .0344443333221 0
-        .0334433443321 0
-        .0333344332210..
-        ..0223333221 0..
-        ...001222110....
-        .....00000......
-        ................
-        ................""".replace(" 0", "0")),
     # Tough white cords, frayed at the ends.
     "tendon": (palette("5b4a3a 9a8468 c3b08f ddceb0 efe5cd fbf6e8"), """
         ................
@@ -2071,18 +2054,8 @@ def pot_content(kind):
         # Grey: the game gives it the colour of the dye.
         return layered("pot water", palette("a8a8a8 bdbdbd d0d0d0 e4e4e4 f8f8f8"), (12, 26, 34, 20, 8), ((8, 2, 0.6), (4, 1, 0.4)))
     if kind == "stew":
-        image = layered("pot stew", palette("76461f 8b5728 9c6632 ad7740 bf8c52"), (12, 24, 32, 22, 10), ((4, 4, 0.5), (2, 1, 0.5), (1, 1, 0.3)))
-    else:
-        image = layered("pot water", palette("33607f 3d6f91 4a7da0 5c8eae 7ba8c2"), (12, 26, 34, 20, 8), ((8, 2, 0.6), (4, 1, 0.4)))
-    if kind != "water":
-        pieces = ((5, 5, "8a4a35 a8644a"), (9, 4, "b8742e d39548"), (6, 9, "7b8a3c 98a855"), (10, 8, "8a4a35 a8644a"), (8, 6, "b9a878 d6c79a"), (4, 11, "b8742e d39548"), (9, 11, "7b8a3c 98a855"))
-        for x, y, colors in pieces:
-            dark, light = palette(colors)
-            image.putpixel((x, y), light)
-            image.putpixel((x + 1, y), light)
-            image.putpixel((x, y + 1), dark)
-            image.putpixel((x + 1, y + 1), dark)
-    return image
+        return layered("pot stew", palette("85522a 8f5b2f 986435 a16d3c ac7946"), (12, 24, 32, 22, 10), ((4, 4, 0.5), (2, 1, 0.5), (1, 1, 0.3)))
+    return layered("pot water", palette("33607f 3d6f91 4a7da0 5c8eae 7ba8c2"), (12, 26, 34, 20, 8), ((8, 2, 0.6), (4, 1, 0.4)))
 
 
 SALT = """
@@ -3275,7 +3248,7 @@ def main():
         save(clay, f"block/clay_{state}")
         save(tempered(clay, *palette("c9c3b4 45423d" if state == "wet" else "ece7da 6f6a61")), f"block/clay_{state}_tempered")
     save(layered("pottery", palette("744029 844b31 92573a 9f6343 ad7150"), (8, 24, 36, 24, 8), bands), "block/pottery")
-    for kind in ("water", "raw", "stew", "salt", "dye"):
+    for kind in ("water", "stew", "salt", "dye"):
         save(pot_content(kind), f"block/pot_{kind}")
     for kind in ("meat", "vegetable", "hearty"):
         save(water_bowl(f"stew_{kind}"), f"item/stew_{kind}")

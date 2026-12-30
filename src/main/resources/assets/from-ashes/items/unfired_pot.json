@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "from-ashes:block/pottery/pot_dry"
+    "model": "from-ashes:item/unfired_pot"
   }
 }

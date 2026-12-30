@@ -361,7 +361,7 @@ public final class CookingPotBlockEntity extends BlockEntity {
 		BlockState state = this.getBlockState();
 		BlockState now = state.setValue(CookingPotBlock.CONTENT, content)
 			.setValue(CookingPotBlock.COLOR, color == null ? DyeColor.WHITE : color)
-			.setValue(CookingPotBlock.BOILING, this.water > 0 && this.stew.isEmpty() && this.dyes.isEmpty() && this.progress >= BUBBLES && this.isHot());
+			.setValue(CookingPotBlock.BOILING, this.tallow > 0 ? this.scalds() : this.water > 0 && this.stew.isEmpty() && this.dyes.isEmpty() && this.progress >= BUBBLES && this.isHot());
 		if (now != state) {
 			level.setBlock(this.worldPosition, now, Block.UPDATE_ALL);
 		}
@@ -371,7 +371,7 @@ public final class CookingPotBlockEntity extends BlockEntity {
 
 	private CookingPotBlock.Content lookOfFat() {
 		if (this.tallow == 0) {
-			return Rendering.isSoft(this.progress) ? CookingPotBlock.Content.SOFT_FAT : CookingPotBlock.Content.FAT;
+			return Rendering.isMelting(this.progress) ? CookingPotBlock.Content.MELTING_FAT : Rendering.isSoft(this.progress) ? CookingPotBlock.Content.SOFT_FAT : CookingPotBlock.Content.FAT;
 		}
 
 		return this.isSet() ? CookingPotBlock.Content.TALLOW : this.scraps > 0 ? CookingPotBlock.Content.GOLDEN_FAT : CookingPotBlock.Content.CLEAR_FAT;

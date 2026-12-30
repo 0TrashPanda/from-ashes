@@ -205,6 +205,8 @@ It becomes an ordinary advancement in `advancement/guide`. Put it after another 
 `art/generate_textures.py` draws the mod's textures, `art/animals.py` draws and shapes our own animals, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), and `art/vanilla_textures.py` redraws vanilla ones that clash. Both explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
 `art/generate_textures.py` draws the mod's textures, `art/ground_textures.py` draws rock and soil as seamless pictures of 8 by 8 blocks (`GroundTextures` shows each block its part), `art/plant_textures.py` puts wild plants together from stalks, leaves and flowers, `art/crop_textures.py` redraws vanilla's crops in the same hand, `art/fire_textures.py` draws tinder, embers and ash, `art/hide_textures.py` draws hides and writes the models and blockstates of the frames and hangings, and `art/vanilla_textures.py` redraws other vanilla ones that clash. They explain their rules at the top. To replace one with hand-drawn art, save over it and remove it from the script.
 
+**Shapes that boxes cannot make:** the cooking pot, what is in it, its frame and the tallow cake are models of the type `from-ashes:mesh`, which `MeshModel` reads: a list of quads with the light already in their colours. `art/cooking_pot.py` and `art/tallow.py` write them with the tools in `art/mesh.py` and print how many faces each one has. A blockstate cannot turn such a model, so another direction is another model. Items are also lit by the game, so they have their own, lighter models.
+
 ## Checks
 
 | Command | What it checks |

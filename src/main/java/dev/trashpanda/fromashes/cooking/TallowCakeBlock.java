@@ -24,14 +24,18 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Tallow in the shape of the pot it set in. Pieces are cut off it, so you see how much is left. */
 public final class TallowCakeBlock extends Block {
 	static final int WHOLE = 8;
 	public static final IntegerProperty PIECES = IntegerProperty.create("pieces", 1, WHOLE);
-	/** For each number of slices, two pieces to a slice, cut off from the east side. */
-	private static final VoxelShape[] SHAPES = Block.boxes(WHOLE / 2, slices -> Block.box(4.0, 0.0, 4.0, 4.0 + 2.0 * Math.max(1, slices), 5.0, 12.0));
+	/** For each number of quarters, going round from the south by way of the west. */
+	private static final VoxelShape[] SHAPES = Block.boxes(WHOLE / 2, quarters -> Shapes.or(Block.box(3.5, 0.0, 8.0, 8.0, 4.75, 12.5),
+		quarters > 1 ? Block.box(3.5, 0.0, 3.5, 8.0, 4.75, 8.0) : Shapes.empty(),
+		quarters > 2 ? Block.box(8.0, 0.0, 3.5, 12.5, 4.75, 8.0) : Shapes.empty(),
+		quarters > 3 ? Block.box(8.0, 0.0, 8.0, 12.5, 4.75, 12.5) : Shapes.empty()));
 
 	public TallowCakeBlock(final Properties properties) {
 		super(properties);

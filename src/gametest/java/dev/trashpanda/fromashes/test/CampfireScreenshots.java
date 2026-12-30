@@ -54,6 +54,14 @@ public class CampfireScreenshots implements FabricClientGameTest {
 			shot(context, world, "campfire_pot", true);
 			server.runCommand("setblock 4 -59 3 air");
 			server.runCommand("time set 3000");
+			// A pot over a fire that has just caught, a big one, one that burns down, and embers.
+			row(world, true, laid().light(2), burning().logs(6, 0, 0).light(3), new Fire().logs(3, 3, 3).light(3).embers(7000, 14000), new Fire().embers(7000, 20000));
+			for (int i = 0; i < 4; i++) {
+				server.runCommand("setblock %d -59 3 from-ashes:cooking_pot[hanging=true,content=raw,boiling=true]".formatted(2 * i - 2));
+			}
+
+			shot(context, world, "campfire_pots", false);
+			server.runCommand("fill -2 -59 3 4 -59 3 air");
 			row(world, true, burning().logs(5, 0, 0).light(3), laid().light(2), burning().logs(2, 0, 0).light(3), burning().wood("from-ashes:pole", 4).light(3));
 			for (int i = 0; i < 4; i++) {
 				server.runCommand("data merge block %d -60 3 {Items:[{Slot:0b,id:\"beef\"},{Slot:1b,id:\"cod\"},{Slot:2b,id:\"beef\"}],CookingTotalTimes:[I;600,600,600,600]}".formatted(2 * i - 2));

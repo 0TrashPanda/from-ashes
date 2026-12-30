@@ -6,9 +6,11 @@ import dev.trashpanda.fromashes.pottery.Pottery;
 import dev.trashpanda.fromashes.pottery.Shape;
 import dev.trashpanda.fromashes.refining.Refining;
 import dev.trashpanda.fromashes.refining.Strike;
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.tags.TagKey;
@@ -36,6 +38,10 @@ public final class Cooking implements AshesModule {
 	static final DataComponentType<Stew> KIND = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Ashes.id("stew"),
 		new DataComponentType.Builder<Stew>().persistent(StringRepresentable.fromEnum(Stew::values))
 			.networkSynchronized(ByteBufCodecs.VAR_INT.map(id -> Stew.values()[Math.floorMod(id, Stew.values().length)], Stew::ordinal)).build());
+
+	/** Swells on hot liquid and bursts. Its speed is its colour. */
+	public static final SimpleParticleType BUBBLE = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Ashes.id("pot_bubble"), FabricParticleTypes.simple());
+	public static final SimpleParticleType STEAM = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Ashes.id("steam"), FabricParticleTypes.simple());
 
 	public static final CookingPotBlock POT = Ashes.block("cooking_pot", CookingPotBlock::new,
 		BlockBehaviour.Properties.of().noOcclusion().strength(0.6F).sound(BlockSoundSets.DECORATED_POT).pushReaction(PushReaction.IMMOVEABLE));

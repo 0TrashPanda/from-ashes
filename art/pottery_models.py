@@ -1,4 +1,4 @@
-"""Writes the models of the clay pots, and of the lamp made from a bowl. Run: python art/pottery_models.py
+"""Writes the models of the clay vessels and of the lamp made from a bowl. The cooking pot has its own script. Run: python art/pottery_models.py
 
 Every shape is a set of boxes, used three times: wet, dry and fired. Hollow parts are four walls and a floor.
 """
@@ -37,8 +37,6 @@ SHAPES = {
     "bowl": [box(6, 0, 6, 10, 1, 10), box(5, 1, 5, 11, 2, 11)] + ring(4, 12, 2, 5),
     "jug": [box(6, 0, 6, 10, 1, 10), box(5, 1, 5, 11, 7, 11), box(6, 7, 6, 10, 8, 10)] + ring(6, 10, 8, 10) + ring(5, 11, 10, 11)
            + [box(11, 6, 7.5, 13, 7, 8.5), box(12, 3, 7.5, 13, 6, 8.5), box(11, 2, 7.5, 13, 3, 8.5)],
-    "pot": [box(5, 0, 5, 11, 1, 11), box(4, 1, 4, 12, 2, 12)] + ring(3, 13, 2, 8) + ring(4, 12, 8, 9) + ring(3, 13, 9, 10)
-           + [box(1.5, 6, 7, 3, 7, 9), box(13, 6, 7, 14.5, 7, 9)],
     "jar": [box(5, 0, 5, 11, 1, 11), box(4, 1, 4, 12, 3, 12), box(3, 3, 3, 13, 10, 13), box(4, 10, 4, 12, 12, 12), box(5, 12, 5, 11, 13, 11)],
 }
 LID = [box(4.5, 13, 4.5, 11.5, 14, 11.5), box(7, 14, 7, 9, 15, 9)]
@@ -85,22 +83,6 @@ def main():
     for angle in (45, -45):
         planes.append({"from": [1, 1, 8], "to": [15, 17, 8], "shade": False, "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": angle},
                        "faces": {side: {"uv": [0, 0, 16, 16], "texture": "#fire"} for side in ("north", "south")}})
-    # Two poles beside the campfire, and a stick across that the pot hangs from.
-    poles = [box(0, -16, 7.25, 1.5, 15, 8.75, "#stick"), box(14.5, -16, 7.25, 16, 15, 8.75, "#stick"), box(-0.5, 13, 7, 16.5, 14.5, 8.5, "#bar"),
-             box(2, 6.5, 7.75, 2.5, 13, 8.25, "#cord"), box(13.5, 6.5, 7.75, 14, 13, 8.25, "#cord")]
-    for pole in poles[:2]:
-        for face in pole["faces"].values():
-            face["uv"] = [2, 0, 4, 16]
-    for face in poles[2]["faces"].values():
-        face["uv"] = [0, 4, 16, 6]
-    save("block/pottery/pot_poles", poles, {"stick": "from-ashes:block/trap_stick", "bar": "from-ashes:block/trap_bar", "cord": "from-ashes:block/snare_cord",
-                                             "particle": "from-ashes:block/trap_stick"})
-    for content, height in (("water", 7.5), ("raw", 7.5), ("stew", 7.5), ("salt", 2.2)):
-        surface = {"from": [4, height, 4], "to": [12, height, 12], "faces": {"up": {"uv": [4, 4, 12, 12], "texture": "#content"}}}
-        save(f"block/pottery/pot_{content}", [surface], {"content": f"from-ashes:block/pot_{content}", "particle": f"from-ashes:block/pot_{content}"})
-    # Coloured by the game.
-    surface = {"from": [4, 7.5, 4], "to": [12, 7.5, 12], "faces": {"up": {"uv": [4, 4, 12, 12], "texture": "#content", "tintindex": 0}}}
-    save("block/pottery/pot_dye", [surface], {"content": "from-ashes:block/pot_dye", "particle": "from-ashes:block/pot_dye"})
     for lumps, height in ((1, 2.4), (2, 3.2), (3, 4)):
         surface = {"from": [5, height, 5], "to": [11, height, 11], "faces": {"up": {"uv": [5, 5, 11, 11], "texture": "#fat"}}}
         save(f"block/lamp/fat_{lumps}", [surface], {"fat": "from-ashes:block/lamp_fat", "particle": "from-ashes:block/lamp_fat"})
