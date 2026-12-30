@@ -126,6 +126,14 @@ class PileTest {
 	}
 
 	@Test
+	void rainKeepsTheFlamesDown() {
+		Pile large = blazing(pile(0, 0, 3, PINE));
+		assertEquals(3, large.size(false));
+		assertEquals(2, large.size(true));
+		assertEquals(1, blazing(pile(0, 1, 0, PINE)).size(true));
+	}
+
+	@Test
 	void nothingBurnsUnlitAndAClockSetBackDoesNoHarm() {
 		assertEquals(2 * PINE, pass(pile(1, 0, 2, PINE), 100_000).fuel());
 		Pile late = blazing(pile(0, 0, 1, PINE)).at(90_000);

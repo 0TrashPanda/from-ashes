@@ -4,6 +4,8 @@ import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.core.FireStates;
 import dev.trashpanda.fromashes.core.Rough;
+import dev.trashpanda.fromashes.weather.LocalWeather;
+import dev.trashpanda.fromashes.weather.Sky;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
@@ -57,7 +59,7 @@ public final class Campfires {
 	private static final int BREATH_TAKES = 10;
 	/** Ticks between two looks at a fire. */
 	public static final int STEP = 20;
-	/** Steps in the rain before a fire drowns, on average, for each size it has. */
+	/** Steps in heavy rain before a fire drowns, on average, for each size it has. A drizzle only makes it small and hungry. */
 	private static final int RAIN_DROWNS = 30;
 	/** Time to add wood. */
 	private static final int ALMOST_OUT = 900;
@@ -189,7 +191,7 @@ public final class Campfires {
 		Pile after = before.after(now, STEP, rain && burns, burns);
 		if (state.getValue(CampfireBlock.WATERLOGGED)) {
 			after = after.doused(0, false).withDamp(Pile.SOAKED);
-		} else if (lit && rain && burns && after.isLit() && level.getRandom().nextInt(RAIN_DROWNS * after.size()) == 0) {
+		} else if (lit && rain && burns && after.isLit() && LocalWeather.rain(level, pos) > Sky.POURS && level.getRandom().nextInt(RAIN_DROWNS * after.size()) == 0) {
 			after = after.doused(0, false);
 		}
 
@@ -438,7 +440,8 @@ public final class Campfires {
 		store(campfire, pile);
 		BlockState state = campfire.getBlockState();
 		boolean lit = pile.isLit();
-		BlockState now = state.setValue(CampfireBlock.LIT, lit).setValue(FireStates.SIZE, lit ? pile.size() : 1)
+		boolean rain = lit && AshesConfig.get().firesBurnOut && level.isRainingAt(pos.above());
+		BlockState now = state.setValue(CampfireBlock.LIT, lit).setValue(FireStates.SIZE, lit ? pile.size(rain) : 1)
 			.setValue(FireStates.EMBERS, !lit && pile.embers() > 0 && !pile.banked());
 		if (now != state) {
 			level.setBlock(pos, now, Block.UPDATE_ALL);
