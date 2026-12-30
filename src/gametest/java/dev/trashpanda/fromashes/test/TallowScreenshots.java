@@ -25,7 +25,7 @@ public class TallowScreenshots implements FabricClientGameTest {
 			run(world, "gamemode spectator @a");
 			run(world, "time set 6000");
 			Screenshots.showHud(context, false);
-			String[] items = {"fat", "tallow", "tallow_cake", "fat_scraps", "wooden_spoon", "jug", "cooking_pot", "unfired_pot", "jar"};
+			String[] items = {"tallow", "tallow_cake", "unfired_bowl", "unfired_jug", "unfired_jar", "unfired_pot", "cooking_pot", "jug", "jar"};
 			for (int i = 0; i < items.length; i++) {
 				run(world, "item replace entity @a hotbar." + i + " with from-ashes:" + items[i]);
 			}
@@ -113,7 +113,7 @@ public class TallowScreenshots implements FabricClientGameTest {
 
 			context.runOnClient(client -> client.options.fov().set(fov));
 			// Dropped and in a frame.
-			String[] shown = {"cooking_pot", "unfired_pot", "jar"};
+			String[] shown = {"cooking_pot", "jug", "jar"};
 			for (int i = 0; i < shown.length; i++) {
 				run(world, "setblock " + (183 - i) + " -59 5 stone");
 				run(world, "summon item_frame " + (183 - i) + " -59 4 {Facing:2b,Item:{id:\"from-ashes:" + shown[i] + "\",count:1}}");
