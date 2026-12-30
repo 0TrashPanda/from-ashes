@@ -70,6 +70,19 @@ public class MoosePortraits implements FabricClientGameTest {
 				// A calf is gone a moment later.
 				context.waitTicks(who.getKey().equals("calf") ? 16 : 40);
 				shot(context, "dead_" + who.getKey());
+				// With the eyes just above the grass, from the side of the legs and from the side of the back.
+				server.runCommand("attribute @p minecraft:scale base set 0.15");
+				for (int side = 0; side < 2; side++) {
+					this.clear(server);
+					server.runCommand("execute at @p run summon from-ashes:moose ~%d ~ ~4 {NoAI:1b,Rotation:[%df,0f],%s}".formatted(1 - 2 * side, 90 - 180 * side, who.getValue()));
+					context.waitTicks(5);
+					server.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 0");
+					server.runCommand("kill @e[type=from-ashes:moose]");
+					context.waitTicks(who.getKey().equals("calf") ? 16 : 40);
+					shot(context, "low_" + who.getKey() + "_" + side);
+				}
+
+				server.runCommand("attribute @p minecraft:scale base reset");
 				server.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 4");
 			}
 

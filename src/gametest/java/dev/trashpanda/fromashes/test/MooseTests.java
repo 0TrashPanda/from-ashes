@@ -70,6 +70,21 @@ public class MooseTests {
 	}
 
 	@GameTest(maxTicks = 40)
+	public void itDoesNotHopWhenItDies(final GameTestHelper helper) {
+		SmallGameTests.field(helper, CORNER);
+		WildAnimal bull = bull(helper, MIDDLE);
+		// Without gravity it stays wherever the game puts it.
+		bull.setNoAi(true);
+		double ground = bull.getY();
+		bull.kill(helper.getLevel());
+		helper.runAfterDelay(5, () -> {
+			helper.assertTrue(bull.getBbHeight() < 1.5F, "it still stands");
+			helper.assertTrue(Math.abs(bull.getY() - ground) < 0.01, "it hangs " + (bull.getY() - ground) + " above the ground");
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 40)
 	public void cowsAreSmallerThanBulls(final GameTestHelper helper) {
 		SmallGameTests.field(helper, CORNER);
 		WildAnimal bull = bull(helper, new BlockPos(2, 1, 2));

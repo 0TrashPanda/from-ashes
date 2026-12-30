@@ -653,6 +653,19 @@ public class WildAnimal extends Animal {
 		return this.isBaby() ? kind.young() : pose == Pose.DYING ? kind.carcass() : kind.adult();
 	}
 
+	/** A body that lies is wider than one that stands. The game makes room for it by lifting it, and it would hop when it dies. */
+	@Override
+	public boolean fudgePositionAfterSizeChange(final EntityDimensions before) {
+		double ground = this.getY();
+		boolean fits = super.fudgePositionAfterSizeChange(before);
+		double lifted = this.getY() - ground;
+		if (this.getPose() == Pose.DYING && lifted > 0.0 && this.level().noCollision(this, this.getBoundingBox().move(0.0, -lifted, 0.0))) {
+			this.setPos(this.getX(), ground, this.getZ());
+		}
+
+		return fits;
+	}
+
 	/** You look for herds from hill to hill, so they are drawn from further away than a cow. */
 	@Override
 	public boolean shouldRenderAtSqrDistance(final double distance) {

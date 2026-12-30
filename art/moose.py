@@ -326,8 +326,8 @@ def moose_poses(bull):
         # In deep water it holds its nose up.
         "wade": {"neck": [-24, 0, 0, 0, -2, 1], "head": [-14, 0, 0]},
         # The head of a bull turns onto its cheek, so that one antler lies on the ground instead of in it.
-        "dead": {"neck": [10, 8, 0] if bull else [20, -2, 0], "head": [-33.3, 6.3, -47.5] if bull else [-10, -4, 0], **({} if bull else {"left_ear": [10, -64, 40]}), "left_front_leg": [-22, 0, 0], "right_front_leg": [8, 0, -10], "left_front_shin": [34, 0, 0],
-                 "right_front_shin": [14, 0, 0], "left_hind_leg": [-6, 0, 0], "right_hind_leg": [18, 0, -8], "left_hind_shin": [12, 0, 0], "right_hind_shin": [4, 0, 0]},
+        "dead": {"neck": [10, 8, 0] if bull else [20, -2, 0], "head": [-33.3, 6.3, -47.5] if bull else [-10, -4, 0], **({} if bull else {"left_ear": [10, -64, 40]}), "left_front_leg": [-22, 0, 0], "right_front_leg": [6, 0, -21], "left_front_shin": [34, 0, 0],
+                 "right_front_shin": [14, 0, 0], "left_hind_leg": [-6, 0, 0], "right_hind_leg": [16, 0, -17], "left_hind_shin": [12, 0, 0], "right_hind_shin": [4, 0, 0]},
     }
 
 
@@ -336,9 +336,9 @@ def moose_poses(bull):
 
 def calf_parts():
     middle = (0, 6, 0)
-    front = part((1.9, 7, -4), *mass((-1.5, -2, -2), (3, 6, 4), 1, "arm"), box((-1, 3, -1), (2, 5, 2), 0.2, "arm"),
+    front = part((1.9, 7, -4), box((-1.5, -2, -2), (3, 6, 4), 0, "arm"), box((-1, 3, -1), (2, 5, 2), 0.2, "arm"),
         left_front_shin=part((0, 8, 0), box((-1, -1, -1), (2, 2, 2), 0.3, "knee"), box((-1, 1, -1), (2, 7, 2), -0.1, "shin"), box((-1, 7.9, -1.6), (2, 1, 3), 0.1, "hoof")))
-    hind = part((1.8, 6.5, 4), *mass((-1.5, -3.5, -2.6), (3, 8, 6), 1, "haunch"), box((-1, 4, -0.5), (2, 4, 3), 0.1, "haunch"),
+    hind = part((1.9, 6.5, 4), box((-1.5, -3.5, -2), (3, 8, 5), -0.1, "haunch"), box((-1, 4, -0.5), (2, 4, 3), 0.1, "haunch"),
         left_hind_shin=part((0, 8, 1.2), box((-1, -1, -0.8), (2, 2, 3), 0.15, "hock"), box((-1, 1, -0.8), (2, 8, 2), -0.1, "shin"), box((-1, 8.4, -1.6), (2, 1, 3), 0.1, "hoof")))
     head = part((0, -1, -5), *mass((-2.5, -2.5, -3.5), (5, 5, 5), 1, "skull"), turn=(40, 0, 0),
         nose=part((0, -1.7, -2.6), box((-2, 0.8, -2.4), (4, 3, 3), -0.1, "nose"), box((-1.5, 0.1, -2.4), (3, 4, 3), 0, "nose"), turn=(10, 0, 0),
@@ -346,14 +346,10 @@ def calf_parts():
         **pairs(left_ear=part((2, -1.8, 0.4), box((0, -1, -0.5), (5, 2, 1), 0, "ear"), box((1, -1.5, -0.45), (3, 3, 1), -0.05, "ear"), turn=(0, 28, -22)),
             left_eye=part((2.4, -0.7, -1.9), box((-0.5, -1, -0.5), (1, 1, 1), 0, "eye"))))
     return {
-        "body": part(middle, *mass((-3, -4.3, -6.5), (6, 9, 8), 2, "ribs"),
-            hump=on(middle, (0, 2.4, -3.4), *mass((-2, -1.4, -3.4), (4, 4, 8), 1, "ribs"), turn=(-13, 0, 0)),
-            barrel=on(middle, (0, 5.4, 0.4), *mass((-3.5, -3.6, -3.6), (7, 8, 7), 2, "ribs"), turn=(-4, 0, 0)),
-            belly=on(middle, (0, 8.6, -2), *mass((-2, -2, -2), (4, 3, 7), 1, "ribs"), turn=(12, 0, 0)),
-            rump=on(middle, (0, 5, 4), *mass((-3, -3.2, -2.8), (6, 8, 6), 1, "rump"), turn=(-13, 0, 0)),
-            **pairs(left_shoulder=on(middle, (2.3, 4.8, -4), *mass((-1.3, -3, -2.3), (3, 7, 5), 1, "ribs"), turn=(10, 0, 0))),
-            neck=on(middle, (0, 4, -5), *mass((-2, -2.5, -5.5), (4, 6, 7), 1, "neck"), turn=(-26, 0, 0), head=head),
-            tail=on(middle, (0, 3, 6), box((-1, 0, -0.5), (2, 2, 1), 0, "tail"), turn=(14, 0, 0))),
+        # Three plain boxes: a deep chest with the shoulders, slim loins, and the haunch. Their tops lie in one line, so that nothing sticks out of the back.
+        "body": part(middle, box((-3.5, -4.5, -6.5), (7, 9, 7), 0, "ribs"), box((-3, -4.48, 0), (6, 8, 3), 0, "ribs"), box((-3.5, -4.5, 2), (7, 9, 5), 0, "rump"),
+            neck=on(middle, (0, 4, -5), box((-2, -2.5, -5.5), (4, 6, 7), 0, "neck"), turn=(-26, 0, 0), head=head),
+            tail=on(middle, (0, 2.6, 7.3), box((-1, 0, -0.5), (2, 2, 1), 0, "tail"), turn=(14, 0, 0))),
         **pairs(left_front_leg=front, left_hind_leg=hind),
     }
 
@@ -386,14 +382,10 @@ def calf_coat(s):
         fur, leg = shade(CALF, tone if s.box in ("arm", "haunch") else tone + 0.06, s, 0.07), shade(LEG, 0.66 - 0.1 * (s.face == "back") - 0.24 * (s.face == "top"), s, 0.05)
         down = round(4 * down) / 4
         return tuple(round(a + (b - a) * down) for a, b in zip(fur, leg))
-    color = shade(CALF, tone, s, 0.06)
-    if s.face == "top":
-        # The game draws what faces up much lighter. Towards the sides that would show every step of the round back as a bright line.
-        dim = 1 - 0.46 * rises(s.side, 0.8, 2.6)
-        return tuple(round(c * dim) for c in color[:3]) + (255,)
-    if s.face in ("front", "back"):
-        # And what faces forward darker, which would show the steps of the chest and the haunch as bars.
-        return tuple(min(255, round(c * (1.22 if s.face == "front" else 1.08))) for c in color[:3]) + (255,)
+    color = shade(CALF, tone, s, 0.12)
+    if s.face == "top" and s.col in (0, s.w - 1):
+        # The edges of the back are not lit as brightly as its middle, so that it looks round without more boxes.
+        return tuple(round(0.84 * c) for c in color[:3]) + (255,)
     return color
 
 
@@ -404,8 +396,9 @@ CALF_POSES = {
     "dead": {"neck": [22, -4, 0], "head": [0, -4, 0], "left_ear": [10, -64, 40], "left_front_leg": [-20, 0, 0], "right_front_leg": [10, 0, -14], "right_hind_leg": [16, 0, -14], "left_hind_shin": [16, 0, 0]},
 }
 
+# How far the middle of a dead one is from the ground is less than half its width: it is heavy, and lies on its haunch and shoulder, not on its ribs.
 ANIMALS = {
-    "moose": (lambda: moose_parts(False), moose_poses(False), 256, {"moose": moose_coat(False)}),
-    "moose_male": (lambda: moose_parts(True), moose_poses(True), 256, {"moose_male": moose_coat(True)}),
-    "moose_young": (calf_parts, CALF_POSES, 64, {"moose_young": calf_coat}),
+    "moose": (lambda: moose_parts(False), moose_poses(False), 256, {"moose": moose_coat(False)}, {"lies": [5, 29]}),
+    "moose_male": (lambda: moose_parts(True), moose_poses(True), 256, {"moose_male": moose_coat(True)}, {"lies": [6, 29]}),
+    "moose_young": (calf_parts, CALF_POSES, 64, {"moose_young": calf_coat}, {"lies": [3.1, 18]}),
 }

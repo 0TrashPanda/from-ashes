@@ -29,6 +29,8 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 	/** Parts of its height that are under water when it starts to lift its head, and when it holds it as high as it can. */
 	private static final float DRY = 0.3F;
 	private static final float DEEP = 0.6F;
+	/** The shadow of a dead one, compared to when it stood. */
+	private static final float LYING = 0.9F;
 
 	private final WildAnimalModel adult;
 	/** Of some kinds the males are built differently. */
@@ -130,6 +132,12 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 			float size = this.model.shape().size();
 			poseStack.translate(lies[0] * size * PIXEL * state.fallen, -lies[1] * size * PIXEL * state.fallen, 0.0F);
 		}
+	}
+
+	/** Bodies that tip over their feet have no shadow. Ours lie where they stood, with the trunk in the middle, and seem to float without one. */
+	@Override
+	protected float getShadowRadius(final State state) {
+		return state.fallen < 1.0F ? super.getShadowRadius(state) : LYING * this.shadowRadius * state.scale * state.ageScale;
 	}
 
 	@Override
