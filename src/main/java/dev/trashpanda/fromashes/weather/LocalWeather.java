@@ -48,6 +48,9 @@ public final class LocalWeather implements AshesModule {
 	/** Ticks between two looks at what has already fallen. */
 	private static final int HISTORY_STEP = 400;
 	private static final int LONGEST_HISTORY = 3 * 24_000;
+	/** Closed clouds with heavy rain this many blocks against the wind turn dark. It is here a minute or three later. */
+	private static final int[] RAIN_COMES_FROM = {120, 220, 320};
+	private static final float DARK_CLOUDS = 0.7F;
 
 	/** @param asked what is being worked out for this player at the moment */
 	private record Sent(ServerLevel level, Set<Long> tiles, Set<Long> asked) {
@@ -119,6 +122,23 @@ public final class LocalWeather implements AshesModule {
 
 		Sky sky = isLocal(level) ? natural(level, pos) : null;
 		return sky != null && sky.cover * held(level).natural() > 0.75F;
+	}
+
+	/** It is still dry, but the clouds have closed and the wind brings heavy rain. */
+	public static boolean isDarkening(final Level level, final BlockPos pos) {
+		Sky sky = isLocal(level) && held(level).natural() > 0.5F && !isRaining(level, pos) ? natural(level, pos) : null;
+		if (sky == null || sky.cover < DARK_CLOUDS) {
+			return false;
+		}
+
+		float wind = sky.wind();
+		for (int far : RAIN_COMES_FROM) {
+			if (rain(level, pos.offset(Math.round(-far * sky.windX / wind), 0, Math.round(-far * sky.windZ / wind))) > Sky.POURS) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/** Whether what falls here does not come from {@code /weather}. Then it also falls where vanilla knows no rain. */
