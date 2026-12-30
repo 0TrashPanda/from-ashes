@@ -20,12 +20,14 @@ public record Foot(Vec3 at, float x, float z, boolean board) {
 	/** The foot goes a little into it. */
 	public static final double INTO = 0.15;
 	/** From the middle of a kneeling body to the board, and leaning over to the tinder. */
-	private static final double REACH = 0.82;
-	private static final double FURTHEST = 0.9;
+	private static final double REACH = 0.62;
+	private static final double FURTHEST = 0.72;
 	/** From here on there is room for the board before the fire. */
-	private static final double FAR = 1.35;
-	private static final double LOWEST = -0.3;
-	private static final double HIGHEST = 0.9;
+	private static final double FAR = 1.2;
+	private static final double LOWEST = -0.25;
+	private static final double HIGHEST = 1.3;
+	/** Stones are struck in the air, this far above where a drill would stand. */
+	public static final double ABOVE = 0.25;
 
 	/** @param target what they are trying to light, or nothing if that is not known exactly */
 	public static Foot of(final Player player, final Vec3 feet, final @Nullable BlockPos target) {
@@ -35,8 +37,7 @@ public record Foot(Vec3 at, float x, float z, boolean board) {
 		boolean known = distance > 0.05;
 		float x = known ? (float) (tinder.x / distance) : -Mth.sin(yaw);
 		float z = known ? (float) (tinder.z / distance) : Mth.cos(yaw);
-		// Above the ground there is nothing to lay a board on.
-		boolean board = !known || distance > FAR && tinder.y < HIGHEST;
+		boolean board = !known || distance > FAR;
 		double out = board ? REACH : Math.min(distance, FURTHEST);
 		return new Foot(new Vec3(x * out, board ? 0.0 : Math.clamp(tinder.y - INTO, LOWEST, HIGHEST), z * out), x, z, board);
 	}

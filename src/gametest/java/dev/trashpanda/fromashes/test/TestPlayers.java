@@ -29,8 +29,13 @@ public final class TestPlayers {
 	}
 
 	static ServerPlayer join(final ServerLevel level, final String name) {
+		return join(level, name, UUID.randomUUID());
+	}
+
+	/** @param id also decides which of the game's skins they get */
+	static ServerPlayer join(final ServerLevel level, final String name, final UUID id) {
 		var server = level.getServer();
-		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name), false);
+		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(id, name), false);
 		ServerPlayer player = new ServerPlayer(server, level, cookie.gameProfile(), cookie.clientInformation());
 		Connection connection = new Connection(PacketFlow.SERVERBOUND);
 		new EmbeddedChannel(connection);

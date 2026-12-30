@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -51,7 +52,7 @@ public final class FireClient {
 	private static final float FINE = 3.0F;
 
 	private static final RenderStateDataKey<Work> WORK = RenderStateDataKey.create(() -> Ashes.id("makes_fire").toString());
-	private static final RenderStateDataKey<Posture> POSTURE = RenderStateDataKey.create(() -> Ashes.id("kneels").toString());
+	private static final RenderStateDataKey<Down> POSTURE = RenderStateDataKey.create(() -> Ashes.id("kneels").toString());
 
 	// The tools, in blocks
 
@@ -90,19 +91,25 @@ public final class FireClient {
 	// Everybody else
 
 	/** Ticks to get down on the knees. */
-	private static final float KNEELING = 6.0F;
+	private static final float KNEELING = 8.0F;
 	/** A pixel of the model, in blocks. */
 	private static final float PIXEL = 0.9375F / 16.0F;
-	private static final float LEAN = 0.7F;
+	/** Forward, no further than the hands need. */
+	private static final float LEAST_LEAN = 0.12F;
+	private static final float MOST_LEAN = 0.75F;
+	private static final float STANDING_LEAN = 0.45F;
+	/** Down enough to see the work, and not so far that the face is gone. */
+	private static final float LOOK = 0.6F;
 	private static final float LEG = 12.0F;
 	private static final float BODY = 12.0F;
-	private static final float LOWEST_HIP = 3.0F;
+	private static final float SHIN = LEG - Knees.THIGH;
+	/** On one knee the hips are as high as a thigh is long. For work higher than this, in blocks, they rise again. */
+	private static final float LOW_WORK = 0.45F;
+	private static final float HIGH_WORK = 1.0F;
 	private static final float NECK_TO_SHOULDER = 2.0F;
 	private static final float HALF_SHOULDERS = 5.0F;
 	/** From the shoulder to the fingers. */
 	private static final float ARM = 10.0F;
-	/** The shoulders are comfortable this far above the foot of the tool, in blocks. */
-	private static final float OVER = 0.55F;
 	/** The hands of others are thicker than your own. */
 	private static final float THICKER = 1.5F;
 
@@ -140,7 +147,7 @@ public final class FireClient {
 					KNEELS.remove(player);
 				} else {
 					Kneel next = new Kneel(before, now);
-					next.hip = kneel == null ? LEG : kneel.hip;
+					next.last = kneel == null ? null : kneel.last;
 					KNEELS.put(player, next);
 				}
 			}
@@ -277,7 +284,7 @@ public final class FireClient {
 		float down = kneel == null ? 0.0F : smooth(Mth.lerp(partialTicks, kneel.before, kneel.now));
 		if (stroke < 0.0F || way == null) {
 			state.setData(WORK, null);
-			state.setData(POSTURE, down > 0.0F ? Posture.of(kneel.hip, down) : null);
+			state.setData(POSTURE, down > 0.0F && kneel.last != null ? kneel.last.at(down) : null);
 			return;
 		}
 
@@ -287,7 +294,6 @@ public final class FireClient {
 		if (kneel != null) {
 			// Sneaking lowers a player in another way.
 			state.isCrouching = false;
-			kneel.hip = hip(foot);
 		}
 
 		// The body turns to the work, and the head still looks where it did.
@@ -296,10 +302,18 @@ public final class FireClient {
 		state.yRot = Mth.wrapDegrees(state.yRot - turned);
 		state.rightHandItemState.clear();
 		state.leftHandItemState.clear();
-		Posture posture = Posture.of(hip(foot), down);
-		state.setData(POSTURE, down > 0.0F ? posture : null);
 		float main = side(player);
-		state.setData(WORK, new Work(way, stroke, main, inView(player, target, partialTicks), arm(way, stroke, main, foot, posture, 1.0F, state.scale), arm(way, stroke, main, foot, posture, -1.0F, state.scale)));
+		Posture posture = posture(way, stroke, main, foot, down, state.scale);
+		Arm right = arm(way, stroke, main, foot, posture, 1.0F, state.scale);
+		Arm left = arm(way, stroke, main, foot, posture, -1.0F, state.scale);
+		if (kneel != null) {
+			kneel.last = new Last(posture(way, stroke, main, foot, 1.0F, state.scale), right, left);
+			state.setData(POSTURE, new Down(posture, right, left, down));
+		} else {
+			state.setData(POSTURE, new Down(posture, right, left, 1.0F));
+		}
+
+		state.setData(WORK, new Work(way, stroke, main, inView(player, target, partialTicks)));
 	}
 
 	/** Where the tinder is in the picture of the hands, which has its own middle and its own width. */
@@ -322,15 +336,34 @@ public final class FireClient {
 		return part * part * (3.0F - 2.0F * part);
 	}
 
-	/** Hips so high that the shoulders are a bit above the work. */
-	private static float hip(final Foot foot) {
-		float shoulder = ((float) foot.at().y + OVER) / PIXEL;
-		return Math.clamp(shoulder - (BODY - NECK_TO_SHOULDER) * Mth.cos(LEAN), LOWEST_HIP, LEG);
+	/** On one knee, and bent forward until the hands reach the work. With the palms the back goes down and up. */
+	private static Posture posture(final Strokes way, final float stroke, final float main, final Foot foot, final float down, final float scale) {
+		float low = Math.clamp(((float) foot.at().y - LOW_WORK) / (HIGH_WORK - LOW_WORK), 0.0F, 1.0F);
+		float hip = Mth.lerp(low, Knees.THIGH, LEG);
+		Vector3f hands = new Vector3f(0.0F, (float) foot.at().y + switch (way) {
+			case PALMS -> TOP - SLIDE * Strokes.slide(stroke);
+			case BOW -> 0.5F * (SPINDLE + BOW_HEIGHT);
+			case STRIKE -> (float) Foot.ABOVE + 0.2F;
+		}, -(float) foot.at().horizontalDistance());
+		float least = LEAST_LEAN;
+		float most = Mth.lerp(low, MOST_LEAN, STANDING_LEAN);
+		for (int i = 0; i < 10; i++) {
+			float middle = 0.5F * (least + most);
+			Vector3f to = shoulder(Posture.of(hip, middle, main, 1.0F), 0.0F, scale).sub(hands);
+			// The hands are nearer to each other than the shoulders.
+			if (Math.hypot(to.length(), 0.5F * HALF_SHOULDERS * PIXEL) > ARM * PIXEL * scale) {
+				least = middle;
+			} else {
+				most = middle;
+			}
+		}
+
+		return Posture.of(hip, most, main, down);
 	}
 
 	private static Arm arm(final Strokes way, final float stroke, final float main, final Foot foot, final Posture posture, final float side, final float scale) {
 		Vector3f shoulder = shoulder(posture, side, scale);
-		Vector3f to = hand(way, stroke, main, side, THICKER).add(0.0F, (float) foot.at().y, -(float) foot.at().horizontalDistance()).sub(shoulder);
+		Vector3f to = hand(way, stroke, main, side, THICKER).add(0.0F, (float) foot.at().y + (way == Strokes.STRIKE ? (float) Foot.ABOVE : 0.0F), -(float) foot.at().horizontalDistance()).sub(shoulder);
 		return new Arm((float) Mth.atan2(Math.sqrt(to.x * to.x + to.z * to.z), -to.y), (float) Mth.atan2(to.x, -to.z));
 	}
 
@@ -348,12 +381,19 @@ public final class FireClient {
 	}
 
 	public static void pose(final PlayerModel model, final AvatarRenderState state) {
-		Posture posture = state.getData(POSTURE);
-		if (posture != null) {
+		Down kneels = state.getData(POSTURE);
+		if (kneels == null) {
+			Knees.bend(model, 0.0F, 0.0F);
+			return;
+		}
+
+		Posture posture = kneels.posture;
+		if (posture.hip < LEG || posture.lean > 0.0F) {
 			float back = NECK_TO_SHOULDER * Mth.sin(posture.lean);
 			float below = NECK_TO_SHOULDER * Mth.cos(posture.lean);
 			model.head.y = posture.neck;
 			model.head.z = posture.ahead;
+			model.head.xRot = Mth.lerp(kneels.down, model.head.xRot, Math.min(model.head.xRot, LOOK));
 			model.body.y = posture.neck;
 			model.body.z = posture.ahead;
 			model.body.xRot = posture.lean;
@@ -361,23 +401,31 @@ public final class FireClient {
 			model.rightArm.z = posture.ahead + back;
 			model.leftArm.y = posture.neck + below;
 			model.leftArm.z = posture.ahead + back;
-			model.rightLeg.y = LEG + LEG - posture.hip;
-			model.rightLeg.z = 0.0F;
-			model.rightLeg.xRot = posture.leg;
-			model.leftLeg.y = LEG + LEG - posture.hip;
-			model.leftLeg.z = 0.0F;
-			model.leftLeg.xRot = posture.leg;
+			boolean right = posture.main > 0.0F;
+			// One knee on the ground and the other foot in front.
+			leg(model.rightLeg, posture, right ? 0.0F : posture.thigh);
+			leg(model.leftLeg, posture, right ? posture.thigh : 0.0F);
+			Knees.bend(model, right ? posture.shin : posture.thigh, right ? posture.thigh : posture.shin);
+		} else {
+			Knees.bend(model, 0.0F, 0.0F);
 		}
 
-		Work work = state.getData(WORK);
-		if (work != null) {
-			model.rightArm.xRot = -work.right.raised;
-			model.rightArm.yRot = work.right.turned;
-			model.rightArm.zRot = 0.0F;
-			model.leftArm.xRot = -work.left.raised;
-			model.leftArm.yRot = work.left.turned;
-			model.leftArm.zRot = 0.0F;
-		}
+		arm(model.rightArm, kneels.right, kneels.down);
+		arm(model.leftArm, kneels.left, kneels.down);
+	}
+
+	private static void leg(final ModelPart leg, final Posture posture, final float forward) {
+		leg.y = LEG + LEG - posture.hip;
+		leg.z = 0.0F;
+		leg.xRot = -forward;
+		leg.yRot = 0.0F;
+		leg.zRot = 0.0F;
+	}
+
+	private static void arm(final ModelPart part, final Arm arm, final float down) {
+		part.xRot = Mth.lerp(down, part.xRot, -arm.raised);
+		part.yRot = Mth.rotLerpRad(down, part.yRot, arm.turned);
+		part.zRot = Mth.lerp(down, part.zRot, 0.0F);
 	}
 
 	private static void submit(final LevelSubmitContext context) {
@@ -402,8 +450,8 @@ public final class FireClient {
 			Vec3 feet = player.getPosition(partialTicks);
 			Foot foot = Foot.of(player, feet, FireStarterItem.target(level, player));
 			Kneel kneel = KNEELS.get(player);
-			Posture posture = Posture.of(hip(foot), kneel == null ? 0.0F : smooth(Mth.lerp(partialTicks, kneel.before, kneel.now)));
 			float main = side(player);
+			Posture posture = posture(way, stroke, main, foot, kneel == null ? 0.0F : smooth(Mth.lerp(partialTicks, kneel.before, kneel.now)), player.getScale());
 			List<Bar> bars = tool(way, stroke, main, fingers(way, stroke, main, foot, posture, main, player.getScale()), fingers(way, stroke, main, foot, posture, -main, player.getScale()), THICKER);
 			if (foot.board() && way != Strokes.STRIKE) {
 				bars.add(new Bar(new Vector3f(-0.2F, 0.02F, 0.02F), new Vector3f(0.2F, 0.02F, 0.02F), 0.035F, 0.035F, 0.0F, WOOD));
@@ -489,18 +537,35 @@ public final class FireClient {
 	}
 
 	/**
-	 * A body on its way down, in pixels of the model.
+	 * A body on its way down, in pixels of the model. The soles stay on the ground all the way.
 	 *
 	 * @param hip   its height
 	 * @param neck  how far it went down
 	 * @param ahead where the neck is, before the hips if negative
-	 * @param leg   how far the legs lie back
+	 * @param main  the side whose knee goes to the ground
+	 * @param thigh how far the other one goes forward, with its shin upright
+	 * @param shin  how far the shin of the kneeling leg lies back, with its thigh upright
 	 */
-	private record Posture(float hip, float neck, float ahead, float lean, float leg) {
-		private static Posture of(final float hip, final float down) {
+	private record Posture(float hip, float neck, float ahead, float lean, float main, float thigh, float shin) {
+		private static Posture of(final float hip, final float lean, final float main, final float down) {
 			float high = Mth.lerp(down, LEG, hip);
-			float lean = LEAN * down;
-			return new Posture(high, LEG + BODY - high - BODY * Mth.cos(lean), -BODY * Mth.sin(lean), lean, (float) Math.acos(Math.min(1.0F, high / LEG)));
+			float bent = lean * down;
+			float above = Math.clamp(high - SHIN, 0.0F, Knees.THIGH);
+			// The shin hangs at the front edge of the knee.
+			float edge = (float) Math.atan2(Knees.FRONT, Knees.THIGH);
+			float thigh = Math.max(0.0F, (float) Math.acos(above / Math.hypot(Knees.THIGH, Knees.FRONT)) - edge);
+			return new Posture(high, LEG + BODY - high - BODY * Mth.cos(bent), -BODY * Mth.sin(bent), bent, main, thigh, (float) Math.acos(Math.min(1.0F, above / SHIN)));
+		}
+	}
+
+	/** @param down how far the arms are on their way to the work, from 0 to 1 */
+	private record Down(Posture posture, Arm right, Arm left, float down) {
+	}
+
+	/** How somebody knelt when the work ended, for the way up. */
+	private record Last(Posture posture, Arm right, Arm left) {
+		private Down at(final float down) {
+			return new Down(Posture.of(this.posture.hip, this.posture.lean, this.posture.main, down), this.right, this.left, down);
 		}
 	}
 
@@ -508,7 +573,7 @@ public final class FireClient {
 	private static final class Kneel {
 		private final float before;
 		private final float now;
-		private float hip = LEG;
+		private @Nullable Last last;
 
 		private Kneel(final float before, final float now) {
 			this.before = before;
@@ -517,6 +582,6 @@ public final class FireClient {
 	}
 
 	/** @param foot of the tool in your own view */
-	private record Work(Strokes way, float stroke, float main, Vector3f foot, Arm right, Arm left) {
+	private record Work(Strokes way, float stroke, float main, Vector3f foot) {
 	}
 }

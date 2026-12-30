@@ -10,9 +10,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import org.jspecify.annotations.Nullable;
 
+import java.util.UUID;
+
 /** Makes fire with every tool like a player would, watches somebody else do it, and shows torches in every state. */
 public class FireScreenshots implements FabricClientGameTest {
 	private static final String[] TOOLS = {"hand_drill", "bow_drill", "flint_and_pyrite"};
+	/** The first of the 18 skins has slim arms, and the last one wide arms. */
+	private static final UUID SLIM = new UUID(0L, 0L);
+	private static final UUID WIDE = new UUID(0L, 17L);
 	private static @Nullable ServerPlayer friend;
 
 	@Override
@@ -91,10 +96,10 @@ public class FireScreenshots implements FabricClientGameTest {
 		}
 	}
 
-	/** Somebody else at the same work: close to the fire seen from the side, and a step away from it seen from the front. */
+	/** Somebody else at the same work: close to the fire, a step away from it, in furs, and with the fire higher or lower. */
 	private static void friend(final ClientGameTestContext context, final TestServerContext server) {
 		server.runOnServer(minecraft -> {
-			friend = TestPlayers.join(minecraft.overworld(), "friend");
+			friend = TestPlayers.join(minecraft.overworld(), "friend", SLIM);
 			ServerTickEvents.END_SERVER_TICK.register(ticked -> {
 				if (friend != null) {
 					friend.doTick();
@@ -102,30 +107,71 @@ public class FireScreenshots implements FabricClientGameTest {
 			});
 		});
 		Screenshots.showHud(context, false);
-		String[] places = {"side", "2.6 -60 2.2 100 35", "front", "-1.1 -60 2.6 -135 40"};
-		for (int i = 0; i < TOOLS.length; i++) {
-			String tool = TOOLS[i];
-			for (int place = 0; place < places.length; place += 2) {
-				server.runCommand("tp @a[name=!friend] " + places[place + 1]);
-				server.runCommand("item replace entity friend weapon.mainhand with from-ashes:" + tool);
-				double from = place == 0 ? 1.4 : 0.6;
-				server.runOnServer(minecraft -> {
-					friend.snapTo(0.5, -60.0, from, 0.0F, 45.0F);
-					friend.setYHeadRot(0.0F);
-				});
-				context.waitTicks(10);
-				server.runOnServer(minecraft -> friend.startUsingItem(InteractionHand.MAIN_HAND));
-				moments(context, tool + "_" + places[place]);
-				server.runOnServer(minecraft -> friend.stopUsingItem());
-			}
+		for (String tool : TOOLS) {
+			look(context, server, tool, "side", 1.4, 0, "2.9 -60 1.7 95 25");
+			look(context, server, tool, "front", 0.6, 0, "-1.0 -60 2.7 -145 30");
+			look(context, server, tool, "back", 0.6, 0, "1.9 -60 -1.2 40 30");
 		}
 
+		// The way down and the way up.
+		server.runCommand("tp @a[name=!friend] 2.9 -60 1.2 95 25");
+		context.waitTicks(10);
+		server.runOnServer(minecraft -> friend.startUsingItem(InteractionHand.MAIN_HAND));
+		for (int moment = 0; moment < 4; moment++) {
+			context.waitTicks(3);
+			shot(context, "fire_way_down" + moment);
+		}
+
+		context.waitTicks(10);
+		server.runOnServer(minecraft -> friend.stopUsingItem());
+		for (int moment = 0; moment < 4; moment++) {
+			context.waitTicks(3);
+			shot(context, "fire_way_up" + moment);
+		}
+
+		look(context, server, "hand_drill", "higher", 1.5, 1, "2.9 -60 1.7 95 20");
+		look(context, server, "hand_drill", "lower", 1.5, -1, "2.9 -60 1.7 95 25");
+		server.runOnServer(minecraft -> {
+			minecraft.getPlayerList().remove(friend);
+			friend = TestPlayers.join(minecraft.overworld(), "friend", WIDE);
+		});
+		look(context, server, "hand_drill", "wide", 0.6, 0, "-1.0 -60 2.7 -145 30");
+		String[] furs = {"head", "hat", "chest", "coat", "legs", "trousers", "feet", "boots"};
+		for (int i = 0; i < furs.length; i += 2) {
+			server.runCommand("item replace entity friend armor." + furs[i] + " with from-ashes:fur_" + furs[i + 1]);
+		}
+
+		look(context, server, "bow_drill", "furs", 0.6, 0, "2.9 -60 1.2 95 25");
+		look(context, server, "bow_drill", "furs_back", 0.6, 0, "1.9 -60 -1.2 40 30");
 		server.runOnServer(minecraft -> {
 			ServerPlayer left = friend;
 			friend = null;
 			minecraft.getPlayerList().remove(left);
 		});
+		server.runCommand("setblock 0 -61 2 dirt");
+		server.runCommand("setblock 0 -60 2 campfire[lit=false]");
 		Screenshots.showHud(context, true);
+	}
+
+	private static void look(final ClientGameTestContext context, final TestServerContext server, final String tool, final String name, final double from, final int higher, final String camera) {
+		server.runCommand("tp @a[name=!friend] " + camera);
+		server.runCommand("item replace entity friend weapon.mainhand with from-ashes:" + tool);
+		server.runCommand("setblock 0 -60 2 " + (higher == 0 ? "campfire[lit=false]" : higher > 0 ? "dirt" : "air"));
+		server.runCommand("setblock 0 -59 2 " + (higher > 0 ? "campfire[lit=false]" : "air"));
+		server.runCommand("setblock 0 -61 2 " + (higher < 0 ? "campfire[lit=false]" : "dirt"));
+		server.runOnServer(minecraft -> {
+			friend.snapTo(0.5, -60.0, from, 0.0F, higher > 0 ? 25.0F : higher < 0 ? 64.0F : from > 1.0 ? 50.0F : 40.0F);
+			friend.setYHeadRot(0.0F);
+		});
+		context.waitTicks(12);
+		server.runOnServer(minecraft -> friend.startUsingItem(InteractionHand.MAIN_HAND));
+		context.waitTicks(20);
+		for (int moment = 0; moment < 2; moment++) {
+			context.waitTicks(4);
+			shot(context, "fire_" + tool + "_" + name + moment);
+		}
+
+		server.runOnServer(minecraft -> friend.stopUsingItem());
 	}
 
 	private static void shot(final ClientGameTestContext context, final String name) {

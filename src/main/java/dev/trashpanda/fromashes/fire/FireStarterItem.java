@@ -141,7 +141,7 @@ public final class FireStarterItem extends Item {
 		for (ServerPlayer viewer : server.players()) {
 			Vec3 at = viewer == user ? tinder : foot;
 			if (strikes) {
-				server.sendParticles(viewer, Fires.SPARK, false, false, at.x, at.y + 0.2, at.z, 9, 0.02, 0.02, 0.02, 0.07);
+				server.sendParticles(viewer, Fires.SPARK, false, false, at.x, at.y + (viewer == user ? 0.2 : 0.2 + Foot.ABOVE), at.z, 9, 0.02, 0.02, 0.02, 0.07);
 			}
 
 			if (progress > SMOKES) {
