@@ -27,6 +27,8 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 	private static final float PIXEL = 1.0F / 16.0F;
 
 	private final WildAnimalModel adult;
+	/** Of some kinds the males are built differently. */
+	private final WildAnimalModel male;
 	private final WildAnimalModel young;
 	private final Identifier coat;
 	private final Identifier maleCoat;
@@ -41,6 +43,7 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 	private WildAnimalRenderer(final EntityRendererProvider.Context context, final String name, final boolean malesLookDifferent, final boolean winterCoat, final int tameCoats, final float shadow) {
 		super(context, model(context, name), shadow);
 		this.adult = this.model;
+		this.male = AnimalShape.exists(name + "_male") ? model(context, name + "_male") : this.adult;
 		this.young = model(context, name + "_young");
 		this.coat = texture(name);
 		this.maleCoat = malesLookDifferent ? texture(name + "_male") : this.coat;
@@ -58,12 +61,15 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 	}
 
 	/**
-	 * Needs animal_models/name.json and name_young.json, and textures with the same names. Males may have a coat name_male, and all of them name_winter.
+	 * Needs animal_models/name.json and name_young.json, and textures with the same names. Males may have a coat name_male, and a body of their own with
+	 * the same name when that file is there. All of them may have a coat name_winter.
 	 * Tame coats are called name_tame1_1, name_young_tame1_1 and so on: the generation, then the look.
 	 */
 	static void register(final String name, final boolean malesLookDifferent, final boolean winterCoat, final int tameCoats, final float shadow) {
-		for (String each : new String[] {name, name + "_young"}) {
-			ModelLayerRegistry.registerModelLayer(layer(each), () -> AnimalShape.read(each).build());
+		for (String each : new String[] {name, name + "_young", name + "_male"}) {
+			if (AnimalShape.exists(each)) {
+				ModelLayerRegistry.registerModelLayer(layer(each), () -> AnimalShape.read(each).build());
+			}
 		}
 
 		EntityRendererProvider<WildAnimal> provider = context -> new WildAnimalRenderer(context, name, malesLookDifferent, winterCoat, tameCoats, shadow);
@@ -103,7 +109,7 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 
 	@Override
 	public void submit(final State state, final PoseStack poseStack, final SubmitNodeCollector collector, final CameraRenderState camera) {
-		this.model = state.isBaby ? this.young : this.adult;
+		this.model = state.isBaby ? this.young : state.male ? this.male : this.adult;
 		super.submit(state, poseStack, collector, camera);
 	}
 

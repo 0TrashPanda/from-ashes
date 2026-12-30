@@ -40,9 +40,17 @@ record AnimalShape(int[] texture, float[] lies, @Nullable String gait, float sca
 	record Box(int[] uv, float[] from, float[] size, float grow, boolean mirror) {
 	}
 
+	static boolean exists(final String name) {
+		return AnimalShape.class.getResource(path(name)) != null;
+	}
+
+	private static String path(final String name) {
+		return "/assets/" + Ashes.MOD_ID + "/animal_models/" + name + ".json";
+	}
+
 	/** Read from the mod itself, because bodies are built before resource packs are there. */
 	static AnimalShape read(final String name) {
-		String path = "/assets/" + Ashes.MOD_ID + "/animal_models/" + name + ".json";
+		String path = path(name);
 		try (InputStream file = AnimalShape.class.getResourceAsStream(path)) {
 			if (file == null) {
 				throw new IOException("There is no " + path);

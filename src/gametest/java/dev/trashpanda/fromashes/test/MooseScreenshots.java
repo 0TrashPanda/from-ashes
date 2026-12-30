@@ -12,11 +12,11 @@ import net.minecraft.world.level.entity.EntityTypeTest;
 
 import java.util.Locale;
 
-/** A bull, a cow and a calf on a flat field, next to a stag to see how large they are: every posture, the antlers through the year, and the prints. */
+/** A bull, a cow and a calf on a flat field, next to a stag and a person to see how large they are: every posture, from close by, the antlers through the year, and the prints. */
 public class MooseScreenshots implements FabricClientGameTest {
-	private static final double APART = 3.2;
+	private static final double APART = 3.9;
 	private static final String[][] FAMILY = {
-		{"moose", "Male:1b,Antlers:3"}, {"moose", "Male:0b"}, {"moose", "Age:-20000"}, {"red_deer", "Male:1b,Antlers:3"}
+		{"moose", "Male:1b,Antlers:3"}, {"moose", "Male:0b"}, {"moose", "Age:-20000"}, {"red_deer", "Male:1b,Antlers:3"}, {null}
 	};
 	private static final String[][] BULLS = {
 		{"moose", "Male:1b,Antlers:0"}, {"moose", "Male:1b,Antlers:1"}, {"moose", "Male:1b,Antlers:2"}, {"moose", "Male:1b,Antlers:4"}
@@ -37,18 +37,23 @@ public class MooseScreenshots implements FabricClientGameTest {
 			server.runCommand("execute as @p at @s run tp @s 0.5 ~ 0.5 0 8");
 			context.waitTicks(5);
 			this.line(context, server, FAMILY, Posture.CALM, "side", 90);
-			this.line(context, server, FAMILY, Posture.CALM, "front", 170);
+			this.line(context, server, FAMILY, Posture.CALM, "front", 180);
+			this.line(context, server, FAMILY, Posture.CALM, "quarter", 140);
 			this.line(context, server, FAMILY, Posture.GRAZE, "graze", 110);
-			this.line(context, server, FAMILY, Posture.ALERT, "alert", 140);
 			this.line(context, server, FAMILY, Posture.CHARGE, "charge", 140);
 			this.line(context, server, FAMILY, Posture.KICK, "kick", 120);
 			this.line(context, server, FAMILY, Posture.CALL, "call", 110);
 			this.line(context, server, BULLS, Posture.CALM, "antlers", 150);
 			this.put(server, FAMILY, 100);
 			context.waitTicks(5);
-			server.runCommand("kill @e[type=!player]");
+			server.runCommand("kill @e[type=!player,type=!mannequin]");
 			context.waitTicks(40);
 			shot(context, "moose_dead");
+			// As you would meet it.
+			server.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 -8");
+			this.close(context, server, Posture.CALM, "close", 160);
+			this.close(context, server, Posture.CHARGE, "close_charge", 180);
+			this.close(context, server, Posture.KICK, "close_kick", 170);
 			this.ground(context, server);
 		}
 	}
@@ -61,11 +66,25 @@ public class MooseScreenshots implements FabricClientGameTest {
 		shot(context, "moose_" + name);
 	}
 
+	private void close(final ClientGameTestContext context, final TestServerContext server, final Posture posture, final String name, final int turn) {
+		this.put(server, new String[0][], 0);
+		server.runCommand("execute at @p run summon from-ashes:moose ~ ~ ~4.6 {NoAI:1b,Rotation:[%df,0f],Male:1b,Antlers:3}".formatted(turn));
+		context.waitTicks(10);
+		server.runOnServer(minecraft -> minecraft.overworld().getEntities(EntityTypeTest.forClass(WildAnimal.class), animal -> true).forEach(animal -> animal.setPosture(posture)));
+		context.waitTicks(30);
+		shot(context, "moose_" + name);
+	}
+
 	private void put(final TestServerContext server, final String[][] animals, final int turn) {
 		server.runOnServer(minecraft -> minecraft.overworld().getEntities(EntityTypeTest.forClass(Entity.class), entity -> !(entity instanceof Player)).forEach(Entity::discard));
 		double x = 0.5 * APART * (animals.length - 1);
 		for (String[] animal : animals) {
-			server.runCommand(String.format(Locale.ROOT, "execute at @p run summon from-ashes:%s ~%.2f ~ ~7.5 {NoAI:1b,Rotation:[%df,0f],%s}", animal[0], x, turn, animal[1]));
+			if (animal[0] == null) {
+				server.runCommand(String.format(Locale.ROOT, "execute at @p run summon mannequin ~%.2f ~ ~10.5 {Rotation:[180f,0f],CustomNameVisible:0b,hide_description:1b}", x));
+				continue;
+			}
+
+			server.runCommand(String.format(Locale.ROOT, "execute at @p run summon from-ashes:%s ~%.2f ~ ~10.5 {NoAI:1b,Rotation:[%df,0f],%s}", animal[0], x, turn, animal[1]));
 			x -= APART;
 		}
 	}

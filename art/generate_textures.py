@@ -1430,14 +1430,13 @@ def mark(kind, faded):
 
 
 def moose_antler_block():
-    """The palm of the animal's own antler, and beside it a strip for the beam."""
-    from moose import PALM
+    """The colours of the animal's own antler, from the brown beam on the left to the pale points on the right."""
+    import moose
     image = Image.new("RGBA", (16, 16))
-    plain = layered("moose antler", ANTLER[2:], (14, 42, 38, 6), ((8, 2, 0.6), (4, 1, 0.5)))
     for y in range(16):
         for x in range(16):
-            if x >= 12 or y < len(PALM) and x < len(PALM[0]) and PALM[y][x] == "#":
-                image.putpixel((x, y), plain.getpixel((x, y)))
+            grain = moose.chances(x // 3, y // 2, "shed") - 0.5
+            image.putpixel((x, y), moose.ANTLER[max(0, min(7, int(2 + 0.34 * x + 1.3 * grain)))])
     return image
 
 

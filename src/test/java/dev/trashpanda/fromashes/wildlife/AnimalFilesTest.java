@@ -23,7 +23,7 @@ class AnimalFilesTest {
 	void everyAnimalIsComplete() throws IOException {
 		Set<String> names = new HashSet<>();
 		try (Stream<Path> files = Files.list(ASSETS.resolve("animal_models"))) {
-			files.map(file -> file.getFileName().toString().replace(".json", "").replace("_young", "")).forEach(names::add);
+			files.map(file -> file.getFileName().toString().replace(".json", "").replace("_young", "").replace("_male", "")).forEach(names::add);
 		}
 
 		String lang = Files.readString(ASSETS.resolve("lang/en_us.json"));
@@ -65,8 +65,10 @@ class AnimalFilesTest {
 	/** You have to see it coming. */
 	@Test
 	void aMooseThreatensAndKicks() throws IOException {
-		JsonObject poses = JsonParser.parseString(Files.readString(ASSETS.resolve("animal_models/moose.json"))).getAsJsonObject().getAsJsonObject("poses");
-		assertTrue(poses.has("charge") && poses.has("kick"), "it strikes without a warning");
+		for (String name : List.of("moose", "moose_male")) {
+			JsonObject poses = JsonParser.parseString(Files.readString(ASSETS.resolve("animal_models/" + name + ".json"))).getAsJsonObject().getAsJsonObject("poses");
+			assertTrue(poses.has("charge") && poses.has("kick"), name + " strikes without a warning");
+		}
 	}
 
 	private static void collect(final JsonObject parts, final Set<String> names) {
