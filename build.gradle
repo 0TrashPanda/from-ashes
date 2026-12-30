@@ -80,6 +80,8 @@ test {
 
 // The tests expect the default settings, and a config from an earlier run keeps the old ones.
 tasks.named("runGameTest") {
+	// Without a limit Java takes up to a quarter of the computer's memory. This is as fast with a third less.
+	jvmArgs "-Xmx2G", "-XX:+UseCompactObjectHeaders"
 	def config = layout.buildDirectory.file("run/gameTest/config/from-ashes.json").get().asFile
 	doFirst {
 		config.delete()
