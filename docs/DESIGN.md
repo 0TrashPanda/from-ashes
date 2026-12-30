@@ -522,7 +522,7 @@ The mod's name does not have to be part of the lore. It means starting with noth
   - *Aloe*, a star of thick leaves in the desert and the savanna.
   - *Cattails*, tall leaves with brown clubs in swamps and along rivers. The roots are good from autumn to the end of winter.
   - *Pemmican:* dried meat, fat and berries. It fills almost as a whole roast, counts as meat and as fruit, and never goes bad.
-- **Fruit trees:** nine kinds stand in small, rare groups in new land, in the open and in gaps of the forest. The crown blossoms, so you see one from afar. Then small green fruit hangs in some of the leaves, and later it is ripe. Pick it with an empty hand: the tree stays, and what nobody picked falls at the end of its season. Where they grow follows from the climate as well as from the biome.
+- **Fruit trees:** nine kinds stand in small, rare groups in new land, in the open and in gaps of the forest. The crown blossoms, so you see one from afar. Then small green fruit hangs in some of the leaves, and later it is ripe. Pick it with an empty hand: it comes to you and does not stay in the leaves, the tree stays, and what nobody picked falls at the end of its season. Where they grow follows from the climate as well as from the biome.
 
   | Tree | Where | Ripe | Looks like |
   |---|---|---|---|

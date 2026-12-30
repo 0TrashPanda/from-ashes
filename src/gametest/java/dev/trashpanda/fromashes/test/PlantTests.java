@@ -39,6 +39,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -340,6 +341,47 @@ public class PlantTests {
 		helper.assertItemEntityPresent(Items.APPLE, leaves, 2.0);
 		letTimePass(helper, leaves);
 		helper.assertBlockProperty(leaves, YearlyPlant.STAGE, Stage.PICKED);
+		helper.succeed();
+	}
+
+	/** With leaves on every side but the one it is picked from. */
+	@GameTest(environment = AUTUMN)
+	public void aPickedAppleComesToYou(final GameTestHelper helper) {
+		BlockState ripe = Plants.APPLE.leaves().defaultBlockState().setValue(LeavesBlock.DISTANCE, 1).setValue(YearlyPlant.STAGE, Stage.RIPE);
+		BlockPos fruit = BlockPos.betweenClosedStream(new BlockPos(2, 4, 2), new BlockPos(5, 5, 5)).filter(pos -> Plants.APPLE.leaves().bears(ripe, helper.absolutePos(pos))).map(BlockPos::immutable)
+			.findFirst().orElseThrow(() -> helper.assertionException("nothing bears here"));
+		for (Direction side : Direction.values()) {
+			if (side != Direction.DOWN) {
+				helper.setBlock(fruit.relative(side), Blocks.OAK_LEAVES);
+			}
+		}
+
+		BlockPos feet = new BlockPos(fruit.getX() - 1, 1, fruit.getZ() - 1);
+		BlockPos.betweenClosed(feet.offset(-1, -1, -1), feet.offset(1, -1, 1)).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+		helper.setBlock(fruit, ripe);
+		ServerPlayer player = TestPlayers.survival(helper, feet);
+		BlockPos at = helper.absolutePos(fruit);
+		helper.useBlock(fruit, player, new BlockHitResult(Vec3.atCenterOf(at).add(0.0, -0.4, 0.0), Direction.DOWN, at, false));
+		ItemEntity apple = helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds(), item -> item.getItem().is(Items.APPLE)).stream()
+			.findFirst().orElseThrow(() -> helper.assertionException("no apple"));
+		helper.assertTrue(apple.getY() < at.getY(), "it is in the leaves");
+		helper.runAfterDelay(20, () -> {
+			helper.assertTrue(apple.position().distanceTo(player.position()) < 2.0, "it lies at " + apple.position() + " and not at " + player.position());
+			helper.succeed();
+		});
+	}
+
+	/** Vanilla lets it fall, and it hangs as high as fruit does. */
+	@GameTest
+	public void brokenCocoaComesToYou(final GameTestHelper helper) {
+		BlockPos pod = new BlockPos(4, 4, 4);
+		helper.setBlock(pod.north(), Blocks.JUNGLE_LOG);
+		helper.setBlock(pod, Blocks.COCOA);
+		ServerPlayer player = TestPlayers.survival(helper, new BlockPos(2, 1, 4));
+		player.gameMode.destroyBlock(helper.absolutePos(pod));
+		ItemEntity beans = helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds(), item -> item.getItem().is(Items.COCOA_BEANS)).stream()
+			.findFirst().orElseThrow(() -> helper.assertionException("no beans"));
+		helper.assertTrue(beans.getDeltaMovement().x < -0.1, "it moves by " + beans.getDeltaMovement());
 		helper.succeed();
 	}
 

@@ -56,7 +56,7 @@ public final class YearlyPlantBlock extends VegetationBlock implements YearlyPla
 
 	@Override
 	protected InteractionResult useItemOn(final ItemStack held, final BlockState state, final Level level, final BlockPos pos, final Player player, final InteractionHand hand, final BlockHitResult hit) {
-		return hand == InteractionHand.MAIN_HAND ? this.pick(state, level, pos, player) : InteractionResult.PASS;
+		return hand == InteractionHand.MAIN_HAND ? this.pick(state, level, pos, player, hit) : InteractionResult.PASS;
 	}
 
 	@Override

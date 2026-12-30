@@ -8,17 +8,23 @@ import dev.trashpanda.fromashes.tools.ToolItems;
 import dev.trashpanda.fromashes.tools.ToolParts;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.bee.Bee;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
 
 public class HiveTests {
 	private static final BlockPos HIVE = new BlockPos(3, 2, 3);
@@ -34,6 +40,23 @@ public class HiveTests {
 		helper.assertTrue(bee(helper) != null && bee(helper).getTarget() == player, "the bees do not mind");
 		use(helper, player, knife);
 		helper.assertTrue(knife.getDamageValue() == 1, "an empty hive wears the knife");
+		helper.succeed();
+	}
+
+	/** As a click does it, which goes past more than the hive alone. */
+	@GameTest
+	public void honeycombComesToYou(final GameTestHelper helper) {
+		ServerPlayer player = start(helper, true);
+		player.setItemInHand(InteractionHand.MAIN_HAND, knife(helper));
+		BlockPos at = helper.absolutePos(HIVE);
+		player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+			new BlockHitResult(Vec3.atCenterOf(at).add(-0.375, 0.0, 0.0), Direction.WEST, at, false));
+		List<ItemEntity> comb = helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds(), item -> item.getItem().is(Items.HONEYCOMB));
+		helper.assertTrue(!comb.isEmpty(), "no honeycomb");
+		for (ItemEntity piece : comb) {
+			helper.assertTrue(piece.getX() < at.getX() + 0.125 && piece.getDeltaMovement().x < -0.05, "at " + piece.position() + ", moving by " + piece.getDeltaMovement());
+		}
+
 		helper.succeed();
 	}
 
