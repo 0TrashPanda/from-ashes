@@ -66,6 +66,21 @@ public class TallowScreenshots implements FabricClientGameTest {
 			shot(context, world, "pot_vanilla_play", 141.0, -59.6, 4.5, 15, 32, 4.5);
 			context.runOnClient(client -> client.options.fov().set(30));
 
+			// Clear fat lets the pot show through, like the water of a cauldron: with open water behind it, and with smoke and foam in front.
+			String[] clear = {"water_cauldron[level=3]", "from-ashes:cooking_pot[content=clear_fat]", "from-ashes:cooking_pot[content=clear_fat]", "from-ashes:cooking_pot"};
+			for (int i = 0; i < clear.length; i++) {
+				run(world, "setblock " + (163 - i) + " -60 3 " + clear[i]);
+				run(world, "setblock " + (163 - i) + " -61 4 water");
+			}
+
+			run(world, "setblock 157 -60 3 campfire[lit=true]");
+			run(world, "setblock 157 -59 3 from-ashes:cooking_pot[hanging=true,content=clear_fat,boiling=true]{" + MELTED + "}");
+			context.waitTicks(40);
+			shot(context, world, "pot_clear_above", 162.0, -59.6, 3.5, 0, 75, 5.0);
+			shot(context, world, "pot_clear_angle", 162.0, -59.6, 3.5, 0, 40, 5.0);
+			shot(context, world, "pot_clear_low", 162.0, -59.6, 3.5, 25, 20, 5.0);
+			shot(context, world, "pot_clear_fire", 157.5, -58.6, 3.5, 20, 45, 3.6);
+
 			// Fires of each size and a dead one.
 			String[] pots = {"content=fat,boiling=true]{" + FAT + ",progress:300}", "content=soft_fat,boiling=true]{" + FAT + ",progress:1000}", "content=melting_fat,boiling=true]{" + FAT + ",progress:1750}",
 				"content=golden_fat,boiling=true]{" + MELTED + ",scraps:4}"};

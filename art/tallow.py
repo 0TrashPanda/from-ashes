@@ -239,9 +239,9 @@ def liquids():
     gold = layered("golden fat", palette("d79e3e dfa948 e6b352 ecbe60"), (16, 34, 32, 18), ((8, 4, 0.7), (4, 2, 0.3)), slant=1.0)
     save(on(gold, dict(zip("bBh", palette("b07a38 936029 f4d183"))), BITS), "block/pot_golden_fat")
     clear = layered("clear fat", palette("eda52c f3b43c f8c452"), (24, 46, 30), ((8, 4, 0.7), (4, 2, 0.3)), slant=1.0)
-    # The bottom of the pot shows through, only a little.
-    clear.putalpha(215)
-    clear = on(clear, {"h": palette("fad476")[0]}, GLINTS)
+    # Half see-through, the glints a little less.
+    clear.putalpha(128)
+    clear = on(clear, {"h": palette("fad476")[0][:3] + (188,)}, GLINTS)
     save(clear, "block/pot_clear_fat")
     for name, text in (("golden", FOAM), ("clear", LESS_FOAM)):
         save(from_letters(dict(zip("fF", palette("f6e3ae fff6dc"))), text), f"block/pot_{name}_foam")
@@ -283,6 +283,9 @@ def stages():
     golden.cover("#content", outline(INSIDE), FULL)
     golden.save("block/pottery/pot_golden_fat")
     clear = fat("pot_clear_fat")
+    # Light falls through it, so the bottom of the pot is brighter than in an empty one.
+    clear.textures["bottom"] = BLOCK + "pottery"
+    clear.cover("#bottom", outline(4.9), 1.1)
     clear.cover("#content", outline(INSIDE), FULL, layer="translucent")
     clear.save("block/pottery/pot_clear_fat")
     for name in ("golden", "clear"):
