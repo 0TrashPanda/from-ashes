@@ -27,6 +27,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
@@ -79,6 +80,9 @@ public final class FireClient {
 	private static final float SMALLER = 0.7F;
 	/** From the middle of your arm to its side, for the smaller tool. */
 	private static final float YOURS = 0.0554F;
+	/** The same toward the stick, for arms that lean: slim ones and wide ones. */
+	private static final float YOURS_SLIM = 0.035F;
+	private static final float YOURS_WIDE = 0.047F;
 	/** The stones, and how far they stick out of the fingers, up and away from you. */
 	private static final float STONES = 1.5F;
 	private static final Vector3f OUT = new Vector3f(0.0F, 0.06F, -0.04F);
@@ -125,6 +129,8 @@ public final class FireClient {
 	private static final float ARM = 10.0F;
 	/** From the middle of their arm to its side, in blocks. Toward the body it is half of that, because arms hang a bit outward. */
 	private static final float THEIRS = 2.0F * PIXEL;
+	/** With the elbow up, the side of the arm that lies on the spindle is this much nearer to its middle. */
+	private static final float FLAT = 1.3F * PIXEL;
 	/** Arms that work stay a little bent. */
 	private static final float STRETCH = 0.9F;
 	/** How far down on their knees players are. They stay there between two attempts. */
@@ -264,6 +270,10 @@ public final class FireClient {
 		return state.getData(WORK) != null;
 	}
 
+	private static float inner(final AvatarRenderState state) {
+		return state.skin.model() == PlayerModelType.SLIM ? YOURS_SLIM : YOURS_WIDE;
+	}
+
 	private static float steep(final AvatarRenderState state) {
 		return Math.clamp(state.xRot, 0.0F, STEEPEST);
 	}
@@ -276,8 +286,8 @@ public final class FireClient {
 			pose.translate(work.foot.x, work.foot.y, work.foot.z);
 			pose.rotateDegrees(Axis.XP, steep(state));
 			pose.scale(SMALLER, SMALLER, SMALLER);
-			Vector3f flint = hand(work.way, work.stroke, work.main, work.main, YOURS, YOURS);
-			Vector3f pyrite = hand(work.way, work.stroke, work.main, -work.main, YOURS, YOURS);
+			Vector3f flint = hand(work.way, work.stroke, work.main, work.main, YOURS, inner(state));
+			Vector3f pyrite = hand(work.way, work.stroke, work.main, -work.main, YOURS, inner(state));
 			submit(pose, nodes, tool(work.way, work.stroke, work.main, flint.add(OUT), pyrite.add(OUT), STONES), state.lightCoords);
 			pose.popPose();
 		}
@@ -290,7 +300,7 @@ public final class FireClient {
 			return;
 		}
 
-		Vector3f at = hand(work.way, work.stroke, work.main, side, YOURS, YOURS).mul(SMALLER);
+		Vector3f at = hand(work.way, work.stroke, work.main, side, YOURS, inner(state)).mul(SMALLER);
 		float steep = steep(state) * Mth.DEG_TO_RAD;
 		Vector3f hand = new Vector3f(at.x, at.y * Mth.cos(steep) - at.z * Mth.sin(steep), at.y * Mth.sin(steep) + at.z * Mth.cos(steep)).add(work.foot);
 		boolean presses = work.way == Strokes.BOW && side != work.main;
@@ -408,12 +418,13 @@ public final class FireClient {
 		return Math.clamp(((float) foot.at().y - LOW_WORK) / (HIGH_WORK - LOW_WORK), 0.0F, 1.0F);
 	}
 
-	/** The shoulder and the elbow turn so that the fingers are at the work. The elbow points down and outward. */
+	/** The shoulder and the elbow turn so that the fingers are at the work. The elbow points down and outward, or up. */
 	private static Arm arm(final Strokes way, final float stroke, final float main, final Foot foot, final Posture posture, final float down, final float side, final float scale) {
 		float high = high(foot);
+		boolean presses = way == Strokes.BOW && side != main;
 		float up = switch (way) {
 			case PALMS -> -LOWER * high;
-			case BOW -> 0.0F;
+			case BOW -> presses ? -FLAT : 0.0F;
 			case STRIKE -> (float) Foot.ABOVE;
 		};
 		Vector3f to = hand(way, stroke, main, side, THEIRS, 0.5F * THEIRS).add(0.0F, (float) foot.at().y + up, -away(foot, down))
@@ -428,7 +439,8 @@ public final class FireClient {
 		Vector3f fingers = new Vector3f(0.0F, ARM - Joints.UPPER_ARM, -Joints.HALF).rotateX(-bend).add(0.0F, Joints.UPPER_ARM, Joints.HALF).normalize();
 		Vector3f behind = new Vector3f(0.0F, -fingers.z, fingers.y);
 		Vector3f there = new Vector3f(-to.x, -to.y, to.z).normalize();
-		Vector3f elbow = new Vector3f(-side * Mth.lerp(high, OUTWARD, WIDE), 1.0F, 0.4F);
+		// An arm that presses down has its elbow up, and shows what is below it.
+		Vector3f elbow = presses ? new Vector3f(-side, -1.0F, 0.0F) : new Vector3f(-side * Mth.lerp(high, OUTWARD, WIDE), 1.0F, 0.4F);
 		elbow.sub(new Vector3f(there).mul(elbow.dot(there))).normalize();
 		Matrix3f turn = new Matrix3f(new Vector3f(there).cross(elbow), there, elbow).mul(new Matrix3f(new Vector3f(1.0F, 0.0F, 0.0F), fingers, behind).transpose());
 		return new Arm(new Quaternionf().setFromNormalized(turn), bend, new Vector3f(to).normalize(length * PIXEL * scale));

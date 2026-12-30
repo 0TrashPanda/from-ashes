@@ -90,6 +90,8 @@ tasks.named("runGameTest") {
 
 // Other mods to try the client tests with, such as Distant Horizons: -PwithMods=path/to/mod.jar
 tasks.named("runClientGameTest") {
+	// No sound from test clients: OpenAL plays to nowhere, the sound code itself still runs.
+	environment "ALSOFT_DRIVERS", "null"
 	if (project.hasProperty("withMods")) {
 		jvmArgs "-Dfabric.addMods=${project.property("withMods")}"
 	}

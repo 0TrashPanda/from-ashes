@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.client.CameraType;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import org.jspecify.annotations.Nullable;
 
 import java.util.UUID;
@@ -34,7 +35,9 @@ public class FireScreenshots implements FabricClientGameTest {
 			var server = world.getServer();
 			server.runCommand("gamerule send_command_feedback false");
 			server.runCommand("gamemode survival @a");
+			// An evening in summer: in the cold, breath would hang in front of the work.
 			server.runCommand("time set 13500");
+			server.runCommand("time add season 1");
 			server.runCommand("tp @a 0.5 -60 0.5 0 35");
 			server.runCommand("setblock 0 -60 2 campfire[lit=false]");
 			server.runCommand("fill -4 -60 6 4 -58 6 oak_planks");
@@ -70,6 +73,21 @@ public class FireScreenshots implements FabricClientGameTest {
 			}
 
 			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+			// As wide as it goes, and then with the other hand.
+			int narrow = context.computeOnClient(client -> client.options.fov().get());
+			context.runOnClient(client -> client.options.fov().set(110));
+			server.runCommand("tp @a 0.5 -60 0.8 0 45");
+			each(context, server, "_wide_view");
+			context.runOnClient(client -> {
+				client.options.fov().set(narrow);
+				client.options.mainHand().set(HumanoidArm.LEFT);
+				client.options.broadcastOptions();
+			});
+			each(context, server, "_left");
+			context.runOnClient(client -> {
+				client.options.mainHand().set(HumanoidArm.RIGHT);
+				client.options.broadcastOptions();
+			});
 			friend(context, server);
 			server.runCommand("tp @a 0.5 -60 0.5 0 35");
 			server.runCommand("setblock 0 -60 2 campfire[lit=true]");
@@ -86,6 +104,14 @@ public class FireScreenshots implements FabricClientGameTest {
 
 		context.runOnClient(client -> client.options.guiScale().set(before));
 		Screenshots.showHud(context, false);
+	}
+
+	private static void each(final ClientGameTestContext context, final TestServerContext server, final String name) {
+		for (int i = 0; i < TOOLS.length; i++) {
+			int slot = i;
+			context.runOnClient(client -> client.player.getInventory().setSelectedSlot(slot));
+			strokes(context, server, TOOLS[i] + name);
+		}
 	}
 
 	/** A few moments of one attempt, with the real button. */
@@ -122,6 +148,14 @@ public class FireScreenshots implements FabricClientGameTest {
 			look(context, server, tool, "front", 0.6, 0, "0.0 -60 2.4 -162 45");
 			look(context, server, tool, "back", 0.6, 0, "1.9 -60 -1.2 40 30");
 		}
+
+		server.runOnServer(minecraft -> friend.setMainArm(HumanoidArm.LEFT));
+		for (String tool : TOOLS) {
+			look(context, server, tool, "left_side", 1.4, 0, "2.6 -60 2.1 95 32");
+			look(context, server, tool, "left_front", 0.6, 0, "0.0 -60 2.4 -162 45");
+		}
+
+		server.runOnServer(minecraft -> friend.setMainArm(HumanoidArm.RIGHT));
 
 		// The way down and the way up.
 		server.runCommand("setblock 0 -60 2 campfire[lit=false]");
