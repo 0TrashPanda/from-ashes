@@ -7,6 +7,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.player.Input;
@@ -22,15 +23,20 @@ public final class TestPlayers {
 
 	/** They have no client, so call {@code player.doTick()} for things that a player ticks itself. */
 	public static ServerPlayer survival(final GameTestHelper helper, final BlockPos feet) {
-		var server = helper.getLevel().getServer();
-		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-player"), false);
-		ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
+		ServerPlayer player = join(helper.getLevel(), "test-player");
+		player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(feet)));
+		return player;
+	}
+
+	static ServerPlayer join(final ServerLevel level, final String name) {
+		var server = level.getServer();
+		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name), false);
+		ServerPlayer player = new ServerPlayer(server, level, cookie.gameProfile(), cookie.clientInformation());
 		Connection connection = new Connection(PacketFlow.SERVERBOUND);
 		new EmbeddedChannel(connection);
 		server.getPlayerList().placeNewPlayer(connection, player, cookie);
 		loaded(player);
 		player.setGameMode(GameType.SURVIVAL);
-		player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(feet)));
 		return player;
 	}
 

@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.client.mixin;
 
+import dev.trashpanda.fromashes.client.FireClient;
 import dev.trashpanda.fromashes.client.HaulingClient;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -16,6 +17,7 @@ public abstract class AvatarRendererMixin {
 	private void fromAshes$holds(final Avatar avatar, final AvatarRenderState state, final float partialTicks, final CallbackInfo info) {
 		if (avatar instanceof Player player) {
 			HaulingClient.extract(player, state, partialTicks);
+			FireClient.extract(player, state, partialTicks);
 		}
 	}
 }

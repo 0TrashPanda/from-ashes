@@ -109,11 +109,6 @@ Ideas, not agreed:
 - More in between: herbs, moss, fallen leaves, bare earth, stones.
 Check: wild grass is food for the grazers (`Pasture.java`), spreads in spring (`spreads_in_spring`), and gives fibre and tinder (`fibre_plants`, `brushwood`, loot of `short_grass` and `tall_grass`), so less grass must still leave enough of it. Soft borders, and it must look right in Distant Horizons.
 
-## The hand drill animation is bad (user, 2026-12-28: "hand drill animation is bad")
-Cause: `FireStarterItem.getUseAnimation` gives vanilla's BRUSH for every fire starter, so the drill is swept from side to side like a brush, as a flat item in one hand.
-Wanted (proposal): the stick stands upright on the tinder, both palms rub it so it spins to and fro, the hands slide down and start again at the top; faster towards the end, with the sound and smoke on the strokes. In first person and for other players.
-Same cause, so do them together: the bow drill (one hand presses on top, the other saws the bow) and flint and pyrite (strike, not sweep).
-
 ## Fewer, bigger jobs: work and reward (user, 2026-12-28: "the work to reward is not quite right, now its pretty vanilla")
 Discussed, not built; the user said "dont build" for now and "we will fine tune it once we build it". A tree or a big animal is a real job with a big reward, not a minute for a few sticks or pieces of meat.
 Rules: longer is not holding the button longer: different steps, progress you see in the world, stop and go on later. Small things stay quick (berries, roots, fibre, hares, birds). Better tools save time.

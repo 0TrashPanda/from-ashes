@@ -17,7 +17,6 @@ Listed by how far they look, judging from the files only.
 | small-looks | 940 | flowers that wither and return, config, tests | the later half was not committed by its agent; drying of dye flowers to be checked |
 | palms-cane | 591 | fuller banana and taro (done), sugar cane started | the rest of the cane, coconut |
 | young-tree | 756 | chopping, falling, trimming, strain, wearing shards | `ShardItem` is not used by any other file; textures, texts, tests |
-| drill-anim | 673 | strokes for drill, bow and flint, first person and others, a unit test | a check in the game |
 | lakes | 665 | lake calculation in `Land` and `RiverMap` | water and ground in the world, tests, docs |
 | wounds-look | 583 | marks, stains, fractures on the server | anything on the client: nothing is drawn yet; tests |
 | clouds | 558 | cloud body and height, sky, fog, thunder | tests, docs |
