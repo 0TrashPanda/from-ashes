@@ -43,7 +43,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Getting water: from cupped hands, or in something that holds it. */
+/** Getting water: from cupped hands, or in something that holds it. Rain counts, see {@link Rain}. */
 public final class Drinking {
 	public static final DataComponentType<WaterQuality> WATER = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Ashes.id("water"),
 		new DataComponentType.Builder<WaterQuality>().persistent(WaterQuality.CODEC).networkSynchronized(WaterQuality.STREAM_CODEC).build());
@@ -94,23 +94,32 @@ public final class Drinking {
 	/** Whether the player could drink from their hands now. The client asks before it bothers the server. */
 	public static boolean canSip(final Player player) {
 		return Thirst.affects(player) && player.getMainHandItem().isEmpty()
-			&& Thirst.shown(player) < ThirstMath.FULL && waterInSight(player) != null;
+			&& Thirst.shown(player) < ThirstMath.FULL && (waterInSight(player) != null || Rain.fallsOn(player));
+	}
+
+	/** Ticks between two handfuls here. */
+	public static int sipTakes(final Player player) {
+		return waterInSight(player) != null ? SIP : Rain.takes(player);
+	}
+
+	/** A little early is fine: packets do not arrive evenly. */
+	static int early(final int ticks) {
+		return ticks - ticks / 5;
 	}
 
 	public static void sip(final ServerPlayer player) {
-		BlockHitResult hit = canSip(player) ? waterInSight(player) : null;
-		if (hit == null || player.level().getGameTime() < player.getAttachedOrElse(NEXT_SIP, 0L)) {
+		if (!canSip(player) || player.level().getGameTime() < player.getAttachedOrElse(NEXT_SIP, 0L)) {
 			return;
 		}
 
-		// A little early is fine: packets do not arrive evenly.
-		player.setAttached(NEXT_SIP, player.level().getGameTime() + SIP - 2);
-		Vec3 at = hit.getLocation();
+		BlockHitResult hit = waterInSight(player);
+		player.setAttached(NEXT_SIP, player.level().getGameTime() + early(sipTakes(player)));
+		Vec3 at = hit != null ? hit.getLocation() : player.getEyePosition().add(player.getLookAngle().scale(0.4));
 		player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.GENERIC_DRINK.value(), SoundSource.PLAYERS, 0.5F,
 			0.9F + 0.2F * player.getRandom().nextFloat());
 		player.level().sendParticles(ParticleTypes.SPLASH, at.x, at.y + 0.1, at.z, 6, 0.15, 0.0, 0.15, 0.0);
-		BlockPos pos = hit.getBlockPos();
-		Thirst.drink(player, WaterQuality.at(player.level(), pos, player.level().getFluidState(pos)), 1.0F);
+		Thirst.drink(player, hit == null ? WaterQuality.FRESH
+			: WaterQuality.at(player.level(), hit.getBlockPos(), player.level().getFluidState(hit.getBlockPos())), 1.0F);
 	}
 
 	public static ItemStack bowlOf(final WaterQuality quality) {
@@ -135,15 +144,33 @@ public final class Drinking {
 	}
 
 	private static InteractionResult fillBowl(final Player player, final Level level, final InteractionHand hand) {
-		BlockHitResult hit = player.getItemInHand(hand).is(Items.BOWL) ? waterInSight(player) : null;
-		if (hit == null || player.isSpectator()) {
+		if (!player.getItemInHand(hand).is(Items.BOWL) || player.isSpectator()) {
 			return InteractionResult.PASS;
+		}
+
+		BlockHitResult hit = waterInSight(player);
+		if (hit == null) {
+			return Rain.fallsOn(player) ? catchRain(player, level, hand) : InteractionResult.PASS;
 		}
 
 		BlockPos pos = hit.getBlockPos();
 		if (!level.isClientSide()) {
 			fill(player, hand, WaterQuality.at(level, pos, level.getFluidState(pos)));
 			level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 0.8F, 0.8F);
+		}
+
+		return InteractionResult.SUCCESS;
+	}
+
+	/** Held up for a while, sip by sip. */
+	private static InteractionResult catchRain(final Player player, final Level level, final InteractionHand hand) {
+		if (!Rain.gathers(player)) {
+			return InteractionResult.FAIL;
+		}
+
+		if (!level.isClientSide() && Rain.fillsBowl(player)) {
+			fill(player, hand, WaterQuality.FRESH);
+			level.playSound(null, player.blockPosition(), SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 0.8F, 0.8F);
 		}
 
 		return InteractionResult.SUCCESS;
