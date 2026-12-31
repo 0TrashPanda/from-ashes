@@ -15,7 +15,13 @@ public final class WeatherClient {
 	/** Blocks to the side for each block that rain falls, in the hardest wind. */
 	private static final float LEAN = 0.45F;
 	private static final Sky HERE = new Sky();
+	private static final CloudBody.Box CLOUD = new CloudBody.Box();
+	/** Over how many blocks one comes out of a cloud into the open. */
+	private static final float FRINGE = 9.0F;
 	private static float ground;
+	/** Which part of the rain reaches the eyes. */
+	private static float falls = 1.0F;
+	private static float inside;
 
 	private WeatherClient() {
 	}
@@ -31,9 +37,23 @@ public final class WeatherClient {
 		LevelRenderEvents.COLLECT_SUBMITS.register(WeatherSheets::submit);
 	}
 
-	/** The sky over the camera, as of this tick. */
+	/** The sky of the place where the camera is, as of this tick. It says what falls below the clouds, also when the camera is above them. */
 	public static Sky here() {
 		return HERE;
+	}
+
+	/** The rain at the eyes. None above the clouds. */
+	public static float rain() {
+		return HERE.rain * falls;
+	}
+
+	static float thunder() {
+		return HERE.thunder * falls;
+	}
+
+	/** How deep the eyes are in a cloud. 0 outside, 1 where nothing can be seen but grey. */
+	public static float inside() {
+		return FarSky.isThere() ? inside : 0.0F;
 	}
 
 	/** Whether there is lightning in a storm far away at this moment. */
@@ -70,9 +90,30 @@ public final class WeatherClient {
 		LocalWeather.View view = LocalWeather.view(level);
 		view.at(camera.x, camera.z, HERE);
 		ground = view.ground(camera.x, camera.z);
-		level.setRainLevel(HERE.rain);
-		level.setThunderLevel(HERE.thunder);
+		// Vanilla makes the rain, its sound, the dark sky and the grey light from these.
+		falls = HERE.falls(camera.y);
+		level.setRainLevel(rain());
+		level.setThunderLevel(thunder());
+		inside = inside(level, camera);
 		FarThunder.tick(level, camera);
 		Wind.tick(level, camera);
+	}
+
+	/** Asks for the same shape that is drawn, so the grey ends where the cloud ends. */
+	private static float inside(final ClientLevel level, final Vec3 camera) {
+		SkyMap map = FarSky.shown();
+		if (map == null) {
+			return 0.0F;
+		}
+
+		SkyMap.Spot spot = new SkyMap.Spot();
+		map.at(camera.x, camera.z, spot);
+		if (spot.cover <= 0.02F || camera.y < spot.base - 30.0F || camera.y > spot.top + 20.0F) {
+			return 0.0F;
+		}
+
+		CloudBody.shape(spot, camera.x - FarSky.driftX(1.0F), camera.z - FarSky.driftZ(1.0F), 12, level.getGameTime(), CLOUD);
+		float deep = (float) Math.min(camera.y - CLOUD.bottom, CLOUD.top - camera.y);
+		return FarSky.smooth(deep / Math.min(FRINGE, 0.5F * (CLOUD.top - CLOUD.bottom) + 0.01F));
 	}
 }

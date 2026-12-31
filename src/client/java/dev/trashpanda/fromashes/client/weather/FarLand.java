@@ -55,9 +55,8 @@ final class FarLand {
 		}
 	}
 
-	/** Whether the depth of the far land can be read this frame. */
-	static boolean hasDepth() {
-		if (!THERE || !Depth.find()) {
+	private static boolean hasDepth() {
+		if (!Depth.find()) {
 			return false;
 		}
 
@@ -68,6 +67,11 @@ final class FarLand {
 		}
 
 		return true;
+	}
+
+	/** Whether the graphics card can compare every point of a cloud with the far land. */
+	static boolean isReadable() {
+		return THERE && !ShaderPacks.inUse() && hasDepth();
 	}
 
 	static void bind(final RenderPass pass) {

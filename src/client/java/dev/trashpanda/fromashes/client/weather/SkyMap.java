@@ -16,7 +16,9 @@ final class SkyMap {
 	private static final int THUNDER = 2;
 	private static final int MIST = 3;
 	private static final int GROUND = 4;
-	private static final int VALUES = 5;
+	private static final int BASE = 5;
+	private static final int TOP = 6;
+	private static final int VALUES = 7;
 
 	private final int west;
 	private final int north;
@@ -34,6 +36,9 @@ final class SkyMap {
 		float thunder;
 		float mist;
 		float ground;
+		/** The underside of the clouds and their highest towers. */
+		float base;
+		float top;
 	}
 
 	SkyMap(final LocalWeather.View view, final double aroundX, final double aroundZ) {
@@ -53,6 +58,8 @@ final class SkyMap {
 				this.values[at + THUNDER] = sky.thunder;
 				this.values[at + MIST] = sky.mist;
 				this.values[at + GROUND] = view.ground(this.west + x * STEP, this.north + z * STEP);
+				this.values[at + BASE] = sky.cloudBase();
+				this.values[at + TOP] = sky.cloudTop();
 				at += VALUES;
 				rain = Math.max(rain, sky.rain);
 				cover = Math.max(cover, sky.cover);
@@ -91,7 +98,7 @@ final class SkyMap {
 	}
 
 	void at(final double x, final double z, final Spot out) {
-		out.cover = out.rain = out.thunder = out.mist = out.ground = 0.0F;
+		out.cover = out.rain = out.thunder = out.mist = out.ground = out.base = out.top = 0.0F;
 		float gridX = (float) Math.clamp((x - this.west) / STEP, 0.0, SIZE - 1.001);
 		float gridZ = (float) Math.clamp((z - this.north) / STEP, 0.0, SIZE - 1.001);
 		int left = (int) gridX;
@@ -111,5 +118,7 @@ final class SkyMap {
 		out.thunder += share * this.values[at + THUNDER];
 		out.mist += share * this.values[at + MIST];
 		out.ground += share * this.values[at + GROUND];
+		out.base += share * this.values[at + BASE];
+		out.top += share * this.values[at + TOP];
 	}
 }

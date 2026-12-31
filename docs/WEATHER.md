@@ -43,7 +43,10 @@ A share of the year with rain at one place, over 40 places and four seasons: des
 | `RainLand` | What the weather knows about the land: height and dampness for each 256 blocks, smoothed. The server reads it from the rules of the world, so also where nobody has been, and sends players about 800 bytes for each 4,096 × 4,096 blocks |
 | `WeatherClock` | The only thing that is saved: the time of the weather. It follows the sun, so a slept night moves the clouds too |
 | `HeldWeather` | What `/weather` ordered. It lies over the whole world and fades like vanilla's |
+| `CloudHeight` | How high the clouds are and how thick, for every place and time |
 | `LocalWeather` | Where everybody asks |
+
+**The height of the clouds.** Like the weather it is calculated, so server and players always agree. Clouds are low by the sea and in damp or cold land and higher over dry land, low in the morning and highest on a warm afternoon. High land lifts them, but less than it rises itself, so high mountains stand out above them. Clouds sink when they close up and again when it rains, and a rain cloud is up to 130 blocks thick, a thunderstorm 250. Rain and snow fall in full below the underside, fade out inside the cloud and are gone above it. What asks for rain at a position gets the answer for its height: getting wet, fires, snow that builds up, drying. A mountain top above the cloud is dry and in the sun while it pours in the valley.
 
 **For other modules.** `level.isRainingAt(pos)` and `level.precipitationAt(pos)` are right for their place, as always. `level.isRaining()` has no place: it says whether it rains on any player. For a place without looking at the roof there is `LocalWeather.isRaining(level, pos)`; for wind, clouds and mist `LocalWeather.sky(level, x, z)`; for the past `LocalWeather.rainedShare(level, pos, ticks)`; for heavy rain that the wind brings `LocalWeather.isDarkening(level, pos)`. `Drying.since` already uses the past. Whether snow falls is asked with `SnowAndIce.isSnowing`.
 
@@ -53,12 +56,16 @@ A share of the year with rain at one place, over 40 places and four seasons: des
 
 **Speed.** A look at the sky takes about 0.6 µs, and rules reuse one for a chunk for a second. A new part of the land takes some milliseconds for each 4,096 blocks and is worked out beside the game.
 
-Measured in December 2026, one player, only 5 chunks to see, before the clouds got their eight layers, compared with the vanilla sky (the game drawing as fast as it can):
+Measured on 31 December 2026: milliseconds for a picture at 1280 × 720 with 12 chunks to see, vsync off, a Radeon 7900 XTX, `/weather` over the whole sky, no other game running. The clouds before `CloudBody` in brackets, where they were measured:
 
-| | Front in the sky | Thunderstorm overhead |
-|---|---|---|
-| Extra time for a picture | 0.23 ms (1,835 instead of 3,190 pictures a second) | 0.36 ms (1,236 instead of 2,206) |
-| The same with Distant Horizons, Sodium and Iris | 0.19 ms (740 instead of 865) | 0.63 ms (489 instead of 706) |
+| | Clear | Rain | Thunder |
+|---|---|---|---|
+| Without other mods | 0.44 (0.44) | 0.53 (0.55) | 0.64 (0.75) |
+| Complementary Reimagined | 2.52 (2.58) | 2.73 (2.65) | 2.74 (2.66) |
+| Distant Horizons | 1.49 | 1.57 | 1.61 |
+| Both, one round | 4.18 | 4.29 | 4.31 |
+
+The last row was measured while a mistake still hid the clouds, so it only shows the cost of everything else.
 
 The time of a server tick changes less than it does from one run to the next. The rules for 22 players at different places take 0.01 ms a tick, once the land around them is known.
 
@@ -69,21 +76,24 @@ There is no text and no sign on the screen. Looking is enough.
 | What | How |
 |---|---|
 | `FarSky`, `SkyMap` | A map of the sky, 3,200 blocks to each side, worked out once a second on a thread of its own. Every tick a mix of the last two maps is drawn, so nothing jumps |
-| `CloudCells` | Vanilla's clouds, but only where the map has clouds. Their number tells what kind of day it is. Towards rain they close up, grow, darken (five tones, three storeys) and melt into the sheet |
-| `WeatherSheets` | The grey sheet over rain, the curtain that hangs from it, mist in valleys, far lightning. Soft sheets around the camera, drawn from far to near |
+| `CloudBody` | All clouds as boxes, in four grids that get coarser with the distance. White clouds are flat and heaped in the middle, rain clouds are closed, have towers and a ragged, dark underside. Built once a second on the thread of the map |
+| `CloudDrawing` | Brings the boxes to the graphics card, one grid each frame, and draws them in two steps: first how deep they are, then their colour. So they are crisp and need no sorting |
+| `WeatherSheets` | The curtain of rain below a cloud, mist in valleys, far lightning, and the grey around a player inside of a cloud. Soft sheets around the camera, drawn from far to near |
 | `FarThunder` | Flashes in storms too far away for real bolts. They follow from the time, so all players see the same ones. The sound comes later, 17 blocks for each tick, softer with the distance and from the side of the storm. The thunder of real bolts goes the same way |
 | `Wind` | The sound of wind, and leaves torn off. Falling rain leans with it |
 
-**Other mods.** Distant Horizons draws its own clouds and takes away the fog of the game. So its clouds are switched off while ours are there, and mist is made of walls. It also turns the clouds of the game off; ours are drawn all the same, unless the player turned off its clouds too. Its land hides sheets and clouds point by point, by its own depth picture (`FarLand`, `FarClouds`). With a shader pack there are no sheets, mist walls or far flashes, because it draws them as solid pale walls; the pack makes its own rain sky from the rain at the camera. Sodium builds clouds its own way, so we only change the picture both read the clouds from.
+**Distant Horizons** draws its own clouds and takes away the fog of the game. So its clouds are switched off while ours are there, and mist is made of walls. It also turns the clouds of the game off; ours are drawn all the same, unless the player turned off its clouds too. Its land hides sheets and clouds point by point, by its own depth picture (`FarLand`). At the end of the world pass it fades everything farther than the chunks into its land, clouds too, so ours and the falling rain are drawn after that (`LevelRendererMixin`).
 
-**Checking it.** `ASHES_SCREENSHOTS=WeatherScreenshots` with `gradlew runClientGameTest` takes the pictures. `ASHES_SCENES` picks some of them, `ASHES_TIMING=3` measures, and `-PwithMods=a.jar;b.jar` adds other mods.
+**Shader packs** (Iris). There is one sky, with one shape and one height, and two ways to draw it. Iris lets a mod say which program of the pack draws its things. The clouds go through the program for plain coloured things: it lights them with the sun, the moon and the sky, and has no haze that would hide what is beyond the chunks. It knows only corners, colours and one direction, so `CloudBody` makes other corners for a pack: turned by side, with the tones worked out beforehand and the light of the sky but of no torch. Far rain and the grey inside of a cloud go the same way. Mist walls and flashes inside the clouds are left out. The clouds of the pack itself are told to be far below the world (`IrisWorldUniformsMixin`), so nobody has to change a setting. Nothing of any pack is copied or changed. Should a later Iris not allow this, the clouds of the pack come back; then *Shader Options > Atmosphere > Cloud Settings > Cloud Style: OFF* takes them away. Tried with Complementary Reimagined r5.10.1, Iris 1.12.5 and Sodium 0.9.4.
+
+**Checking it.** `ASHES_SCREENSHOTS=CloudScreenshots` (or `WeatherScreenshots`) with `gradlew runClientGameTest` takes the pictures. `ASHES_SCENES` picks some of them, `ASHES_TIMING=3` measures, and `-PwithMods=a.jar;b.jar` adds other mods.
 
 ## 5. Known limits
 
 - Only the overworld has weather of its own.
 - Rivers and lakes do not count as damp by themselves, only by the biome.
 - Sleeping through a storm no longer ends it. The hours of the night do.
-- Tried with one shader pack, Complementary Unbound r5.10.1. It draws its own clouds, so rain far away cannot be seen coming.
-- The speed has to be measured again with 12 chunks.
-- The picture "overcast" can show a nearly clear sky though the weather at the player says closed clouds. Not understood yet.
+- With a shader pack and Distant Horizons, a far mountain that stands out above the clouds is covered by clouds behind it.
+- With a shader pack, far lightning can hardly be seen by day.
+- With a shader pack the sun still shines on the land below closed clouds that bring no rain, because clouds throw no shadow in it.
 - `aStormOverheadIsDarkEnoughToSleep` failed once in two runs: "the wanted sky never comes".

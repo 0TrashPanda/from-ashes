@@ -52,6 +52,7 @@ public final class AshesCommand implements AshesModule {
 		Sky sky = LocalWeather.sky(level, pos.getX(), pos.getZ());
 		text.append(String.format(Locale.ROOT, "%n%s: clouds %.2f, rain %.2f, thunder %.2f, mist %.2f, wind %.2f to %.0f degrees from east over south",
 			sky.kind(), sky.cover, sky.rain, sky.thunder, sky.mist, sky.wind(), Math.toDegrees(Math.atan2(sky.windZ, sky.windX))));
+		text.append(String.format(Locale.ROOT, "%nClouds from y %.0f to %.0f, falling here: %.2f", sky.cloudBase(), sky.cloudTop(), sky.rain * sky.falls(pos.getY())));
 		if (source.getPlayer() != null) {
 			text.append(String.format(Locale.ROOT, "%nFeels like %.1f C, body warmth %.2f, wetness %.2f, water %.1f",
 				Warmth.feelsLike(source.getPlayer()), Warmth.of(source.getPlayer()), Warmth.wetness(source.getPlayer()), Thirst.of(source.getPlayer())));

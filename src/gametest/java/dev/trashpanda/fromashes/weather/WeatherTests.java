@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.weather;
 
 import dev.trashpanda.fromashes.climate.Drying;
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.fire.Fires;
 import dev.trashpanda.fromashes.hides.Hides;
 import dev.trashpanda.fromashes.test.TestPlayers;
 import dev.trashpanda.fromashes.thirst.Drinking;
@@ -17,16 +18,19 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
 
@@ -196,7 +200,7 @@ public class WeatherTests {
 			for (int i = -20; i < 20; i++) {
 				server.at(level, i * 100, i * 63, one);
 				player.at(level, i * 100, i * 63, other);
-				helper.assertTrue(one.rain == other.rain && one.cover == other.cover && one.windX == other.windX, "two different skies at " + i);
+				helper.assertTrue(one.rain == other.rain && one.cover == other.cover && one.windX == other.windX && one.fairBase == other.fairBase && one.cloudTop() == other.cloudTop(), "two different skies at " + i);
 			}
 		});
 	}
@@ -350,6 +354,90 @@ public class WeatherTests {
 			helper.useBlock(PLACE, player);
 			helper.assertTrue(player.isSleeping(), "awake in a storm");
 			player.stopSleepInBed(true, true);
+		});
+	}
+
+	/** One place under the rain cloud and one above its towers, over the same land. The towers of a storm end above the world. */
+	private static void belowAndAbove(final GameTestHelper helper, final boolean storm, final Both test) {
+		naturally(helper, level -> {
+			BlockPos pos = helper.absolutePos(PLACE);
+			until(helper, pos, sky -> sky.rain > (storm ? 0.5F : 0.3F) && (storm ? sky.thunder > Sky.THUNDERS : sky.thunder < 0.05F && sky.falls(level.getMaxY() - 3) == 0.0F));
+			// The middle of the four blocks that share one look at the sky.
+			Sky sky = LocalWeather.sky(level, (pos.getX() >> 4 << 4) + 8.0, (pos.getZ() >> 4 << 4) + 8.0);
+			BlockPos below = pos.atY((int) sky.cloudBase() - 20);
+			int top = (int) sky.cloudTop() + 20;
+			// Between the towers it is dry as well.
+			BlockPos above = pos.atY(storm ? top : Math.min(top, level.getMaxY() - 3));
+			try {
+				test.look(level, below, above);
+			} finally {
+				for (BlockPos used : List.of(below, above)) {
+					clear(level, used);
+				}
+			}
+		});
+	}
+
+	private static void clear(final ServerLevel level, final BlockPos middle) {
+		BlockPos.betweenClosed(middle.offset(-3, -1, -3), middle.offset(3, 1, 3)).forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+	}
+
+	@FunctionalInterface
+	private interface Both {
+		void look(ServerLevel level, BlockPos below, BlockPos above);
+	}
+
+	@GameTest(environment = SUMMER, skyAccess = true)
+	public void aboveTheCloudTheSunShines(final GameTestHelper helper) {
+		belowAndAbove(helper, true, (level, below, above) -> {
+			helper.assertTrue(level.isRainingAt(below), "no rain below the cloud");
+			helper.assertTrue(level.precipitationAt(below) == Biome.Precipitation.RAIN, "nothing falls below the cloud");
+			helper.assertTrue(LocalWeather.isThundering(level, below) && LocalWeather.isOvercast(level, below), "no storm below the cloud");
+			helper.assertTrue(LocalWeather.rainedShare(level, below, 2_000) > 0.0F, "it has not rained below the cloud");
+			helper.assertFalse(level.isRainingAt(above), "rain above the cloud");
+			helper.assertTrue(level.precipitationAt(above) == Biome.Precipitation.NONE, "something falls above the cloud");
+			helper.assertTrue(LocalWeather.rain(level, above) == 0.0F && LocalWeather.thunder(level, above) == 0.0F, "a storm above the cloud");
+			helper.assertFalse(LocalWeather.isOvercast(level, above), "no sun above the cloud");
+			helper.assertTrue(LocalWeather.rainedShare(level, above, 2_000) == 0.0F, "it has rained above the cloud");
+		});
+	}
+
+	@GameTest(environment = "from-ashes-test:midwinter", skyAccess = true)
+	public void snowOnlyFallsBelowTheCloud(final GameTestHelper helper) {
+		belowAndAbove(helper, false, (level, below, above) -> {
+			helper.assertTrue(level.precipitationAt(below) == Biome.Precipitation.SNOW, "no snow below the cloud");
+			helper.assertTrue(level.precipitationAt(above) == Biome.Precipitation.NONE, "snow above the cloud");
+			for (BlockPos pos : List.of(below, above)) {
+				// The land of the tests is too dry for snow to lie.
+				FillBiomeCommand.fill(level, pos.offset(-8, -8, -8), pos.offset(8, 8, 8), level.registryAccess().getOrThrow(Biomes.PLAINS));
+				// Wide enough that the snow does not all drift off the edge.
+				BlockPos.betweenClosed(pos.offset(-3, -1, -3), pos.offset(3, -1, 3)).forEach(ground -> level.setBlock(ground, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL));
+				for (int i = 0; i < 20; i++) {
+					level.tickPrecipitation(pos);
+				}
+
+				boolean lies = BlockPos.betweenClosedStream(pos.offset(-3, 0, -3), pos.offset(3, 0, 3)).anyMatch(place -> level.getBlockState(place).is(Blocks.SNOW));
+				helper.assertTrue(lies == (pos == below), "snow in the wrong place, at " + pos.getY());
+				// The sky has to be open again for the other one.
+				clear(level, pos);
+			}
+		});
+	}
+
+	@GameTest(environment = SUMMER, skyAccess = true)
+	public void fireAndClothesStayDryAboveTheCloud(final GameTestHelper helper) {
+		ServerPlayer player = TestPlayers.survival(helper, PLACE);
+		belowAndAbove(helper, false, (level, below, above) -> {
+			for (BlockPos pos : List.of(below, above)) {
+				player.snapTo(Vec3.atBottomCenterOf(pos));
+				helper.assertTrue(player.isInWaterOrRain() == (pos == below), "wet in the wrong place, at " + pos.getY());
+				level.setBlock(pos.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+				level.setBlock(pos, Fires.STANDING_TORCH.defaultBlockState().setValue(BlockStateProperties.LIT, true), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+				level.getBlockState(pos).randomTick(level, pos, level.getRandom());
+				helper.assertTrue(level.getBlockState(pos).getValue(BlockStateProperties.LIT) == (pos == above), "the torch at " + pos.getY());
+				level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+				level.setBlock(pos.below(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			}
 		});
 	}
 

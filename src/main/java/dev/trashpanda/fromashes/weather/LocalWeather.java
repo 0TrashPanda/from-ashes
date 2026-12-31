@@ -51,6 +51,8 @@ public final class LocalWeather implements AshesModule {
 	/** Closed clouds with heavy rain this many blocks against the wind turn dark. It is here a minute or three later. */
 	private static final int[] RAIN_COMES_FROM = {120, 220, 320};
 	private static final float DARK_CLOUDS = 0.7F;
+	/** Stands in where only {@code /weather} makes the sky. Never changes. */
+	private static final Sky EMPTY = new Sky();
 
 	/** @param asked what is being worked out for this player at the moment */
 	private record Sent(ServerLevel level, Set<Long> tiles, Set<Long> asked) {
@@ -78,13 +80,13 @@ public final class LocalWeather implements AshesModule {
 		return level.dimension() == Level.OVERWORLD && level.hasAttached(CLOCK);
 	}
 
-	/** The sky over a place, a look at which costs almost nothing. Null where the weather is vanilla's. */
-	private static @Nullable Sky natural(final Level level, final BlockPos pos) {
+	/** The sky over a place, a look at which costs almost nothing. Empty where only {@code /weather} counts. Do not change it. */
+	private static Sky natural(final Level level, final BlockPos pos) {
 		LevelWeather weather = weather(level);
-		return weather == null || !weather.clock.runs() ? null : weather.near(level, pos.getX(), pos.getZ());
+		return weather == null || !weather.clock.runs() ? EMPTY : weather.near(level, pos.getX(), pos.getZ());
 	}
 
-	/** From 0 for dry to 1 for a cloudburst, whether or not there is a roof. */
+	/** From 0 for dry to 1 for a cloudburst, whether or not there is a roof. Above the clouds it is dry. */
 	public static float rain(final Level level, final BlockPos pos) {
 		if (!isLocal(level)) {
 			return level.getRainLevel(1.0F);
@@ -92,7 +94,7 @@ public final class LocalWeather implements AshesModule {
 
 		HeldWeather held = held(level);
 		Sky sky = natural(level, pos);
-		return sky == null ? held.rain() : Math.max(held.rain(), sky.rain * held.natural());
+		return held.rain(sky) * held.falls(sky, pos.getY());
 	}
 
 	public static float thunder(final Level level, final BlockPos pos) {
@@ -102,7 +104,7 @@ public final class LocalWeather implements AshesModule {
 
 		HeldWeather held = held(level);
 		Sky sky = natural(level, pos);
-		return sky == null ? held.thunder() : Math.max(held.thunder(), sky.thunder * held.natural());
+		return held.thunder(sky) * held.falls(sky, pos.getY());
 	}
 
 	/** Rain or snow comes down over this place. Like vanilla's question without a place. */
@@ -114,14 +116,19 @@ public final class LocalWeather implements AshesModule {
 		return level.canHaveWeather() && (isLocal(level) ? thunder(level, pos) > Sky.THUNDERS && isRaining(level, pos) : level.isThundering());
 	}
 
-	/** Clouds hide the sun, so nothing throws a shadow. */
+	/** Clouds hide the sun, so nothing throws a shadow. Above them it shines. */
 	public static boolean isOvercast(final Level level, final BlockPos pos) {
 		if (isRaining(level, pos)) {
 			return true;
 		}
 
-		Sky sky = isLocal(level) ? natural(level, pos) : null;
-		return sky != null && sky.cover * held(level).natural() > 0.75F;
+		if (!isLocal(level)) {
+			return false;
+		}
+
+		HeldWeather held = held(level);
+		Sky sky = natural(level, pos);
+		return sky.cover * held.natural() > 0.75F && pos.getY() < held.cloudTop(sky);
 	}
 
 	/** It is still dry, but the clouds have closed and the wind brings heavy rain. */
@@ -143,12 +150,15 @@ public final class LocalWeather implements AshesModule {
 
 	/** Whether what falls here does not come from {@code /weather}. Then it also falls where vanilla knows no rain. */
 	public static boolean isNatural(final Level level, final BlockPos pos) {
-		Sky sky = isLocal(level) ? natural(level, pos) : null;
-		return sky != null && sky.rain * held(level).natural() > 0.02F;
+		return isLocal(level) && natural(level, pos).rain * held(level).natural() > 0.02F;
 	}
 
 	/** Rain or snow, by the temperature. Vanilla's deserts and savannas never see either; here they do when a storm makes it that far. */
 	public static Biome.Precipitation precipitation(final Level level, final BlockPos pos, final Biome.Precipitation vanilla) {
+		if (isLocal(level) && held(level).falls(natural(level, pos), pos.getY()) <= 0.0F) {
+			return Biome.Precipitation.NONE;
+		}
+
 		return SnowAndIce.precipitation(level, pos, vanilla == Biome.Precipitation.NONE && isNatural(level, pos) ? Biome.Precipitation.RAIN : vanilla);
 	}
 
@@ -216,8 +226,7 @@ public final class LocalWeather implements AshesModule {
 
 	/** Mist hides from far away. From 0 to 1. */
 	public static float mist(final Level level, final BlockPos pos) {
-		Sky sky = isLocal(level) ? natural(level, pos) : null;
-		return sky == null ? 0.0F : sky.mist * held(level).natural();
+		return isLocal(level) ? natural(level, pos).mist * held(level).natural() : 0.0F;
 	}
 
 	/** Which part of the last ticks it rained there, from 0 to 1, also when nobody was near. What was ordered with {@code /weather} only counts now. */
@@ -234,7 +243,7 @@ public final class LocalWeather implements AshesModule {
 		Sky sky = new Sky();
 		for (int look = 1; look <= looks; look++) {
 			weather.before(level, pos.getX(), pos.getZ(), (long) look * HISTORY_STEP, sky);
-			wet += sky.rain > Sky.RAINS ? 1 : 0;
+			wet += sky.rain * sky.falls(pos.getY()) > Sky.RAINS ? 1 : 0;
 		}
 
 		return (float) wet / (looks + 1);
@@ -376,7 +385,8 @@ public final class LocalWeather implements AshesModule {
 			BlockPos pos = player.blockPosition();
 			rains |= isRaining(level, pos);
 			for (int side = 0; side < 5 && !thunders; side++) {
-				thunders = isThundering(level, pos.offset(side == 1 ? 110 : side == 2 ? -110 : 0, 0, side == 3 ? 110 : side == 4 ? -110 : 0));
+				// Who stands above a storm still sees its bolts below.
+				thunders = isThundering(level, pos.offset(side == 1 ? 110 : side == 2 ? -110 : 0, 0, side == 3 ? 110 : side == 4 ? -110 : 0).atY(RainLand.SEA));
 			}
 		}
 

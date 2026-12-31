@@ -160,6 +160,7 @@ public final class WeatherPattern {
 		out.thunder = (float) (thunder * smooth((rain - 0.15) / 0.3));
 		out.windX = (float) (windX * wind);
 		out.windZ = (float) (windZ * wind);
+		out.fairBase = CloudHeight.fair(high(land, here, scratch.there, x, z, windX, windZ), moisture, moment, this.clouds.get(x / 4_500.0 + 200.0, z / 4_500.0, time / 40_000.0));
 		out.mist = (float) this.mist(land, here, scratch.there, x, z, time, moment, moisture, wind, out);
 	}
 
@@ -181,6 +182,14 @@ public final class WeatherPattern {
 		double night = this.clouds.get(x / 3_000.0 + 70.0, z / 3_000.0, time / 30_000.0);
 		return dawn * low * smooth((night + 0.35 + 0.8 * (moisture - 0.45) + 0.2 * moment.autumn()) / 0.6) * (1.0 - smooth((wind - 0.28) / 0.25)) * (1.0 - 0.6 * smooth((sky.cover - 0.6) / 0.4))
 			* (1.0 - smooth(sky.rain / 0.3));
+	}
+
+	/** How high the land is for the clouds. They rise before the wind reaches a mountain, and come down again behind it. */
+	private static double high(final RainLand land, final RainLand.Spot here, final RainLand.Spot there, final double x, final double z, final double windX, final double windZ) {
+		land.at(x + windX * 600.0, z + windZ * 600.0, there);
+		double highest = there.height;
+		land.at(x - windX * 400.0, z - windZ * 400.0, there);
+		return here.height + 0.6 * Math.max(0.0, Math.max(highest, there.height) - here.height);
 	}
 
 	/** How damp the air is that arrives here. It loses its rain where the land rises against the wind, and is dry behind the mountains. */

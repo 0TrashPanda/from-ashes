@@ -3,9 +3,7 @@ package dev.trashpanda.fromashes.client.weather;
 import dev.trashpanda.fromashes.weather.LocalWeather;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.CloudRenderer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -15,8 +13,6 @@ import java.util.concurrent.Executors;
 /** Keeps the map of the sky around the player up to date. Once a second a new one is made beside the game, and the picture glides from one to the next. */
 public final class FarSky {
 	private static final int EVERY = 20;
-	/** What vanilla draws the undersides of clouds with, compared to their tops. */
-	static final float BOTTOM = 0.7F;
 	private static final long NEVER = Long.MIN_VALUE;
 
 	/** Of its own, because the game's workers are busy for seconds while new land is made. */
@@ -27,7 +23,7 @@ public final class FarSky {
 		return thread;
 	});
 
-	private record Made(ClientLevel level, SkyMap map, CloudRenderer.@Nullable TextureData[] clouds) {
+	private record Made(ClientLevel level, SkyMap map, CloudBody body) {
 	}
 
 	private static volatile @Nullable Made made;
@@ -36,9 +32,7 @@ public final class FarSky {
 	private static @Nullable SkyMap before;
 	private static @Nullable SkyMap now;
 	private static @Nullable SkyMap shown;
-	private static CloudRenderer.@Nullable TextureData @Nullable [] clouds;
-	/** The cloud renderer has to build them again. */
-	private static boolean cloudsChanged;
+	private static @Nullable CloudBody body;
 	private static long since;
 	private static int count;
 	private static long asked = NEVER;
@@ -50,18 +44,14 @@ public final class FarSky {
 	private FarSky() {
 	}
 
-	/**
-	 * How much of the sky is hidden by one closed sheet instead of single clouds.
-	 *
-	 * @param around the rain at the camera. Whoever stands in the rain sees nothing but grey
-	 */
-	static float sheet(final float rain, final float cover, final float around) {
-		return smooth(Math.max(around / 0.45F, Math.max((rain - 0.03F) / 0.22F, (cover - 0.66F) / 0.3F)));
+	/** How far the clouds have closed. There is no gap where it rains. */
+	static float closed(final SkyMap.Spot spot) {
+		return smooth(Math.max((spot.rain - 0.03F) / 0.2F, (spot.cover - 0.66F) / 0.3F));
 	}
 
 	/** How bright the underside of the clouds is. They darken when they close up, and more when it rains out of them. */
 	static float shade(final SkyMap.Spot spot) {
-		return 0.72F - 0.1F * smooth((spot.cover - 0.5F) / 0.5F) - 0.21F * smooth(spot.rain / 0.7F) - 0.1F * spot.thunder;
+		return 0.74F - 0.1F * smooth((spot.cover - 0.5F) / 0.5F) - 0.21F * smooth(spot.rain / 0.7F) - 0.1F * spot.thunder;
 	}
 
 	static float smooth(final float value) {
@@ -73,14 +63,14 @@ public final class FarSky {
 		if (level != current) {
 			level = current;
 			before = now = shown = null;
-			clouds = null;
+			body = null;
+			CloudDrawing.clear();
 			asked = NEVER;
 		}
 
 		if (!LocalWeather.isLocal(current)) {
 			before = now = shown = null;
-			cloudsChanged |= clouds != null;
-			clouds = null;
+			body = null;
 			return;
 		}
 
@@ -95,8 +85,7 @@ public final class FarSky {
 			if (ready.level == current) {
 				before = now == null ? ready.map : now;
 				now = ready.map;
-				clouds = ready.clouds;
-				cloudsChanged = true;
+				body = ready.body;
 				since = time;
 				count++;
 			}
@@ -115,18 +104,15 @@ public final class FarSky {
 
 	private static void make(final ClientLevel current, final long time) {
 		busy = true;
-		Minecraft minecraft = Minecraft.getInstance();
-		Vec3 camera = minecraft.gameRenderer.mainCamera().position();
+		Vec3 camera = Minecraft.getInstance().gameRenderer.mainCamera().position();
 		LocalWeather.View view = LocalWeather.view(current);
 		double carriedX = driftX;
 		double carriedZ = driftZ;
-		float rain = WeatherClient.here().rain;
-		int range = minecraft.options.cloudRange().get();
-		boolean above = camera.y > minecraft.gameRenderer.mainCamera().attributeProbe().getValue(EnvironmentAttributes.CLOUD_HEIGHT, 1.0F);
+		boolean pack = ShaderPacks.inUse();
 		WORKER.execute(() -> {
 			try {
 				SkyMap map = new SkyMap(view, camera.x, camera.z);
-				made = new Made(current, map, CloudCells.around(map, camera.x, camera.z, carriedX, carriedZ, range, time, rain, above));
+				made = new Made(current, map, new CloudBody(map, camera.x, camera.y, camera.z, carriedX, carriedZ, time, pack));
 			} finally {
 				busy = false;
 			}
@@ -147,16 +133,9 @@ public final class FarSky {
 		return shown;
 	}
 
-	// For vanilla's cloud renderer
-
-	public static CloudRenderer.@Nullable TextureData @Nullable [] clouds() {
-		return clouds;
-	}
-
-	public static boolean takeCloudsChanged() {
-		boolean changed = cloudsChanged;
-		cloudsChanged = false;
-		return changed;
+	/** All clouds, or null while there are none yet. */
+	static @Nullable CloudBody body() {
+		return body;
 	}
 
 	public static double driftX(final float partialTicks) {

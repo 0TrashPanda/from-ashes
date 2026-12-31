@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Morning mist around the player. */
+/** Morning mist around the player, and the grey inside of a cloud. */
 @Mixin(AtmosphericFogEnvironment.class)
 public abstract class AtmosphericFogMixin {
 	@Inject(method = "setupFog", at = @At("TAIL"))
@@ -22,6 +22,13 @@ public abstract class AtmosphericFogMixin {
 			float closer = (float) Math.sqrt(mist);
 			fog.environmentalStart = Mth.lerp(closer, Math.min(fog.environmentalStart, renderDistance), -10.0F);
 			fog.environmentalEnd = Mth.lerp(closer, Math.min(fog.environmentalEnd, renderDistance * 1.5F), 110.0F);
+		}
+
+		float inside = WeatherClient.inside();
+		if (inside > 0.0F) {
+			float closer = (float) Math.sqrt(inside);
+			fog.environmentalStart = Mth.lerp(closer, Math.min(fog.environmentalStart, renderDistance), -6.0F);
+			fog.environmentalEnd = Mth.lerp(closer, Math.min(fog.environmentalEnd, renderDistance * 1.5F), 45.0F);
 		}
 	}
 }

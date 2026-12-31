@@ -138,7 +138,9 @@ public final class FarThunder {
 		}
 
 		private void follow(final Vec3 camera) {
-			Vec3 side = new Vec3(this.rumble.x - camera.x, 0.0, this.rumble.z - camera.z);
+			// Above the clouds it comes from below.
+			double down = Math.min(0.0, WeatherClient.here().cloudBase() - camera.y);
+			Vec3 side = new Vec3(this.rumble.x - camera.x, down, this.rumble.z - camera.z);
 			Vec3 at = side.lengthSqr() < AWAY * AWAY ? camera.add(side) : camera.add(side.normalize().scale(AWAY));
 			this.x = at.x;
 			this.y = at.y;

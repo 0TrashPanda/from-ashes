@@ -24,14 +24,14 @@ The user approved all of this but wants to save tokens: start nothing here until
 - Animals: red deer 3 hides; counts with the real north-south setting; bats, bees, droppings with guano as a real material; desert and savanna; jungle; shared tags `eaten_by/...` with the plants; `grazers` tag with deer.
 - Plants: steps 3 to 8 of docs/PLANTS_BY_BIOME.md; calmer yew planks; differences between woods.
 - Far view: soft thaw without a checkerboard (if not done), rivers in the far view, dotted holes where near land ends.
-- Weather: ordinary and rain clouds as one sky (if not done), shader pack test.
+- Clouds, later ideas: several layers, clouds that pile up on the windward side of mountains, a dry lee, fog in valleys as real cloud. The rest of the mod with Complementary Reimagined.
 - Thoughts from the animals thread: see GUIDE.md. New words for the first campfire.
 - Boat on the cart/boat branch, after the user likes the cart. Cave paintings: later.
 
 ## State after the playtest build (2026-12-25)
 - All branches are merged in local `playtest` (checkout `from-ashes-preview`); 479 game tests and unit tests pass. Not merged into `stone-age`, nothing pushed.
 - Large hide frame cannot take ochre yet.
-- Weather: shader pack, Sodium/Iris and speed not tested; an overcast sky can look nearly clear. Willow twigs do not sway.
+- Willow twigs do not sway.
 - Bananas (also check taro, date palm) still flat. `GroundTests.oldChunksLearnTheirGround` and its code can go.
 - New worlds start in melting snow on spring day 1: ask the user whether that start is wanted.
 

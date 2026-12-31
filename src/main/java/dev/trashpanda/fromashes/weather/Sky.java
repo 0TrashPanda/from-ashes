@@ -18,12 +18,30 @@ public final class Sky {
 	/** Where the wind blows to, and how hard: a length of 1 is a storm. */
 	public float windX;
 	public float windZ;
+	/** How high the underside of a cloud without rain is here. */
+	public float fairBase = CloudHeight.USUAL;
 
 	/** Nothing but a breeze. */
 	void clear() {
 		this.cover = this.rain = this.thunder = this.mist = 0.0F;
 		this.windX = 0.15F;
 		this.windZ = 0.0F;
+		this.fairBase = CloudHeight.USUAL;
+	}
+
+	/** The height of the underside of the clouds. */
+	public float cloudBase() {
+		return CloudHeight.base(this.fairBase, this.cover, this.rain);
+	}
+
+	/** The height of the highest towers. */
+	public float cloudTop() {
+		return this.cloudBase() + CloudHeight.thickness(this.cover, this.rain, this.thunder);
+	}
+
+	/** Which part of the rain or snow is still falling at a height. 1 below the cloud, 0 above it. */
+	public float falls(final double y) {
+		return y < CloudHeight.LOWEST ? 1.0F : CloudHeight.falls(y, this.cloudBase(), CloudHeight.thickness(this.cover, this.rain, this.thunder));
 	}
 
 	public float wind() {
