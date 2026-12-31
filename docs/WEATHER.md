@@ -46,7 +46,7 @@ A share of the year with rain at one place, over 40 places and four seasons: des
 | `CloudHeight` | How high the clouds are and how thick, for every place and time |
 | `LocalWeather` | Where everybody asks |
 
-**The height of the clouds.** Like the weather it is calculated, so server and players always agree. Clouds are low by the sea and in damp or cold land and higher over dry land, low in the morning and highest on a warm afternoon. High land lifts them, but less than it rises itself, so high mountains stand out above them. Clouds sink when they close up and again when it rains, and a rain cloud is up to 130 blocks thick, a thunderstorm 250. Rain and snow fall in full below the underside, fade out inside the cloud and are gone above it. What asks for rain at a position gets the answer for its height: getting wet, fires, snow that builds up, drying. A mountain top above the cloud is dry and in the sun while it pours in the valley.
+**The height of the clouds.** Like the weather it is calculated, so server and players always agree. Clouds are low by the sea and in damp or cold land and higher over dry land, low in the morning and highest on a warm afternoon. High land lifts them, but less than it rises itself, so high mountains stand out above them. A rain cloud lies as high as the white ones beside it, flat below with rags hanging out of it. It is up to 130 blocks thick, a thunderstorm 250: thickest in the heart (`Sky.grown`), low and torn at the edge. Rain and snow fall in full below the underside, fade out inside the cloud and are gone above it. What asks for rain at a position gets the answer for its height: getting wet, fires, snow that builds up, drying. A mountain top above the cloud is dry and in the sun while it pours in the valley.
 
 **For other modules.** `level.isRainingAt(pos)` and `level.precipitationAt(pos)` are right for their place, as always. `level.isRaining()` has no place: it says whether it rains on any player. For a place without looking at the roof there is `LocalWeather.isRaining(level, pos)`; for wind, clouds and mist `LocalWeather.sky(level, x, z)`; for the past `LocalWeather.rainedShare(level, pos, ticks)`; for heavy rain that the wind brings `LocalWeather.isDarkening(level, pos)`. `Drying.since` already uses the past. Whether snow falls is asked with `SnowAndIce.isSnowing`.
 
@@ -60,8 +60,8 @@ Measured on 31 December 2026: milliseconds for a picture at 1280 × 720 with 12 
 
 | | Clear | Rain | Thunder |
 |---|---|---|---|
-| Without other mods | 0.44 (0.44) | 0.53 (0.55) | 0.64 (0.75) |
-| Complementary Reimagined | 2.52 (2.58) | 2.73 (2.65) | 2.74 (2.66) |
+| Without other mods | 0.49 (0.44) | 0.52 (0.55) | 0.58 (0.75) |
+| Complementary Reimagined | 2.52 (2.58) | 2.77 (2.65) | 2.84 (2.66) |
 | Distant Horizons | 1.49 | 1.57 | 1.61 |
 | Both, one round | 4.18 | 4.29 | 4.31 |
 
@@ -76,7 +76,7 @@ There is no text and no sign on the screen. Looking is enough.
 | What | How |
 |---|---|
 | `FarSky`, `SkyMap` | A map of the sky, 3,200 blocks to each side, worked out once a second on a thread of its own. Every tick a mix of the last two maps is drawn, so nothing jumps |
-| `CloudBody` | All clouds as boxes, in four grids that get coarser with the distance. White clouds are flat and heaped in the middle, rain clouds are closed, have towers and a ragged, dark underside. Built once a second on the thread of the map |
+| `CloudBody` | All clouds as boxes, in four grids that get coarser with the distance. White clouds are flat and heaped in the middle, rain clouds are closed, have heaps that are highest in the heart, and a flat underside with rags. Their edge and their dark parts are bent aside by noise that the map is too coarse for. A low sun turns the sides that look towards it and the undersides warm, and the backs cold. Built once a second on the thread of the map |
 | `CloudDrawing` | Brings the boxes to the graphics card, one grid each frame, and draws them in two steps: first how deep they are, then their colour. So they are crisp and need no sorting |
 | `WeatherSheets` | The curtain of rain below a cloud, mist in valleys, far lightning, and the grey around a player inside of a cloud. Soft sheets around the camera, drawn from far to near |
 | `FarThunder` | Flashes in storms too far away for real bolts. They follow from the time, so all players see the same ones. The sound comes later, 17 blocks for each tick, softer with the distance and from the side of the storm. The thunder of real bolts goes the same way |
@@ -94,6 +94,7 @@ There is no text and no sign on the screen. Looking is enough.
 - Rivers and lakes do not count as damp by themselves, only by the biome.
 - Sleeping through a storm no longer ends it. The hours of the night do.
 - With a shader pack and Distant Horizons, a far mountain that stands out above the clouds is covered by clouds behind it.
+- At the edge of the drawn land, trees fade into the colour of the sky, also without a shader pack. Before a dark cloud they stand out white. With Distant Horizons there is no such edge.
 - With a shader pack, far lightning can hardly be seen by day.
 - With a shader pack the sun still shines on the land below closed clouds that bring no rain, because clouds throw no shadow in it.
 - `aStormOverheadIsDarkEnoughToSleep` failed once in two runs: "the wanted sky never comes".

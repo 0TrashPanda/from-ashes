@@ -35,7 +35,7 @@ class CloudHeightTest {
 		double sum = 0.0;
 		WeatherPattern pattern = new WeatherPattern(5, 20_000);
 		for (int i = 0; i < 400; i++) {
-			sum += at(pattern, land, i * 3_700.0, 0.0, (season * 12L + i % 12) * DAY + (long) (i / 12) * YEAR + hour).fairBase;
+			sum += at(pattern, land, i * 3_700.0, 0.0, (season * 12L + i % 12) * DAY + (long) (i / 12) * YEAR + hour).cloudBase();
 		}
 
 		return sum / 400;
@@ -58,7 +58,7 @@ class CloudHeightTest {
 		}
 
 		Sky sky = at(new WeatherPattern(5, 20_000), flat(425, 0.5F), 0.0, 0.0, 9_000);
-		assertTrue(sky.fairBase < 425, "even the highest land is below the clouds");
+		assertTrue(sky.cloudBase() < 425, "even the highest land is below the clouds");
 	}
 
 	/** Neither a step over the land nor a jump in time, for the underside, the top and what still falls at a height. */
@@ -73,12 +73,10 @@ class CloudHeightTest {
 			Sky here = at(pattern, LAND, x, z, time);
 			Sky beside = at(pattern, LAND, x + 1.0, z, time);
 			Sky later = at(pattern, LAND, x, z, time + 1);
-			assertEquals(here.fairBase, beside.fairBase, 0.8F, "a step in the height of white clouds");
-			assertEquals(here.cloudBase(), beside.cloudBase(), 1.0F, "a step in the underside");
+			assertEquals(here.cloudBase(), beside.cloudBase(), 0.8F, "a step in the underside");
 			// The wall of a storm is 250 blocks high and steep, but still a slope.
 			assertEquals(here.cloudTop(), beside.cloudTop(), 6.0F, "a step in the top");
-			assertEquals(here.fairBase, later.fairBase, 0.3F, "a jump in the height of white clouds");
-			assertEquals(here.cloudBase(), later.cloudBase(), 0.5F, "a jump in the underside");
+			assertEquals(here.cloudBase(), later.cloudBase(), 0.3F, "a jump in the underside");
 			assertEquals(here.cloudTop(), later.cloudTop(), 3.0F, "a jump in the top");
 			double y = here.cloudBase() + random.nextDouble(0.0, 80.0);
 			assertEquals(here.falls(y), beside.falls(y), 0.12F, "a border in the rain");
@@ -102,8 +100,8 @@ class CloudHeightTest {
 
 	@Test
 	void rainCloudsAreThick() {
-		assertTrue(CloudHeight.thickness(0.4F, 0.0F, 0.0F) < 15.0F, "white clouds are heavy");
-		assertTrue(CloudHeight.thickness(1.0F, 0.5F, 0.0F) > 90.0F, "a rain cloud is thin");
-		assertTrue(CloudHeight.thickness(1.0F, 0.9F, 1.0F) > CloudHeight.thickness(1.0F, 0.9F, 0.0F) + 80.0F, "a thunderstorm does not tower");
+		assertTrue(CloudHeight.thickness(0.4F, 0.0F, 0.0F, 0.0F) < 15.0F, "white clouds are heavy");
+		assertTrue(CloudHeight.thickness(1.0F, 0.5F, 0.0F, 1.0F) > 90.0F, "a rain cloud is thin");
+		assertTrue(CloudHeight.thickness(1.0F, 0.9F, 1.0F, 1.0F) > CloudHeight.thickness(1.0F, 0.9F, 0.0F, 1.0F) + 80.0F, "a thunderstorm does not tower");
 	}
 }

@@ -20,14 +20,12 @@ public final class CloudHeight {
 	private static final float LIFTED = 0.55F;
 	private static final float MOST_LIFTED = 110.0F;
 
-	/** Blocks that the underside sinks when the sky closes, and once more when it rains. */
-	private static final float CLOSED_SINKS = 6.0F;
-	private static final float RAIN_SINKS = 10.0F;
-
 	private static final float THIN = 6.0F;
 	private static final float CLOSED_THICK = 14.0F;
 	private static final float RAIN_THICK = 110.0F;
 	private static final float THUNDER_THICK = 120.0F;
+	/** The share of it that a rain cloud has at its edge. It grows towards its heart. */
+	private static final float EDGE = 0.45F;
 
 	/** The tops of a rain cloud are never lower than this share of the thickness, so the last drops end inside of it. */
 	public static final float LOWEST_TOP = 0.42F;
@@ -38,13 +36,14 @@ public final class CloudHeight {
 	private static final float DRY_FROM = 0.35F;
 
 	/** No cloud is ever lower, so nothing below has to ask. */
-	public static final float LOWEST = USUAL - HOUR - SEASON - DAMP * (1.0F - USUAL_MOISTURE) - DRIFT - CLOSED_SINKS - RAIN_SINKS;
+	public static final float LOWEST = USUAL - HOUR - SEASON - DAMP * (1.0F - USUAL_MOISTURE) - DRIFT;
 
 	private CloudHeight() {
 	}
 
 	/**
-	 * The underside of clouds that bring no rain.
+	 * The underside. All clouds of a place have the same, because it is the height where the damp of the air turns into drops. From those that
+	 * bring rain, rags hang some blocks lower.
 	 *
 	 * @param land     the height of the land, high land close by included
 	 * @param moisture of the air, 0 to 1
@@ -56,14 +55,10 @@ public final class CloudHeight {
 		return (float) (USUAL + lifted + HOUR * (2.0F * moment.heat() - 1.0F) + SEASON * moment.warmth() - DAMP * (moisture - USUAL_MOISTURE) + DRIFT * Math.clamp(drift, -1.0, 1.0));
 	}
 
-	/** The underside. Rags hang some blocks lower. */
-	static float base(final float fair, final float cover, final float rain) {
-		return fair - CLOSED_SINKS * WeatherPattern.smooth((cover - 0.5F) / 0.5F) - RAIN_SINKS * WeatherPattern.smooth(rain / 0.5F);
-	}
-
 	/** From the underside to the highest tower. */
-	static float thickness(final float cover, final float rain, final float thunder) {
-		return THIN + CLOSED_THICK * WeatherPattern.smooth((cover - 0.5F) / 0.5F) + RAIN_THICK * WeatherPattern.smooth(rain / 0.6F) + THUNDER_THICK * Math.clamp(thunder, 0.0F, 1.0F);
+	static float thickness(final float cover, final float rain, final float thunder, final float grown) {
+		return THIN + CLOSED_THICK * WeatherPattern.smooth((cover - 0.5F) / 0.5F)
+			+ (EDGE + (1.0F - EDGE) * grown) * (RAIN_THICK * WeatherPattern.smooth(rain / 0.6F) + THUNDER_THICK * Math.clamp(thunder, 0.0F, 1.0F));
 	}
 
 	/** How much of the rain or snow of a place falls at a height: all of it below the cloud and nothing above. */

@@ -13,35 +13,37 @@ public final class Sky {
 	/** From 0 for dry through 0.3 for a drizzle to 1 for a cloudburst. */
 	public float rain;
 	public float thunder;
+	/** How far a rain cloud has grown up here, from 0 at its edge to 1 in its heart. */
+	public float grown;
 	/** Mist close to the ground. */
 	public float mist;
 	/** Where the wind blows to, and how hard: a length of 1 is a storm. */
 	public float windX;
 	public float windZ;
-	/** How high the underside of a cloud without rain is here. */
-	public float fairBase = CloudHeight.USUAL;
+	/** The height of the underside of the clouds. */
+	public float cloudBase = CloudHeight.USUAL;
 
 	/** Nothing but a breeze. */
 	void clear() {
-		this.cover = this.rain = this.thunder = this.mist = 0.0F;
+		this.cover = this.rain = this.thunder = this.grown = this.mist = 0.0F;
 		this.windX = 0.15F;
 		this.windZ = 0.0F;
-		this.fairBase = CloudHeight.USUAL;
+		this.cloudBase = CloudHeight.USUAL;
 	}
 
 	/** The height of the underside of the clouds. */
 	public float cloudBase() {
-		return CloudHeight.base(this.fairBase, this.cover, this.rain);
+		return this.cloudBase;
 	}
 
 	/** The height of the highest towers. */
 	public float cloudTop() {
-		return this.cloudBase() + CloudHeight.thickness(this.cover, this.rain, this.thunder);
+		return this.cloudBase + CloudHeight.thickness(this.cover, this.rain, this.thunder, this.grown);
 	}
 
 	/** Which part of the rain or snow is still falling at a height. 1 below the cloud, 0 above it. */
 	public float falls(final double y) {
-		return y < CloudHeight.LOWEST ? 1.0F : CloudHeight.falls(y, this.cloudBase(), CloudHeight.thickness(this.cover, this.rain, this.thunder));
+		return y < CloudHeight.LOWEST ? 1.0F : CloudHeight.falls(y, this.cloudBase, CloudHeight.thickness(this.cover, this.rain, this.thunder, this.grown));
 	}
 
 	public float wind() {

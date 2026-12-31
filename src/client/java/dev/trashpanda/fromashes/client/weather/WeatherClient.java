@@ -112,7 +112,11 @@ public final class WeatherClient {
 			return 0.0F;
 		}
 
-		CloudBody.shape(spot, camera.x - FarSky.driftX(1.0F), camera.z - FarSky.driftZ(1.0F), 12, level.getGameTime(), CLOUD);
+		double x = camera.x - FarSky.driftX(1.0F);
+		double z = camera.z - FarSky.driftZ(1.0F);
+		SkyMap.Spot beside = new SkyMap.Spot();
+		CloudBody.bent(map, x, z, FarSky.driftX(1.0F), FarSky.driftZ(1.0F), beside);
+		CloudBody.shape(spot, beside, x, z, 12, level.getGameTime(), CLOUD);
 		float deep = (float) Math.min(camera.y - CLOUD.bottom, CLOUD.top - camera.y);
 		return FarSky.smooth(deep / Math.min(FRINGE, 0.5F * (CLOUD.top - CLOUD.bottom) + 0.01F));
 	}

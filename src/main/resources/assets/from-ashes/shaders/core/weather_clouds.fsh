@@ -42,8 +42,15 @@ void main() {
 
     // The darker, the bluer.
     vec3 color = Light.rgb * tone * mix(vec3(0.93, 0.99, 1.10), vec3(1.0), smoothstep(0.35, 0.95, tone));
-    // A low sun colours what looks towards it most, and a little of everything.
-    color = mix(color, color * (0.35 + 0.95 * SunGlow.rgb), smoothstep(0.0, 0.6, SunGlow.a) * (0.45 + 0.5 * sunny));
+    // A low sun colours what looks towards it, and the clouds on its side of the sky. The backs stay cold and dark.
+    float low = (1.0 - smoothstep(0.18, 0.50, SunDirection.y)) * smoothstep(-0.24, -0.04, SunDirection.y);
+    if (low > 0.0) {
+        float beside = 0.5 + 0.5 * dot(normalize(place.xz + 0.001), vec2(sign(SunDirection.x), 0.0));
+        float faces = kind == 0 ? 0.85 : kind == 1 ? 0.6 : kind >= 4 ? 0.45 : sunny > 0.0 ? 1.0 : 0.0;
+        vec3 warm = mix(vec3(1.12, 0.89, 0.54), vec3(1.32, 0.84, 0.48), 1.0 - smoothstep(0.0, 0.25, SunDirection.y));
+        color *= mix(vec3(1.0), warm, low * faces * (0.7 + 0.3 * beside));
+        color *= mix(vec3(1.0), vec3(0.80, 0.80, 0.86), low * (1.0 - faces) * (0.4 + 0.3 * (1.0 - beside)));
+    }
 
     for (int i = 0; i < 4; i++) {
         vec2 off = place.xz - Flashes[i].xy;

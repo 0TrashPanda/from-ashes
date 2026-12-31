@@ -200,7 +200,7 @@ public class WeatherTests {
 			for (int i = -20; i < 20; i++) {
 				server.at(level, i * 100, i * 63, one);
 				player.at(level, i * 100, i * 63, other);
-				helper.assertTrue(one.rain == other.rain && one.cover == other.cover && one.windX == other.windX && one.fairBase == other.fairBase && one.cloudTop() == other.cloudTop(), "two different skies at " + i);
+				helper.assertTrue(one.rain == other.rain && one.cover == other.cover && one.windX == other.windX && one.cloudBase() == other.cloudBase() && one.cloudTop() == other.cloudTop(), "two different skies at " + i);
 			}
 		});
 	}

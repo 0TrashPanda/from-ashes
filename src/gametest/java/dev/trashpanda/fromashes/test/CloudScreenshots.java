@@ -16,6 +16,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.level.levelgen.Heightmap;
+import org.jspecify.annotations.Nullable;
+
+
+import java.io.IOException;
+import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
 
 /**
  * Looks at clouds from the ground, from the side, from inside and from above. Searches the first years of a world for the wanted sky, at any
@@ -94,6 +103,9 @@ public class CloudScreenshots implements FabricClientGameTest {
 			this.scene(context, server, "shower_from_ground", SUMMER, 6_000, 9_500, -10.0F, looks -> 25.0, alone);
 			this.scene(context, server, "shower_from_side", SUMMER, 6_000, 9_500, 2.0F, looks -> 0.6 * looks.at(1_000, 0).cloudBase() + 0.4 * looks.at(1_000, 0).cloudTop(), alone);
 			this.scene(context, server, "shower_from_above", SUMMER, 6_000, 9_500, 14.0F, looks -> looks.at(1_000, 0).cloudTop() + 90, alone);
+			this.scene(context, server, "close_from_side", SUMMER, 6_000, 9_500, 4.0F, looks -> 0.6 * looks.at(700, 0).cloudBase() + 0.4 * looks.at(700, 0).cloudTop(),
+				looks -> looks.at(0, 0).rain > 0.0F || looks.at(0, 0).cover > 0.6F ? -1.0 : looks.at(300, 0).rain + looks.at(700, 0).rain - 0.8);
+			this.scene(context, server, "straight_from_below", SUMMER, 6_000, 9_500, -90.0F, looks -> 40.0, looks -> looks.at(0, 0).rain - looks.at(500, 0).rain - looks.at(-500, 0).rain);
 			this.scene(context, server, "sunset", AUTUMN, 12_300, 13_000, -3.0F, looks -> 25.0, looks -> looks.dirX > -0.9 ? -1.0 : looks.at(0, 0).rain > 0.0F ? -1.0 : looks.at(1_300, 0).rain + 0.3 - Math.abs(looks.at(0, 0).cover - 0.4));
 			this.scene(context, server, "sunset_lit", AUTUMN, 12_300, 13_000, 2.0F, looks -> 0.6 * looks.at(1_000, 0).cloudBase() + 0.4 * looks.at(1_000, 0).cloudTop(), looks -> looks.dirX < 0.7 ? -1.0 : alone.fits(looks));
 			this.scene(context, server, "sunrise", SUMMER, 23_200, 23_800, -3.0F, looks -> 25.0, looks -> looks.dirX < 0.9 ? -1.0 : 0.4 - Math.abs(looks.at(0, 0).cover - 0.5) - looks.at(0, 0).rain);
@@ -141,12 +153,14 @@ public class CloudScreenshots implements FabricClientGameTest {
 		}
 
 		double[] valley = this.valley;
-		Found found = server.computeOnServer(minecraft -> search(minecraft.overworld(), season, from, until, scene, valley));
+		Found before = this.before(name);
+		Found found = before != null ? before : server.computeOnServer(minecraft -> search(minecraft.overworld(), season, from, until, scene, valley));
 		if (found == null) {
 			Ashes.LOGGER.warn("No sky for {}", name);
 			return;
 		}
 
+		Ashes.LOGGER.info("PLACE {}={} {} {} {}", name, found.time, found.x, found.z, found.yaw);
 		boolean flashes = name.contains("thunder");
 		boolean series = name.equals("series");
 		for (int step = 0; step < (series ? 10 : 1); step++) {
@@ -162,6 +176,29 @@ public class CloudScreenshots implements FabricClientGameTest {
 				context.takeScreenshot(TestScreenshotOptions.of("cloud_" + name + (flashes ? "_" + shot : series ? "_" + step : "")).disableCounterPrefix());
 			}
 		}
+	}
+
+	/** To compare two versions from the same places, {@code ASHES_PLACES} names a file with the lines that the other one has logged after PLACE. */
+	private @Nullable Found before(final String name) {
+		String file = System.getenv("ASHES_PLACES");
+		if (file == null) {
+			return null;
+		}
+
+		Properties places = new Properties();
+		try (Reader reader = Files.newBufferedReader(Path.of(file))) {
+			places.load(reader);
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+
+		String place = places.getProperty(name);
+		if (place == null) {
+			return null;
+		}
+
+		String[] parts = place.split(" ");
+		return new Found(Long.parseLong(parts[0]), Double.parseDouble(parts[1]), Double.parseDouble(parts[2]), Float.parseFloat(parts[3]));
 	}
 
 	/** The far land takes minutes to come, so with Distant Horizons everything is looked at from one valley close to high mountains. */

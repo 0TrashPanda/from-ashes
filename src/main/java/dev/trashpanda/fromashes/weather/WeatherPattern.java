@@ -92,11 +92,12 @@ public final class WeatherPattern {
 		double storms = 0.8 * smooth((air - 9.0) / 16.0) * wet * rising * rising * (1.0 + 0.6 * restless);
 
 		// Wobbles that every edge follows, so that no front is a straight line and no shower a circle.
-		double wobbleX = 130.0 * this.edges.get(x / 620.0, z / 620.0, time / 9_000.0) + 28.0 * this.edges.get(x / 110.0, z / 110.0);
-		double wobbleZ = 130.0 * this.edges.get(x / 620.0 + 91.0, z / 620.0, time / 9_000.0) + 28.0 * this.edges.get(x / 110.0, z / 110.0 + 57.0);
+		double wobbleX = 140.0 * this.edges.get(x / 560.0, z / 560.0, time / 9_000.0) + 70.0 * this.edges.get(x / 210.0, z / 210.0);
+		double wobbleZ = 140.0 * this.edges.get(x / 560.0 + 91.0, z / 560.0, time / 9_000.0) + 70.0 * this.edges.get(x / 210.0, z / 210.0 + 57.0);
 
 		double rain = 0.0;
 		double thunder = 0.0;
+		double grown = 0.0;
 		double open = 1.0;
 		double gusts = 0.0;
 		for (WeatherSystem system : this.near(x, z, time)) {
@@ -129,6 +130,7 @@ public final class WeatherPattern {
 				double line = 1.0 - smooth((Math.abs(ahead - 170.0) - 90.0) / 230.0);
 				double steady = smooth((ahead + 90.0) / 260.0) * (1.0 - smooth((ahead - depth * 0.55) / (depth * 0.45)));
 				falls = strength * ends * Math.max(line * (0.75 + 0.25 * warm), steady * (0.5 + 0.14 * patches));
+				grown = Math.max(grown, strength * ends * Math.max(line, steady * (0.6 + 0.4 * patches)));
 				// The high clouds come long before the rain, and behind the last shower the sky opens.
 				cover = strength * ends * smooth((ahead + 700.0) / 700.0) * (1.0 - smooth((ahead - depth) / 1_700.0));
 				thunder = Math.max(thunder, strength * ends * line * smooth((warm - 0.6) / 0.3) * smooth((patches + 0.1) / 0.5));
@@ -137,8 +139,9 @@ public final class WeatherPattern {
 				double radius = Math.sqrt(along * along / (system.width() * system.width()) + across * across / (system.length() * system.length()));
 				boolean storm = system.kind() == WeatherSystem.Kind.STORM;
 				falls = strength * smooth((1.05 - radius) / 0.55) * (storm ? 1.0 : 0.55 + 0.4 * system.odd());
-				// Clouds gather long before the rain begins.
-				cover = strength * smooth((2.3 - radius) / 1.3);
+				grown = Math.max(grown, strength * smooth((1.15 - radius) / 1.15));
+				// Clouds gather long before the rain begins, but they only close shortly before it, or a grey lid would hang around every shower.
+				cover = strength * (0.6 * smooth((2.3 - radius) / 1.3) + 0.4 * smooth((1.45 - radius) / 0.4));
 				if (storm) {
 					thunder = Math.max(thunder, strength * smooth((0.95 - radius) / 0.35));
 					gusts = Math.max(gusts, strength * smooth((1.6 - radius) / 0.5));
@@ -158,9 +161,10 @@ public final class WeatherPattern {
 		out.cover = (float) Math.max(1.0 - open, Math.min(1.0, rain * 2.0));
 		out.rain = (float) rain;
 		out.thunder = (float) (thunder * smooth((rain - 0.15) / 0.3));
+		out.grown = (float) grown;
 		out.windX = (float) (windX * wind);
 		out.windZ = (float) (windZ * wind);
-		out.fairBase = CloudHeight.fair(high(land, here, scratch.there, x, z, windX, windZ), moisture, moment, this.clouds.get(x / 4_500.0 + 200.0, z / 4_500.0, time / 40_000.0));
+		out.cloudBase = CloudHeight.fair(high(land, here, scratch.there, x, z, windX, windZ), moisture, moment, this.clouds.get(x / 4_500.0 + 200.0, z / 4_500.0, time / 40_000.0));
 		out.mist = (float) this.mist(land, here, scratch.there, x, z, time, moment, moisture, wind, out);
 	}
 

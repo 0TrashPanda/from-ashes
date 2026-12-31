@@ -20,6 +20,7 @@ public record HeldWeather(float rain, float thunder, float natural) {
 	);
 
 	void over(final Sky sky) {
+		sky.grown = this.grown(sky);
 		sky.cover = this.cover(sky);
 		sky.rain = this.rain(sky);
 		sky.thunder = this.thunder(sky);
@@ -39,16 +40,21 @@ public record HeldWeather(float rain, float thunder, float natural) {
 		return Math.max(sky.thunder * this.natural, this.thunder);
 	}
 
-	float cloudBase(final Sky sky) {
-		return CloudHeight.base(sky.fairBase, this.cover(sky), this.rain(sky));
+	/** What was ordered has no edge and no heart. */
+	private float grown(final Sky sky) {
+		return Math.max(sky.grown * this.natural, 0.7F * this.rain);
 	}
 
 	float cloudTop(final Sky sky) {
-		return this.cloudBase(sky) + CloudHeight.thickness(this.cover(sky), this.rain(sky), this.thunder(sky));
+		return sky.cloudBase + this.thickness(sky);
+	}
+
+	private float thickness(final Sky sky) {
+		return CloudHeight.thickness(this.cover(sky), this.rain(sky), this.thunder(sky), this.grown(sky));
 	}
 
 	/** The same as {@link Sky#falls}, without changing a sky that others look at too. */
 	float falls(final Sky sky, final double y) {
-		return y < CloudHeight.LOWEST ? 1.0F : CloudHeight.falls(y, this.cloudBase(sky), CloudHeight.thickness(this.cover(sky), this.rain(sky), this.thunder(sky)));
+		return y < CloudHeight.LOWEST ? 1.0F : CloudHeight.falls(y, sky.cloudBase, this.thickness(sky));
 	}
 }

@@ -51,7 +51,12 @@ public final class FarSky {
 
 	/** How bright the underside of the clouds is. They darken when they close up, and more when it rains out of them. */
 	static float shade(final SkyMap.Spot spot) {
-		return 0.74F - 0.1F * smooth((spot.cover - 0.5F) / 0.5F) - 0.21F * smooth(spot.rain / 0.7F) - 0.1F * spot.thunder;
+		return shade(spot, 0.0F);
+	}
+
+	/** @param patches makes a place darker or brighter, but only where it rains */
+	static float shade(final SkyMap.Spot spot, final float patches) {
+		return 0.74F - 0.1F * smooth((spot.cover - 0.5F) / 0.5F) - 0.21F * smooth(spot.rain * (1.0F + patches) / 0.7F) - 0.1F * spot.thunder;
 	}
 
 	static float smooth(final float value) {
