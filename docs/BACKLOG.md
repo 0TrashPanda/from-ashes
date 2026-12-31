@@ -15,7 +15,7 @@ The user approved all of this but wants to save tokens: start nothing here until
 1. Weather you can feel: wind chills, catch rain to drink, drizzle weakens a campfire and heavy rain puts it out, animals see less in mist, a thought when the sky turns dark.
 2. More animals after bats/bees, desert/savanna and jungle: crow, reindeer, seal, otter, heron, dragonflies, crab, gull, owl, eagle; a pond fished every day gives less until it rests.
 3. Forests keep growing back at the present speed.
-4. Falling trees: cut the foot, it leans a second and falls away from the player, lies as logs with sticks and poles; can hurt. It breaks by weight against strength, as young trees do now: a heavy tree may damage a house of twigs and thatch, stone and thick wood stop it. `Fall` and `Weight` in `youngtrees` are ready for it, with a tag of its own beside `crushed_by/young_trees`.
+4. Falling trees: cut the foot, it leans a second and falls away from the player, lies as logs with sticks and poles; can hurt. It breaks by weight against strength, as young trees do now: a heavy tree may damage a house of twigs and thatch, stone and thick wood stop it. `Fall` and `Weight` in `youngtrees` are ready for it, with a tag of its own beside `crushed_by/young_trees`. So is the crack over an edge (`Fall.cracks`): speed there, times what hangs behind it, against the thickness three times over.
 5. Most flowers wither in winter and return in spring, a few real winter flowers; pick and dry dye flowers before winter.
 6. Glowing cracks on burning logs darker and thinner.
 7. Pole walls keep the wind out.
@@ -122,7 +122,7 @@ Built: the young tree (`Chopping`, all numbers in `Labour`). Proposed order: dee
 ### From two videos, as inspiration, not to copy (user, 2026-12-28)
 Transcripts: `stone-axe.txt`, `cordage.txt`. Screenshots from the user: folder `axe-and-cord`. Not built; numbers are first guesses.
 Path: shard -> young tree -> thick piece for a handle -> carve or burn the hole -> knock in the stone -> axe -> big tree.
-- **Felling**: built for young trees. Left: the pale chips are only seen, not yet tinder to pick up.
+- **Felling**: built for young trees, with the chips around the stump as tinder.
 - **Axe**: the handle is a thick piece of young tree, almost a club, bark at the top and pale carved wood in the grip, not a stick with a stone tied on. The head goes right through and sticks out at the back. No cord needed for the first axe; wrapping it is an upgrade that lasts longer. The hole can be carved whole; a glowing coal in it (blow on it, it lights up, black edge) is optional, faster and makes a better handle, so an axe is possible before fire. A loose rock already shaped like an axe head needs less grinding (see "Sharpening on the wet boulder"). Knife and spear stay simple.
 - **Cord by hand**. WARNING from the user: "maybe a little too involved, but add it for now with that warning". Cord is needed all the time, so it must not become a chore. Make a clickable mockup first and let the user judge; be ready to make it simpler (fewer strokes, more cord per stroke) or drop the steps.
   - On the leg, in the same close view as knapping, no crafting grid. The left hand holds the finished cord, two loose strands lie over the leg. Mouse forward: the flat right hand rolls them tight. Mouse back: they jump around each other into cord. About 5 strokes or 6 seconds a cord; 3 fibres a cord, as now; stop when you like, one cord for every full length.

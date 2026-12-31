@@ -9,8 +9,11 @@ import dev.trashpanda.fromashes.tools.ToolParts;
 import dev.trashpanda.fromashes.trunks.Trunks;
 import dev.trashpanda.fromashes.youngtrees.FallingTree;
 import dev.trashpanda.fromashes.youngtrees.FelledTrunkBlock;
+import dev.trashpanda.fromashes.youngtrees.LeaningTree;
+import dev.trashpanda.fromashes.youngtrees.LeaningTreeBlockEntity;
 import dev.trashpanda.fromashes.youngtrees.Part;
 import dev.trashpanda.fromashes.youngtrees.PoleBlock;
+import dev.trashpanda.fromashes.youngtrees.Pose;
 import dev.trashpanda.fromashes.youngtrees.Strain;
 import dev.trashpanda.fromashes.youngtrees.Trim;
 import dev.trashpanda.fromashes.youngtrees.YoungTree;
@@ -47,10 +50,15 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public class YoungTreeTests {
@@ -172,7 +180,7 @@ public class YoungTreeTests {
 		helper.succeed();
 	}
 
-	/** Work takes a while, so each of these tests has a floor of its own above the others. The world ends at 319. */
+	/** Work takes a while, so each of these tests has a floor of its own, above or below the meadow. The world ends at 319. */
 	private static BlockPos glade(final GameTestHelper helper, final int floor) {
 		BlockPos root = helper.absolutePos(BlockPos.ZERO).atY(205 + 10 * floor);
 		clear(helper.getLevel(), root);
@@ -184,6 +192,8 @@ public class YoungTreeTests {
 			level.setBlock(pos, (pos.getY() < root.getY() ? Blocks.GRASS_BLOCK : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
 		}
 
+		// A leaning tree that is taken apart falls again.
+		level.getEntitiesOfClass(FallingTree.class, new AABB(root).inflate(8.0)).forEach(FallingTree::discard);
 		level.getEntitiesOfClass(ItemEntity.class, new AABB(root).inflate(8.0)).forEach(ItemEntity::discard);
 	}
 
@@ -435,7 +445,7 @@ public class YoungTreeTests {
 		});
 	}
 
-	/** Stone, poles and a chest stop it. It lies shorter, or slides off to the side. */
+	/** Stone, poles and a chest stop it. It leans on them, or slides off to the side. */
 	@GameTest(maxTicks = 200)
 	public void strongThingsStopIt(final GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
@@ -453,8 +463,9 @@ public class YoungTreeTests {
 				helper.assertTrue(level.getBlockState(root.offset(3, y, 0)).is(YoungTrees.POLES), "it broke a wall of poles");
 			}
 
-			helper.assertTrue(level.getBlockState(root.east(1)).is(YoungTrees.FELLED) && level.getBlockState(root.east(2)).is(YoungTrees.FELLED) && level.getBlockState(root.east(4)).isAir(), "it does not lie before the wall");
-			helper.assertTrue(lying(level, root, YoungTrees.POLE) == 2, "the rest of it is lost: " + lying(level, root, YoungTrees.POLE));
+			LeaningTree leans = leaning(helper, root);
+			helper.assertTrue(!leans.pose().isCracked() && leans.pose().angle() > 45.0F && leans.pieces().size() == 4, "it does not lean on the wall in one piece: " + leans);
+			helper.assertTrue(level.getBlockState(root.east(4)).isAir() && lying(level, root, YoungTrees.POLE) == 0, "a part of it broke off");
 			// A chest right before it, and more of them high up.
 			plant(helper, root, YoungTree.OAK, 4);
 			for (int y = 0; y < 5; y++) {
@@ -496,8 +507,194 @@ public class YoungTreeTests {
 				poles += level.getBlockState(pos).is(YoungTrees.POLES) ? 1 : 0;
 			}
 
-			helper.assertTrue(thatch == 7 && poles == 16, "of the hut are left " + thatch + " thatch and " + poles + " poles");
-			helper.assertTrue(level.getBlockState(root.offset(4, 2, 0)).is(YoungTrees.FELLED), "it does not lie in the roof");
+			helper.assertTrue(thatch >= 6 && thatch < 9 && poles == 16, "of the hut are left " + thatch + " thatch and " + poles + " poles");
+			helper.assertTrue(leaning(helper, root).pieces().size() == 4, "it is not one tree");
+			clear(level, root);
+			helper.succeed();
+		});
+	}
+
+	/** The one tree that leans there. Every block of it knows the same. */
+	private static LeaningTree leaning(final GameTestHelper helper, final BlockPos root) {
+		ServerLevel level = helper.getLevel();
+		Set<LeaningTree> trees = new HashSet<>();
+		int pieces = 0;
+		for (BlockPos pos : BlockPos.betweenClosed(root.offset(-6, -2, -6), root.offset(6, 6, 6))) {
+			if (level.getBlockEntity(pos) instanceof LeaningTreeBlockEntity block && block.getRenderData() instanceof LeaningTreeBlockEntity.Shown shown) {
+				trees.add(shown.tree());
+				helper.assertTrue((pieces & shown.pieces()) == 0, "a piece is there twice");
+				pieces |= shown.pieces();
+				VoxelShape shape = level.getBlockState(pos).getShape(level, pos);
+				helper.assertTrue(!shape.isEmpty(), "nobody can hit " + pos.subtract(root));
+			}
+		}
+
+		helper.assertTrue(trees.size() == 1, trees.size() + " trees lean there: " + trees);
+		LeaningTree tree = trees.iterator().next();
+		helper.assertTrue(pieces == (1 << tree.pieces().size()) - 1, "pieces without a block: " + pieces);
+		helper.assertTrue(felled(level, root).isEmpty(), "a part of it lies elsewhere");
+		return tree;
+	}
+
+	private static void wall(final ServerLevel level, final BlockPos root, final int out, final int high) {
+		for (int y = 0; y < high; y++) {
+			for (int z = -1; z <= 1; z++) {
+				level.setBlockAndUpdate(root.offset(out, y, z), Blocks.COBBLESTONE.defaultBlockState());
+			}
+		}
+	}
+
+	/** A short one leans on a low wall, and a tall one cracks over it. Neither becomes two, and both come down when the wall is gone. */
+	@GameTest(maxTicks = 300)
+	public void itStaysOneTreeOverAWall(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos root = glade(helper, -7);
+		ServerPlayer player = worker(helper, root, Direction.EAST, ItemStack.EMPTY);
+		for (int[] turn : new int[][]{{3, 0}, {4, 130}}) {
+			int length = turn[0];
+			helper.runAfterDelay(turn[1] + 1, () -> {
+				plant(helper, root, YoungTree.OAK, length);
+				wall(level, root, 2, 1);
+				nearlyThrough(level, root);
+				hit(player, root);
+			});
+			helper.runAfterDelay(turn[1] + 50, () -> {
+				LeaningTree tree = leaning(helper, root);
+				helper.assertTrue(tree.pieces().size() == length && tree.pose().isCracked() == (length == 4), length + " long it lies as " + tree.pose());
+				helper.assertTrue(tree.pose().angle() > 30.0F && tree.pose().y() < 0.1F, "its foot is not on the ground: " + tree.pose());
+				helper.assertTrue(lying(level, root, YoungTrees.POLE) + lying(level, root, Items.STICK) == 0, "something broke off");
+				for (int z = -1; z <= 1; z++) {
+					level.setBlockAndUpdate(root.offset(2, 0, z), Blocks.AIR.defaultBlockState());
+				}
+			});
+			helper.runAfterDelay(turn[1] + 100, () -> {
+				if (length == 3) {
+					helper.assertTrue(felled(level, root).size() == 3, "it floats where the wall was");
+				} else {
+					Pose pose = leaning(helper, root).pose();
+					helper.assertTrue(pose.isCracked() && Math.abs(pose.angle()) < 3.0F && Math.abs(pose.angle(4)) < 3.0F, "it floats where the wall was: " + pose);
+				}
+			});
+		}
+
+		helper.runAfterDelay(260, () -> {
+			clear(level, root);
+			helper.succeed();
+		});
+	}
+
+	/** Flat, leaning and cracked: the same strokes, and the same in the end. */
+	@GameTest(maxTicks = 1200)
+	public void aLeaningTreeGivesTheSame(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos root = glade(helper, -8);
+		ItemStack tool = axe(helper);
+		ServerPlayer player = worker(helper, root, Direction.EAST, tool);
+		int[][] walls = {{0, 0}, {3, 5}, {2, 1}};
+		int[] turn = {0};
+		int[] since = {0};
+		boolean[] leant = {false};
+		helper.onEachTick(() -> {
+			if (turn[0] >= walls.length) {
+				return;
+			}
+
+			int now = (int) helper.getTick();
+			if (since[0] == 0) {
+				plant(helper, root, YoungTree.OAK, 4);
+				if (walls[turn[0]][0] > 0) {
+					wall(level, root, walls[turn[0]][0], walls[turn[0]][1]);
+				}
+
+				nearlyThrough(level, root);
+				since[0] = now;
+				leant[0] = false;
+				return;
+			}
+
+			if (!isStump(level, root)) {
+				// The arm may still need a moment.
+				player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+				hit(player, root);
+				return;
+			}
+
+			BlockPos work = null;
+			for (BlockPos pos : BlockPos.betweenClosed(root.offset(-6, -1, -6), root.offset(6, 6, 6))) {
+				BlockState state = level.getBlockState(pos);
+				leant[0] |= state.is(YoungTrees.LEANING);
+				work = work == null && (state.is(YoungTrees.LEANING) || state.is(YoungTrees.FELLED)) ? pos.immutable() : work;
+			}
+
+			boolean falls = !level.getEntitiesOfClass(FallingTree.class, new AABB(root).inflate(6.0)).isEmpty();
+			if (work != null) {
+				player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+				hit(player, work);
+			} else if (!falls && now - since[0] > 60) {
+				int sticks = lying(level, root, Items.STICK);
+				String what = "over " + Arrays.toString(walls[turn[0]]);
+				helper.assertTrue(leant[0] == (turn[0] > 0), what + " it does not lie as it should");
+				helper.assertTrue(lying(level, root, YoungTrees.POLE) == 4, what + " poles: " + lying(level, root, YoungTrees.POLE));
+				helper.assertTrue(sticks >= 10 && sticks <= 12, what + " sticks: " + sticks);
+				helper.assertTrue(lying(level, root, YoungTree.OAK.leaves().asItem()) >= 2, what + " no leafy twigs");
+				clear(level, root);
+				since[0] = 0;
+				if (++turn[0] == walls.length) {
+					helper.succeed();
+				}
+			}
+		});
+	}
+
+	/** Something that knocks one block out of it takes only the pieces there, and the rest comes down. */
+	@GameTest(maxTicks = 200)
+	public void aLeaningTreeCanBeBroken(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos root = glade(helper, -9);
+		helper.runAfterDelay(1, () -> {
+			plant(helper, root, YoungTree.OAK, 4);
+			wall(level, root, 3, 5);
+			ServerPlayer player = worker(helper, root, Direction.EAST, ItemStack.EMPTY);
+			nearlyThrough(level, root);
+			hit(player, root);
+		});
+		helper.runAfterDelay(46, () -> {
+			leaning(helper, root);
+			BlockPos low = BlockPos.betweenClosedStream(root, root.offset(3, 1, 0)).filter(pos -> level.getBlockState(pos).is(YoungTrees.LEANING)).findFirst().orElseThrow().immutable();
+			level.destroyBlock(low, true);
+		});
+		helper.runAfterDelay(90, () -> {
+			int left = felled(level, root).size();
+			for (BlockPos pos : BlockPos.betweenClosed(root.offset(-6, -2, -6), root.offset(6, 6, 6))) {
+				left += level.getBlockEntity(pos) instanceof LeaningTreeBlockEntity block && block.getRenderData() instanceof LeaningTreeBlockEntity.Shown shown ? Integer.bitCount(shown.pieces()) : 0;
+			}
+
+			helper.assertTrue(left + lying(level, root, YoungTrees.POLE) == 4 && left < 4, left + " pieces are left, and " + lying(level, root, YoungTrees.POLE) + " poles");
+			clear(level, root);
+			helper.succeed();
+		});
+	}
+
+	/** What was hacked out of the foot is tinder, once for each tree. */
+	@GameTest(maxTicks = 100)
+	public void chipsAreTinder(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos root = glade(helper, -10);
+		helper.runAfterDelay(1, () -> {
+			plant(helper, root, YoungTree.OAK, 3);
+			ServerPlayer player = worker(helper, root, Direction.EAST, ItemStack.EMPTY);
+			nearlyThrough(level, root);
+			hit(player, root);
+			for (int time = 0; time < 3; time++) {
+				level.getBlockState(root).useItemOn(ItemStack.EMPTY, level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(root), Direction.UP, root, false));
+			}
+
+			ItemStack chips = player.getInventory().getItem(player.getInventory().findSlotMatchingItem(new ItemStack(YoungTree.OAK.bark())));
+			helper.assertTrue(chips.getCount() == 1 && chips.is(Ashes.itemTag("tinder")), "they gave " + chips);
+			helper.assertTrue(isStump(level, root), "the stump is gone");
+			helper.assertTrue(Block.getDrops(level.getBlockState(root), level, root, null, null, ItemStack.EMPTY).size() == 1, "they are there again");
+		});
+		helper.runAfterDelay(40, () -> {
 			clear(level, root);
 			helper.succeed();
 		});

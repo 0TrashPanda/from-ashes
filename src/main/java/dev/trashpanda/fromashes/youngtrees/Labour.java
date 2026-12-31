@@ -21,8 +21,16 @@ final class Labour {
 	/** In ticks. After a step is done, so that whoever holds the button does not begin the next one before they see it. */
 	static final int REST = 12;
 
-	/** In ticks, from the last cut until it lies there. */
+	/** In ticks, from the last cut until it lies on flat ground. */
 	static final int FALLS = 22;
+	/** In ticks, for what hangs over a crack to come down as well. */
+	static final int PIVOTS = 9;
+	/** In ticks, for its standing leaves to give way to those that lie there. */
+	static final int SETTLES = 7;
+	/** How much a trunk stands before it cracks over an edge, times its thickness three times over. Twice as thick, eight times as strong. */
+	static final double TOUGH = 0.35;
+	/** The leaves and twigs on each block of it, against a trunk of four pixels, which weighs one. */
+	static final double CROWN_WEIGHS = 2.0;
 	/** Whoever stands right in its way, in half hearts. */
 	static final float HURTS = 3.0F;
 

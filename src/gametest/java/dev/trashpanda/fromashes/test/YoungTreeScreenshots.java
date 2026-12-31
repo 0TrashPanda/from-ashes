@@ -4,7 +4,9 @@ import dev.trashpanda.fromashes.core.CuttingTools;
 import dev.trashpanda.fromashes.material.Materials;
 import dev.trashpanda.fromashes.plants.Plants;
 import dev.trashpanda.fromashes.tools.ToolItems;
+import dev.trashpanda.fromashes.tools.ToolParts;
 import dev.trashpanda.fromashes.youngtrees.FelledTrunkBlock;
+import dev.trashpanda.fromashes.youngtrees.LeaningTreeBlockEntity;
 import dev.trashpanda.fromashes.youngtrees.Part;
 import dev.trashpanda.fromashes.youngtrees.PoleBlock;
 import dev.trashpanda.fromashes.youngtrees.Strain;
@@ -53,6 +55,8 @@ public class YoungTreeScreenshots implements FabricClientGameTest {
 				}
 			});
 			this.world.getServer().runCommand("fill -14 -61 -10 14 -61 16 grass_block");
+			// A leaning tree that is taken apart falls again.
+			this.world.getServer().runCommand("kill @e[type=from-ashes:falling_young_tree]");
 			this.world.getServer().runCommand("kill @e[type=item]");
 			scene.run();
 		}
@@ -97,7 +101,7 @@ public class YoungTreeScreenshots implements FabricClientGameTest {
 	}
 
 	private static void stump(final ServerLevel level, final BlockPos pos, final YoungTree kind) {
-		level.setBlockAndUpdate(pos, YoungTrees.TRUNK.defaultBlockState().setValue(YoungTrunkBlock.KIND, kind).setValue(YoungTrunkBlock.PART, Part.STUMP));
+		level.setBlockAndUpdate(pos, YoungTrees.TRUNK.defaultBlockState().setValue(YoungTrunkBlock.KIND, kind).setValue(YoungTrunkBlock.PART, Part.STUMP).setValue(YoungTrunkBlock.STRAIN, Strain.THIN));
 	}
 
 	private static void lay(final ServerLevel level, final BlockPos stump, final YoungTree kind, final Direction to, final Trim... pieces) {
@@ -121,6 +125,47 @@ public class YoungTreeScreenshots implements FabricClientGameTest {
 			player.setYRot(to.toYRot());
 			AttackBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, foot, Direction.UP);
 		});
+	}
+
+	/** One stroke on a tree that leans in this row, with an axe on its lowest branches or by hand on its foot. */
+	private void work(final BlockPos stump, final boolean byHand) {
+		this.build(level -> {
+			ServerPlayer player = helper(level);
+			for (BlockPos at : BlockPos.betweenClosed(stump, stump.offset(0, 4, 6))) {
+				if (level.getBlockEntity(at) instanceof LeaningTreeBlockEntity block && block.getRenderData() instanceof LeaningTreeBlockEntity.Shown shown) {
+					boolean branches = false;
+					for (int i = 0; i < shown.tree().pieces().size(); i++) {
+						branches |= (shown.pieces() & 1 << i) != 0 && shown.tree().pieces().get(i).trim() == Trim.BRANCHES;
+					}
+
+					if (byHand || branches) {
+						player.setItemInHand(InteractionHand.MAIN_HAND, byHand ? ItemStack.EMPTY : ToolItems.AXE.assemble(axe(level)));
+						AttackBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, at.immutable(), Direction.UP);
+						player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+						return;
+					}
+				}
+			}
+		});
+		this.context.waitTicks(25);
+	}
+
+	private static ToolParts axe(final ServerLevel level) {
+		var materials = level.registryAccess().lookupOrThrow(Materials.REGISTRY);
+		return new ToolParts(materials.getOrThrow(Materials.key("basalt")), materials.getOrThrow(Materials.key("wood")), materials.getOrThrow(Materials.key("plant_fibre")));
+	}
+
+	/** Of poles, with a thatch roof, two blocks from a tree at 6, 1. */
+	private static void hut(final ServerLevel level) {
+		for (BlockPos pos : BlockPos.betweenClosed(at(4, 3), at(8, 6).above(2))) {
+			boolean wall = pos.getX() == 4 || pos.getX() == 8 || pos.getZ() == 3 || pos.getZ() == 6;
+			boolean door = pos.getX() == 4 && pos.getZ() == 5;
+			if (pos.getY() == FLOOR + 2) {
+				level.setBlockAndUpdate(pos, Plants.THATCH.defaultBlockState());
+			} else if (wall && !door) {
+				level.setBlockAndUpdate(pos, YoungTrees.POLES.defaultBlockState().setValue(PoleBlock.TWO, true));
+			}
+		}
 	}
 
 	private static ServerPlayer helper(final ServerLevel level) {
@@ -318,6 +363,98 @@ public class YoungTreeScreenshots implements FabricClientGameTest {
 			this.shot("roof", 11.5, FLOOR + 4.2, -2.5, 45, 22);
 			this.shot("roof_above", 6.5, FLOOR + 5.5, -1.0, 0, 42);
 			this.shot("wall_strong", -1.5, FLOOR + 3.0, -2.5, 45, 22);
+		});
+		this.scene("leaning", () -> {
+			this.build(level -> {
+				// A wall of poles that is too high, a low wall of stone, a rail of poles, and an edge.
+				for (BlockPos pos : BlockPos.betweenClosed(at(8, 3), at(12, 3).above(3))) {
+					level.setBlockAndUpdate(pos, YoungTrees.POLES.defaultBlockState().setValue(PoleBlock.TWO, true));
+				}
+
+				for (int x = 2; x <= 6; x++) {
+					level.setBlockAndUpdate(at(x, 2), Blocks.COBBLESTONE.defaultBlockState());
+				}
+
+				for (int x = -4; x <= 0; x++) {
+					level.setBlockAndUpdate(at(x, 2), YoungTrees.POLES.defaultBlockState().setValue(PoleBlock.TWO, true));
+				}
+
+				for (BlockPos pos : BlockPos.betweenClosed(at(-13, -4), at(-7, 2).above(2))) {
+					level.setBlockAndUpdate(pos, (pos.getY() == FLOOR + 2 ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState());
+				}
+
+				stand(level, at(10, 0), YoungTree.OAK, 4, Strain.THIN);
+				stand(level, at(4, 0), YoungTree.OAK, 4, Strain.THIN);
+				stand(level, at(-2, 0), YoungTree.BIRCH, 4, Strain.THIN);
+				stand(level, at(-10, 0).above(3), YoungTree.OAK, 4, Strain.THIN);
+			});
+			for (int x : new int[]{10, 4, -2, -10}) {
+				this.push(x == -10 ? at(x, 0).above(3) : at(x, 0), Direction.SOUTH);
+				this.context.waitTicks(13);
+			}
+
+			this.context.waitTicks(40);
+			this.shot("lean_wall", 14.0, FLOOR + 1.62, 1.0, 80, 0);
+			this.shot("lean_wall_front", 7.0, FLOOR + 1.62, -2.5, -45, 2);
+			this.shot("crack_wall", 8.0, FLOOR + 1.62, 2.0, 88, 6);
+			this.shot("crack_wall_front", 1.5, FLOOR + 1.62, -1.5, -40, 12);
+			this.shot("crack_near", 5.5, FLOOR + 1.9, 0.9, 52, 24);
+			this.shot("crack_rail", 2.0, FLOOR + 1.62, 2.0, 88, 6);
+			this.shot("crack_rail_near", -0.6, FLOOR + 2.4, 2.2, 88, 20);
+			this.shot("crack_ledge", -4.5, FLOOR + 3.0, 4.5, 105, 8);
+		});
+		this.scene("worked", () -> {
+			this.build(level -> {
+				for (BlockPos pos : BlockPos.betweenClosed(at(4, 3), at(8, 3).above(3))) {
+					level.setBlockAndUpdate(pos, YoungTrees.POLES.defaultBlockState().setValue(PoleBlock.TWO, true));
+				}
+
+				for (int x = -6; x <= -2; x++) {
+					level.setBlockAndUpdate(at(x, 2), Blocks.COBBLESTONE.defaultBlockState());
+				}
+
+				stand(level, at(6, 0), YoungTree.OAK, 4, Strain.THIN);
+				stand(level, at(-4, 0), YoungTree.OAK, 4, Strain.THIN);
+			});
+			for (int x : new int[]{6, -4}) {
+				this.push(at(x, 0), Direction.SOUTH);
+				this.context.waitTicks(13);
+			}
+
+			this.context.waitTicks(40);
+			// The one on the wall is half done and its foot is peeled. The one over the stones has no branches any more.
+			for (int stroke = 0; stroke < 7; stroke++) {
+				this.work(at(6, 0), stroke > 3);
+			}
+
+			for (int stroke = 0; stroke < 8; stroke++) {
+				this.work(at(-4, 0), false);
+			}
+
+			this.world.getServer().runCommand("kill @e[type=item]");
+			this.shot("worked_wall", 10.0, FLOOR + 1.62, 1.0, 80, 0);
+			this.shot("worked_wall_near", 8.2, FLOOR + 1.62, 0.8, 70, 8);
+			this.shot("worked_crack", 0.0, FLOOR + 1.62, 2.0, 88, 6);
+			this.shot("worked_crack_near", -2.3, FLOOR + 2.1, 1.7, 80, 22);
+			this.shot("worked_crack_low", -2.2, FLOOR + 0.9, 1.6, 78, -4);
+		});
+		this.scene("lean_fall", () -> {
+			this.build(level -> {
+				hut(level);
+				stand(level, at(6, 1), YoungTree.OAK, 4, Strain.THIN);
+			});
+			this.look(11.5, FLOOR + 4.2, -1.0, 48, 14);
+			this.context.waitTicks(30);
+			this.push(at(6, 1), Direction.SOUTH);
+			for (int frame = 0; frame < 12; frame++) {
+				TreeScreenshots.shot(this.context, "young_lean_fall_" + String.format("%02d", frame));
+				this.context.waitTicks(3);
+			}
+
+			this.context.waitTicks(20);
+			this.shot("crack_roof", 11.5, FLOOR + 4.2, -1.0, 48, 14);
+			this.shot("crack_roof_eyes", 9.0, FLOOR + 1.62, -1.0, 38, -8);
+			this.shot("crack_roof_near", 7.9, FLOOR + 3.9, 1.6, 38, 38);
 		});
 		this.scene("worn", () -> {
 			this.build(level -> {

@@ -56,7 +56,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `carts` | Mine carts, trains and rails | core, geology, hauling |
 | `plants` | Wild plants to gather and to start a field with, field crops, and planting trees from their fruit | core, growing, cooking, refining, preserving |
 | `woods` | The wood of trees that vanilla does not have, and all that is made of it | core, material |
-| `youngtrees` | Thin young trees between the sapling and the tall tree, felling them step by step (`Chopping`, all numbers in `Labour`), where they fall and what breaks (`Fall`, without the game), and the poles they give | core, harvest, plants, woods |
+| `youngtrees` | Thin young trees between the sapling and the tall tree, felling them step by step (`Chopping`, all numbers in `Labour`), where they fall, what breaks, and how they lean or crack (`Fall` and `Pose`, without the game; `LeaningTree` is what every block of one that does not lie flat knows), and the poles they give | core, harvest, plants, woods |
 | `regrowth` | A trial: forests grow back to what they were and never further, stumps and their shoots, pastures that wear out | core, climate, growing, trunks, youngtrees |
 | `trunks` | The wood of grown trees: as thick as the size of the tree, boughs, the twigs in leaves, and what of a crown can be touched | core, climate, growing, youngtrees |
 | `carts` | Mine carts, trains and rails | core, geology |

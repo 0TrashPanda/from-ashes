@@ -337,6 +337,7 @@
   "block.from-ashes.fish_trap": "Fish Trap",
   "block.from-ashes.young_trunk": "Young Tree",
   "block.from-ashes.felled_young_tree": "Felled Young Tree",
+  "block.from-ashes.leaning_young_tree": "Felled Young Tree",
   "entity.from-ashes.falling_young_tree": "Falling Young Tree",
   "message.from-ashes.young_tree.bends": "It bends, and springs back.",
   "message.from-ashes.young_tree.branches": "The branches have to come off. Something sharp would do it.",

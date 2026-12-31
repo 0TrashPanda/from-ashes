@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.youngtrees;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -12,6 +13,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -103,6 +105,17 @@ public final class FelledTrunkBlock extends Block {
 		}
 
 		return InteractionResult.SUCCESS;
+	}
+
+	@Override
+	protected BlockState updateShape(final BlockState state, final LevelReader level, final ScheduledTickAccess ticks, final BlockPos pos, final Direction side, final BlockPos neighbourPos, final BlockState neighbour, final RandomSource random) {
+		ticks.scheduleTick(pos, this, 2);
+		return super.updateShape(state, level, ticks, pos, side, neighbourPos, neighbour, random);
+	}
+
+	@Override
+	protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+		YoungTrees.check(level, pos, state);
 	}
 
 	/** Never at once. See {@link Chopping}. */

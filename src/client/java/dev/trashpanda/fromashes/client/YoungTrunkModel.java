@@ -59,7 +59,10 @@ final class YoungTrunkModel extends WrapperBlockStateModel {
 		float foot = YoungTrunkBlock.standsOnGround(state) ? radius * Limbs.FLARE : radius;
 		if (this.part == Part.STUMP) {
 			stump(emitter, bark, foot, radius, hash);
-			TornWood.chips(emitter, level, pos, hash, true);
+			if (this.strain != Strain.NONE) {
+				TornWood.chips(emitter, level, pos, hash, true);
+			}
+
 			Limbs.snow(emitter, level, pos);
 			return;
 		}

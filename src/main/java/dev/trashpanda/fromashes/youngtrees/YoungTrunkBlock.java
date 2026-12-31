@@ -7,8 +7,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -40,7 +43,7 @@ import java.util.List;
 public final class YoungTrunkBlock extends Block implements BonemealableBlock {
 	public static final EnumProperty<YoungTree> KIND = EnumProperty.create("kind", YoungTree.class);
 	public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
-	/** The notch is in the foot, and only what is above it bends. */
+	/** The notch is in the foot, and only what is above it bends. A stump has any but {@link Strain#NONE} while its chips still lie around it. */
 	public static final EnumProperty<Strain> STRAIN = EnumProperty.create("strain", Strain.class);
 
 	private static final TagKey<Item> AXES = Ashes.itemTag("splits_wood");
@@ -73,11 +76,16 @@ public final class YoungTrunkBlock extends Block implements BonemealableBlock {
 	static List<ItemStack> gives(final BlockState state, final RandomSource random) {
 		boolean hazel = state.getValue(KIND).sproutsAgain();
 		return switch (state.getValue(PART)) {
-			case STUMP -> List.of(new ItemStack(Items.STICK));
+			case STUMP -> state.getValue(STRAIN) == Strain.NONE ? List.of(new ItemStack(Items.STICK)) : List.of(new ItemStack(Items.STICK), chips(state));
 			case FOOT -> hazel ? List.of(new ItemStack(YoungTrees.POLE), new ItemStack(YoungTrees.HAZEL_RODS, RODS)) : List.of(new ItemStack(YoungTrees.POLE));
 			case STEM -> List.of(new ItemStack(YoungTrees.POLE));
 			case TOP -> List.of(hazel ? new ItemStack(YoungTrees.HAZEL_RODS, RODS) : new ItemStack(Items.STICK, 1 + random.nextInt(2)));
 		};
+	}
+
+	/** What was hacked out of its foot. It is the best tinder that its bark makes, and there is one handful of it for each tree. */
+	private static ItemStack chips(final BlockState stump) {
+		return new ItemStack(stump.getValue(KIND).bark());
 	}
 
 	@Override
@@ -98,6 +106,16 @@ public final class YoungTrunkBlock extends Block implements BonemealableBlock {
 
 	@Override
 	protected InteractionResult useItemOn(final ItemStack held, final BlockState state, final Level level, final BlockPos pos, final Player player, final InteractionHand hand, final BlockHitResult hit) {
+		if (hand == InteractionHand.MAIN_HAND && held.isEmpty() && state.getValue(PART) == Part.STUMP && state.getValue(STRAIN) != Strain.NONE) {
+			if (level instanceof ServerLevel server) {
+				server.setBlockAndUpdate(pos, state.setValue(STRAIN, Strain.NONE));
+				server.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.3F, 0.9F + 0.2F * server.getRandom().nextFloat());
+				player.getInventory().placeItemBackInInventory(chips(state), Prediction.SERVER_ONLY);
+			}
+
+			return InteractionResult.SUCCESS;
+		}
+
 		if (hand != InteractionHand.MAIN_HAND || state.getValue(PART) == Part.STUMP || !held.isEmpty() && !Chopping.isSharp(held)) {
 			return super.useItemOn(held, state, level, pos, player, hand, hit);
 		}

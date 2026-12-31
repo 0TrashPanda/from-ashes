@@ -128,6 +128,10 @@ public final class BushyLeaves {
 					return new FelledTrunkModel(model, baking.state());
 				}
 
+				if (baking.state().is(YoungTrees.LEANING)) {
+					return new LeaningTreeModel(model, baking.state());
+				}
+
 				if (baking.state().is(Regrowth.STUMP)) {
 					return new StumpModel(model, baking.state());
 				}

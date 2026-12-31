@@ -199,7 +199,7 @@ public final class LeafSeasons {
 		ForestTree.all().forEach(tree -> color(leaves(tree.summer(), tree.autumn()), tree.leaves()));
 		color(leaves(Plants.WILLOW.summer(), Plants.WILLOW.autumn()), Plants.WEEPING_TWIGS);
 		BlockColorRegistry.register(List.of(likeItsLeaves(StumpBlock.KIND)), Regrowth.STUMP);
-		BlockColorRegistry.register(List.of(likeItsLeaves(FelledTrunkBlock.KIND)), YoungTrees.FELLED);
+		BlockColorRegistry.register(List.of(likeItsLeaves(FelledTrunkBlock.KIND)), YoungTrees.FELLED, YoungTrees.LEANING);
 		// Vanilla's poplars wear their autumn colours all year. Here they are green until it is autumn.
 		color(new BlockTintSource() {
 			@Override

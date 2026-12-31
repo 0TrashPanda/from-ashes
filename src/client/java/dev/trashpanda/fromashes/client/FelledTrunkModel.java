@@ -31,6 +31,11 @@ final class FelledTrunkModel extends WrapperBlockStateModel {
 	/** Where its broken foot begins. */
 	private static final float BROKEN = 0.2F;
 	private static final float HALF_CUT = 0.45F;
+	private static final float NOT_CUT = -1.0F;
+	/** So close to a crack its twigs broke off. */
+	private static final float CRACK_BARE = 0.2F;
+	/** How far the bark is torn off on both sides of a crack. */
+	private static final float CRACK_FRAYS = 1.2F * PIXEL;
 
 	private final BlockState wood;
 	private final BlockState leaves;
@@ -58,9 +63,9 @@ final class FelledTrunkModel extends WrapperBlockStateModel {
 		return (float) part.width() / 32.0F;
 	}
 
-	/** How far its branches keep it off the ground. */
-	private static float lift(final BlockState trunk) {
-		return trunk.getValue(FelledTrunkBlock.TRIM) != Trim.BRANCHES ? 0.0F : switch (trunk.getValue(FelledTrunkBlock.PART)) {
+	/** How far its branches keep it off the ground. Not where it leans on something. */
+	private static float lift(final BlockAndTintGetter level, final BlockState trunk) {
+		return level instanceof LeaningTreeModel.Row row && !row.flat() || trunk.getValue(FelledTrunkBlock.TRIM) != Trim.BRANCHES ? 0.0F : switch (trunk.getValue(FelledTrunkBlock.PART)) {
 			case TOP -> 3.0F * PIXEL;
 			case STEM -> 1.5F * PIXEL;
 			default -> 0.0F;
@@ -82,16 +87,28 @@ final class FelledTrunkModel extends WrapperBlockStateModel {
 		float thin = toTop ? radius(after.getValue(FelledTrunkBlock.PART)) : isTop ? branches ? Limbs.TIP : 0.7F * thick : 0.9F * thick;
 		float start = isFoot ? BROKEN : 0.0F;
 		// It lies on its lower side, so its middle is as high as it is thick.
-		Vector3f from = new Vector3f(ahead).mul(start - 0.5F).add(0.5F, thick + (lift(before) + lift(state)) / 2.0F, 0.5F);
-		Vector3f to = new Vector3f(ahead).mul(0.5F).add(0.5F, thin + (isTop && branches ? 4.0F * PIXEL : (lift(after) + lift(state)) / 2.0F), 0.5F);
+		Vector3f from = new Vector3f(ahead).mul(start - 0.5F).add(0.5F, thick + (lift(level, before) + lift(level, state)) / 2.0F, 0.5F);
+		Vector3f to = new Vector3f(ahead).mul(0.5F).add(0.5F, thin + (isTop && branches ? 4.0F * PIXEL : (lift(level, after) + lift(level, state)) / 2.0F), 0.5F);
 		TextureAtlasSprite bark = this.particleMaterial().sprite();
 		Vector3f along = new Vector3f(to).sub(from).normalize();
 		Vector3f back = new Vector3f(along).negate();
-		if (this.trim.isCut() && (toTop || toFoot)) {
-			TornWood.notched(emitter, bark, from, to, thick, thin, HALF_CUT, toTop ? 0.86F : 0.14F, hash, SIDES);
-			TornWood.chips(emitter, level, pos, hash, false);
+		LeaningTreeModel.Row row = level instanceof LeaningTreeModel.Row leans ? leans : null;
+		float cut = this.trim.isCut() && (toTop || toFoot) ? toTop ? 0.86F : 0.14F : NOT_CUT;
+		// Where it cracked, from 0 to 1 of what is seen of it.
+		float crack = row == null || row.crack() < 0.0F ? NOT_CUT : Math.clamp((row.crack() - start) / (1.0F - start), 0.06F, 0.94F);
+		boolean cracked = crack != NOT_CUT;
+		if (cracked) {
+			Vector3f middle = new Vector3f(from).lerp(to, crack);
+			float radius = Mth.lerp(crack, thick, thin);
+			emitter.pushTransform(row.half(false));
+			trunk(emitter, bark, from, new Vector3f(along).mul(-CRACK_FRAYS).add(middle), thick, radius, cut < 0.0F || cut > crack ? NOT_CUT : cut / crack, hash);
+			cracked(emitter, bark, middle, along, radius, hash);
 		} else {
-			Limbs.limb(emitter, bark, from, to, thick, thin, SIDES);
+			trunk(emitter, bark, from, to, thick, thin, cut, hash);
+		}
+
+		if (cut != NOT_CUT && row == null) {
+			TornWood.chips(emitter, level, pos, hash, false);
 		}
 
 		if (isFoot) {
@@ -103,19 +120,56 @@ final class FelledTrunkModel extends WrapperBlockStateModel {
 			TornWood.end(emitter, from, back, thick, SIDES);
 		}
 
+		if (cracked) {
+			if (branches) {
+				this.branches(emitter, pos, bark, from, to, hash, 0.0F, crack);
+			}
+
+			emitter.popTransform();
+			Vector3f middle = new Vector3f(from).lerp(to, crack);
+			float radius = Mth.lerp(crack, thick, thin);
+			emitter.pushTransform(row.half(true));
+			trunk(emitter, bark, new Vector3f(along).mul(CRACK_FRAYS).add(middle), to, radius, thin, cut <= crack ? NOT_CUT : (cut - crack) / (1.0F - crack), hash);
+			cracked(emitter, bark, middle, back, radius, hash >>> 7);
+		}
+
 		if (!toTop && !(isTop && branches)) {
 			TornWood.end(emitter, to, along, thin, SIDES);
 		}
 
 		if (branches) {
-			this.branches(emitter, pos, bark, from, to, hash);
+			this.branches(emitter, pos, bark, from, to, hash, cracked ? crack : 0.0F, 1.0F);
+		}
+
+		if (cracked) {
+			emitter.popTransform();
 		}
 	}
 
-	private void branches(final QuadEmitter emitter, final BlockPos pos, final TextureAtlasSprite bark, final Vector3f from, final Vector3f to, final int hash) {
+	private static void trunk(final QuadEmitter emitter, final TextureAtlasSprite bark, final Vector3f from, final Vector3f to, final float thick, final float thin, final float cut, final int hash) {
+		if (cut == NOT_CUT) {
+			Limbs.limb(emitter, bark, from, to, thick, thin, SIDES);
+		} else {
+			TornWood.notched(emitter, bark, from, to, thick, thin, HALF_CUT, cut, hash, SIDES);
+		}
+	}
+
+	/** One side of a crack: the bark ends ragged, and pale wood stands out of it. On the lower side, which was only bent, a strip of it holds. */
+	private static void cracked(final QuadEmitter emitter, final TextureAtlasSprite bark, final Vector3f middle, final Vector3f along, final float radius, final int hash) {
+		Vector3f edge = new Vector3f(along).mul(-CRACK_FRAYS).add(middle);
+		Limbs.limb(emitter, BushyLeaves.sprite(Ashes.id("block/torn_wood")), edge, middle, radius, 0.8F * radius, SIDES);
+		TornWood.end(emitter, middle, along, 0.8F * radius, SIDES);
+		TornWood.fringe(emitter, edge, along, 0.97F * radius, 5.0F * PIXEL, 0.3F * PIXEL, hash, SIDES);
+		TornWood.hinge(emitter, middle, along, 0.6F * radius, 6.0F * PIXEL, hash);
+		Vector3f below = new Vector3f(0.0F, -0.62F * radius, 0.0F);
+		Limbs.limb(emitter, bark, new Vector3f(edge).add(below), new Vector3f(middle).add(below), 0.5F * radius, 0.5F * radius, SIDES);
+	}
+
+	private void branches(final QuadEmitter emitter, final BlockPos pos, final TextureAtlasSprite bark, final Vector3f from, final Vector3f to, final int hash,
+		final float after, final float before) {
 		Vector3f ahead = new Vector3f(to).sub(from).normalize();
 		if (!this.kind.hasTwigs()) {
-			if (this.part == Part.TOP) {
+			if (this.part == Part.TOP && before == 1.0F) {
 				PalmFronds.lying(emitter, to, ahead, hash);
 			}
 
@@ -139,7 +193,12 @@ final class FelledTrunkModel extends WrapperBlockStateModel {
 		List<Vector3f> tufts = new ArrayList<>();
 		for (int i = 0; i < count; i++) {
 			int own = BushyLeaves.hash(pos.offset(i * 5, -i, i * 3));
-			Vector3f root = new Vector3f(from).lerp(to, (i + 0.5F + BushyLeaves.part(own, 0)) / count);
+			float place = (i + 0.5F + BushyLeaves.part(own, 0)) / count;
+			if (after > 0.0F && place < after + CRACK_BARE || before < 1.0F && place > before - CRACK_BARE) {
+				continue;
+			}
+
+			Vector3f root = new Vector3f(from).lerp(to, place);
 			// To the left, to the right and up in turn. Those below are broken or bent aside.
 			float side = i % 3 == 2 ? BushyLeaves.part(own, 8) * 0.8F : (i % 3 == 0 ? 1.0F : -1.0F) * (0.85F + 0.3F * BushyLeaves.part(own, 8));
 			float up = i % 3 == 2 ? 1.0F : 0.35F + 0.7F * BushyLeaves.part(own, 16);
@@ -154,7 +213,7 @@ final class FelledTrunkModel extends WrapperBlockStateModel {
 			}
 		}
 
-		if (this.part == Part.TOP) {
+		if (this.part == Part.TOP && before == 1.0F) {
 			Vector3f tip = new Vector3f(ahead).mul(0.45F).add(to).add(0.0F, 0.12F, 0.0F);
 			Limbs.limb(emitter, bark, to, tip, Limbs.TIP, 0.012F, 3);
 			if (bare != null) {

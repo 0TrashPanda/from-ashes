@@ -64,7 +64,7 @@ public final class Chopping {
 	static InteractionResult hit(final Player player, final Level level, final InteractionHand hand, final BlockPos pos, final Direction side) {
 		BlockState state = level.getBlockState(pos);
 		boolean stands = state.is(YoungTrees.TRUNK) && state.getValue(YoungTrunkBlock.PART) != Part.STUMP;
-		if (player.isCreative() || player.isSpectator() || !state.is(YoungTrees.TRUNK) && !state.is(YoungTrees.FELLED)) {
+		if (player.isCreative() || player.isSpectator() || !state.is(YoungTrees.TRUNK) && !state.is(YoungTrees.FELLED) && !state.is(YoungTrees.LEANING)) {
 			return InteractionResult.PASS;
 		}
 
@@ -100,7 +100,9 @@ public final class Chopping {
 
 		BlockState state = level.getBlockState(pos);
 		if (state.is(YoungTrees.FELLED)) {
-			dress(level, player, pos, state);
+			dress(player, new Flat(level, pos, state, FelledTrunkBlock.isLoose(level, pos, state)));
+		} else if (LeaningTreeBlock.at(level, pos) instanceof LeaningTreeBlockEntity block && block.piece() >= 0) {
+			dress(player, new Leaning(level, pos, block.tree(), block.piece()));
 		} else if (state.is(YoungTrees.TRUNK)) {
 			fell(level, player, YoungTrees.foot(level, pos));
 		}
@@ -159,17 +161,72 @@ public final class Chopping {
 		}
 	}
 
-	private static void dress(final ServerLevel level, final ServerPlayer player, final BlockPos pos, final BlockState state) {
+	/** One piece of a tree that lies there, flat or not. */
+	private interface Lying {
+		ServerLevel level();
+
+		BlockPos pos();
+
+		/** As it is on flat ground. */
+		BlockState state();
+
+		/** Nothing has to be cut any more. */
+		boolean loose();
+
+		void become(Trim trim);
+
+		void goes();
+	}
+
+	private record Flat(ServerLevel level, BlockPos pos, BlockState state, boolean loose) implements Lying {
+		@Override
+		public void become(final Trim trim) {
+			this.level.setBlock(this.pos, this.state.setValue(FelledTrunkBlock.TRIM, trim), Block.UPDATE_ALL);
+		}
+
+		@Override
+		public void goes() {
+			this.level.setBlock(this.pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		}
+	}
+
+	private record Leaning(ServerLevel level, BlockPos pos, LeaningTree tree, int piece) implements Lying {
+		@Override
+		public BlockState state() {
+			return this.tree.flat(this.piece);
+		}
+
+		@Override
+		public boolean loose() {
+			return this.tree.pieces().size() == 1;
+		}
+
+		@Override
+		public void become(final Trim trim) {
+			LeaningTreeBlock.dress(this.level, this.tree, this.piece, trim);
+		}
+
+		/** What is left on both sides comes to rest by itself. */
+		@Override
+		public void goes() {
+			LeaningTreeBlock.lose(this.level, this.tree, 1 << this.piece);
+		}
+	}
+
+	private static void dress(final ServerPlayer player, final Lying piece) {
+		ServerLevel level = piece.level();
+		BlockPos pos = piece.pos();
+		BlockState state = piece.state();
 		ItemStack held = player.getMainHandItem();
 		Trim trim = state.getValue(FelledTrunkBlock.TRIM);
 		boolean bare = trim != Trim.BRANCHES;
-		boolean loose = bare && FelledTrunkBlock.isLoose(level, pos, state);
+		boolean loose = bare && piece.loose();
 		if (held.isEmpty() && bare) {
 			if (loose && (trim.isPeeled() || state.getValue(FelledTrunkBlock.PART) == Part.TOP)) {
 				pause(player, pos, state, 0, 0);
-				take(level, pos, state);
+				take(piece);
 			} else {
-				peel(level, player, pos, state);
+				peel(player, piece);
 			}
 
 			return;
@@ -185,7 +242,7 @@ public final class Chopping {
 		if (loose) {
 			pause(player, pos, state, 0, Labour.REST);
 			CuttingTools.stroke(held, player, false);
-			take(level, pos, state);
+			take(piece);
 			return;
 		}
 
@@ -195,7 +252,7 @@ public final class Chopping {
 			if (off) {
 				BlockNoises.place(level, pos, state.getValue(FelledTrunkBlock.KIND).leaves(), 0.8F, 0.8F);
 				FelledTrunkBlock.branches(state, level.getRandom()).forEach(stack -> Block.popResource(level, pos, stack));
-				level.setBlock(pos, state.setValue(FelledTrunkBlock.TRIM, Trim.BARE), Block.UPDATE_ALL);
+				piece.become(Trim.BARE);
 				Hints.say(player, state.getValue(FelledTrunkBlock.PART) == Part.TOP ? "young_tree.cut" : "young_tree.bare");
 			}
 
@@ -205,20 +262,23 @@ public final class Chopping {
 		boolean through = stroke(player, pos, state, strength(held), Labour.CUT, trim.isCut() ? Labour.REST : 0);
 		CuttingTools.stroke(held, player, through && trim.isCut());
 		if (through && trim.isCut()) {
-			take(level, pos, state);
+			take(piece);
 		} else if (through) {
-			level.setBlock(pos, state.setValue(FelledTrunkBlock.TRIM, trim.cut()), Block.UPDATE_ALL);
+			piece.become(trim.cut());
 		}
 	}
 
-	private static void take(final ServerLevel level, final BlockPos pos, final BlockState state) {
-		level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
-		level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-		Block.popResource(level, pos, new ItemStack(YoungTrees.POLE));
+	private static void take(final Lying piece) {
+		piece.level().levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, piece.pos(), Block.getId(piece.state()));
+		piece.goes();
+		Block.popResource(piece.level(), piece.pos(), new ItemStack(YoungTrees.POLE));
 	}
 
 	/** Fresh bark comes off in strips once there is an end to pull at. */
-	private static void peel(final ServerLevel level, final ServerPlayer player, final BlockPos pos, final BlockState state) {
+	private static void peel(final ServerPlayer player, final Lying piece) {
+		ServerLevel level = piece.level();
+		BlockPos pos = piece.pos();
+		BlockState state = piece.state();
 		Trim trim = state.getValue(FelledTrunkBlock.TRIM);
 		boolean thin = state.getValue(FelledTrunkBlock.PART) == Part.TOP;
 		if (trim.isPeeled() || thin) {
@@ -230,7 +290,7 @@ public final class Chopping {
 		level.playSound(null, pos, SoundEvents.AXE_SCRAPE, SoundSource.BLOCKS, 0.4F, 1.2F + 0.2F * level.getRandom().nextFloat());
 		if (stroke(player, pos, state, 1, Labour.BARK, 0)) {
 			Block.popResource(level, pos, new ItemStack(state.getValue(FelledTrunkBlock.KIND).bark()));
-			level.setBlock(pos, state.setValue(FelledTrunkBlock.TRIM, trim.peel()), Block.UPDATE_ALL);
+			piece.become(trim.peel());
 		}
 	}
 

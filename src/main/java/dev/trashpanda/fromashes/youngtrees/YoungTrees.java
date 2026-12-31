@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,6 +26,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -42,6 +44,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -49,6 +52,9 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 
 import java.util.ArrayList;
@@ -67,6 +73,11 @@ public final class YoungTrees implements AshesModule {
 	/** What was cut and lies there, until it is poles. */
 	public static final FelledTrunkBlock FELLED = Ashes.block("felled_young_tree", FelledTrunkBlock::new,
 		BlockBehaviour.Properties.of().strength(2.0F).sound(BlockSoundSets.WOOD).noOcclusion().ignitedByLava().pushReaction(PushReaction.POPPED));
+	/** What was cut and leans on something, or broke over it. */
+	public static final LeaningTreeBlock LEANING = Ashes.block("leaning_young_tree", LeaningTreeBlock::new,
+		BlockBehaviour.Properties.of().strength(2.0F).sound(BlockSoundSets.WOOD).noOcclusion().dynamicShape().ignitedByLava().pushReaction(PushReaction.POPPED));
+	static final BlockEntityType<LeaningTreeBlockEntity> LEANING_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Ashes.id("leaning_young_tree"),
+		FabricBlockEntityTypeBuilder.create(LeaningTreeBlockEntity::new, LEANING).build());
 	/** A thin trunk without its twigs. For walls, for a roof, and for whatever is built from sticks. */
 	public static final PoleBlock POLES = Ashes.block("pole", PoleBlock::new,
 		BlockBehaviour.Properties.of().strength(0.8F).sound(BlockSoundSets.WOOD).noOcclusion().ignitedByLava());
@@ -90,6 +101,8 @@ public final class YoungTrees implements AshesModule {
 	private static final TagKey<Block> GIVES_WAY = Ashes.blockTag("gives_way_to_trees");
 	private static final TagKey<Block> BENDS_ASIDE = Ashes.blockTag("bends_aside_for_trees");
 	private static final Weight YOUNG = new Weight(Ashes.blockTag("crushed_by/young_trees"), Labour.HURTS);
+	/** Of a trunk, to see what it touches. */
+	private static final double HALF_WIDE = 2.5 / 16.0;
 	private static final ResourceKey<DamageType> STRUCK = Ashes.key(Registries.DAMAGE_TYPE, "falling_tree");
 	/** One on its way to the ground. */
 	public static final EntityType<FallingTree> FALLING = Registry.register(BuiltInRegistries.ENTITY_TYPE, Ashes.id("falling_young_tree"),
@@ -108,9 +121,11 @@ public final class YoungTrees implements AshesModule {
 	public void initialize() {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, Ashes.id("young_tree"), YoungTreeFeature.CODEC);
 		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.VEGETAL_DECORATION, Ashes.key(Registries.PLACED_FEATURE, "young_trees"));
+		FallingTree.register();
 		AttackBlockCallback.EVENT.register(Chopping::hit);
 		FlammableBlockRegistry.getDefaultInstance().add(TRUNK, 5, 20);
 		FlammableBlockRegistry.getDefaultInstance().add(FELLED, 5, 20);
+		FlammableBlockRegistry.getDefaultInstance().add(LEANING, 5, 20);
 		FlammableBlockRegistry.getDefaultInstance().add(POLES, 5, 20);
 	}
 
@@ -255,52 +270,154 @@ public final class YoungTrees implements AshesModule {
 			level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 		}
 
-		level.setBlock(foot, TRUNK.defaultBlockState().setValue(YoungTrunkBlock.KIND, kind).setValue(YoungTrunkBlock.PART, Part.STUMP), Block.UPDATE_ALL);
+		level.setBlock(foot, TRUNK.defaultBlockState().setValue(YoungTrunkBlock.KIND, kind).setValue(YoungTrunkBlock.PART, Part.STUMP).setValue(YoungTrunkBlock.STRAIN, Strain.THIN), Block.UPDATE_ALL);
+		List<Piece> pieces = Piece.tree(length);
 		// Only now that its own leaves are not in the way.
-		Fall fall = Fall.find(away, length, length, new Around(level, foot, YOUNG));
+		Fall fall = Fall.find(away, pieces, around(level, foot, Set.of()));
 		level.playSound(null, foot, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 0.4F, 1.5F);
-		level.addFreshEntity(new FallingTree(level, foot, kind, length, fall, crown));
+		level.addFreshEntity(new FallingTree(level, new LeaningTree(kind, fall.to(), foot.immutable(), 0, pieces, Pose.STANDS), fall, crown));
 	}
 
-	static BlockState lying(final YoungTree kind, final int piece, final int length) {
-		Part part = piece == length - 1 ? Part.TOP : piece == 0 ? Part.FOOT : Part.STEM;
-		return FELLED.defaultBlockState().setValue(FelledTrunkBlock.KIND, kind).setValue(FelledTrunkBlock.PART, part);
+	/** A tree that lay already lost what held it, or a part of itself. It comes to rest anew. */
+	static void settle(final ServerLevel level, final LeaningTree tree) {
+		Fall fall = fall(level, tree);
+		if (fall == null) {
+			comesApart(level, tree);
+		} else {
+			level.addFreshEntity(new FallingTree(level, tree, fall, Map.of()));
+		}
 	}
 
-	/** It reaches the ground, or whatever stops it. Only now it breaks things, because the world went on meanwhile. */
-	static void land(final ServerLevel level, final BlockPos foot, final YoungTree kind, final int length, final Direction to) {
-		Fall fall = Fall.along(to, length, length, new Around(level, foot, YOUNG));
+	private static @Nullable Fall fall(final ServerLevel level, final LeaningTree tree) {
+		Fall.Ground ground = around(level, tree.foot(), Set.of());
+		if (tree.pose().equals(Pose.STANDS)) {
+			return Fall.along(tree.to(), tree.pieces(), tree.pose(), tree.pieces().size(), ground);
+		}
+
+		// One that only settles breaks nothing. From higher up it does.
+		Fall gently = Fall.along(tree.to(), tree.pieces(), tree.pose(), 0, ground);
+		int deep = gently == null ? 0 : (int) (tree.pose().y() - gently.rests().y());
+		return deep > 0 ? Fall.along(tree.to(), tree.pieces(), tree.pose(), Math.min(deep, tree.pieces().size()), ground) : gently;
+	}
+
+	/** There is no place for it at all. */
+	private static void comesApart(final ServerLevel level, final LeaningTree tree) {
+		for (int i = 0; i < tree.pieces().size(); i++) {
+			FelledTrunkBlock.gives(tree.flat(i), level.getRandom()).forEach(stack -> Block.popResource(level, tree.foot(), stack));
+		}
+	}
+
+	/** It reaches the ground, or whatever stops it, and breaks what is weak. Null: it came apart. */
+	static @Nullable Fall strike(final ServerLevel level, final LeaningTree tree) {
+		Fall fall = fall(level, tree);
+		if (fall == null) {
+			comesApart(level, tree);
+			return null;
+		}
+
 		for (Fall.Cell cell : fall.breaks()) {
-			level.destroyBlock(foot.relative(to, cell.out()).above(cell.up()), true);
+			level.destroyBlock(tree.foot().relative(tree.to(), cell.out()).above(cell.up()), true);
 		}
 
-		BlockPos last = foot;
+		LeaningTree rests = tree.posed(fall.rests());
+		YoungTree kind = tree.kind();
+		boolean hard = tree.pose().equals(Pose.STANDS) || tree.pose().y() - fall.rests().y() >= 1.0F;
 		Set<LivingEntity> struck = new HashSet<>();
-		for (int i = 0; i < length; i++) {
-			int rest = fall.rests().get(i);
-			BlockState lying = lying(kind, i, length).setValue(FelledTrunkBlock.FACING, to);
-			if (rest == Fall.OFF) {
-				// It breaks off, and what it is made of falls down before what stopped it.
-				BlockPos before = last;
-				FelledTrunkBlock.gives(lying, level.getRandom()).forEach(stack -> Block.popResource(level, before, stack));
-				continue;
-			}
-
-			last = foot.relative(to, i + 1).above(rest);
-			struck.addAll(level.getEntitiesOfClass(LivingEntity.class, new AABB(last)));
-			BlockState there = level.getBlockState(last);
-			if (!there.isAir() && !there.is(Blocks.SNOW)) {
-				level.destroyBlock(last, true);
-			}
-
-			level.setBlock(last, lying, Block.UPDATE_ALL);
-			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, kind.leaves().defaultBlockState()), last.getX() + 0.5, last.getY() + 0.4, last.getZ() + 0.5, 14, 0.5, 0.25, 0.5, 0.05);
+		for (BlockPos pos : rests.cells().keySet()) {
+			struck.addAll(level.getEntitiesOfClass(LivingEntity.class, new AABB(pos)));
+			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, kind.leaves().defaultBlockState()), pos.getX() + 0.5, pos.getY() + 0.4, pos.getZ() + 0.5, hard ? 14 : 3, 0.5, 0.25, 0.5, 0.05);
 		}
 
-		struck.forEach(entity -> entity.hurtServer(level, level.damageSources().source(STRUCK), YOUNG.hurts));
-		BlockPos middle = foot.relative(to, (length + 1) / 2);
-		BlockNoises.place(level, middle, kind.leaves(), 1.0F, 0.6F);
-		BlockNoises.place(level, middle, kind.log(), 0.8F, 0.7F);
+		if (hard) {
+			struck.forEach(entity -> entity.hurtServer(level, level.damageSources().source(STRUCK), YOUNG.hurts));
+		}
+
+		BlockPos middle = rests.row((tree.pieces().size() - 1) / 2);
+		BlockNoises.place(level, middle, kind.leaves(), hard ? 1.0F : 0.5F, 0.6F);
+		BlockNoises.place(level, middle, kind.log(), hard ? 0.8F : 0.4F, 0.7F);
+		if (fall.rests().isCracked() && !tree.pose().isCracked()) {
+			double out = fall.rests().x(fall.rests().crack(), 0.1) - 0.5;
+			double x = tree.foot().getX() + 0.5 + out * tree.to().getStepX();
+			double y = tree.foot().getY() + fall.rests().y(fall.rests().crack(), 0.1);
+			double z = tree.foot().getZ() + 0.5 + out * tree.to().getStepZ();
+			level.playSound(null, x, y, z, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 0.5F, 1.1F);
+			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, POLES.defaultBlockState()), x, y, z, 12, 0.1, 0.1, 0.1, 0.08);
+		}
+
+		return fall;
+	}
+
+	/** It rests. On flat ground it is one block for each piece, and everywhere else it leans. */
+	static void lie(final ServerLevel level, final LeaningTree tree) {
+		Pose pose = tree.pose();
+		int first = Math.round(pose.x());
+		int up = Math.round(pose.y());
+		List<BlockPos> row = new ArrayList<>();
+		if (!pose.isCracked() && pose.angle() == 0.0F && Math.abs(pose.y() - up) < 0.02F) {
+			for (int i = 0; i < tree.pieces().size(); i++) {
+				row.add(tree.foot().relative(tree.to(), first + i).above(up));
+			}
+		}
+
+		if (row.isEmpty() || !row.stream().allMatch(pos -> isFreeFor(level, pos)) || !isCarried(level, tree.to(), row)) {
+			LeaningTreeBlock.place(level, tree);
+			return;
+		}
+
+		for (int i = 0; i < row.size(); i++) {
+			clear(level, row.get(i));
+			level.setBlock(row.get(i), tree.flat(i), Block.UPDATE_ALL);
+		}
+	}
+
+	private static boolean isCarried(final ServerLevel level, final Direction to, final List<BlockPos> row) {
+		Around ground = new Around(level, row.getFirst(), YOUNG, Set.of(), new HashMap<>());
+		boolean[] carried = new boolean[row.size()];
+		for (int i = 0; i < carried.length; i++) {
+			carried[i] = ground.carries(to, i, -1);
+		}
+
+		return Fall.holds(carried);
+	}
+
+	/** Something beside a tree on flat ground changed. If nothing holds it now, it comes down as one. */
+	static void check(final ServerLevel level, final BlockPos pos, final BlockState state) {
+		Direction to = state.getValue(FelledTrunkBlock.FACING);
+		BlockPos from = pos;
+		while (FelledTrunkBlock.goesOn(level, from, level.getBlockState(from), false)) {
+			from = from.relative(to.getOpposite());
+		}
+
+		List<BlockPos> row = new ArrayList<>(List.of(from));
+		while (FelledTrunkBlock.goesOn(level, row.getLast(), level.getBlockState(row.getLast()), true)) {
+			row.add(row.getLast().relative(to));
+		}
+
+		if (isCarried(level, to, row)) {
+			return;
+		}
+
+		List<Piece> pieces = row.stream().map(level::getBlockState).map(piece -> new Piece(piece.getValue(FelledTrunkBlock.PART), piece.getValue(FelledTrunkBlock.TRIM))).toList();
+		row.forEach(piece -> level.setBlock(piece, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL));
+		settle(level, new LeaningTree(state.getValue(FelledTrunkBlock.KIND), to, from.relative(to.getOpposite()), 0, pieces, new Pose(1.0F, 0.0F, 0.0F, Pose.WHOLE, 0.0F)));
+	}
+
+	/** Whether a felled tree can lie there, on what grows there now. */
+	static boolean isFreeFor(final ServerLevel level, final BlockPos pos) {
+		BlockState state = level.getBlockState(pos);
+		return state.getFluidState().isEmpty() && (state.canBeReplaced() || state.is(GIVES_WAY));
+	}
+
+	static void clear(final ServerLevel level, final BlockPos pos) {
+		BlockState there = level.getBlockState(pos);
+		if (!there.isAir() && !there.is(Blocks.SNOW)) {
+			level.destroyBlock(pos, true);
+		}
+	}
+
+	/** @param own blocks of the tree itself, which do not hold it */
+	static Fall.Ground around(final ServerLevel level, final BlockPos foot, final Set<BlockPos> own) {
+		return new Around(level, foot, YOUNG, own, new HashMap<>());
 	}
 
 	/**
@@ -312,7 +429,7 @@ public final class YoungTrees implements AshesModule {
 	}
 
 	/** What stands around the foot, for a tree of this weight. */
-	private record Around(ServerLevel level, BlockPos foot, Weight weight) implements Fall.Ground {
+	private record Around(ServerLevel level, BlockPos foot, Weight weight, Set<BlockPos> own, Map<BlockPos, VoxelShape> shapes) implements Fall.Ground {
 		private BlockPos pos(final Direction to, final int out, final int up) {
 			return this.foot.relative(to, out).above(up);
 		}
@@ -327,7 +444,15 @@ public final class YoungTrees implements AshesModule {
 				return Fall.Thing.STRONG;
 			}
 
-			return state.canBeReplaced() || state.is(GIVES_WAY) ? Fall.Thing.FREE : state.is(BENDS_ASIDE) ? Fall.Thing.BENDS : state.is(this.weight.crushes) ? Fall.Thing.WEAK : Fall.Thing.STRONG;
+			if (this.own.contains(pos) || state.canBeReplaced() || state.is(GIVES_WAY)) {
+				return Fall.Thing.FREE;
+			}
+
+			if (state.is(BENDS_ASIDE)) {
+				return Fall.Thing.BENDS;
+			}
+
+			return !state.is(this.weight.crushes) ? Fall.Thing.STRONG : state.getCollisionShape(this.level, pos).isEmpty() ? Fall.Thing.LOOSE : Fall.Thing.WEAK;
 		}
 
 		@Override
@@ -343,11 +468,26 @@ public final class YoungTrees implements AshesModule {
 			return ground.isFaceSturdy(this.level, pos, Direction.UP) || ground.getFluidState().is(FluidTags.WATER);
 		}
 
+		/** Only the strip in the middle counts, as wide as a trunk. What has no body of its own, such as water or a sign, fills its whole block. */
 		@Override
-		public boolean goesOn(final Direction to, final int out, final int up) {
-			BlockPos pos = this.pos(to, out, up);
-			return Direction.Plane.HORIZONTAL.stream().map(pos::relative).anyMatch(beside -> !this.level.getBlockState(beside).getCollisionShape(this.level, beside).isEmpty()
-				&& this.at(beside).compareTo(Fall.Thing.WEAK) >= 0);
+		public boolean fills(final Direction to, final double x, final double y) {
+			BlockPos pos = this.pos(to, Mth.floor(x), Mth.floor(y));
+			VoxelShape shape = this.shapes.computeIfAbsent(pos, at -> this.level.isLoaded(at) ? this.level.getBlockState(at).getCollisionShape(this.level, at) : Shapes.block());
+			if (shape.isEmpty()) {
+				return true;
+			}
+
+			double out = to.getAxisDirection() == Direction.AxisDirection.POSITIVE ? Mth.frac(x) : 1.0 - Mth.frac(x);
+			double up = Mth.frac(y);
+			boolean alongX = to.getAxis() == Direction.Axis.X;
+			for (AABB box : shape.toAabbs()) {
+				if (out >= (alongX ? box.minX : box.minZ) && out <= (alongX ? box.maxX : box.maxZ) && up >= box.minY && up <= box.maxY
+					&& 0.5 + HALF_WIDE > (alongX ? box.minZ : box.minX) && 0.5 - HALF_WIDE < (alongX ? box.maxZ : box.maxX)) {
+					return true;
+				}
+			}
+
+			return false;
 		}
 	}
 

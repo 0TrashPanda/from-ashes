@@ -5,23 +5,39 @@ import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
- * Where a tree comes to lie: away from who cut it. What is weak breaks under it, and what is strong stops it.
+ * Where a tree comes to lie: away from who cut it. What is weak breaks under it, and what is strong stops it. It stays one tree: it leans on what stopped it,
+ * or it cracks there and hangs over it.
  *
  * @param to     the way it falls
- * @param rests  for each piece from its foot to its top, how much higher it lies than the foot stood. {@link #OFF}: that piece breaks off
+ * @param from   how it was before
+ * @param hits   when something stops it
+ * @param rests  where it stays. Only different from the last one if it cracks
  * @param breaks what it knocks down on its way
- * @param angle  how far it tips over before something stops it. 1 is flat on the ground
+ * @param flat   whether it lies along whole blocks, on the ground
  */
-record Fall(Direction to, List<Integer> rests, List<Cell> breaks, float angle) {
-	static final int OFF = Integer.MIN_VALUE;
+record Fall(Direction to, Pose from, Pose hits, Pose rests, List<Cell> breaks, boolean flat) {
 	/** It lies best as high as it stood, or a step lower or higher. */
 	private static final int[] HEIGHTS = {0, -1, 1, -2};
-	/** From something stronger than itself its broken end falls no deeper than this. */
-	private static final int DEEPEST = -3;
+	/** Its lower end begins this far from the foot, see {@link Part#FOOT}: there was the cut. */
+	static final double BEGINS = 0.2;
+	/** On top of the stump. */
+	private static final double ON_STUMP_X = 0.6;
+	private static final double ON_STUMP_Y = 0.375;
+	private static final int DEEPEST = 24;
+	/** Steeper than this it does not stay, if there is room beside it. */
+	private static final float TOO_STEEP = 72.0F;
+	private static final float HANGS = -88.0F;
+	private static final double STEP = 0.5;
+	private static final double SAMPLE = 1.0 / 16.0;
+	private static final double SKIN = 0.03;
+	/** So close to flat is flat. */
+	private static final double LEVEL = 1.5;
+	private static final double SHORTEST_END = 0.4;
 
 	/** So many blocks out from the stump, and up from its foot. */
 	record Cell(int out, int up) {
@@ -33,6 +49,8 @@ record Fall(Direction to, List<Integer> rests, List<Cell> breaks, float angle) {
 		FREE,
 		/** Branches of other trees bend aside, but it cannot come to rest in them. */
 		BENDS,
+		/** A torch or a rope. It breaks, and holds nothing up. */
+		LOOSE,
 		/** It breaks, as long as the tree has weight left. */
 		WEAK,
 		STRONG
@@ -45,126 +63,289 @@ record Fall(Direction to, List<Integer> rests, List<Cell> breaks, float angle) {
 		/** Whether something can lie on top of this. */
 		boolean carries(Direction to, int out, int up);
 
-		/** Whether a roof or the like goes on beside this, so that something hangs in the hole that it broke. */
-		boolean goesOn(Direction to, int out, int up);
+		/** Whether what is there, if anything is, reaches this point. See {@link Pose} for how it is measured. */
+		boolean fills(Direction to, double x, double y);
 	}
 
-	/** @param force how many weak things it can break */
-	static Fall find(final Direction away, final int length, final int force, final Ground ground) {
-		Fall straight = along(away, length, force, ground);
-		if (2 * straight.lying() >= length) {
+	/** Falls from where it stood. */
+	static Fall find(final Direction away, final List<Piece> tree, final Ground ground) {
+		Fall straight = along(away, tree, Pose.STANDS, tree.size(), ground);
+		if (straight != null && straight.hits.angle() < TOO_STEEP) {
 			return straight;
 		}
 
-		// It strikes something high and strong, and slides off it to the side.
+		// It strikes something high right beside it, and slides off it to the side.
 		for (Direction side : new Direction[]{away.getClockWise(), away.getCounterClockWise()}) {
-			Fall aside = along(side, length, force, ground);
-			if (aside.lying() == length) {
+			Fall aside = along(side, tree, Pose.STANDS, tree.size(), ground);
+			if (aside != null && aside.flat) {
 				return aside;
 			}
 		}
 
-		return straight;
+		return straight == null ? new Fall(away, Pose.STANDS, Pose.STANDS, Pose.STANDS, List.of(), false) : straight;
 	}
 
-	/** How many pieces stay whole. */
-	int lying() {
-		return (int) this.rests.stream().filter(rest -> rest != OFF).count();
-	}
-
-	/** That way, whatever stands there. */
-	static Fall along(final Direction to, final int length, final int force, final Ground ground) {
-		for (int up : HEIGHTS) {
-			Fall whole = whole(to, length, up, force, ground, true);
-			if (whole != null) {
-				return whole;
+	/**
+	 * That way, whatever stands there.
+	 *
+	 * @param force how many weak things it can break
+	 * @return null where it finds no place at all
+	 */
+	static @Nullable Fall along(final Direction to, final List<Piece> tree, final Pose from, final int force, final Ground ground) {
+		boolean stood = from.equals(Pose.STANDS);
+		if (stood) {
+			for (int up : HEIGHTS) {
+				Fall flat = flat(to, tree, from, 1, up, force, ground);
+				if (flat != null) {
+					return flat;
+				}
 			}
 		}
 
-		// It may hang over a hole.
-		Fall over = whole(to, length, 0, force, ground, false);
-		return over == null ? broken(to, length, force, ground) : over;
+		double x = stood ? 1.0 : from.x();
+		double y;
+		if (stood && carries(ground, to, x + 0.1, 0.1)) {
+			x = ON_STUMP_X;
+			y = ON_STUMP_Y;
+		} else {
+			y = drop(to, x, stood ? ON_STUMP_Y : from.y() + 2 * SAMPLE, ground);
+			if (Double.isNaN(y)) {
+				return null;
+			}
+
+			if (!stood && !from.isCracked() && Math.abs(y - Math.round(y)) < SAMPLE) {
+				Fall flat = flat(to, tree, from, (int) Math.max(0, Math.round(x)), (int) Math.round(y), force, ground);
+				if (flat != null) {
+					return flat;
+				}
+			}
+		}
+
+		return leaning(to, tree, from, x, y, force, ground);
 	}
 
-	/** How high the tree reaches at this distance while it tips over. */
-	private static int reach(final int length, final int out) {
-		return Mth.floor(Math.sqrt(length * length - out * out));
+	private static boolean carries(final Ground ground, final Direction to, final double x, final double y) {
+		return ground.at(to, Mth.floor(x), Mth.floor(y)).compareTo(Thing.WEAK) >= 0 && ground.fills(to, x, y);
 	}
 
-	/** In one piece. Null where that does not go. At least half of it has to lie on something. */
-	private static @Nullable Fall whole(final Direction to, final int length, final int up, final int force, final Ground ground, final boolean lies) {
-		List<Cell> breaks = new ArrayList<>();
-		int carried = 0;
-		for (int out = 1; out <= length; out++) {
-			for (int at = Math.max(up, reach(length, out)); at >= up; at--) {
+	/** How far its lower end falls. */
+	private static double drop(final Direction to, final double x, final double from, final Ground ground) {
+		for (double y = Math.round(from / SAMPLE) * SAMPLE; y > from - DEEPEST; y -= SAMPLE) {
+			for (double out = 0.05; out < 0.3; out += 0.1) {
+				if (carries(ground, to, x + out, y - SAMPLE / 2.0)) {
+					return y;
+				}
+			}
+		}
+
+		return Double.NaN;
+	}
+
+	/** Whether it stays on these. A hole in the middle does no harm, and one piece may stick out at each end. */
+	static boolean holds(final boolean[] carried) {
+		int count = 0;
+		int first = -1;
+		int last = -1;
+		for (int i = 0; i < carried.length; i++) {
+			if (carried[i]) {
+				count++;
+				first = first < 0 ? i : first;
+				last = i;
+			}
+		}
+
+		return 2 * count >= carried.length && count > 0 && first <= 1 && last >= carried.length - 2;
+	}
+
+	/** On the ground, block by block. Null where that does not go. */
+	private static @Nullable Fall flat(final Direction to, final List<Piece> tree, final Pose from, final int first, final int up, final int force, final Ground ground) {
+		int length = tree.size();
+		Set<Cell> breaks = new LinkedHashSet<>();
+		int weak = 0;
+		boolean[] carried = new boolean[length];
+		for (int i = 0; i < length; i++) {
+			int out = first + i;
+			for (int at = Math.max(up, reach(from, length, i)); at >= up; at--) {
 				Thing thing = ground.at(to, out, at);
-				if (thing == Thing.STRONG || thing == Thing.BENDS && at == up || thing == Thing.WEAK && breaks.size() == force) {
+				if (thing == Thing.STRONG || thing == Thing.BENDS && at == up || thing == Thing.WEAK && ++weak > force) {
 					return null;
 				}
 
-				if (thing == Thing.WEAK) {
+				if (thing == Thing.WEAK || thing == Thing.LOOSE) {
 					breaks.add(new Cell(out, at));
 				}
 			}
 
-			carried += ground.carries(to, out, up - 1) ? 1 : 0;
+			carried[i] = ground.carries(to, out, up - 1);
 		}
 
-		if (lies && 2 * carried < length) {
+		Pose rests = new Pose(first, up, 0.0F, Pose.WHOLE, 0.0F);
+		// Beside a higher place its foot stays down.
+		return holds(carried) && (carried[0] || up <= 0) ? new Fall(to, from, rests, rests, List.copyOf(breaks), true) : null;
+	}
+
+	/** How high the tree reaches above this piece's place while it tips over. */
+	private static int reach(final Pose from, final int length, final int piece) {
+		return from.equals(Pose.STANDS) ? Mth.floor(Math.sqrt(length * length - (piece + 1.0) * (piece + 1.0))) : Mth.floor(from.y(piece + 0.5, SKIN));
+	}
+
+	/** What is broken so far, and how much more it can break. */
+	private static final class Force {
+		private final Set<Cell> breaks = new LinkedHashSet<>();
+		private int left;
+
+		private Force(final int left) {
+			this.left = left;
+		}
+
+		/** Whether something there holds it. */
+		private boolean stops(final Direction to, final double x, final double y, final Ground ground) {
+			Cell cell = new Cell(Mth.floor(x), Mth.floor(y));
+			Thing thing = ground.at(to, cell.out, cell.up);
+			if (thing == Thing.FREE || thing == Thing.BENDS || this.breaks.contains(cell) || !ground.fills(to, x, y)) {
+				return false;
+			}
+
+			if (thing == Thing.LOOSE || thing == Thing.WEAK && this.left > 0) {
+				this.breaks.add(cell);
+				this.left -= thing == Thing.WEAK ? 1 : 0;
+				return false;
+			}
+
+			return true;
+		}
+	}
+
+	/**
+	 * Something turned down until it touches.
+	 *
+	 * @param touches how far out that is. Zero: it touches nothing
+	 */
+	private record Turn(double angle, double touches) {
+	}
+
+	private static @Nullable Turn turn(final Direction to, final double x, final double y, final double begins, final double length, final double from, final Force force, final Ground ground) {
+		double angle = from;
+		// Where it is may be taken by now. Then it goes up until it is free.
+		Force none = new Force(0);
+		while (touches(to, x, y, begins, length, angle, none, ground) > 0.0 && touches(to, x, y, begins, length, angle, force, ground) > 0.0) {
+			angle += STEP;
+			if (angle > 90.0) {
+				return null;
+			}
+		}
+
+		while (angle > HANGS) {
+			double touches = touches(to, x, y, begins, length, angle - STEP, force, ground);
+			if (touches > 0.0) {
+				return new Turn(angle, touches);
+			}
+
+			angle -= STEP;
+		}
+
+		return new Turn(angle, 0.0);
+	}
+
+	private static double touches(final Direction to, final double x, final double y, final double begins, final double length, final double angle, final Force force, final Ground ground) {
+		double cos = Math.cos(Math.toRadians(angle));
+		double sin = Math.sin(Math.toRadians(angle));
+		double touches = 0.0;
+		for (double along = begins; along <= length; along += SAMPLE) {
+			if (force.stops(to, x + along * cos - SKIN * sin, y + along * sin + SKIN * cos, ground)) {
+				touches = along;
+			}
+		}
+
+		return touches;
+	}
+
+	private static @Nullable Fall leaning(final Direction to, final List<Piece> tree, final Pose from, final double x, final double y, final int strength, final Ground ground) {
+		int length = tree.size();
+		Force force = new Force(strength);
+		double first = from.isCracked() ? from.crack() : length;
+		double begins = Math.min(BEGINS, first / 2.0);
+		Turn falls = turn(to, x, y, begins, first, Math.min(90.0, from.angle() + 4.0 * STEP), force, ground);
+		if (falls == null) {
 			return null;
 		}
 
-		Integer[] rests = new Integer[length];
-		Arrays.fill(rests, up);
-		return new Fall(to, List.of(rests), breaks, 1.0F);
-	}
-
-	/** Over something strong it breaks, and every piece comes to rest by itself. Behind something high and strong it does not come at all. */
-	private static Fall broken(final Direction to, final int length, final int force, final Ground ground) {
-		List<Cell> breaks = new ArrayList<>();
-		List<Integer> rests = new ArrayList<>();
-		float slope = 0.0F;
-		for (int out = 1; out <= length; out++) {
-			int at = Math.max(reach(length, out), Mth.ceil(slope * out));
-			if (slope >= 1.0F || ground.at(to, out, at) == Thing.STRONG) {
-				slope = Math.max(slope, (at + 1.0F) / out);
-				rests.add(OFF);
-				continue;
-			}
-
-			boolean broke = false;
-			int rest = OFF;
-			while (at >= DEEPEST) {
-				if (ground.at(to, out, at) == Thing.WEAK) {
-					breaks.add(new Cell(out, at));
-					broke = true;
-					// An eave right above the stump does not hold it.
-					if (at < out && ground.goesOn(to, out, at)) {
-						rest = at;
-						break;
-					}
-				}
-
-				Thing below = ground.at(to, out, at - 1);
-				if (below == Thing.STRONG || below == Thing.WEAK && (broke || breaks.size() == force)) {
-					rest = at;
-					break;
-				}
-
-				at--;
-			}
-
-			if (rest != OFF && ground.at(to, out, rest) == Thing.BENDS) {
-				rest = OFF;
-			}
-
-			if (rest != OFF && rest > 0) {
-				slope = Math.max(slope, (float) rest / out);
-			}
-
-			rests.add(slope >= 1.0F ? OFF : rest);
+		double angle = Math.abs(falls.angle) < LEVEL ? 0.0 : falls.angle;
+		Pose hits = new Pose((float) x, (float) y, (float) angle, Pose.WHOLE, 0.0F);
+		Force none = new Force(0);
+		none.breaks.addAll(force.breaks);
+		Pose rests = hits;
+		if (from.isCracked()) {
+			rests = hangs(to, tree, hits, from.crack(), Math.min(90.0, from.angle() + from.bent() + 4.0 * STEP), none, ground).pose;
+			hits = rests;
+		} else if (cracks(tree, from.angle(), angle, falls.touches)) {
+			rests = cracked(to, tree, hits, falls.touches + SAMPLE + SKIN / 2.0, none, ground);
 		}
 
-		return new Fall(to, List.copyOf(rests), breaks, 1.0F - (float) Math.atan(slope) / Mth.HALF_PI);
+		force.breaks.addAll(none.breaks);
+		return new Fall(to, from, hits, rests, List.copyOf(force.breaks), false);
+	}
+
+	/**
+	 * How fast it is there, times what is still behind it, against how thick it is. A stiff tree that tips over turns at sqrt(3 g / length * how far its top came down).
+	 *
+	 * @param touches how far from its lower end it is stopped
+	 */
+	static boolean cracks(final List<Piece> tree, final double from, final double angle, final double touches) {
+		if (touches < BEGINS || touches > tree.size() - SHORTEST_END) {
+			return false;
+		}
+
+		double speed = touches * Math.sqrt(Math.max(0.0, 3.0 * (Math.sin(Math.toRadians(from)) - Math.sin(Math.toRadians(angle))) / tree.size()));
+		// Flat on the ground all of it is stopped at once, and little of the swing is left for the rest.
+		double blow = speed * (angle == 0.0 ? 0.5 : 1.0);
+		double thick = tree.get((int) touches).part().width() / 2.0;
+		double behind = moment(tree, touches, touches, tree.size());
+		double tough = Labour.TOUGH * thick * thick * thick;
+		// Even without any swing it does not hold everything that hangs over an edge.
+		return blow * behind > tough || behind > 2.0 * tough;
+	}
+
+	/** The pull of a part of the tree around one point. */
+	private static double moment(final List<Piece> tree, final double around, final double from, final double to) {
+		double moment = 0.0;
+		for (int i = 0; i < tree.size(); i++) {
+			double low = Math.max(from, i);
+			double high = Math.min(to, i + 1.0);
+			if (high > low) {
+				moment += tree.get(i).weight() * (high - low) * ((low + high) / 2.0 - around);
+			}
+		}
+
+		return moment;
+	}
+
+	private record Hangs(Pose pose, double touches) {
+	}
+
+	/** The part behind a crack turns down on it until it lies on something. It has lost its swing, so even a roof of straw holds it. */
+	private static Hangs hangs(final Direction to, final List<Piece> tree, final Pose first, final double crack, final double from, final Force force, final Ground ground) {
+		Turn turn = turn(to, first.x(crack, 0.0), first.y(crack, 0.0), 2.0 * SAMPLE, tree.size() - crack, from, force, ground);
+		double angle = turn == null ? first.angle() : Math.abs(turn.angle) < LEVEL ? 0.0 : turn.angle;
+		return new Hangs(new Pose(first.x(), first.y(), first.angle(), (float) crack, (float) (angle - first.angle())), turn == null ? 0.0 : turn.touches);
+	}
+
+	private static Pose cracked(final Direction to, final List<Piece> tree, final Pose hits, final double at, final Force force, final Ground ground) {
+		Hangs near = hangs(to, tree, hits, at, hits.angle(), force, ground);
+		double edge = at + near.touches;
+		double pulls = moment(tree, edge, at, tree.size());
+		double held = 0.0;
+		for (int i = 0; i < tree.size(); i++) {
+			held += tree.get(i).weight() * Math.clamp(at - i, 0.0, 1.0);
+		}
+
+		if (near.touches == 0.0 || pulls <= held * near.touches) {
+			return near.pose;
+		}
+
+		// A thin wall does not hold it: it breaks behind the wall and comes down there.
+		double wide = near.touches * Math.cos(Math.toRadians(near.pose.angle(tree.size())));
+		double behind = at + (wide + 2.0 * SAMPLE) / Math.cos(Math.toRadians(hits.angle()));
+		return behind < tree.size() - SHORTEST_END ? hangs(to, tree, hits, behind, hits.angle(), force, ground).pose : near.pose;
 	}
 }
