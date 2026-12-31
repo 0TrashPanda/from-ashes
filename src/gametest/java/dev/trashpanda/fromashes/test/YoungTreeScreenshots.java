@@ -18,6 +18,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -25,10 +27,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Arrays;
 import java.util.List;
@@ -402,6 +407,67 @@ public class YoungTreeScreenshots implements FabricClientGameTest {
 			this.shot("crack_rail", 2.0, FLOOR + 1.62, 2.0, 88, 6);
 			this.shot("crack_rail_near", -0.6, FLOOR + 2.4, 2.2, 88, 20);
 			this.shot("crack_ledge", -4.5, FLOOR + 3.0, 4.5, 105, 8);
+		});
+		this.scene("thin", () -> {
+			this.build(level -> {
+				for (int high = 1; high <= 3; high++) {
+					int middle = 15 - 6 * high;
+					for (BlockPos pos : BlockPos.betweenClosed(at(middle - 1, 2), at(middle + 1, 2).above(high - 1))) {
+						level.setBlockAndUpdate(pos, YoungTrees.POLES.defaultBlockState().setValue(PoleBlock.TWO, true));
+					}
+
+					stand(level, at(middle, 0), YoungTree.OAK, 4, Strain.THIN);
+				}
+			});
+			for (int high = 1; high <= 3; high++) {
+				this.push(at(15 - 6 * high, 0), Direction.SOUTH);
+				this.context.waitTicks(13);
+			}
+
+			this.context.waitTicks(40);
+			for (int high = 1; high <= 3; high++) {
+				int middle = 15 - 6 * high;
+				this.shot("thin_side_" + high, middle + 4.6, FLOOR + 1.62, 2.5, 90, 4);
+				this.shot("thin_eyes_" + high, middle + 2.8, FLOOR + 1.62, -1.2, 40, 2);
+			}
+
+			for (int stroke = 0; stroke < 8; stroke++) {
+				this.work(at(9, 0), false);
+			}
+
+			for (int stroke = 0; stroke < 8; stroke++) {
+				this.work(at(3, 0), false);
+			}
+
+			this.world.getServer().runCommand("kill @e[type=item]");
+			this.shot("thin_bare_1", 12.0, FLOOR + 1.3, 2.5, 90, 6);
+			this.shot("thin_bare_2", 6.5, FLOOR + 1.8, 2.5, 90, 2);
+		});
+		this.scene("chips", () -> {
+			this.build(level -> {
+				stump(level, at(0, 2), YoungTree.OAK);
+				ServerPlayer player = helper(level);
+				ItemStack chips = new ItemStack(YoungTrees.WOOD_CHIPS, 3);
+				player.setPos(2.5, FLOOR, 0.5);
+				player.setItemInHand(InteractionHand.MAIN_HAND, chips);
+				player.gameMode.useItemOn(player, level, chips, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atBottomCenterOf(at(2, 2)), Direction.UP, at(2, 2).below(), false));
+				player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+				player.setPos(0.5, 20.0, 60.5);
+				ServerPlayer viewer = level.getServer().getPlayerList().getPlayers().getFirst();
+				viewer.getInventory().clearContent();
+				int slot = 9;
+				for (ItemStack stack : List.of(new ItemStack(YoungTrees.WOOD_CHIPS, 2), new ItemStack(YoungTree.OAK.bark(), 3), new ItemStack(YoungTree.BIRCH.bark()), new ItemStack(Items.STICK, 11), new ItemStack(YoungTrees.POLE, 4))) {
+					viewer.getInventory().setItem(slot++, stack);
+				}
+			});
+			this.shot("chips_ground", 1.4, FLOOR + 1.62, 0.9, 6, 44);
+			this.world.getServer().runCommand("gamemode survival @a[gamemode=spectator]");
+			this.context.waitTicks(10);
+			this.context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+			this.context.waitTicks(10);
+			TreeScreenshots.shot(this.context, "young_chips_inventory");
+			this.context.setScreen(() -> null);
+			this.world.getServer().runCommand("gamemode spectator @a[gamemode=survival,name=!helper]");
 		});
 		this.scene("worked", () -> {
 			this.build(level -> {

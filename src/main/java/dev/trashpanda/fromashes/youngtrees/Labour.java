@@ -42,6 +42,8 @@ final class Labour {
 	static final int TOP_STICKS = 4;
 	static final int TOP_LEAVES = 2;
 	static final int RODS = 3;
+	/** Handfuls of chips around the stump. */
+	static final int CHIPS = 2;
 
 	private Labour() {
 	}

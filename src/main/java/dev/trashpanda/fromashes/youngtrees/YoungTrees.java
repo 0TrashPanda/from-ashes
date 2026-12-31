@@ -85,6 +85,9 @@ public final class YoungTrees implements AshesModule {
 	/** Long, straight and as thick as a finger. They bend, so they are as good for baskets as willow. */
 	public static final Item HAZEL_RODS = Ashes.item("hazel_rods", Item::new, new Item.Properties().compostable(ContextIntProviders.COMPOSTABLE_LOW));
 
+	/** Small, dry and pale. They catch fire and make a soft bed, and they are far too small for anything that needs a sheet of bark. */
+	public static final Item WOOD_CHIPS = Ashes.item("wood_chips", Item::new, new Item.Properties().compostable(ContextIntProviders.COMPOSTABLE_LOW));
+
 	/** A sapling became a young tree. */
 	public static final Event<Sprouted> SPROUTED = EventFactory.createArrayBacked(Sprouted.class, listeners -> (level, foot, kind) -> {
 		for (Sprouted listener : listeners) {

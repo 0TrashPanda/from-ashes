@@ -43,7 +43,7 @@ public enum CreativeOrder {
 		wild_wheat wild_barley wild_millet wild_flax wild_peas wild_lentils wild_carrots wild_potatoes wild_beetroot wild_garlic wild_yam
 		barley millet flax_seeds kale_seeds madder_seeds weld_seeds woad_seeds
 		madder_roots weld_stalks woad_leaves walnut_hulls
-		plant_fibre bark birch_bark lime_bast willow_shoots hazel_rods heather_twigs conifer_needles cattail_fluff flax retted_flax dried_flax flax_fibre
+		plant_fibre bark birch_bark lime_bast willow_shoots hazel_rods wood_chips heather_twigs conifer_needles cattail_fluff flax retted_flax dried_flax flax_fibre
 		"""),
 	FOOD("bilberries", """
 		bilberries lingonberries cherries plum pear fig olives dates bananas rose_hips laurel_berries

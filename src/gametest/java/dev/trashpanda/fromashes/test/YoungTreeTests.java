@@ -689,8 +689,13 @@ public class YoungTreeTests {
 				level.getBlockState(root).useItemOn(ItemStack.EMPTY, level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(root), Direction.UP, root, false));
 			}
 
-			ItemStack chips = player.getInventory().getItem(player.getInventory().findSlotMatchingItem(new ItemStack(YoungTree.OAK.bark())));
-			helper.assertTrue(chips.getCount() == 1 && chips.is(Ashes.itemTag("tinder")), "they gave " + chips);
+			ItemStack chips = new ItemStack(YoungTrees.WOOD_CHIPS);
+			helper.assertTrue(player.getInventory().countItem(YoungTrees.WOOD_CHIPS) == 2, "they gave " + player.getInventory().countItem(YoungTrees.WOOD_CHIPS));
+			helper.assertTrue(player.getInventory().countItem(YoungTree.OAK.bark()) == 0, "chips became bark");
+			helper.assertTrue(chips.is(Ashes.itemTag("tinder")) && chips.is(Ashes.itemTag("bedding")), "they are good for nothing");
+			// Whatever takes bark does not take them. A new job for them belongs into this list only if it needs no sheet of bark.
+			Set<String> jobs = new HashSet<>(chips.typeHolder().tags().filter(tag -> tag.location().getNamespace().equals(Ashes.MOD_ID)).map(tag -> tag.location().getPath()).toList());
+			helper.assertTrue(jobs.equals(Set.of("tinder", "bedding")), "they are used as " + jobs);
 			helper.assertTrue(isStump(level, root), "the stump is gone");
 			helper.assertTrue(Block.getDrops(level.getBlockState(root), level, root, null, null, ItemStack.EMPTY).size() == 1, "they are there again");
 		});

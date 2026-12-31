@@ -38,6 +38,11 @@ record Fall(Direction to, Pose from, Pose hits, Pose rests, List<Cell> breaks, b
 	/** So close to flat is flat. */
 	private static final double LEVEL = 1.5;
 	private static final double SHORTEST_END = 0.4;
+	/** Whatever is thicker holds a broken end that lies on it. */
+	private static final double THIN_WALL = 0.6;
+	/** How far a bend may stand above a thin wall if the end behind it reaches the ground, and if it is too short for that. */
+	private static final double HIGHEST_BEND = 0.5;
+	private static final double LOW_BEND = 0.17;
 
 	/** So many blocks out from the stump, and up from its foot. */
 	record Cell(int out, int up) {
@@ -339,13 +344,30 @@ record Fall(Direction to, Pose from, Pose hits, Pose rests, List<Cell> breaks, b
 			held += tree.get(i).weight() * Math.clamp(at - i, 0.0, 1.0);
 		}
 
-		if (near.touches == 0.0 || pulls <= held * near.touches) {
+		double wide = near.touches * Math.cos(Math.toRadians(near.pose.angle(tree.size())));
+		if (near.touches == 0.0 || wide > THIN_WALL && pulls <= held * near.touches) {
 			return near.pose;
 		}
 
-		// A thin wall does not hold it: it breaks behind the wall and comes down there.
-		double wide = near.touches * Math.cos(Math.toRadians(near.pose.angle(tree.size())));
-		double behind = at + (wide + 2.0 * SAMPLE) / Math.cos(Math.toRadians(hits.angle()));
-		return behind < tree.size() - SHORTEST_END ? hangs(to, tree, hits, behind, hits.angle(), force, ground).pose : near.pose;
+		// A thin wall holds only the bend. It sits so low on the wall that both sides touch it, and only as high above it as the end behind it needs to reach the ground.
+		Pose lowest = near.pose;
+		double steep = Math.sin(Math.toRadians(hits.angle()));
+		for (double up = 0.0; up <= HIGHEST_BEND; up += SAMPLE / 4.0) {
+			double bend = at + up / Math.max(steep, 0.1);
+			if (bend > tree.size() - SHORTEST_END) {
+				break;
+			}
+
+			Hangs hangs = hangs(to, tree, hits, bend, hits.angle(), force, ground);
+			if (bend + hangs.touches > tree.size() - 2.0 * SAMPLE) {
+				return hangs.pose;
+			}
+
+			if (up <= LOW_BEND) {
+				lowest = hangs.pose;
+			}
+		}
+
+		return lowest;
 	}
 }

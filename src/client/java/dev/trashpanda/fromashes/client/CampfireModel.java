@@ -133,8 +133,9 @@ final class CampfireModel extends WrapperBlockStateModel {
 		String name = piece.item().getPath();
 		boolean bark = name.contains("bark") || name.contains("bast");
 		boolean leaves = name.contains("litter") || name.contains("needles") || name.contains("twigs");
-		TextureAtlasSprite sprite = own(bark ? "bark" : leaves ? "litter" : name.contains("fluff") ? "fluff" : "grass");
-		int color = name.equals("birch_bark") ? 0xFFF1E9DA : name.equals("lime_bast") ? 0xFFD0B27A : bark ? 0xFF8F6A48 : name.contains("needles") ? 0xFF8E7A3C : leaves ? BROWN
+		boolean chips = name.equals("wood_chips");
+		TextureAtlasSprite sprite = chips ? BushyLeaves.sprite(Ashes.id("block/wood_chips")) : own(bark ? "bark" : leaves ? "litter" : name.contains("fluff") ? "fluff" : "grass");
+		int color = chips ? -1 : name.equals("birch_bark") ? 0xFFF1E9DA : name.equals("lime_bast") ? 0xFFD0B27A : bark ? 0xFF8F6A48 : name.contains("needles") ? 0xFF8E7A3C : leaves ? BROWN
 			: name.contains("fluff") ? 0xFFEADFC6 : STRAW;
 		color = piece.alight() ? CHARRED : damp ? ARGB.multiply(color, 0xFF9C948C) : color;
 		float x = 8.0F + part(seed, 0) * 4.0F;

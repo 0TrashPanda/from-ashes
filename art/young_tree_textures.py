@@ -120,6 +120,25 @@ def wood_chips():
     return image
 
 
-for name, image in {"block/pole": pole(), "block/pole_end": pole_end(), "item/pole": pole_item(), "item/hazel_rods": hazel_rods(),
+def wood_chips_item():
+    """A small heap of the same chips: flat slivers that lie across each other, each with a dark edge, some with bark on one side."""
+    flat, up, down = [(0, 0), (1, 0), (2, 0), (3, 0)], [(0, 0), (1, -1), (2, -2), (3, -3)], [(0, 0), (1, 1), (2, 2), (3, 3)]
+    edge = (92, 62, 36)
+    image = Image.new("RGBA", (16, 16))
+    # From the back to the front.
+    for x, y, way, bark in ((6, 6, up, False), (3, 7, down, True), (9, 6, down, False), (1, 13, up, False), (5, 9, flat, False), (11, 12, up, True), (9, 10, flat, False),
+                            (2, 13, flat, True), (6, 12, up, False), (10, 13, flat, False)):
+        body = {(x + dx, y + dy + thick) for dx, dy in way for thick in (0, 1)}
+        for px, py in body:
+            for ex, ey in ((px + 1, py), (px - 1, py), (px, py + 1), (px, py - 1)):
+                if (ex, ey) not in body and 0 <= ex < 16 and 0 <= ey < 16:
+                    image.putpixel((ex, ey), edge + (255,))
+        for i, (dx, dy) in enumerate(way):
+            image.putpixel((x + dx, y + dy), TORN[4 if i < 2 else 3] + (255,))
+            image.putpixel((x + dx, y + dy + 1), (BARK[2] if bark else TORN[1 if i % 2 else 2]) + (255,))
+    return image
+
+
+for name, image in {"item/wood_chips": wood_chips_item(), "block/pole": pole(), "block/pole_end": pole_end(), "item/pole": pole_item(), "item/hazel_rods": hazel_rods(),
                     "block/torn_wood": torn_wood(), "block/splinters": splinters(), "block/torn_end": torn_end(), "block/wood_chips": wood_chips()}.items():
     image.save(TEXTURES + name + ".png")

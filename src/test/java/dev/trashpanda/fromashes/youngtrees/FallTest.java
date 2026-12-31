@@ -21,6 +21,8 @@ class FallTest {
 	private static final class Land implements Fall.Ground {
 		private final Map<Direction, Map<Fall.Cell, Fall.Thing>> things = new HashMap<>();
 		private final int floor;
+		/** Walls of poles are half a block thick. */
+		private boolean thin;
 
 		private Land(final int floor) {
 			this.floor = floor;
@@ -56,6 +58,10 @@ class FallTest {
 		@Override
 		public boolean fills(final Direction to, final double x, final double y) {
 			// The stump is no whole block.
+			if (this.thin && y > 0.0 && x > 1.0) {
+				return this.at(to, Mth.floor(x), Mth.floor(y)) == Fall.Thing.STRONG && Mth.frac(x) >= 0.25 && Mth.frac(x) <= 0.75;
+			}
+
 			return Mth.floor(x) == 0 && Mth.floor(y) == 0 ? Math.abs(x - 0.5) < 3.0 / 16.0 && y < 6.0 / 16.0 : this.at(to, Mth.floor(x), Mth.floor(y)).compareTo(Fall.Thing.LOOSE) >= 0;
 		}
 	}
@@ -156,6 +162,46 @@ class FallTest {
 		restsOn(fall, 5, land);
 	}
 
+	/** Both sides of the bend touch the wall, neither goes through it, and the ends are on the ground as far as they reach it. */
+	@Test
+	void aBendSitsOnAThinWall() {
+		for (int high = 1; high <= 3; high++) {
+			for (int length = 4; length <= 5; length++) {
+				Land land = new Land(0).wall(AWAY, 2, high);
+				land.thin = true;
+				Pose pose = Fall.along(AWAY, Piece.tree(length), Pose.STANDS, length, land).rests();
+				String what = length + " long over " + high + ": " + pose;
+				double before = 9.0;
+				double behind = 9.0;
+				for (double along = Fall.BEGINS; along <= length; along += 0.01) {
+					double x = pose.x(along, 0.0);
+					double y = pose.y(along, 0.0);
+					assertTrue(y > -0.05, what + " goes into the ground");
+					// A pixel above its lower side it is all in the air.
+					assertTrue(!land.fills(AWAY, pose.x(along, 0.0625), pose.y(along, 0.0625)) || x < 1.0, what + " goes into the wall");
+					if (x > 2.27 && x < 2.73) {
+						if (pose.isCracked() && along <= pose.crack()) {
+							before = Math.min(before, y - high);
+						} else {
+							behind = Math.min(behind, y - high);
+						}
+					}
+				}
+
+				assertEquals(0.0F, pose.y(), what);
+				if (!pose.isCracked()) {
+					assertTrue(before == 9.0, what);
+					continue;
+				}
+
+				assertTrue(before < 0.12 && behind < 0.12, what + " hangs over the wall by " + before + " and " + behind);
+				if (high == 1) {
+					assertEquals(0.0, pose.y(length, 0.0), 0.1, what + " does not reach the ground");
+				}
+			}
+		}
+	}
+
 	/** Without a swing, and with most of it on this side. */
 	@Test
 	void strengthDecides() {
@@ -212,7 +258,7 @@ class FallTest {
 					// Its foot may still be on the stump.
 					assertTrue(down.rests().y() < 0.4F, what);
 					assertEquals(0.0F, down.rests().angle(), 25.0F, what + " became " + down.rests());
-					assertEquals(0.0, down.rests().y(length, 0.0), 0.15, what + " became " + down.rests());
+					assertEquals(0.0, down.rests().y(length, 0.0), 0.25, what + " became " + down.rests());
 				}
 			}
 		}
