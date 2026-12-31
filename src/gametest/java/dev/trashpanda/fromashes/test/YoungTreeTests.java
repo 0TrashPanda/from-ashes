@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.test;
 
+import dev.trashpanda.fromashes.baskets.Baskets;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.CuttingTools;
 import dev.trashpanda.fromashes.material.Materials;
@@ -57,9 +58,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.IntUnaryOperator;
 
 public class YoungTreeTests {
 	private static final int REACH = 9;
@@ -544,7 +548,7 @@ public class YoungTreeTests {
 		}
 	}
 
-	/** A short one leans on a low wall, and a tall one cracks over it. Neither becomes two, and both come down when the wall is gone. */
+	/** A short one leans on a wall, and a tall one cracks over a low one. Neither becomes two, and both come down when the wall is gone. */
 	@GameTest(maxTicks = 300)
 	public void itStaysOneTreeOverAWall(final GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
@@ -554,7 +558,7 @@ public class YoungTreeTests {
 			int length = turn[0];
 			helper.runAfterDelay(turn[1] + 1, () -> {
 				plant(helper, root, YoungTree.OAK, length);
-				wall(level, root, 2, 1);
+				wall(level, root, 2, length == 3 ? 2 : 1);
 				nearlyThrough(level, root);
 				hit(player, root);
 			});
@@ -563,8 +567,10 @@ public class YoungTreeTests {
 				helper.assertTrue(tree.pieces().size() == length && tree.pose().isCracked() == (length == 4), length + " long it lies as " + tree.pose());
 				helper.assertTrue(tree.pose().angle() > 30.0F && tree.pose().y() < 0.1F, "its foot is not on the ground: " + tree.pose());
 				helper.assertTrue(lying(level, root, YoungTrees.POLE) + lying(level, root, Items.STICK) == 0, "something broke off");
-				for (int z = -1; z <= 1; z++) {
-					level.setBlockAndUpdate(root.offset(2, 0, z), Blocks.AIR.defaultBlockState());
+				for (BlockPos pos : BlockPos.betweenClosed(root.offset(2, 0, -1), root.offset(2, 1, 1))) {
+					if (level.getBlockState(pos).is(Blocks.COBBLESTONE)) {
+						level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+					}
 				}
 			});
 			helper.runAfterDelay(turn[1] + 100, () -> {
@@ -581,6 +587,156 @@ public class YoungTreeTests {
 			clear(level, root);
 			helper.succeed();
 		});
+	}
+
+	/** What stands so far out from the foot and so far to the side. */
+	private interface Land {
+		BlockState at(int out, int side, int up);
+	}
+
+	private static Land high(final IntUnaryOperator height) {
+		return (out, side, up) -> up < (out < 1 ? 0 : height.applyAsInt(out)) ? EARTH : AIR;
+	}
+
+	private static final BlockState AIR = Blocks.AIR.defaultBlockState();
+	private static final BlockState EARTH = Blocks.DIRT.defaultBlockState();
+	private static final BlockState STONE = Blocks.COBBLESTONE.defaultBlockState();
+	private static final int DEEPEST = 13;
+
+	/** On every one of these, in all four directions, and again when what held it is gone. */
+	private static void fellOver(final GameTestHelper helper, final Map<String, Land> lands) {
+		ServerLevel level = helper.getLevel();
+		BlockPos root = helper.absolutePos(BlockPos.ZERO).atY(168);
+		Land flat = high(out -> 0);
+		List<String> wrong = new ArrayList<>();
+		int[] count = {0};
+		lands.forEach((name, land) -> {
+			for (Direction to : Direction.Plane.HORIZONTAL) {
+				for (int height = 2; height <= 5; height++) {
+					build(level, root, to, land);
+					FellingCheck.stand(level, root, height == 3 ? YoungTree.BIRCH : YoungTree.OAK, height);
+					String what = height + " high to the " + to + " over " + name;
+					String odd = FellingCheck.fell(level, root, to);
+					if (odd != null) {
+						wrong.add(what + ": " + odd);
+					}
+
+					count[0]++;
+					for (int left : new int[]{0, -8}) {
+						dig(level, root, left);
+						odd = FellingCheck.look(level, root);
+						if (odd != null) {
+							wrong.add(what + " that is gone down to " + left + ": " + odd);
+						}
+					}
+
+					build(level, root, to, flat);
+				}
+			}
+		});
+		meadow(helper, YoungTree.OAK);
+		clean(level, root);
+		Ashes.LOGGER.info("Felled {} trees over {} shapes of land", count[0], lands.size());
+		helper.assertTrue(wrong.isEmpty(), wrong.size() + " of " + count[0] + " wrong: " + String.join(" | ", wrong));
+		helper.succeed();
+	}
+
+	/** Takes away what holds the tree, down to there. */
+	private static void dig(final ServerLevel level, final BlockPos root, final int left) {
+		for (BlockPos pos : BlockPos.betweenClosed(root.offset(-9, left, -9), root.offset(9, 8, 9))) {
+			BlockState state = level.getBlockState(pos);
+			if ((pos.getX() != root.getX() || pos.getZ() != root.getZ()) && !state.isAir() && !state.is(YoungTrees.LEANING) && !state.is(YoungTrees.FELLED)) {
+				level.setBlock(pos, AIR, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+			}
+		}
+	}
+
+	private static void build(final ServerLevel level, final BlockPos root, final Direction to, final Land land) {
+		Direction beside = to.getClockWise();
+		for (int out = -2; out <= 9; out++) {
+			for (int side = -7; side <= 7; side++) {
+				for (int up = -DEEPEST; up <= 8; up++) {
+					BlockPos pos = root.relative(to, out).relative(beside, side).above(up);
+					BlockState now = level.getBlockState(pos);
+					BlockState wanted = land.at(out, side, up);
+					if (now != wanted) {
+						level.setBlock(pos, wanted, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+					}
+				}
+			}
+		}
+
+		level.getEntitiesOfClass(FallingTree.class, new AABB(root).inflate(14.0)).forEach(FallingTree::discard);
+	}
+
+	/** An end that reaches nothing hangs down behind the wall, and one that reaches the ground lies there. */
+	@GameTest(maxTicks = 100)
+	public void aYoungTreeFitsWallsAndRoofs(final GameTestHelper helper) {
+		Map<String, Land> lands = new LinkedHashMap<>();
+		BlockState poles = YoungTrees.POLES.defaultBlockState().setValue(PoleBlock.TWO, true);
+		BlockState planks = Blocks.OAK_PLANKS.defaultBlockState();
+		for (int high = 1; high <= 3; high++) {
+			int top = high;
+			for (int far = 2; far <= 3; far++) {
+				int at = far;
+				lands.put("poles " + high + " high at " + far, (out, side, up) -> up < 0 ? EARTH : out == at && up < top ? poles : AIR);
+				lands.put("a wall " + high + " high at " + far, (out, side, up) -> up < 0 ? EARTH : out == at && up < top ? STONE : AIR);
+				lands.put("a fence " + high + " high at " + far, (out, side, up) -> up < 0 ? EARTH : out == at && up < top ? Blocks.OAK_FENCE.defaultBlockState() : AIR);
+				lands.put("a roof on " + high + " at " + far, (out, side, up) -> up < 0 ? EARTH : out >= at && out < at + 3 && up == top ? planks : out == at + 1 && up < top ? STONE : AIR);
+			}
+		}
+
+		lands.put("a boulder at 2", (out, side, up) -> up < 0 ? EARTH : out == 2 && up == 0 && side == 0 ? STONE : AIR);
+		lands.put("a bush at 2", (out, side, up) -> up < 0 ? EARTH : out == 2 && up == 0 ? Baskets.WILLOW.defaultBlockState() : AIR);
+		lands.put("a boulder at 3", (out, side, up) -> up < 0 ? EARTH : out == 3 && up == 0 && side == 0 ? STONE : AIR);
+		lands.put("a slab at 2", (out, side, up) -> up < 0 ? EARTH : out == 2 && up == 0 ? Blocks.STONE_SLAB.defaultBlockState() : AIR);
+		lands.put("a corner that sticks out", (out, side, up) -> up < 0 ? EARTH : out == 2 && up < 2 && side >= 0 ? STONE : AIR);
+		fellOver(helper, lands);
+	}
+
+	@GameTest(maxTicks = 100)
+	public void aYoungTreeFitsCliffs(final GameTestHelper helper) {
+		Map<String, Land> lands = new LinkedHashMap<>();
+		BlockState water = Blocks.WATER.defaultBlockState();
+		for (int far = 1; far <= 4; far++) {
+			int edge = far;
+			for (int drop : new int[]{2, 4, 11}) {
+				lands.put("a cliff " + drop + " deep at " + far, high(out -> out >= edge ? -drop : 0));
+			}
+
+			lands.put("water behind the edge at " + far, (out, side, up) -> out >= edge && up < 0 ? up < -3 ? EARTH : up < -1 ? water : AIR : up < 0 ? EARTH : AIR);
+			lands.put("water at " + far, (out, side, up) -> up < 0 ? out >= edge && up > -4 ? water : EARTH : AIR);
+		}
+
+		lands.put("along the edge on the left", (out, side, up) -> up < (side < 0 ? -11 : 0) ? EARTH : AIR);
+		lands.put("along the edge on the right", (out, side, up) -> up < (side > 0 ? -11 : 0) ? EARTH : AIR);
+		lands.put("over a corner of the edge", (out, side, up) -> up < (side + out > 2 ? -11 : 0) ? EARTH : AIR);
+		fellOver(helper, lands);
+	}
+
+	@GameTest(maxTicks = 100)
+	public void aYoungTreeFitsHillsAndDitches(final GameTestHelper helper) {
+		Map<String, Land> lands = new LinkedHashMap<>();
+		for (int far = 1; far <= 3; far++) {
+			int from = far;
+			for (int wide = 1; wide <= 3; wide++) {
+				int every = wide;
+				lands.put("downhill 1 in " + wide + " at " + far, high(out -> out < from ? 0 : Math.max(-10, -1 - (out - from) / every)));
+				lands.put("uphill 1 in " + wide + " at " + far, high(out -> out < from ? 0 : Math.min(8, 1 + (out - from) / every)));
+				lands.put("a hill " + wide + " high at " + far, high(out -> Math.max(0, every - Math.abs(out - from - every))));
+				lands.put("a ditch " + wide + " deep at " + far, high(out -> out >= from && out < from + 2 ? -every : 0));
+				lands.put("a dip " + wide + " deep at " + far, high(out -> Math.min(0, Math.abs(out - from - every) - every)));
+			}
+
+			lands.put("steep down at " + far, high(out -> out < from ? 0 : Math.max(-12, -2 * (1 + out - from))));
+			lands.put("steep up at " + far, high(out -> out < from ? 0 : Math.min(8, 2 * (1 + out - from))));
+		}
+
+		lands.put("sideways on a slope", (out, side, up) -> up < side ? EARTH : AIR);
+		lands.put("sideways on a gentle slope", (out, side, up) -> up < Math.floorDiv(side, 2) + (side < 0 ? 1 : 0) ? EARTH : AIR);
+		lands.put("aslant down", (out, side, up) -> up < (out < 1 ? 0 : -(out + side + 3) / 2 + 1) ? EARTH : AIR);
+		lands.put("aslant up", (out, side, up) -> up < (out < 1 ? 0 : (out + side + 3) / 2 - 1) ? EARTH : AIR);
+		fellOver(helper, lands);
 	}
 
 	/** Flat, leaning and cracked: the same strokes, and the same in the end. */

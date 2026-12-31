@@ -258,6 +258,12 @@ public final class YoungTrees implements AshesModule {
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, leaves), top.getX() + 0.5, top.getY(), top.getZ() + 0.5, 6, 0.6, 0.3, 0.6, 0.02);
 	}
 
+	/** Cuts through a young tree at once. */
+	public static void topple(final ServerLevel level, final BlockPos foot, final Direction away) {
+		YoungTree kind = level.getBlockState(foot).getValue(YoungTrunkBlock.KIND);
+		topple(level, trunk(level, foot, kind), kind, away);
+	}
+
 	/** The foot is cut through. The whole tree comes down, away from who cut it, and a torn stump stays. Fruit and seeds shake loose. */
 	static void topple(final ServerLevel level, final List<BlockPos> trunk, final YoungTree kind, final Direction away) {
 		BlockPos foot = trunk.getFirst();
@@ -362,7 +368,7 @@ public final class YoungTrees implements AshesModule {
 			}
 		}
 
-		if (row.isEmpty() || !row.stream().allMatch(pos -> isFreeFor(level, pos)) || !isCarried(level, tree.to(), row)) {
+		if (row.isEmpty() || !row.stream().allMatch(pos -> isFreeFor(level, pos)) || !isCarried(level, tree.to(), tree.pieces(), row)) {
 			LeaningTreeBlock.place(level, tree);
 			return;
 		}
@@ -373,14 +379,14 @@ public final class YoungTrees implements AshesModule {
 		}
 	}
 
-	private static boolean isCarried(final ServerLevel level, final Direction to, final List<BlockPos> row) {
+	private static boolean isCarried(final ServerLevel level, final Direction to, final List<Piece> pieces, final List<BlockPos> row) {
 		Around ground = new Around(level, row.getFirst(), YOUNG, Set.of(), new HashMap<>());
 		boolean[] carried = new boolean[row.size()];
 		for (int i = 0; i < carried.length; i++) {
 			carried[i] = ground.carries(to, i, -1);
 		}
 
-		return Fall.holds(carried);
+		return Fall.holds(pieces, carried);
 	}
 
 	/** Something beside a tree on flat ground changed. If nothing holds it now, it comes down as one. */
@@ -396,11 +402,11 @@ public final class YoungTrees implements AshesModule {
 			row.add(row.getLast().relative(to));
 		}
 
-		if (isCarried(level, to, row)) {
+		List<Piece> pieces = row.stream().map(level::getBlockState).map(piece -> new Piece(piece.getValue(FelledTrunkBlock.PART), piece.getValue(FelledTrunkBlock.TRIM))).toList();
+		if (isCarried(level, to, pieces, row)) {
 			return;
 		}
 
-		List<Piece> pieces = row.stream().map(level::getBlockState).map(piece -> new Piece(piece.getValue(FelledTrunkBlock.PART), piece.getValue(FelledTrunkBlock.TRIM))).toList();
 		row.forEach(piece -> level.setBlock(piece, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL));
 		settle(level, new LeaningTree(state.getValue(FelledTrunkBlock.KIND), to, from.relative(to.getOpposite()), 0, pieces, new Pose(1.0F, 0.0F, 0.0F, Pose.WHOLE, 0.0F)));
 	}
@@ -455,7 +461,12 @@ public final class YoungTrees implements AshesModule {
 				return Fall.Thing.BENDS;
 			}
 
-			return !state.is(this.weight.crushes) ? Fall.Thing.STRONG : state.getCollisionShape(this.level, pos).isEmpty() ? Fall.Thing.LOOSE : Fall.Thing.WEAK;
+			// A bush or a sign holds nothing up.
+			if (state.getCollisionShape(this.level, pos).isEmpty() && state.getDestroySpeed(this.level, pos) >= 0.0F) {
+				return Fall.Thing.LOOSE;
+			}
+
+			return state.is(this.weight.crushes) ? Fall.Thing.WEAK : Fall.Thing.STRONG;
 		}
 
 		@Override

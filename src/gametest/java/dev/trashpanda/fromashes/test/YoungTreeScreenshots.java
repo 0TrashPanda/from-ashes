@@ -443,6 +443,57 @@ public class YoungTreeScreenshots implements FabricClientGameTest {
 			this.shot("thin_bare_1", 12.0, FLOOR + 1.3, 2.5, 90, 6);
 			this.shot("thin_bare_2", 6.5, FLOOR + 1.8, 2.5, 90, 2);
 		});
+		this.scene("shapes", () -> {
+			BlockState grass = Blocks.GRASS_BLOCK.defaultBlockState();
+			BlockState dirt = Blocks.DIRT.defaultBlockState();
+			// Every strip is raised land of its own, with a tree that falls to the south.
+			int[][] lands = {
+				{5, 5, 5, 0, 0, 0, 0, 0, 0},
+				{5, 4, 3, 2, 1, 0, 0, 0, 0},
+				{1, 1, 2, 3, 4, 5, 5, 5, 5},
+				{1, 1, 2, 3, 2, 1, 0, 0, 0},
+				{3, 3, 1, 1, 3, 3, 3, 3, 3},
+				{3, 0, 0, 0, 0, 0, 0, 0, 0}
+			};
+			this.build(level -> {
+				for (int i = 0; i < lands.length; i++) {
+					for (int side = -1; side <= 1; side++) {
+						for (int z = -3; z < lands[i].length; z++) {
+							int high = lands[i][Math.max(0, z)];
+							for (int y = 0; y < high; y++) {
+								level.setBlock(at(12 - 5 * i + side, z).above(y), y == high - 1 ? grass : dirt, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+							}
+						}
+					}
+
+					stand(level, at(12 - 5 * i, 0).above(lands[i][0]), i % 2 == 0 ? YoungTree.OAK : YoungTree.BIRCH, 4, Strain.THIN);
+				}
+			});
+			for (int i = 0; i < lands.length; i++) {
+				this.push(at(12 - 5 * i, 0).above(lands[i][0]), Direction.SOUTH);
+				this.context.waitTicks(13);
+			}
+
+			this.context.waitTicks(40);
+			String[] names = {"cliff", "downhill", "uphill", "hilltop", "ditch", "edge"};
+			for (int i = 0; i < lands.length; i++) {
+				int x = 12 - 5 * i;
+				// The others would stand in the way.
+				int others = i;
+				this.build(level -> {
+					for (int j = 0; j < others; j++) {
+						for (BlockPos pos : BlockPos.betweenClosed(at(10 - 5 * j, -4), at(14 - 5 * j, 10).above(9))) {
+							level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+						}
+					}
+				});
+				this.world.getServer().runCommand("kill @e[type=from-ashes:falling_young_tree]");
+				double middle = FLOOR + Math.max(1.0, (lands[i][0] + lands[i][4]) / 2.0) + 0.5;
+				this.shot("shape_" + names[i] + "_side", x + 6.5, middle + 0.5, 2.8, 90, 4);
+				this.shot("shape_" + names[i] + "_eyes", x + 3.6, FLOOR + 1.62 + lands[i][0], -2.2, 38, 12);
+				this.shot("shape_" + names[i] + "_front", x + 4.6, middle + 0.9, 7.2, 138, 6);
+			}
+		});
 		this.scene("chips", () -> {
 			this.build(level -> {
 				stump(level, at(0, 2), YoungTree.OAK);

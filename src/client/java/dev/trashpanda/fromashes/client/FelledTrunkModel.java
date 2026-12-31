@@ -122,7 +122,7 @@ final class FelledTrunkModel extends WrapperBlockStateModel {
 
 		if (cracked) {
 			if (branches) {
-				this.branches(emitter, pos, bark, from, to, hash, 0.0F, crack);
+				this.branches(emitter, pos, bark, from, to, hash, 0.0F, crack, row.droop(false));
 			}
 
 			emitter.popTransform();
@@ -138,7 +138,7 @@ final class FelledTrunkModel extends WrapperBlockStateModel {
 		}
 
 		if (branches) {
-			this.branches(emitter, pos, bark, from, to, hash, cracked ? crack : 0.0F, 1.0F);
+			this.branches(emitter, pos, bark, from, to, hash, cracked ? crack : 0.0F, 1.0F, row == null ? 0.0F : row.droop(true));
 		}
 
 		if (cracked) {
@@ -166,7 +166,7 @@ final class FelledTrunkModel extends WrapperBlockStateModel {
 	}
 
 	private void branches(final QuadEmitter emitter, final BlockPos pos, final TextureAtlasSprite bark, final Vector3f from, final Vector3f to, final int hash,
-		final float after, final float before) {
+		final float after, final float before, final float droop) {
 		Vector3f ahead = new Vector3f(to).sub(from).normalize();
 		if (!this.kind.hasTwigs()) {
 			if (this.part == Part.TOP && before == 1.0F) {
@@ -202,19 +202,19 @@ final class FelledTrunkModel extends WrapperBlockStateModel {
 			// To the left, to the right and up in turn. Those below are broken or bent aside.
 			float side = i % 3 == 2 ? BushyLeaves.part(own, 8) * 0.8F : (i % 3 == 0 ? 1.0F : -1.0F) * (0.85F + 0.3F * BushyLeaves.part(own, 8));
 			float up = i % 3 == 2 ? 1.0F : 0.35F + 0.7F * BushyLeaves.part(own, 16);
-			Vector3f way = new Vector3f(right).mul(side).add(new Vector3f(ahead).mul(0.55F)).add(0.0F, Math.max(0.12F, up), 0.0F).normalize();
+			Vector3f way = new Vector3f(right).mul(side).add(new Vector3f(ahead).mul(0.55F + 1.6F * droop)).add(0.0F, Math.max(0.12F, up) * (1.0F - 0.75F * droop), 0.0F).normalize();
 			float length = size * (1.25F + 0.4F * BushyLeaves.part(own, 12));
 			Vector3f tip = new Vector3f(way).mul(length).add(root);
 			Limbs.limb(emitter, bark, root, tip, 0.036F, 0.014F, 3);
 			if (bare != null) {
 				BushyLeaves.twig(emitter, new Vector3f(root).lerp(tip, 0.25F), new Vector3f(way).mul(0.55F * length).add(tip), bare, own);
 			} else {
-				tufts.add(new Vector3f(tip).add(0.0F, 0.1F, 0.0F));
+				tufts.add(new Vector3f(ahead).mul(0.1F * droop).add(tip).add(0.0F, 0.1F * (1.0F - droop), 0.0F));
 			}
 		}
 
 		if (this.part == Part.TOP && before == 1.0F) {
-			Vector3f tip = new Vector3f(ahead).mul(0.45F).add(to).add(0.0F, 0.12F, 0.0F);
+			Vector3f tip = new Vector3f(ahead).mul(0.45F).add(to).add(0.0F, 0.12F * (1.0F - droop), 0.0F);
 			Limbs.limb(emitter, bark, to, tip, Limbs.TIP, 0.012F, 3);
 			if (bare != null) {
 				BushyLeaves.twig(emitter, to, new Vector3f(ahead).mul(0.5F).add(tip), bare, hash);

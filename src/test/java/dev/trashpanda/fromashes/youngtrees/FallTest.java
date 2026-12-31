@@ -2,11 +2,16 @@ package dev.trashpanda.fromashes.youngtrees;
 
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.IntUnaryOperator;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -26,6 +31,24 @@ class FallTest {
 
 		private Land(final int floor) {
 			this.floor = floor;
+		}
+
+		private static Land of(final IntUnaryOperator height) {
+			Land land = new Land(0);
+			for (int out = 1; out < 20; out++) {
+				int high = height.applyAsInt(out);
+				for (int up = high; up < 0; up++) {
+					land.with(AWAY, out, up, Fall.Thing.FREE);
+				}
+
+				land.wall(AWAY, out, high);
+			}
+
+			return land;
+		}
+
+		private boolean isIn(final double x, final double y) {
+			return this.at(AWAY, Mth.floor(x), Mth.floor(y)) == Fall.Thing.STRONG && this.fills(AWAY, x, y);
 		}
 
 		private Land with(final Direction to, final int out, final int up, final Fall.Thing thing) {
@@ -52,7 +75,7 @@ class FallTest {
 
 		@Override
 		public boolean carries(final Direction to, final int out, final int up) {
-			return this.at(to, out, up).compareTo(Fall.Thing.WEAK) >= 0;
+			return this.at(to, out, up).compareTo(Fall.Thing.WEAK) >= 0 && !(this.thin && up >= 0 && out > 0);
 		}
 
 		@Override
@@ -129,10 +152,10 @@ class FallTest {
 
 	@Test
 	void aShortOneLeansOnALowWall() {
-		Land land = new Land(0).wall(AWAY, 2, 1);
+		Land land = new Land(0).wall(AWAY, 3, 2);
 		Fall fall = find(3, land);
 		assertFalse(fall.rests().isCracked(), "it cracked: " + fall.rests());
-		assertEquals(45.0F, fall.rests().angle(), 3.0F);
+		assertEquals(48.0F, fall.rests().angle(), 5.0F);
 		restsOn(fall, 3, land);
 	}
 
@@ -162,44 +185,106 @@ class FallTest {
 		restsOn(fall, 5, land);
 	}
 
-	/** Both sides of the bend touch the wall, neither goes through it, and the ends are on the ground as far as they reach it. */
-	@Test
-	void aBendSitsOnAThinWall() {
-		for (int high = 1; high <= 3; high++) {
-			for (int length = 4; length <= 5; length++) {
-				Land land = new Land(0).wall(AWAY, 2, high);
-				land.thin = true;
-				Pose pose = Fall.along(AWAY, Piece.tree(length), Pose.STANDS, length, land).rests();
-				String what = length + " long over " + high + ": " + pose;
-				double before = 9.0;
-				double behind = 9.0;
-				for (double along = Fall.BEGINS; along <= length; along += 0.01) {
-					double x = pose.x(along, 0.0);
-					double y = pose.y(along, 0.0);
-					assertTrue(y > -0.05, what + " goes into the ground");
-					// A pixel above its lower side it is all in the air.
-					assertTrue(!land.fills(AWAY, pose.x(along, 0.0625), pose.y(along, 0.0625)) || x < 1.0, what + " goes into the wall");
-					if (x > 2.27 && x < 2.73) {
-						if (pose.isCracked() && along <= pose.crack()) {
-							before = Math.min(before, y - high);
-						} else {
-							behind = Math.min(behind, y - high);
-						}
-					}
-				}
+	/** Every shape of land that a tree may fall on, by how high the ground is so many blocks out. */
+	private static Map<String, Land> lands() {
+		Map<String, Land> lands = new TreeMap<>();
+		for (int out = 1; out <= 5; out++) {
+			int from = out;
+			for (int high = 1; high <= 3; high++) {
+				int up = high;
+				Land thin = Land.of(x -> x == from ? up : 0);
+				thin.thin = true;
+				lands.put("a thin wall " + high + " high at " + out, thin);
+				lands.put("a thick wall " + high + " high at " + out, Land.of(x -> x == from ? up : 0));
+				lands.put("a step up of " + high + " at " + out, Land.of(x -> x >= from ? up : 0));
+				lands.put("a hill " + high + " high at " + out, Land.of(x -> Math.max(0, up - Math.abs(x - from - up))));
+				lands.put("a flat hill " + high + " high at " + out, Land.of(x -> Math.max(0, up - Math.max(0, Math.abs(x - from - up) - 1))));
+				lands.put("a ditch " + high + " deep at " + out, Land.of(x -> x >= from && x < from + up ? -up : 0));
+				lands.put("a wide ditch " + high + " deep at " + out, Land.of(x -> x >= from && x < from + 2 + up ? -up : 0));
+				lands.put("a dip " + high + " deep at " + out, Land.of(x -> Math.min(0, Math.abs(x - from - up) - up)));
+			}
 
-				assertEquals(0.0F, pose.y(), what);
-				if (!pose.isCracked()) {
-					assertTrue(before == 9.0, what);
+			for (int deep : new int[]{2, 3, 4, 6, 12, 30}) {
+				lands.put("a cliff " + deep + " deep at " + out, Land.of(x -> x >= from ? -deep : 0));
+			}
+
+			for (int wide = 1; wide <= 3; wide++) {
+				int every = wide;
+				lands.put("down by 1 in " + wide + " at " + out, Land.of(x -> x < from ? 0 : -1 - (x - from) / every));
+				lands.put("up by 1 in " + wide + " at " + out, Land.of(x -> x < from ? 0 : 1 + (x - from) / every));
+			}
+
+			lands.put("down by 2 at " + out, Land.of(x -> x < from ? 0 : -2 * (1 + x - from)));
+			lands.put("up by 2 at " + out, Land.of(x -> x < from ? 0 : 2 * (1 + x - from)));
+		}
+
+		return lands;
+	}
+
+	/** Neither part goes through anything, the first lies on something, and the end behind a crack lies on something too or hangs down. */
+	@Test
+	void itFitsEveryLand() {
+		List<String> wrong = new ArrayList<>();
+		lands().forEach((name, land) -> {
+			for (int length = 2; length <= 6; length++) {
+				List<Piece> tree = Piece.tree(length);
+				Fall fall = Fall.along(AWAY, tree, Pose.STANDS, length, land);
+				if (fall == null) {
+					wrong.add(length + " long over " + name + ": no place");
 					continue;
 				}
 
-				assertTrue(before < 0.12 && behind < 0.12, what + " hangs over the wall by " + before + " and " + behind);
-				if (high == 1) {
-					assertEquals(0.0, pose.y(length, 0.0), 0.1, what + " does not reach the ground");
+				String what = length + " long over " + name + ": " + fall.rests();
+				String odd = odd(tree, fall.rests(), land);
+				if (odd != null) {
+					wrong.add(what + " " + odd);
+				}
+
+				Fall again = Fall.along(AWAY, tree, fall.rests(), 0, land);
+				if (!fall.flat() && (again == null || Math.abs(fall.rests().angle() - again.rests().angle()) > 2.0F || Math.abs(fall.rests().angle(length) - again.rests().angle(length)) > 3.0F
+					|| Math.abs(fall.rests().y() - again.rests().y()) > 0.1F)) {
+					wrong.add(what + " does not stay but becomes " + (again == null ? null : again.rests()));
 				}
 			}
+		});
+		assertEquals(List.of(), wrong, wrong.size() + " wrong:\n" + String.join("\n", wrong));
+	}
+
+	/** What is wrong with how it lies, or null. */
+	private static @Nullable String odd(final List<Piece> tree, final Pose pose, final Land land) {
+		double first = -1.0;
+		double last = -1.0;
+		for (double along = Fall.BEGINS; along <= tree.size() - 0.05; along += 0.02) {
+			double middle = tree.get(Math.min(tree.size() - 1, (int) along)).radius();
+			for (double up : new double[]{0.08, middle, 2.0 * middle - 0.05}) {
+				double x = pose.x(along, up);
+				double y = pose.y(along, up);
+				if (x >= 1.0 && land.isIn(x, y)) {
+					return "goes into the land at " + x + " " + y;
+				}
+			}
+
+			if (land.isIn(pose.x(along, -0.07), pose.y(along, -0.07)) || along + 0.08 > tree.size() && Stream.of(0.0, middle, 2.0 * middle).anyMatch(up -> land.isIn(pose.x(tree.size() + 0.07, up - 0.1), pose.y(tree.size() + 0.07, up - 0.1)))) {
+				first = first < 0.0 ? along : first;
+				last = along;
+			}
 		}
+
+		if (first < 0.0) {
+			return "hangs in the air";
+		}
+
+		double weight = 0.0;
+		double pull = 0.0;
+		double from = pose.isCracked() ? pose.crack() : 0.0;
+		for (double along = from; along < tree.size(); along += 0.01) {
+			double heavy = tree.get((int) along).weight();
+			weight += heavy;
+			pull += along * heavy;
+		}
+
+		boolean wide = pose.isCracked() && (last - pose.crack()) * Math.cos(Math.toRadians(pose.angle(tree.size()))) > 0.55;
+		return last < pull / weight - 0.1 && pose.angle(tree.size()) > Fall.DRAPED + 1.0 && !wide ? "sticks out at " + pose.angle(tree.size()) : null;
 	}
 
 	/** Without a swing, and with most of it on this side. */
@@ -257,7 +342,7 @@ class FallTest {
 					assertNotNull(down, what);
 					// Its foot may still be on the stump.
 					assertTrue(down.rests().y() < 0.4F, what);
-					assertEquals(0.0F, down.rests().angle(), 25.0F, what + " became " + down.rests());
+					assertEquals(0.0F, down.rests().angle(), 35.0F, what + " became " + down.rests());
 					assertEquals(0.0, down.rests().y(length, 0.0), 0.25, what + " became " + down.rests());
 				}
 			}

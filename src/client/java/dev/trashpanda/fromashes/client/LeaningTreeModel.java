@@ -43,6 +43,8 @@ final class LeaningTreeModel extends WrapperBlockStateModel {
 		private @Nullable QuadTransform before;
 		private @Nullable QuadTransform behind;
 		private boolean flat;
+		private float droop;
+		private float droopBehind;
 
 		@Override
 		public BlockState getBlockState(final BlockPos pos) {
@@ -56,6 +58,11 @@ final class LeaningTreeModel extends WrapperBlockStateModel {
 		/** How the half before the crack is turned, or the one behind it. */
 		@Nullable QuadTransform half(final boolean isBehind) {
 			return isBehind ? this.behind : this.before;
+		}
+
+		/** How far its branches hang along the trunk, from 0 to 1, because its top points down. */
+		float droop(final boolean isBehind) {
+			return isBehind ? this.droopBehind : this.droop;
 		}
 
 		/** Whether its branches keep it off the ground. */
@@ -117,6 +124,8 @@ final class LeaningTreeModel extends WrapperBlockStateModel {
 			row.crack = cracked ? pose.crack() - i : Pose.WHOLE;
 			row.behind = behind;
 			boolean isBehind = pose.isCracked() && pose.crack() <= i;
+			row.droop = droop(pose.angle(i));
+			row.droopBehind = droop(pose.angle(i + 1.0));
 			BlockState flat = tree.flat(i);
 			if (cracked) {
 				row.before = whole;
@@ -128,6 +137,10 @@ final class LeaningTreeModel extends WrapperBlockStateModel {
 			new FelledTrunkModel(this.wrapped, flat).emitQuads(emitter, row, tree.row(i), flat, random, cull);
 			emitter.popTransform();
 		}
+	}
+
+	private static float droop(final float angle) {
+		return Math.clamp((-angle - 25.0F) / 45.0F, 0.0F, 1.0F);
 	}
 
 	/** From the block that a piece would fill on flat ground to where it is seen from the block that draws it. */

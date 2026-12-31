@@ -36,7 +36,7 @@ public final class LeaningTreeBlockEntity extends BlockEntity implements RenderD
 	public record Shown(LeaningTree tree, int pieces) {
 	}
 
-	@Nullable LeaningTree tree() {
+	public @Nullable LeaningTree tree() {
 		return this.tree;
 	}
 
