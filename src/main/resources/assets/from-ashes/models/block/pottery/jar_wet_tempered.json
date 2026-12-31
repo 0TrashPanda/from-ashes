@@ -1,7 +1,10 @@
 {
-  "parent": "from-ashes:block/pottery/jar_wet",
-  "textures": {
-    "clay": "from-ashes:block/clay_wet_tempered",
-    "particle": "from-ashes:block/clay_wet_tempered"
-  }
+ "parent": "from-ashes:block/pottery/jar_wet",
+ "textures": {
+  "side": "from-ashes:block/jar_side_wet_tempered",
+  "top": "from-ashes:block/clay_wet_tempered",
+  "floor": "from-ashes:block/pot_floor_wet_tempered",
+  "inside": "from-ashes:block/pot_inside_wet_tempered",
+  "particle": "from-ashes:block/clay_wet_tempered"
+ }
 }

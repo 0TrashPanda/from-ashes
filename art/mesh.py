@@ -89,8 +89,9 @@ class Mesh:
             numbers += [round(x, 3), round(y, 3), round(z, 3), round(u, 2), round(v, 2), a << 24 | r << 16 | g << 8 | b]
         self.groups.setdefault((layer, texture, tint), []).append(numbers)
 
-    def wall(self, texture, outline, low, high, inward=False, light=None, tint=-1, skip=lambda a, b: False):
-        """Straight up along an outline. A straight side takes its place in the texture, a cut corner the first columns."""
+    def wall(self, texture, outline, low, high, inward=False, light=None, tint=-1, skip=lambda a, b: False, lower=0):
+        """Straight up along an outline. A straight side takes its place in the texture, a cut corner the first columns.
+        `lower` takes the picture from further down."""
         for (x0, z0), (x1, z1) in zip(outline, outline[1:] + outline[:1]):
             if skip((x0, z0), (x1, z1)):
                 continue
@@ -102,7 +103,7 @@ class Mesh:
             else:
                 u0, u1 = (x0, x1) if abs(out[2]) > 0.5 else (z0, z1)
             points = [(x0, high, z0), (x0, low, z0), (x1, low, z1), (x1, high, z1)]
-            self.quad(texture, points, [(u0, 16 - high), (u0, 16 - low), (u1, 16 - low), (u1, 16 - high)], [(light or shade)(out)] * 4, out, tint=tint)
+            self.quad(texture, points, [(u0, 16 - high + lower), (u0, 16 - low + lower), (u1, 16 - low + lower), (u1, 16 - high + lower)], [(light or shade)(out)] * 4, out, tint=tint)
 
     def cover(self, texture, outline, height, up=True, light=None, layer="cutout", tint=-1):
         """What lies inside an outline, in strips from one corner to the next. The texture is seen from above."""

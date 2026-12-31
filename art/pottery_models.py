@@ -1,6 +1,6 @@
-"""Writes the models of the clay vessels and of the lamp made from a bowl. The cooking pot has its own script. Run: python art/pottery_models.py
+"""Writes the models of clay that is being worked, of the logs it is fired under, and of the lamp. The finished vessels are in cooking_pot.py. Run: python art/pottery_models.py
 
-Every shape is a set of boxes, used three times: wet, dry and fired. Hollow parts are four walls and a floor.
+Every shape is a set of boxes. Hollow parts are four walls and a floor.
 """
 import json
 from pathlib import Path
@@ -33,13 +33,8 @@ def ring(low, high, y0, y1, thick=1):
     ]
 
 
-SHAPES = {
-    "bowl": [box(6, 0, 6, 10, 1, 10), box(5, 1, 5, 11, 2, 11)] + ring(4, 12, 2, 5),
-    "jug": [box(6, 0, 6, 10, 1, 10), box(5, 1, 5, 11, 7, 11), box(6, 7, 6, 10, 8, 10)] + ring(6, 10, 8, 10) + ring(5, 11, 10, 11)
-           + [box(11, 6, 7.5, 13, 7, 8.5), box(12, 3, 7.5, 13, 6, 8.5), box(11, 2, 7.5, 13, 3, 8.5)],
-    "jar": [box(5, 0, 5, 11, 1, 11), box(4, 1, 4, 12, 3, 12), box(3, 3, 3, 13, 10, 13), box(4, 10, 4, 12, 12, 12), box(5, 12, 5, 11, 13, 11)],
-}
-LID = [box(4.5, 13, 4.5, 11.5, 14, 11.5), box(7, 14, 7, 9, 15, 9)]
+# Square on purpose, like the flame in it. Bowls to eat from are in cooking_pot.py.
+LAMP = [box(6, 0, 6, 10, 1, 10), box(5, 1, 5, 11, 2, 11)] + ring(4, 12, 2, 5)
 
 
 def save(name, elements, textures, parent="minecraft:block/block"):
@@ -53,10 +48,7 @@ def clay(texture):
 
 
 def main():
-    for shape, boxes in SHAPES.items():
-        whole = boxes + (LID if shape == "jar" else [])
-        for state, texture in (("wet", "clay_wet"), ("dry", "clay_dry"), ("fired", "pottery")):
-            save(f"block/pottery/{shape}_{state}", whole, clay(texture))
+    save("block/lamp/bowl", LAMP, clay("pottery"))
     for amount in range(1, 9):
         # Wider when there is more to come of it, and always one coil higher.
         low = 5 if amount < 3 else 4 if amount < 6 else 3

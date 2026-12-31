@@ -13,7 +13,7 @@
   ],
   "fallback": {
    "type": "minecraft:model",
-   "model": "from-ashes:block/pottery/bowl_dry"
+   "model": "from-ashes:item/unfired_bowl"
   }
  }
 }

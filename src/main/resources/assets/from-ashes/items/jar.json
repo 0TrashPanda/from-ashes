@@ -13,7 +13,7 @@
   ],
   "fallback": {
    "type": "minecraft:model",
-   "model": "from-ashes:block/pottery/jar_fired"
+   "model": "from-ashes:item/jar"
   }
  }
 }

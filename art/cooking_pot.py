@@ -1,4 +1,5 @@
-"""The cooking pot: a square with cut corners, in four steps from the foot to the lip. With what is in it, except fat (tallow.py), and the sticks it hangs from.
+"""The clay vessels: the cooking pot, the jar, the jug and the bowl, all squares with cut corners in a few steps. With what is in the pot, except fat (tallow.py),
+and the sticks it hangs from.
 Run from the project folder: python art/cooking_pot.py
 
 The textures are drawn by hand in few colours, like vanilla's cauldron: light on the lip and the shoulder, dark in the neck and at the foot.
@@ -7,9 +8,9 @@ import json
 import math
 import random
 
-from PIL import Image
+from PIL import Image, ImageOps
 
-from generate_textures import from_letters, layered, palette, save
+from generate_textures import from_letters, layered, palette, save, tempered
 from mesh import MODELS, Mesh, full, mix, outline, rgb, shade
 
 BLOCK = "from-ashes:block/"
@@ -41,6 +42,31 @@ SIDE = """
 CLAY = {"wet": "626a71 6e767c 798187 858c91 93999c", "dry": "9b978f a6a29a b0ada4 bab7ae c5c2b9", "fired": "744029 844b31 92573a 9f6343 ad7150"}
 
 
+# The others, from the top down, for each height the tones that alternate there. The jar has a line scratched around it.
+ROWS = {
+    "jar": "ede dcd ede cbc zaz ede eded dcdd aaba dcdc cdcc ccbc bcbc bbab aaza",
+    "jug": "ede bab cbc bcb ded edde dcdd ccdc bcbc bbab aaza",
+    "bowl": "edde dcdc cbcb abab aaza",
+}
+TEMPER = {"wet": "c9c3b4 45423d", "dry": "ece7da 6f6a61"}
+
+
+def rows(name, tones):
+    """In streaks of a few pixels, as fingers leave them."""
+    rng = random.Random(sum(map(ord, name)))
+    image = Image.new("RGBA", (16, 16), tones["b"])
+    lines = ROWS[name].split()
+    for i, letters in enumerate(lines):
+        x = 0
+        while x < 16:
+            tone = rng.choice(letters)
+            for _ in range(rng.randint(2, 4)):
+                if x < 16:
+                    image.putpixel((x, 16 - len(lines) + i), tones[tone])
+                x += 1
+    return image
+
+
 def textures():
     for state, colors in CLAY.items():
         tones = dict(zip("abcde", palette(colors)))
@@ -49,7 +75,7 @@ def textures():
             return tuple(round(c) for c in mix(tones["a"][:3], to, part)) + (255,)
 
         tones |= {"z": darker(0.25), "y": darker(0.4), "x": darker(0.52), "s": darker(0.5) if state == "fired" else tones["a"], "S": darker(0.72) if state == "fired" else darker(0.2)}
-        save(from_letters(tones, SIDE), f"block/pot_side_{state}")
+        made = {"pot_side": from_letters(tones, SIDE)} | {f"{name}_side": rows(name, tones) for name in ROWS}
         rng = random.Random(3)
         top, inner = Image.new("RGBA", (16, 16)), Image.new("RGBA", (16, 16))
         for x in range(16):
@@ -65,9 +91,71 @@ def textures():
             letters = ("ccbcc", "bbabb", "zazzz", "zzyzz", "yzyyz", "yyyxy", "xyxxy", "xxxxx")[y % 8]
             for x in range(16):
                 wall.putpixel((x, y), tones[rng.choice(letters)])
-        save(top, f"block/pot_top_{state}")
-        save(inner, f"block/pot_floor_{state}")
-        save(wall, f"block/pot_inside_{state}")
+        made |= {"pot_top": top, "pot_floor": inner, "pot_inside": wall}
+        for name, image in made.items():
+            save(image, f"block/{name}_{state}")
+            if state in TEMPER:
+                # Once more upside down, or the low vessels would get almost no grit.
+                grit = tempered(ImageOps.flip(tempered(image, *palette(TEMPER[state]))), *palette(TEMPER[state])) if "side" in name else ImageOps.flip(tempered(image, *palette(TEMPER[state])))
+                save(ImageOps.flip(grit), f"block/{name}_{state}_tempered")
+
+
+# The square bowl of the lamp is in pottery_models.py.
+BASE = {"wet": "clay_wet", "dry": "clay_dry", "fired": "pottery"}
+# For each step half its width, its corner, and how high it ends.
+STEPS = {
+    "jar": ((4, 2, 2), (5, 2, 9), (4, 2, 10), (3, 1, 11), (4, 2, 13), (1, 0.5, 15)),
+    "jug": ((3, 1, 1), (4, 2, 6), (3, 1, 7), (2, 1, 10), (3, 1, 11)),
+    "bowl": ((2, 1, 1), (3, 1, 2), (4, 2, 5)),
+}
+
+
+def boxed(mesh, x0, y0, z0, x1, y1, z1, light, top="#top"):
+    sides = [(x0, z0), (x0, z1), (x1, z1), (x1, z0)][::-1]
+    mesh.wall("#side", sides, y0, y1, light=light)
+    mesh.cover(top, sides, y1, light=light)
+    mesh.cover("#side", sides, y0, up=False, light=light)
+
+
+def vessel(name, state, item=None):
+    """The jar, the jug and the bowl: steps on top of each other, and a hollow in the last one."""
+    def textures_of(more):
+        return {"side": f"{BLOCK}{name}_side_{state}{more}", "top": f"{BLOCK}{BASE[state]}{more}", "floor": f"{BLOCK}pot_floor_{state}{more}",
+                "inside": f"{BLOCK}pot_inside_{state}{more}", "particle": f"{BLOCK}{BASE[state]}{more}"}
+
+    mesh = Mesh(textures_of(""))
+    light = full if item else shade
+    low, before = 0, None
+    for half, corner, high in STEPS[name]:
+        shape = outline(half, corner)
+        mesh.wall("#side", shape, low, high, light=light)
+        if before is None:
+            mesh.cover("#floor", shape, 0, up=False, light=light)
+        elif before[0] > half:
+            mesh.rim("#top", outline(*before), shape, low, light=light)
+        else:
+            mesh.rim("#side", shape, outline(*before), low, up=False, light=light)
+        low, before = high, (half, corner)
+    if name == "jar":
+        mesh.cover("#top", outline(*before), low, light=light)
+    else:
+        inner, floor = (outline(3, 1), 2) if name == "bowl" else (outline(2, 1), 8)
+        mesh.rim("#top", outline(*before), inner, low, light=light)
+        mesh.wall("#inside", inner, floor, low, inward=True, light=light, lower=low - 8)
+        mesh.cover("#floor", inner, floor, light=light)
+    if name == "jug":
+        # The handle, from the neck out and down to the belly.
+        for part in ((10, 8, 7.5, 14, 9, 8.5), (13, 4, 7.5, 14, 8, 8.5), (12, 4, 7.5, 13, 5, 8.5)):
+            boxed(mesh, *part, light)
+    mesh.save(f"item/{item}" if item else f"block/pottery/{name}_{state}")
+    if state in TEMPER and not item:
+        temper(f"{name}_{state}", textures_of("_tempered"))
+
+
+def temper(name, names):
+    """The same shape with grit in the clay."""
+    model = {"parent": f"from-ashes:block/pottery/{name}", "textures": names}
+    (MODELS / f"block/pottery/{name}_tempered.json").write_text(json.dumps(model, indent=1) + "\n", newline="\n")
 
 
 def pot(state, item=False):
@@ -96,6 +184,8 @@ def pot(state, item=False):
         mesh.cover("#top", ear, 5, light=light)
         mesh.cover("#side", ear, 3, up=False, light=light)
     mesh.save((f"item/{'cooking' if state == 'fired' else 'unfired'}_pot") if item else f"block/pottery/pot_{state}")
+    if state in TEMPER and not item:
+        temper(f"pot_{state}", {name: f"{texture}_tempered" for name, texture in names.items()} | {"particle": f"{BLOCK}pot_side_{state}_tempered"})
 
 
 def content(texture, **more):
@@ -300,8 +390,8 @@ def icons():
     """The inventory shows the drawing; the hand, the ground and an item frame show the model."""
     outlines = {"dry": "5c5850 7a766c 4a4741 5f5b53", "fired": "3b1d12 5f2f20 2f160f 45241a"}
     items = (("cooking_pot", "fired", POT_ICON, "item/cooking_pot"), ("unfired_pot", "dry", POT_ICON, "item/unfired_pot"),
-             ("jar", "fired", JAR_ICON, "block/pottery/jar_fired"), ("unfired_jar", "dry", JAR_ICON, "block/pottery/jar_dry"),
-             ("jug", "fired", JUG_ICON, "block/pottery/jug_fired"), ("unfired_jug", "dry", JUG_ICON, "block/pottery/jug_dry"), ("unfired_bowl", "dry", BOWL_ICON, "block/pottery/bowl_dry"))
+             ("jar", "fired", JAR_ICON, "item/jar"), ("unfired_jar", "dry", JAR_ICON, "item/unfired_jar"),
+             ("jug", "fired", JUG_ICON, "item/jug"), ("unfired_jug", "dry", JUG_ICON, "item/unfired_jug"), ("unfired_bowl", "dry", BOWL_ICON, "item/unfired_bowl"))
     for name, state, text, model in items:
         dark = palette(outlines[state])
         tones = dict(zip("abcde", palette(CLAY[state]))) | dict(zip("01xy", dark))
@@ -323,6 +413,12 @@ def main():
         pot(state)
         if state != "wet":
             pot(state, item=True)
+    for name in STEPS:
+        for state in CLAY:
+            vessel(name, state)
+        vessel(name, "dry", f"unfired_{name}")
+    for name in ("jar", "jug"):
+        vessel(name, "fired", name)
     contents()
     for number in range(3):
         frame(number)

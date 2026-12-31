@@ -81,6 +81,21 @@ public class TallowScreenshots implements FabricClientGameTest {
 			shot(context, world, "pot_clear_low", 162.0, -59.6, 3.5, 25, 20, 5.0);
 			shot(context, world, "pot_clear_fire", 157.5, -58.6, 3.5, 20, 45, 3.6);
 
+			// Everything of clay, with the lamp; behind it unfired, and with grit in the clay.
+			String[] clay = {"from-ashes:jar", "from-ashes:cooking_pot", "from-ashes:fired_pottery[shape=jug]", "from-ashes:fired_pottery[shape=bowl]", "from-ashes:fat_lamp"};
+			String[] shapes = {"jar", "pot", "jug", "bowl"};
+			for (int i = 0; i < clay.length; i++) {
+				run(world, "setblock " + (203 - i) + " -60 3 " + clay[i]);
+				if (i < shapes.length) {
+					run(world, "setblock " + (223 - i) + " -60 5 from-ashes:unfired_pottery[shape=" + shapes[i] + ",stage=dry]");
+					run(world, "setblock " + (223 - i) + " -60 3 from-ashes:unfired_pottery[shape=" + shapes[i] + ",stage=wet,tempered=true]");
+				}
+			}
+
+			shot(context, world, "clay_front", 201.5, -59.6, 3.5, 0, 28, 6.4);
+			shot(context, world, "clay_side", 202.0, -59.6, 3.5, 40, 32, 5.6);
+			shot(context, world, "clay_unfired", 222.0, -59.6, 4.5, 0, 38, 6.4);
+
 			// Fires of each size and a dead one.
 			String[] pots = {"content=fat,boiling=true]{" + FAT + ",progress:300}", "content=soft_fat,boiling=true]{" + FAT + ",progress:1000}", "content=melting_fat,boiling=true]{" + FAT + ",progress:1750}",
 				"content=golden_fat,boiling=true]{" + MELTED + ",scraps:4}"};
@@ -128,6 +143,9 @@ public class TallowScreenshots implements FabricClientGameTest {
 			run(world, "tp @a 100.5 -60 4.0 0 15");
 			context.waitTicks(12);
 			context.takeScreenshot(TestScreenshotOptions.of("pot_in_hand").disableCounterPrefix());
+			context.runOnClient(client -> client.player.getInventory().setSelectedSlot(7));
+			context.waitTicks(12);
+			context.takeScreenshot(TestScreenshotOptions.of("jug_in_hand").disableCounterPrefix());
 			context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 			context.waitTicks(5);
 			context.takeScreenshot(TestScreenshotOptions.of("pot_items").disableCounterPrefix());
