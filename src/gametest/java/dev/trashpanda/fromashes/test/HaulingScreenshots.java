@@ -1,6 +1,5 @@
 package dev.trashpanda.fromashes.test;
 
-import com.mojang.authlib.GameProfile;
 import dev.trashpanda.fromashes.carts.CartMenu;
 import dev.trashpanda.fromashes.carts.Carts;
 import dev.trashpanda.fromashes.carts.MineCart;
@@ -12,7 +11,6 @@ import dev.trashpanda.fromashes.hauling.Hauling;
 import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelPromise;
-import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -20,20 +18,16 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.client.CameraType;
 import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.UUID;
 
 /** Pushes carts with the real keys of a real client: takes pictures of the hands, and measures whether the walk is smooth, also with a bad connection. */
 public class HaulingScreenshots implements FabricClientGameTest {
@@ -248,13 +242,7 @@ public class HaulingScreenshots implements FabricClientGameTest {
 		server.runOnServer(minecraft -> {
 			ServerPlayer player = player(minecraft);
 			MineCart cart = player.level().getEntitiesOfClass(MineCart.class, player.getBoundingBox().inflate(8.0)).getFirst();
-			CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "friend"), false);
-			friend = new ServerPlayer(minecraft, player.level(), cookie.gameProfile(), cookie.clientInformation());
-			Connection connection = new Connection(PacketFlow.SERVERBOUND);
-			new EmbeddedChannel(connection);
-			minecraft.getPlayerList().placeNewPlayer(connection, friend, cookie);
-			TestPlayers.loaded(friend);
-			friend.setGameMode(GameType.SURVIVAL);
+			friend = TestPlayers.join(player.level(), "friend");
 			friend.snapTo(cart.getX(), home.y, cart.getZ() - 1.3, 0.0F, 15.0F);
 			player.connection.teleport(cart.getX() - 2.6, home.y, cart.getZ() - 0.6, -90.0F, 18.0F);
 			Hauling.takeHold(friend, cart);

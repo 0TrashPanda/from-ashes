@@ -9,8 +9,11 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.Registry;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,6 +35,9 @@ public final class Warmth implements AshesModule {
 	/** Clothes that keep you warm, per piece. */
 	public static final TagKey<Item> WARM_CLOTHES = Ashes.itemTag("warm_clothes");
 	public static final TagKey<Item> LIGHT_CLOTHES = Ashes.itemTag("light_clothes");
+
+	/** What you see of breath in cold air. */
+	public static final SimpleParticleType BREATH = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Ashes.id("breath"), FabricParticleTypes.simple());
 
 	private static final AttachmentType<Body> BODY = AttachmentRegistry.createPersistent(Ashes.id("body"), Body.CODEC);
 	private static final AttachmentType<Feeling> FEELING = AttachmentRegistry.create(Ashes.id("feeling"),
@@ -161,7 +167,7 @@ public final class Warmth implements AshesModule {
 		suffer(level, player, body.warmth());
 		if (air < BREATH_VISIBLE && !player.isUnderWater() && level.getRandom().nextInt(3) == 0) {
 			Vec3 mouth = player.getEyePosition().add(player.getLookAngle().scale(0.9)).add(0.0, -0.25, 0.0);
-			level.sendParticles(ParticleTypes.WHITE_SMOKE, mouth.x, mouth.y, mouth.z, 1, 0.03, 0.02, 0.03, 0.004);
+			level.sendParticles(BREATH, mouth.x, mouth.y, mouth.z, 1, 0.03, 0.02, 0.03, 0.004);
 		}
 	}
 

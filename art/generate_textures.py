@@ -1057,6 +1057,22 @@ FIRE_TOOLS = {
 
 def fire_tool(text):
     return from_letters(FIRE_COLORS, text)
+
+
+def fire_tool_parts():
+    """What the parts of fire tools are made of while hands work them: wood, char, cord, flint and pyrite, 8 by 8 each. FireClient shapes them."""
+    rng = random.Random("fire tool parts")
+    image = Image.new("RGBA", (40, 8))
+    for part, colors in enumerate((WOOD[1:], CHAR, PLANT[2:], CHUNKS["flint"][1:5], CHUNKS["pyrite"][1:])):
+        for x in range(8):
+            # The grain of wood and the threads of a cord run along the part.
+            along = rng.uniform(0.3, 0.9)
+            for y in range(8):
+                shade = along + rng.uniform(-0.2, 0.2) if part < 3 else rng.random()
+                image.putpixel((8 * part + x, y), colors[min(len(colors) - 1, max(0, int(shade * len(colors))))])
+    return image
+
+
 ROT = palette("1c1a10 322d1a 4b4527 666036 857d4c a6a06a")
 MOULD = palette("4d5b4a 74866c a3b196")
 
@@ -3449,6 +3465,9 @@ def main():
         save(water_bowl(kind), f"item/water_bowl_{kind}")
     for name, text in FIRE_TOOLS.items():
         save(fire_tool(text), f"item/{name}")
+    save(fire_tool_parts(), "effect/fire_tool_parts")
+    # The game colours it while it cools.
+    save(Image.new("RGBA", (2, 2), (255, 255, 255, 255)), "particle/spark")
 
 
 if __name__ == "__main__":

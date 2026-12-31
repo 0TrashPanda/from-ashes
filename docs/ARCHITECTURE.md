@@ -22,7 +22,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `weather` | Rain, storms, clouds, mist and wind that belong to a place and move, see [WEATHER.md](WEATHER.md) | core, climate |
 | `far` | The season in the far land of Distant Horizons, if that mod is there | core, climate |
 | `warmth` | Body temperature: weather, walls, fires, water and clothes | core, climate, weather |
-| `fire` | Campfires that are laid piece by piece (`Pile` holds the rules without the game, `Campfires` puts them in the world, `Look` is what clients see), fire tools and torches that burn down | core, weather |
+| `fire` | Campfires that are laid piece by piece (`Pile` holds the rules without the game, `Campfires` puts them in the world, `Look` is what clients see), fire tools (`Strokes` times the hands, the sound and the smoke alike, `Foot` says where the tool stands, `FireClient` draws it, and `Joints` lets knees and elbows bend) and torches that burn down | core, weather |
 | `lamp` | The fat lamp: filling, burning by the clock, and light | core |
 | `thirst` | Drinking, water quality and boiling | core, climate, warmth, weather |
 | `food` | Spoiling and a varied diet | core, climate |

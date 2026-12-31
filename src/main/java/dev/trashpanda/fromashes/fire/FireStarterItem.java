@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -15,36 +16,40 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** Held on a campfire until the tinder catches, or does not. Every failed attempt leaves the wood warmer and the next one likelier. */
 public final class FireStarterItem extends Item {
 	private static final AttachmentType<Integer> FAILURES = AttachmentRegistry.create(Ashes.id("failed_fires"));
-	private static final int STROKE = 5;
+	/** Hunger for each tick of work. Drilling is harder than striking. */
+	private static final float DRILLING = 0.008F;
+	private static final float STRIKING = 0.002F;
 	/** Tinder that catches quickly is worth this many failed attempts. */
 	private static final int HEAD_START = 2;
+	/** The part of an attempt after which it smokes. */
+	private static final float SMOKES = 0.35F;
 
 	private final int ticks;
 	private final float chance;
-	private final boolean sparks;
+	private final Strokes strokes;
 
 	/**
-	 * @param ticks  how long one attempt takes
-	 * @param chance of the first attempt
-	 * @param sparks strikes sparks instead of drilling
+	 * @param ticks   how long one attempt takes
+	 * @param chance  of the first attempt
+	 * @param strokes how the hands move
 	 */
-	public FireStarterItem(final Properties properties, final int ticks, final float chance, final boolean sparks) {
+	public FireStarterItem(final Properties properties, final int ticks, final float chance, final Strokes strokes) {
 		super(properties);
 		this.ticks = ticks;
 		this.chance = chance;
-		this.sparks = sparks;
+		this.strokes = strokes;
 	}
 
 	@Override
@@ -94,7 +99,12 @@ public final class FireStarterItem extends Item {
 		return found;
 	}
 
-	private static @Nullable BlockPos target(final Level level, final Player player) {
+	public Strokes strokes() {
+		return this.strokes;
+	}
+
+	/** What this player is trying to light. */
+	public static @Nullable BlockPos target(final Level level, final Player player) {
 		BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
 		return hit.getType() == HitResult.Type.BLOCK && Kindling.canLight(level.getBlockState(hit.getBlockPos())) ? hit.getBlockPos() : null;
 	}
@@ -103,29 +113,40 @@ public final class FireStarterItem extends Item {
 	public void onUseTick(final Level level, final LivingEntity user, final ItemStack stack, final int ticksRemaining) {
 		BlockPos pos = user instanceof Player player ? target(level, player) : null;
 		if (pos == null) {
-			user.releaseUsingItem();
+			// How somebody else looks is not known exactly here. When they stop is up to the server.
+			if (!level.isClientSide() || user instanceof Player player && player.isLocalPlayer()) {
+				user.releaseUsingItem();
+			}
+
 			return;
 		}
 
 		int elapsed = this.ticks - ticksRemaining + 1;
-		if (!(level instanceof ServerLevel server) || elapsed % (this.sparks ? 2 * STROKE : STROKE) != 0) {
+		if (!(level instanceof ServerLevel server) || !this.strokes.lands(elapsed, this.ticks)) {
 			return;
 		}
 
 		float progress = elapsed / (float) this.ticks;
-		double x = pos.getX() + 0.5;
-		double y = pos.getY() + 0.45;
-		double z = pos.getZ() + 0.5;
-		((Player) user).causeFoodExhaustion(this.sparks ? 0.02F : 0.04F);
-		if (this.sparks) {
+		boolean strikes = this.strokes == Strokes.STRIKE;
+		((Player) user).causeFoodExhaustion((strikes ? STRIKING : DRILLING) * this.ticks / this.strokes.count());
+		if (strikes) {
 			server.playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.PLAYERS, 0.7F, 0.9F + 0.3F * server.getRandom().nextFloat());
-			server.sendParticles(ParticleTypes.SMALL_FLAME, x, y + 0.15, z, 3, 0.08, 0.05, 0.08, 0.02);
 		} else {
 			server.playSound(null, pos, SoundEvents.BRUSH_GENERIC, SoundSource.PLAYERS, 0.8F, 0.7F + 0.6F * progress);
 		}
 
-		if (progress > 0.35F) {
-			server.sendParticles(ParticleTypes.SMOKE, x, y, z, 1 + (int) (4 * progress), 0.05, 0.02, 0.05, 0.005);
+		// In their own view the tool stands on the tinder, and for others where the arms reach.
+		Vec3 tinder = Vec3.atLowerCornerWithOffset(pos, 0.5, Foot.TINDER, 0.5);
+		Vec3 foot = user.position().add(Foot.of((Player) user, user.position(), pos).at());
+		for (ServerPlayer viewer : server.players()) {
+			Vec3 at = viewer == user ? tinder : foot;
+			if (strikes) {
+				server.sendParticles(viewer, Fires.SPARK, false, false, at.x, at.y + (viewer == user ? 0.2 : 0.2 + Foot.ABOVE), at.z, 9, 0.02, 0.02, 0.02, 0.07);
+			}
+
+			if (progress > SMOKES) {
+				server.sendParticles(viewer, Fires.WISP, false, false, at.x, at.y + 0.03, at.z, strikes ? 1 : 1 + (int) (2 * progress), 0.02, 0.01, 0.02, 0.0);
+			}
 		}
 	}
 
@@ -171,10 +192,5 @@ public final class FireStarterItem extends Item {
 	@Override
 	public int getUseDuration(final ItemStack stack, final LivingEntity user) {
 		return this.ticks;
-	}
-
-	@Override
-	public ItemUseAnimation getUseAnimation(final ItemStack stack) {
-		return ItemUseAnimation.BRUSH;
 	}
 }

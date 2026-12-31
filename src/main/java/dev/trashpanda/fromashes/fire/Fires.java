@@ -4,10 +4,14 @@ import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesModule;
 import dev.trashpanda.fromashes.core.FireStates;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
 import net.minecraft.core.dispenser.DispenseBehaviorIds;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -50,12 +54,18 @@ public final class Fires implements AshesModule {
 		new Item.Properties().durability(BurningTorch.LIFE_SECONDS));
 	public static final TorchItem TORCH = Ashes.item("torch", properties -> new TorchItem(STANDING_TORCH, WALL_TORCH, false, properties), new Item.Properties());
 	/** Two sticks. Anyone can make it, and it takes patience. */
-	public static final FireStarterItem HAND_DRILL = Ashes.item("hand_drill", properties -> new FireStarterItem(properties, 120, 0.25F, false),
+	public static final FireStarterItem HAND_DRILL = Ashes.item("hand_drill", properties -> new FireStarterItem(properties, 120, 0.25F, Strokes.PALMS),
 		new Item.Properties().durability(24));
-	public static final FireStarterItem BOW_DRILL = Ashes.item("bow_drill", properties -> new FireStarterItem(properties, 70, 0.55F, false),
+	public static final FireStarterItem BOW_DRILL = Ashes.item("bow_drill", properties -> new FireStarterItem(properties, 70, 0.55F, Strokes.BOW),
 		new Item.Properties().durability(64));
-	public static final FireStarterItem FLINT_AND_PYRITE = Ashes.item("flint_and_pyrite", properties -> new FireStarterItem(properties, 40, 0.45F, true),
+	public static final FireStarterItem FLINT_AND_PYRITE = Ashes.item("flint_and_pyrite", properties -> new FireStarterItem(properties, 40, 0.45F, Strokes.STRIKE),
 		new Item.Properties().durability(96));
+
+	/** Flies off when flint hits pyrite. */
+	public static final SimpleParticleType SPARK = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Ashes.id("spark"), FabricParticleTypes.simple());
+
+	/** A thin thread of smoke from tinder that is not burning yet. */
+	public static final SimpleParticleType WISP = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Ashes.id("wisp"), FabricParticleTypes.simple());
 
 	/** What is left of wood. It keeps embers for a night, feeds a field like bone meal, and loosens the hair of a hide. */
 	public static final AshItem WOOD_ASH = Ashes.item("wood_ash", AshItem::new, new Item.Properties().dispensed(DispenseBehaviorIds.BONE_MEAL));

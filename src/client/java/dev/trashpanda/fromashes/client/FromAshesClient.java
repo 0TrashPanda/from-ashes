@@ -59,6 +59,7 @@ public class FromAshesClient implements ClientModInitializer {
 		Registry.register(BuiltInClientRegistries.MENU_SCREEN, Ashes.id("mine_cart"), cartScreen);
 		HaulingClient.register();
 		KnappingScreen.register();
+		FireClient.register();
 		WildAnimalRenderer.register("red_deer", true, false, 0, 0.7F);
 		WildAnimalRenderer.register("wild_boar", false, false, 2, 0.65F);
 		WildAnimalRenderer.register("hare", false, true, 0, 0.25F);
@@ -87,6 +88,9 @@ public class FromAshesClient implements ClientModInitializer {
 		ThinSmoke.register();
 		PotParticles.register();
 		MeshModel.register();
+		Spark.register();
+		Wisp.register();
+		Breath.register();
 		if (FarLand.isDrawn()) {
 			FarSeasons.register();
 		}
