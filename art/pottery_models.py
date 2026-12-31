@@ -1,4 +1,4 @@
-"""Writes the models of clay that is being worked, of the logs it is fired under, and of the lamp. The finished vessels are in cooking_pot.py. Run: python art/pottery_models.py
+"""Writes the models of clay that is being worked, of the logs it is fired under, and of the wick of the lamp. The finished vessels and the rest of the lamp are in cooking_pot.py. Run: python art/pottery_models.py
 
 Every shape is a set of boxes. Hollow parts are four walls and a floor.
 """
@@ -33,10 +33,6 @@ def ring(low, high, y0, y1, thick=1):
     ]
 
 
-# Square on purpose, like the flame in it. Bowls to eat from are in cooking_pot.py.
-LAMP = [box(6, 0, 6, 10, 1, 10), box(5, 1, 5, 11, 2, 11)] + ring(4, 12, 2, 5)
-
-
 def save(name, elements, textures, parent="minecraft:block/block"):
     path = MODELS / f"{name}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -48,7 +44,6 @@ def clay(texture):
 
 
 def main():
-    save("block/lamp/bowl", LAMP, clay("pottery"))
     for amount in range(1, 9):
         # Wider when there is more to come of it, and always one coil higher.
         low = 5 if amount < 3 else 4 if amount < 6 else 3
@@ -75,9 +70,6 @@ def main():
     for angle in (45, -45):
         planes.append({"from": [1, 1, 8], "to": [15, 17, 8], "shade": False, "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": angle},
                        "faces": {side: {"uv": [0, 0, 16, 16], "texture": "#fire"} for side in ("north", "south")}})
-    for lumps, height in ((1, 2.4), (2, 3.2), (3, 4)):
-        surface = {"from": [5, height, 5], "to": [11, height, 11], "faces": {"up": {"uv": [5, 5, 11, 11], "texture": "#fat"}}}
-        save(f"block/lamp/fat_{lumps}", [surface], {"fat": "from-ashes:block/lamp_fat", "particle": "from-ashes:block/lamp_fat"})
     for state in ("wick", "wick_lit"):
         wick = box(7.5, 2, 7.5, 8.5, 7, 8.5, "#wick")
         for name, face in wick["faces"].items():

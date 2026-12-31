@@ -100,7 +100,6 @@ def textures():
                 save(ImageOps.flip(grit), f"block/{name}_{state}_tempered")
 
 
-# The square bowl of the lamp is in pottery_models.py.
 BASE = {"wet": "clay_wet", "dry": "clay_dry", "fired": "pottery"}
 # For each step half its width, its corner, and how high it ends.
 STEPS = {
@@ -150,6 +149,22 @@ def vessel(name, state, item=None):
     mesh.save(f"item/{item}" if item else f"block/pottery/{name}_{state}")
     if state in TEMPER and not item:
         temper(f"{name}_{state}", textures_of("_tempered"))
+
+
+def lamp():
+    """The fat in the bowl of a lamp, and the panes of mica on its rim. The bowl is the one to eat from, and pottery_models.py makes the wick."""
+    for lumps, height in ((1, 2.4), (2, 3.2), (3, 4)):
+        fat = Mesh({"fat": f"{BLOCK}lamp_fat", "particle": f"{BLOCK}lamp_fat"})
+        fat.cover("#fat", outline(3, 1), height)
+        fat.save(f"block/lamp/fat_{lumps}")
+    panes = Mesh({"pane": f"{BLOCK}lamp_shade", "particle": f"{BLOCK}lamp_shade"})
+    ring = outline(3.5, 1.5)
+    for (x0, z0), (x1, z1) in zip(ring, ring[1:] + ring[:1]):
+        wide = math.hypot(x1 - x0, z1 - z0) / 2
+        points = [(x0, 10.5, z0), (x0, 4.5, z0), (x1, 4.5, z1), (x1, 10.5, z1)]
+        for way in (1, -1):
+            panes.quad("#pane", points, [(8 - wide, 5), (8 - wide, 11), (8 + wide, 11), (8 + wide, 5)], [full(None)] * 4, ((z1 - z0) * way, 0, (x0 - x1) * way), "translucent")
+    panes.save("block/lamp/shade")
 
 
 def temper(name, names):
@@ -419,6 +434,7 @@ def main():
         vessel(name, "dry", f"unfired_{name}")
     for name in ("jar", "jug"):
         vessel(name, "fired", name)
+    lamp()
     contents()
     for number in range(3):
         frame(number)

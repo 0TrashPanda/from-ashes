@@ -92,6 +92,13 @@ public class TallowScreenshots implements FabricClientGameTest {
 				}
 			}
 
+			String[] lamps = {"lit=false", "lit=false,fat=1", "lit=true,fat=3", "lit=true,fat=2,shaded=true"};
+			for (int i = 0; i < lamps.length; i++) {
+				run(world, "setblock " + (243 - i) + " -60 3 from-ashes:fat_lamp[" + lamps[i] + "]{left:72000}");
+			}
+
+			shot(context, world, "lamps_above", 242.0, -59.7, 3.5, 0, 42, 4.6);
+			shot(context, world, "lamps_side", 242.0, -59.6, 3.5, 25, 18, 4.6);
 			shot(context, world, "clay_front", 201.5, -59.6, 3.5, 0, 28, 6.4);
 			shot(context, world, "clay_side", 202.0, -59.6, 3.5, 40, 32, 5.6);
 			shot(context, world, "clay_unfired", 222.0, -59.6, 4.5, 0, 38, 6.4);

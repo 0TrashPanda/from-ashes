@@ -2,7 +2,7 @@
   "multipart": [
     {
       "apply": {
-        "model": "from-ashes:block/lamp/bowl"
+        "model": "from-ashes:block/pottery/bowl_fired"
       }
     },
     {
