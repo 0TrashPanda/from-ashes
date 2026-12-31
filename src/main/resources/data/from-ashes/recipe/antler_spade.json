@@ -1,0 +1,13 @@
+{
+  "type": "from-ashes:tool_crafting",
+  "category": "equipment",
+  "tool": "from-ashes:knife",
+  "ingredients": [
+    "from-ashes:moose_antler",
+    "minecraft:stick",
+    "#from-ashes:thread"
+  ],
+  "result": {
+    "id": "from-ashes:antler_spade"
+  }
+}

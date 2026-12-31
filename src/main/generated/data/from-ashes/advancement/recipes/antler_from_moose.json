@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_moose_antler": {
+      "conditions": {
+        "items": [
+          {
+            "items": "from-ashes:moose_antler"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "from-ashes:antler_from_moose"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_moose_antler"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "from-ashes:antler_from_moose"
+    ]
+  }
+}

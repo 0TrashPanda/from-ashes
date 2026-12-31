@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -245,6 +246,22 @@ public class WildlifeTests {
 	}
 
 	@GameTest
+	public void vanillasAnimalsLiveWhereTheyFit(final GameTestHelper helper) {
+		for (ResourceKey<Biome> biome : List.of(Biomes.PLAINS, Biomes.FLOWER_FOREST, Biomes.CHERRY_GROVE, Biomes.TAIGA)) {
+			helper.assertTrue(lives(helper, biome, EntityTypes.FOX), "no foxes in " + biome.identifier());
+		}
+
+		helper.assertTrue(lives(helper, biome("stony_peaks"), EntityTypes.GOAT) && lives(helper, Biomes.SNOWY_SLOPES, EntityTypes.GOAT), "no goats in the mountains");
+		helper.assertTrue(!lives(helper, biome("windswept_hills"), EntityTypes.LLAMA) && !lives(helper, biome("windswept_gravelly_hills"), EntityTypes.LLAMA), "llamas beside wolverines");
+		helper.assertTrue(lives(helper, Biomes.SAVANNA_PLATEAU, EntityTypes.LLAMA), "no llamas anywhere");
+		helper.succeed();
+	}
+
+	private static ResourceKey<Biome> biome(final String name) {
+		return ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(name));
+	}
+
+	@GameTest
 	public void antlerTakesFinerFlakes(final GameTestHelper helper) {
 		ServerPlayer player = field(helper, new BlockPos(1, 1, 1));
 		int blows = 100;
@@ -270,7 +287,7 @@ public class WildlifeTests {
 		return count;
 	}
 
-	private static boolean lives(final GameTestHelper helper, final ResourceKey<Biome> biome, final EntityType<?> type) {
+	static boolean lives(final GameTestHelper helper, final ResourceKey<Biome> biome, final EntityType<?> type) {
 		return helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(biome).value().getAttributes()
 			.applyModifier(EnvironmentAttributes.NATURAL_MOB_SPAWNS, MobSpawnSettings.EMPTY).getMobsToSpawn(MobCategory.CREATURE).unwrap().stream()
 			.anyMatch(entry -> entry.value().type() == type);

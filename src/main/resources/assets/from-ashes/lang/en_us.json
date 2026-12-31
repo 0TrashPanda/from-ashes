@@ -850,5 +850,10 @@
   "screen.from-ashes.knapping.cut_stick": "The stick slipped, and the flake cut my leg. Bone would be steadier.",
   "screen.from-ashes.knapping.thin": "Too thin for a blade now. Broken in two, it could still make an arrow tip.",
   "screen.from-ashes.knapping.one_side": "One sharp side. A knife, or half a spear.",
-  "screen.from-ashes.knapping.keys": "Click the edge, scroll to turn, right-click to stop"
+  "screen.from-ashes.knapping.keys": "Click the edge, scroll to turn, right-click to stop",
+  "entity.from-ashes.moose": "Moose",
+  "item.from-ashes.moose_spawn_egg": "Moose Spawn Egg",
+  "block.from-ashes.moose_antler": "Moose Antler",
+  "item.from-ashes.moose_antler": "Moose Antler",
+  "item.from-ashes.antler_spade": "Antler Spade"
 }

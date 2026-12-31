@@ -63,7 +63,7 @@ public final class Butchering implements AshesModule {
 	private static final int STROKE = 4;
 	private static final int DECAY_CHECK = 200;
 	/** What is left when nobody came for the rest. */
-	private static final Set<Item> LASTS = Set.of(Items.BONE, Wildlife.ANTLER, Wildlife.BOAR_TUSK, Wildlife.CLAW);
+	private static final Set<Item> LASTS = Set.of(Items.BONE, Wildlife.ANTLER, Wildlife.MOOSE_ANTLER, Wildlife.BOAR_TUSK, Wildlife.CLAW);
 	private static final DustParticleOptions BLOOD = new DustParticleOptions(0x701A14, 0.8F);
 
 	private static final Set<Mob> LOADED = new HashSet<>();

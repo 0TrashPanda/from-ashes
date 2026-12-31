@@ -106,6 +106,7 @@ public class ThoughtProvider implements DataProvider {
 		this.thought("bees", "Honey, if the bees let me. Smoke would calm them.", sees("#minecraft:beehives")).unless(has("from-ashes:honey_bowl", "minecraft:honeycomb"));
 
 		// Animals and hides
+		this.thought("moose_antler", "As broad as a shovel. On a stick, it would dig.", has("from-ashes:moose_antler")).unless(has("from-ashes:antler_spade"));
 		this.thought("tracks", "Something walked here. The prints show where it went.", sees("from-ashes:tracks"));
 		this.thought("prey", "It has not noticed me. Slow and low, from behind.", looksAt("minecraft:cow", "minecraft:pig", "minecraft:rabbit", "minecraft:chicken", "minecraft:horse")).unless(has("from-ashes:raw_hide", "minecraft:rabbit_hide"));
 		this.thought("sheep", "So much wool. Food from my hand might make it trust me.", looksAt("minecraft:sheep")).unless(has("#minecraft:wool"));

@@ -58,7 +58,8 @@ public class KnappingTests {
 	@GameTest(maxTicks = 1200)
 	public void aStickAndABoneMakeASpearHead(final GameTestHelper helper) {
 		ServerPlayer player = worker(helper, new ItemStack(Items.STICK), ToolItems.SHARD.of(material(helper, "flint"), 5));
-		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.LEATHER, 1));
+		// One piece can wear out before the head is done, and then the flakes cut.
+		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.LEATHER, 16));
 		HandKnapping.start(player);
 		helper.assertTrue(shape(player) != null && player.getOffhandItem().getCount() == 1, "not one shard in the hand");
 		helper.assertTrue(player.getInventory().countItem(ToolItems.SHARD) == 5, "shards got lost: " + player.getInventory().countItem(ToolItems.SHARD));

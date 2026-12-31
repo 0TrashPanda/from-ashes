@@ -49,6 +49,10 @@ def all_boxes(parts):
         yield from all_boxes(piece["parts"])
 
 
+def names(parts):
+    return {name for key, piece in parts.items() for name in (key, *names(piece["parts"]))}
+
+
 def lay_out(parts, width, height):
     """Gives every box its place on the texture, the tallest first."""
     own = [b for b in all_boxes(parts) if "twin" not in b]
@@ -294,7 +298,7 @@ def stride(moment, parts):
 def views(name, texture, parts, poses, image, extra):
     antlers, velvet = ["left_antler", "right_antler"], ["left_velvet", "right_velvet"]
     flight, folded = ["left_flight", "right_flight"], ["left_wing", "right_wing"]
-    stag = texture == "red_deer_male"
+    stag = "left_antler" in names(parts) and texture.endswith("_male")
     side, height = lies(parts)
     long = max(b["from"][2] + b["size"][2] for b in parts["body"]["boxes"]) - min(b["from"][2] for b in parts["body"]["boxes"])
     young = extra.get("scale", 1) < 1
@@ -309,9 +313,11 @@ def views(name, texture, parts, poses, image, extra):
     yield look([("graze", 1)], yaw=70)
     yield look([("alert", 1)], yaw=30)
     yield look([(stride(1.2, parts), 1)], yaw=80)
-    yield look([("dead", 1)], yaw=60, pitch=30, roll=-90, lift=side, aside=height)
+    yield look([("dead", 1)], yaw=60, pitch=30, roll=90, lift=side, aside=-height)
     if "charge" in poses:
         yield look([("charge", 1)], yaw=50)
+    if "kick" in poses:
+        yield look([("kick", 1)], yaw=60)
     if "fly" in poses:
         up = {"left_flight": [0, 0, -25], "right_flight": [0, 0, 25], "left_flight_tip": [0, 0, -15], "right_flight_tip": [0, 0, 15]}
         yield look([("fly", 1), (up, 1)], folded, yaw=40, pitch=-15)
@@ -329,8 +335,8 @@ def make(animals, pictures):
     for name, (build, poses, width, coats, *more) in animals.items():
         extra = more[0] if more else {}
         parts = build()
-        used = lay_out(parts, width, 128)
-        height = next(h for h in (32, 64, 128) if used <= h)
+        used = lay_out(parts, width, 256)
+        height = next(h for h in (32, 64, 128, 256) if used <= h)
         target = ASSETS / f"animal_models/{name}.json"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps({"texture": [width, height], "lies": lies(parts), **extra, "parts": written(parts), "poses": poses}, indent=1) + "\n", encoding="utf-8", newline="\n")

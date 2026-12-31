@@ -31,6 +31,7 @@ Made by ourselves, one group at a time. ARCHITECTURE.md says what one animal nee
 - [x] **Small game and birds:** hare, squirrel, partridge, wood pigeon, duck and goose; flight, nests, birds that leave for the winter
 - [x] **Bear, lynx, wolverine:** hunting, scavenging, warnings before a charge, sleep in winter, and wolves that fit beside them
 - [x] **Animals in balance:** hunted kinds get rare and come back, hunters follow their prey, droppings, fewer farm animals in the wild
+- [x] **Moose:** the largest animal of the cold woods; warns, then charges; shovel antlers and a spade made of them. Seen in pictures; to be judged in play
 - [ ] Aurochs, wild sheep, ibex, wild horse
 - [ ] Reindeer, musk ox, arctic hare, seal
 - [ ] Gazelle, antelope, ostrich, hyena, lion

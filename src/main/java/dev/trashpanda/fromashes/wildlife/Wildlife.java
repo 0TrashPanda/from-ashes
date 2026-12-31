@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.wildlife;
 
+import dev.trashpanda.fromashes.climate.ClimateMath;
 import dev.trashpanda.fromashes.climate.Season;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
@@ -15,11 +16,13 @@ import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -33,6 +36,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
@@ -42,12 +46,15 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.BlockTransformers;
+import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -90,6 +97,8 @@ public final class Wildlife implements AshesModule {
 	/** Ticks between two looks at who may come back from the south. */
 	private static final int COMES_BACK = 100;
 	public static final int WATER_STEP = 3;
+	/** Average of a year up to which land is cool enough for the animals of the north. The start of the world has 10. */
+	private static final float COOL_LAND = 12.0F;
 	private static final List<Spawn> SPAWNS = new ArrayList<>();
 
 	public static final EntityType<WildAnimal> RED_DEER = animal("red_deer", 11, 4, 6, new Kind(
@@ -156,6 +165,13 @@ public final class Wildlife implements AshesModule {
 		new Kind.Voice("entity.fox.sniff", BEAR + "hurt", BEAR + "death", BEAR + "warning", null, null, 1.6F),
 		new Kind.Voice(null, BEAR + "hurt", BEAR + "death", null, null, null, 2.0F)));
 
+	/** The largest animal of the cold woods. Calm, until somebody comes too close to its calf, or to a bull in autumn. */
+	public static final EntityType<WildAnimal> MOOSE = animal("moose", 3, 1, 2, new Kind(
+		"moose", size(1.6F, 2.7F, 2.4F), size(0.7F, 1.4F, 1.2F), size(2.3F, 1.0F, 0.5F)).speed(0.24).family(4).fertile(0.6F).shy(18).calls(Season.AUTUMN).females(0.85F).upTo(COOL_LAND)
+		.habits(Habit.ANTLERS, Habit.LONER, Habit.WADES, Habit.BROWSES, Habit.KICKS).voices(
+		new Kind.Voice(null, "entity.cow.hurt", "entity.cow.death", "entity.hoglin.angry", "entity.hoglin.ambient", "entity.cow.step", 0.55F),
+		new Kind.Voice("entity.goat.ambient", "entity.goat.hurt", "entity.goat.death", null, null, "entity.goat.step", 0.9F)));
+
 	public static final NestBlock NEST = Ashes.block("nest", NestBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
 		.noCollision().noOcclusion().randomTicks().strength(0.2F).sound(BlockSoundSets.GRASS).pushReaction(PushReaction.POPPED));
 	public static final BlockEntityType<NestBlockEntity> NEST_ENTITY = Registry.register(
@@ -167,6 +183,14 @@ public final class Wildlife implements AshesModule {
 	public static final AntlerBlock ANTLER_BLOCK = Ashes.block("antler", AntlerBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.SAND)
 		.noCollision().noOcclusion().instabreak().sound(BlockSoundSets.BONE_BLOCK).pushReaction(PushReaction.POPPED));
 	public static final Item ANTLER = Ashes.item("antler", properties -> new BlockItem(ANTLER_BLOCK, properties), new Item.Properties().stacksTo(16));
+	/** Of a moose: a blade as broad as a shovel. */
+	public static final AntlerBlock MOOSE_ANTLER_BLOCK = Ashes.block("moose_antler", AntlerBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.SAND)
+		.noCollision().noOcclusion().instabreak().sound(BlockSoundSets.BONE_BLOCK).pushReaction(PushReaction.POPPED));
+	public static final Item MOOSE_ANTLER = Ashes.item("moose_antler", properties -> new BlockItem(MOOSE_ANTLER_BLOCK, properties), new Item.Properties().stacksTo(4));
+	/** The best way to move soil and snow before there is metal. */
+	public static final Item ANTLER_SPADE = Ashes.item("antler_spade", Item::new, new Item.Properties().durability(180)
+		.delayedComponent(DataComponents.TOOL, context -> new Tool(List.of(Tool.Rule.minesAndDrops(context.getOrThrow(BlockTags.MINEABLE_WITH_SHOVEL), 3.2F)), 1.0F, 1, true))
+		.delayedHolderComponent(DataComponents.BLOCK_TRANSFORMER, BlockTransformers.SHOVEL));
 	/** Softer than stone. What that is good for is up to the tag soft_hammers. */
 	public static final Item ANTLER_HAMMER = Ashes.item("antler_hammer", Item::new, new Item.Properties().durability(60));
 	public static final Item VENISON = Ashes.item("venison", Item::new,
@@ -220,6 +244,11 @@ public final class Wildlife implements AshesModule {
 		return kind != null && kind.has(Habit.MIGRATES) && WildBird.isAway(level, pos, 0.0F);
 	}
 
+	/** What this kind carries on its head. */
+	public static Item antlerOf(final EntityType<?> type) {
+		return type == MOOSE ? MOOSE_ANTLER : ANTLER;
+	}
+
 	private static Item food(final String name, final int nutrition, final float saturation) {
 		return Ashes.item(name, Item::new, new Item.Properties().food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build()));
 	}
@@ -239,9 +268,16 @@ public final class Wildlife implements AshesModule {
 		return egg;
 	}
 
-	/** Birds that swim are only found next to water. */
+	/** Birds that swim are only found next to water, and some kinds only in cool land, whatever the biome. */
 	private static boolean canSpawn(final EntityType<WildAnimal> type, final Kind kind, final ServerLevelAccessor level, final EntitySpawnReason reason, final BlockPos pos, final RandomSource random) {
-		return Animal.checkAnimalSpawnRules(type, level, reason, pos, random) && (!kind.has(Habit.SWIMS) || isNearWater(level, pos));
+		return Animal.checkAnimalSpawnRules(type, level, reason, pos, random) && (!kind.has(Habit.SWIMS) || isNearWater(level, pos))
+			&& isCoolEnough(type, pos);
+	}
+
+	/** Whether the year is cool enough for them here. Kinds that are not ours live wherever their biomes are. */
+	public static boolean isCoolEnough(final EntityType<?> type, final BlockPos pos) {
+		Kind kind = Kind.of(type);
+		return kind == null || ClimateMath.yearAverage(ClimateMath.latitude(pos.getZ(), AshesConfig.get().blocksFromHotToCold), pos.getY()) <= kind.hottest();
 	}
 
 	/** Looks only at its own chunk: while land is made, the ones around it belong to others. */
@@ -286,6 +322,13 @@ public final class Wildlife implements AshesModule {
 			});
 		}
 
+		NEWCOMERS.forEach((type, herd) ->
+			BiomeModifications.addSpawn(BiomeSelectors.tag(biomes("also/", type)), MobCategory.CREATURE, type, herd.weight, herd.fewest, herd.most));
+		for (EntityType<?> type : MISPLACED) {
+			BiomeModifications.create(Ashes.id("misplaced_" + EntityType.getKey(type).getPath())).add(ModificationPhase.REMOVALS, BiomeSelectors.tag(biomes("without/", type)),
+				context -> context.getMobSpawnSettings().removeSpawnsOfEntityType(type));
+		}
+
 		if (AshesConfig.get().boarsReplacePigs) {
 			BiomeModifications.create(Ashes.id("boars_replace_pigs")).add(ModificationPhase.REMOVALS, BiomeSelectors.all(),
 				context -> context.getMobSpawnSettings().removeSpawnsOfEntityType(EntityTypes.PIG));
@@ -305,14 +348,31 @@ public final class Wildlife implements AshesModule {
 		EntityTypes.RABBIT, new Herd(2, 1, 2)
 	);
 
+	/** Vanilla's animals that also live where vanilla has none, in the biomes of the tag {@code also/<name>}. */
+	private static final Map<EntityType<?>, Herd> NEWCOMERS = Map.of(
+		EntityTypes.FOX, new Herd(2, 1, 2),
+		EntityTypes.GOAT, new Herd(5, 1, 3)
+	);
+	/** Vanilla's animals that do not belong in the biomes of the tag {@code without/<name>}. */
+	private static final List<EntityType<?>> MISPLACED = List.of(EntityTypes.LLAMA);
+
+	private static TagKey<Biome> biomes(final String folder, final EntityType<?> type) {
+		return TagKey.create(Registries.BIOME, Ashes.id(folder + EntityType.getKey(type).getPath()));
+	}
+
 	private static EntityDimensions size(final float width, final float height, final float eyes) {
 		return EntityDimensions.scalable(width, height).withEyeHeight(eyes);
+	}
+
+	private static AttributeSupplier.Builder attributes(final Kind kind) {
+		AttributeSupplier.Builder attributes = Animal.createAnimalAttributes().add(Attributes.MAX_HEALTH, 10.0).add(Attributes.MOVEMENT_SPEED, kind.speed());
+		return kind.has(Habit.WADES) ? attributes.add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.WATER_MOVEMENT_EFFICIENCY, 0.7) : attributes;
 	}
 
 	private static EntityType<WildAnimal> animal(final String name, final int weight, final int fewest, final int most, final Kind kind) {
 		EntityType<WildAnimal> type = Registry.register(BuiltInRegistries.ENTITY_TYPE, Ashes.id(name), FabricEntityType.Builder.<WildAnimal>createMob(kind.flies() ? WildBird::new : WildAnimal::new, MobCategory.CREATURE,
 			mob -> mob.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (each, level, reason, pos, random) -> canSpawn(each, kind, level, reason, pos, random))
-				.defaultAttributes(() -> Animal.createAnimalAttributes().add(Attributes.MAX_HEALTH, 10.0).add(Attributes.MOVEMENT_SPEED, kind.speed())))
+				.defaultAttributes(() -> attributes(kind)))
 			.sized(kind.adult().width(), kind.adult().height()).eyeHeight(kind.adult().eyeHeight()).clientTrackingRange(10)
 			.build(Ashes.key(Registries.ENTITY_TYPE, name)));
 		Kind.put(type, kind);

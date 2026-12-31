@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.balance;
 
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.wildlife.Wildlife;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -68,7 +69,7 @@ record Nature(Map<EntityType<?>, Count> kinds) {
 			double herds = CHUNKS * chance / (1.0 - Math.min(0.9, chance));
 			var walkers = settings.getMobsToSpawn(MobCategory.CREATURE).unwrap();
 			double all = walkers.stream().mapToInt(each -> each.weight()).sum();
-			walkers.forEach(each -> {
+			walkers.stream().filter(each -> Wildlife.isCoolEnough(each.value().type(), pos)).forEach(each -> {
 				double group = 0.5 * (each.value().count().minInclusive() + each.value().count().maxInclusive());
 				add(sums, each.value().type(), herds * each.weight() / all * group / spots.length, group);
 			});

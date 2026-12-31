@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 
 import org.jspecify.annotations.Nullable;
@@ -25,8 +26,15 @@ import java.util.Map;
 /** Draws our own animals. They differ in shape and texture only. */
 final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRenderer.State, WildAnimalModel> {
 	private static final float PIXEL = 1.0F / 16.0F;
+	/** Parts of its height that are under water when it starts to lift its head, and when it holds it as high as it can. */
+	private static final float DRY = 0.3F;
+	private static final float DEEP = 0.6F;
+	/** The shadow of a dead one, compared to when it stood. */
+	private static final float LYING = 0.9F;
 
 	private final WildAnimalModel adult;
+	/** Of some kinds the males are built differently. */
+	private final WildAnimalModel male;
 	private final WildAnimalModel young;
 	private final Identifier coat;
 	private final Identifier maleCoat;
@@ -41,6 +49,7 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 	private WildAnimalRenderer(final EntityRendererProvider.Context context, final String name, final boolean malesLookDifferent, final boolean winterCoat, final int tameCoats, final float shadow) {
 		super(context, model(context, name), shadow);
 		this.adult = this.model;
+		this.male = AnimalShape.exists(name + "_male") ? model(context, name + "_male") : this.adult;
 		this.young = model(context, name + "_young");
 		this.coat = texture(name);
 		this.maleCoat = malesLookDifferent ? texture(name + "_male") : this.coat;
@@ -58,12 +67,15 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 	}
 
 	/**
-	 * Needs animal_models/name.json and name_young.json, and textures with the same names. Males may have a coat name_male, and all of them name_winter.
+	 * Needs animal_models/name.json and name_young.json, and textures with the same names. Males may have a coat name_male, and a body of their own with
+	 * the same name when that file is there. All of them may have a coat name_winter.
 	 * Tame coats are called name_tame1_1, name_young_tame1_1 and so on: the generation, then the look.
 	 */
 	static void register(final String name, final boolean malesLookDifferent, final boolean winterCoat, final int tameCoats, final float shadow) {
-		for (String each : new String[] {name, name + "_young"}) {
-			ModelLayerRegistry.registerModelLayer(layer(each), () -> AnimalShape.read(each).build());
+		for (String each : new String[] {name, name + "_young", name + "_male"}) {
+			if (AnimalShape.exists(each)) {
+				ModelLayerRegistry.registerModelLayer(layer(each), () -> AnimalShape.read(each).build());
+			}
 		}
 
 		EntityRendererProvider<WildAnimal> provider = context -> new WildAnimalRenderer(context, name, malesLookDifferent, winterCoat, tameCoats, shadow);
@@ -99,11 +111,15 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 		for (Posture posture : Posture.values()) {
 			state.poses.put(posture.pose(), animal.pose(posture, partialTicks) * (1.0F - state.fallen));
 		}
+
+		// The deeper the water, the higher it holds its head.
+		float deep = (float) animal.getFluidHeight(FluidTags.WATER) / animal.getBbHeight();
+		state.poses.put("wade", Math.clamp((deep - DRY) / (DEEP - DRY), 0.0F, 1.0F) * (1.0F - state.fallen));
 	}
 
 	@Override
 	public void submit(final State state, final PoseStack poseStack, final SubmitNodeCollector collector, final CameraRenderState camera) {
-		this.model = state.isBaby ? this.young : this.adult;
+		this.model = state.isBaby ? this.young : state.male ? this.male : this.adult;
 		super.submit(state, poseStack, collector, camera);
 	}
 
@@ -116,6 +132,12 @@ final class WildAnimalRenderer extends MobRenderer<WildAnimal, WildAnimalRendere
 			float size = this.model.shape().size();
 			poseStack.translate(lies[0] * size * PIXEL * state.fallen, -lies[1] * size * PIXEL * state.fallen, 0.0F);
 		}
+	}
+
+	/** Bodies that tip over their feet have no shadow. Ours lie where they stood, with the trunk in the middle, and seem to float without one. */
+	@Override
+	protected float getShadowRadius(final State state) {
+		return state.fallen < 1.0F ? super.getShadowRadius(state) : LYING * this.shadowRadius * state.scale * state.ageScale;
 	}
 
 	@Override

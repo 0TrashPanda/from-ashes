@@ -33,5 +33,11 @@ public enum Habit {
 	/** Lives alone, or a mother with her young. */
 	LONER,
 	/** Sleeps through a cold winter. */
-	WINTER_SLEEP
+	WINTER_SLEEP,
+	/** Walks into water as if it were land, and swims where it is deep. */
+	WADES,
+	/** Eats leaves, twigs and water plants, those in the block tag {@code browse/<name>}, and bark in winter. */
+	BROWSES,
+	/** Stands its ground with young or in the rut, warns, and then strikes with its front hoofs. */
+	KICKS
 }

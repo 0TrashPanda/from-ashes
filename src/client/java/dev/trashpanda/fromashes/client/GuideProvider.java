@@ -99,6 +99,7 @@ public class GuideProvider implements DataProvider {
 		this.step("waterskin", "leather", "from-ashes:waterskin", "Water on the Way", "Sew a waterskin from two pieces of leather, a thread and some fat or wax.", has("from-ashes:waterskin"));
 		this.step("antler", "root", "from-ashes:antler", "Left Behind", "Follow the deer. Stags drop their antlers at the end of winter.", has("from-ashes:antler"));
 		this.step("antler_hammer", "antler", "from-ashes:antler_hammer", "A Softer Blow", "Cut the antler into a hammer. It gets more shards out of flint and obsidian.", has("from-ashes:antler_hammer"));
+		this.step("antler_spade", "root", "from-ashes:antler_spade", "A Shovel That Grew", "Cut the broad antler of a moose into a blade and tie it to a stick. Nothing made of wood digs as fast.", has("from-ashes:antler_spade"));
 
 		this.chapter("home", "limestone_soil", "from-ashes:cooking_pot", "Hearth and Field", "Clay, baskets, thread and bread: what makes a camp a home.");
 		this.step("clay", "root", "minecraft:clay_ball", "Soft and Sticky", "Dig clay by the water.", has("minecraft:clay_ball"));
