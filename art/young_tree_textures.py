@@ -66,5 +66,60 @@ def hazel_rods():
     return image
 
 
-for name, image in {"block/pole": pole(), "block/pole_end": pole_end(), "item/pole": pole_item(), "item/hazel_rods": hazel_rods()}.items():
+TORN = [(160, 120, 72), (190, 150, 95), (212, 177, 119), (227, 197, 140), (239, 215, 163)]
+
+
+def torn_wood():
+    """Fresh wood that broke and was not cut: long pale fibres."""
+    image = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        y, base = 0, rng.choice((2, 3, 3, 4))
+        while y < 16:
+            run = rng.randint(2, 5)
+            tone = max(0, min(4, base + rng.choice((-1, 0, 0, 0, 1))))
+            for at in range(y, min(16, y + run)):
+                image.putpixel((x, at), TORN[tone] + (255,))
+            y += run
+    for _ in range(5):
+        x, y = rng.randrange(16), rng.randrange(12)
+        for at in range(rng.randint(2, 4)):
+            image.putpixel((x, y + at), TORN[rng.choice((0, 1))] + (255,))
+    return image
+
+
+def splinters():
+    """Fibres that stick up from the bottom, each as long as it likes."""
+    image = Image.new("RGBA", (16, 16))
+    tall = [3, 5, 2, 6, 4, 2, 7, 3, 5, 1, 4, 6, 2, 5, 3, 4]
+    for x in range(16):
+        for up in range(tall[x]):
+            tone = 4 if up == tall[x] - 1 else rng.choice((2, 3, 3)) if up else 1
+            image.putpixel((x, 15 - up), TORN[tone] + (255,))
+    return image
+
+
+def torn_end():
+    """A broken end from the front: rough, with a thin rim of bark."""
+    image = Image.new("RGBA", (16, 16), BARK[1] + (255,))
+    for x in range(1, 15):
+        for y in range(1, 15):
+            image.putpixel((x, y), TORN[rng.choice((1, 2, 2, 3, 3, 3, 4))] + (255,))
+    for x, y in ((5, 6), (6, 6), (9, 9), (9, 10), (7, 11), (11, 5), (4, 9)):
+        image.putpixel((x, y), TORN[0] + (255,))
+    return image
+
+
+def wood_chips():
+    """What flies off lies around the foot."""
+    image = Image.new("RGBA", (16, 16))
+    for x, y, long, across in ((1, 5, 2, 0), (3, 11, 2, 1), (5, 2, 1, 0), (6, 13, 2, 0), (9, 1, 2, 1), (11, 4, 1, 0), (13, 7, 2, 1), (12, 12, 2, 0), (2, 8, 1, 0), (9, 14, 1, 0), (14, 10, 1, 0),
+                              (4, 6, 1, 0), (10, 11, 1, 1), (5, 9, 1, 0), (11, 7, 1, 0)):
+        for at in range(long):
+            here = (x + (0 if across else at), y + (at if across else 0))
+            image.putpixel(here, TORN[4 if at == 0 else 2] + (255,))
+    return image
+
+
+for name, image in {"block/pole": pole(), "block/pole_end": pole_end(), "item/pole": pole_item(), "item/hazel_rods": hazel_rods(),
+                    "block/torn_wood": torn_wood(), "block/splinters": splinters(), "block/torn_end": torn_end(), "block/wood_chips": wood_chips()}.items():
     image.save(TEXTURES + name + ".png")

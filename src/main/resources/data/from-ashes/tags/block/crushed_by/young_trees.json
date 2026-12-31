@@ -1,0 +1,19 @@
+{
+  "values": [
+    "from-ashes:thatch",
+    "from-ashes:thatch_stairs",
+    "from-ashes:thatch_slab",
+    "from-ashes:leaf_bed",
+    "from-ashes:pit_cover",
+    "from-ashes:snare",
+    "from-ashes:rope",
+    "from-ashes:fur_hanging",
+    "from-ashes:leather_hanging",
+    "from-ashes:torch",
+    "from-ashes:wall_torch",
+    "minecraft:torch",
+    "minecraft:wall_torch",
+    "#minecraft:wool_carpets",
+    "#minecraft:candles"
+  ]
+}

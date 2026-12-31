@@ -1,0 +1,340 @@
+package dev.trashpanda.fromashes.test;
+
+import dev.trashpanda.fromashes.core.CuttingTools;
+import dev.trashpanda.fromashes.material.Materials;
+import dev.trashpanda.fromashes.plants.Plants;
+import dev.trashpanda.fromashes.tools.ToolItems;
+import dev.trashpanda.fromashes.youngtrees.FelledTrunkBlock;
+import dev.trashpanda.fromashes.youngtrees.Part;
+import dev.trashpanda.fromashes.youngtrees.PoleBlock;
+import dev.trashpanda.fromashes.youngtrees.Strain;
+import dev.trashpanda.fromashes.youngtrees.Trim;
+import dev.trashpanda.fromashes.youngtrees.YoungTree;
+import dev.trashpanda.fromashes.youngtrees.YoungTrees;
+import dev.trashpanda.fromashes.youngtrees.YoungTrunkBlock;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.ChatVisiblity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Consumer;
+
+/** Felling a young tree, step by step. ASHES_SCREENSHOTS=YoungTreeScreenshots, and ASHES_SCENES names some, such as "notches,fall". */
+public class YoungTreeScreenshots implements FabricClientGameTest {
+	private static final List<String> WANTED = Arrays.stream(System.getenv().getOrDefault("ASHES_SCENES", "").split(",")).filter(name -> !name.isBlank()).toList();
+	private static final int FLOOR = -60;
+	private static final YoungTree[] WOODS = {YoungTree.OAK, YoungTree.BIRCH, YoungTree.SPRUCE, YoungTree.WILLOW, YoungTree.HAZEL, YoungTree.MAPLE, YoungTree.DATE};
+
+	private ClientGameTestContext context;
+	private TestSingleplayerContext world;
+
+	private void scene(final String name, final Runnable scene) {
+		if (WANTED.isEmpty() || WANTED.contains(name)) {
+			this.world.getServer().runCommand("time set 438000");
+			this.build(level -> {
+				// Twice, because snow stays behind when something is taken out of it. The fill command does not tell the player's game about that.
+				for (int time = 0; time < 2; time++) {
+					for (BlockPos pos : BlockPos.betweenClosed(at(-14, -10), at(14, 16).above(12))) {
+						level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+					}
+				}
+			});
+			this.world.getServer().runCommand("fill -14 -61 -10 14 -61 16 grass_block");
+			this.world.getServer().runCommand("kill @e[type=item]");
+			scene.run();
+		}
+	}
+
+	private void build(final Consumer<ServerLevel> work) {
+		this.world.getServer().runOnServer(minecraft -> work.accept(minecraft.overworld()));
+	}
+
+	/** Where the eyes are, and where they look. */
+	private void shot(final String name, final double x, final double y, final double z, final double yaw, final double pitch) {
+		this.look(x, y, z, yaw, pitch);
+		this.context.waitTicks(20);
+		this.world.getConnection().waitForChunksRender();
+		TreeScreenshots.shot(this.context, "young_" + name);
+	}
+
+	private void look(final double x, final double y, final double z, final double yaw, final double pitch) {
+		this.world.getServer().runCommand("tp @a[name=!helper] %s %s %s %s %s".formatted(x, y - 1.62, z, yaw, pitch));
+	}
+
+	private static BlockPos at(final int x, final int z) {
+		return new BlockPos(x, FLOOR, z);
+	}
+
+	private static void stand(final ServerLevel level, final BlockPos foot, final YoungTree kind, final int height, final Strain strain) {
+		for (int tries = 0; tries < 100; tries++) {
+			YoungTrees.place(level, foot, kind, level.getRandom(), false);
+			if (level.getBlockState(foot.above(height - 1)).is(YoungTrees.TRUNK) && !level.getBlockState(foot.above(height)).is(YoungTrees.TRUNK)) {
+				break;
+			}
+
+			for (BlockPos pos : BlockPos.betweenClosed(foot.offset(-2, 0, -2), foot.offset(2, 7, 2))) {
+				BlockState state = level.getBlockState(pos);
+				if (state.is(kind.leaves()) || state.is(YoungTrees.TRUNK)) {
+					level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+				}
+			}
+		}
+
+		level.setBlockAndUpdate(foot, level.getBlockState(foot).setValue(YoungTrunkBlock.STRAIN, strain));
+	}
+
+	private static void stump(final ServerLevel level, final BlockPos pos, final YoungTree kind) {
+		level.setBlockAndUpdate(pos, YoungTrees.TRUNK.defaultBlockState().setValue(YoungTrunkBlock.KIND, kind).setValue(YoungTrunkBlock.PART, Part.STUMP));
+	}
+
+	private static void lay(final ServerLevel level, final BlockPos stump, final YoungTree kind, final Direction to, final Trim... pieces) {
+		stump(level, stump, kind);
+		for (int i = 0; i < pieces.length; i++) {
+			level.setBlock(stump.relative(to, i + 1), YoungTrees.FELLED.defaultBlockState().setValue(FelledTrunkBlock.KIND, kind).setValue(FelledTrunkBlock.FACING, to).setValue(FelledTrunkBlock.TRIM, pieces[i])
+				.setValue(FelledTrunkBlock.PART, i == pieces.length - 1 ? Part.TOP : i == 0 ? Part.FOOT : Part.STEM), Block.UPDATE_ALL);
+		}
+	}
+
+	private static Trim[] all(final Trim trim, final int length) {
+		Trim[] pieces = new Trim[length];
+		Arrays.fill(pieces, trim);
+		return pieces;
+	}
+
+	/** Somebody pushes it who is not in the picture. */
+	private void push(final BlockPos foot, final Direction to) {
+		this.build(level -> {
+			ServerPlayer player = helper(level);
+			player.setYRot(to.toYRot());
+			AttackBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, foot, Direction.UP);
+		});
+	}
+
+	private static ServerPlayer helper(final ServerLevel level) {
+		return level.getServer().getPlayerList().getPlayers().getLast();
+	}
+
+	@Override
+	public void runTest(final ClientGameTestContext context) {
+		if (!Screenshots.wanted(this)) {
+			return;
+		}
+
+		this.context = context;
+		context.getInput().resizeWindow(1280, 720);
+		try (var world = context.worldBuilder().create()) {
+			this.world = world;
+			for (String command : List.of("gamerule send_command_feedback false", "gamerule advance_time false", "gamerule advance_weather false", "gamerule random_tick_speed 0", "gamerule spawn_mobs false", "gamemode spectator @a", "weather clear")) {
+				world.getServer().runCommand(command);
+			}
+
+			context.runOnClient(client -> client.options.chatVisibility().set(ChatVisiblity.HIDDEN));
+			this.build(level -> {
+				ServerPlayer helper = TestPlayers.join(level, "helper");
+				helper.setNoGravity(true);
+				helper.setPos(0.5, 20.0, 60.5);
+			});
+
+			this.scenes();
+		}
+	}
+
+	private void scenes() {
+		this.scene("notches", () -> {
+			this.build(level -> {
+				Strain[] cuts = {Strain.NONE, Strain.RINGED, Strain.NOTCHED, Strain.THIN};
+				for (int i = 0; i < cuts.length; i++) {
+					// Only the trunk, so that they can stand close together.
+					for (int y = 0; y < 3; y++) {
+						level.setBlock(at(3 - i, 0).above(y), YoungTrees.TRUNK.defaultBlockState().setValue(YoungTrunkBlock.PART, y == 0 ? Part.FOOT : Part.STEM)
+							.setValue(YoungTrunkBlock.STRAIN, y == 0 ? cuts[i] : Strain.NONE), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+					}
+				}
+
+				stump(level, at(-1, 0), YoungTree.OAK);
+				level.setBlockAndUpdate(at(4, 0), Blocks.OAK_LOG.defaultBlockState());
+				level.setBlockAndUpdate(at(-2, 0), YoungTrees.POLES.defaultBlockState().setValue(PoleBlock.TWO, true));
+				level.setBlockAndUpdate(at(-3, 0), Blocks.CAMPFIRE.defaultBlockState());
+			});
+			this.shot("notches", 1.0, FLOOR + 1.5, -2.6, 0, 20);
+			this.shot("notches_near", 2.0, FLOOR + 0.9, -0.8, 0, 22);
+			this.shot("notches_near_2", 0.3, FLOOR + 0.9, -0.8, 0, 22);
+		});
+		this.scene("notches_birch", () -> {
+			this.build(level -> {
+				YoungTree[] kinds = {YoungTree.BIRCH, YoungTree.SPRUCE, YoungTree.WILLOW, YoungTree.MAPLE};
+				for (int i = 0; i < kinds.length; i++) {
+					stand(level, at(6 - 4 * i, 0), kinds[i], kinds[i] == YoungTree.WILLOW ? 3 : 4, Strain.NOTCHED);
+					stump(level, at(6 - 4 * i, -2), kinds[i]);
+				}
+			});
+			this.shot("notches_woods", 0.5, FLOOR + 1.8, -5.5, 0, 12);
+		});
+		this.scene("fall", () -> {
+			for (YoungTree kind : new YoungTree[]{YoungTree.OAK, YoungTree.SPRUCE}) {
+				this.build(level -> {
+					for (BlockPos pos : BlockPos.betweenClosed(at(-9, -4), at(9, 9).above(8))) {
+						level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+					}
+
+					stand(level, at(3, 0), kind, 4, Strain.THIN);
+				});
+				this.look(0.5, FLOOR + 2.2, -6.5, 0, 6);
+				this.context.waitTicks(30);
+				this.push(at(3, 0), Direction.WEST);
+				for (int frame = 0; frame < 10; frame++) {
+					TreeScreenshots.shot(this.context, "young_fall_" + kind.getSerializedName() + "_" + frame);
+					this.context.waitTicks(3);
+				}
+			}
+		});
+		this.scene("bend", () -> {
+			this.build(level -> stand(level, at(0, 0), YoungTree.OAK, 4, Strain.NONE));
+			this.look(0.5, FLOOR + 2.2, -5.5, 0, 0);
+			this.context.waitTicks(30);
+			this.push(at(0, 0), Direction.WEST);
+			for (int frame = 0; frame < 6; frame++) {
+				TreeScreenshots.shot(this.context, "young_bend_" + frame);
+				this.context.waitTicks(2);
+			}
+		});
+		this.scene("steps", () -> {
+			this.build(level -> {
+				lay(level, at(4, 6), YoungTree.OAK, Direction.WEST, all(Trim.BRANCHES, 4));
+				lay(level, at(4, 4), YoungTree.OAK, Direction.WEST, Trim.BARE, Trim.BARE, Trim.BRANCHES, Trim.BRANCHES);
+				lay(level, at(4, 2), YoungTree.OAK, Direction.WEST, all(Trim.BARE, 4));
+				lay(level, at(4, 1), YoungTree.OAK, Direction.WEST, Trim.PEELED, Trim.PEELED, Trim.PEELED, Trim.BARE);
+				lay(level, at(4, 0), YoungTree.OAK, Direction.WEST, Trim.BARE_CUT, Trim.BARE, Trim.PEELED_CUT, Trim.BARE);
+				level.setBlockAndUpdate(at(-3, 1), Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+				level.setBlockAndUpdate(at(-3, 3), Blocks.CAMPFIRE.defaultBlockState());
+				level.setBlockAndUpdate(at(-2, 0), YoungTrees.POLES.defaultBlockState().setValue(PoleBlock.TWO, true));
+				stand(level, at(-4, 6), YoungTree.OAK, 4, Strain.NONE);
+			});
+			this.shot("steps", 1.0, FLOOR + 3.4, -3.6, 0, 32);
+			this.shot("steps_near", 2.2, FLOOR + 1.5, -1.2, 0, 36);
+			this.shot("steps_eyes", 0.5, FLOOR + 1.62, 3.0, 0, 18);
+		});
+		this.scene("woods", () -> {
+			Consumer<ServerLevel> lie = level -> {
+				for (int i = 0; i < WOODS.length; i++) {
+					int length = WOODS[i] == YoungTree.HAZEL ? 2 : WOODS[i] == YoungTree.OAK || WOODS[i] == YoungTree.SPRUCE ? 4 : 3;
+					lay(level, at(8 - 3 * i, 0), WOODS[i], Direction.SOUTH, all(Trim.BRANCHES, length));
+					lay(level, at(8 - 3 * i, 7), WOODS[i], Direction.SOUTH, Trim.BARE, Trim.PEELED, Trim.BARE);
+				}
+			};
+			this.build(lie);
+			this.shot("woods", -0.5, FLOOR + 4.0, -5.0, 0, 28);
+			this.shot("woods_left", 5.5, FLOOR + 1.9, -2.2, 0, 22);
+			this.shot("woods_right", -3.5, FLOOR + 1.9, -2.2, 0, 22);
+			for (String[] season : new String[][]{{"autumn", "726000"}, {"winter", "1014000"}}) {
+				this.world.getServer().runCommand("time set " + season[1]);
+				this.context.waitTicks(60);
+				this.shot("woods_" + season[0], -0.5, FLOOR + 4.0, -5.0, 0, 28);
+			}
+
+			this.shot("woods_winter_near", 5.5, FLOOR + 1.9, -2.2, 0, 22);
+			this.build(level -> {
+				for (BlockPos pos : BlockPos.betweenClosed(at(-14, -8), at(14, 16))) {
+					level.setBlock(pos, Blocks.SNOW.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+				}
+
+				lie.accept(level);
+			});
+			this.shot("woods_snow", 5.5, FLOOR + 1.9, -2.2, 0, 22);
+		});
+		this.scene("places", () -> {
+			this.build(level -> {
+				// Up a step, against a wall, and into the water.
+				for (BlockPos pos : BlockPos.betweenClosed(at(6, 2), at(10, 8))) {
+					level.setBlockAndUpdate(pos, Blocks.GRASS_BLOCK.defaultBlockState());
+				}
+
+				for (BlockPos pos : BlockPos.betweenClosed(at(-2, 3), at(2, 3).above(2))) {
+					level.setBlockAndUpdate(pos, Blocks.COBBLESTONE.defaultBlockState());
+				}
+
+				level.setBlockAndUpdate(at(2, 1), Blocks.TORCH.defaultBlockState());
+				for (BlockPos pos : BlockPos.betweenClosed(at(-11, 2).below(), at(-6, 8).below())) {
+					level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
+				}
+
+				stand(level, at(8, 1), YoungTree.OAK, 4, Strain.THIN);
+				stand(level, at(0, 1), YoungTree.OAK, 4, Strain.THIN);
+				stand(level, at(-8, 1), YoungTree.OAK, 4, Strain.THIN);
+			});
+			for (int x : new int[]{8, 0, -8}) {
+				this.push(at(x, 1), Direction.SOUTH);
+				// The arm needs a moment.
+				this.context.waitTicks(13);
+			}
+
+			this.context.waitTicks(40);
+			this.shot("slope", 12.5, FLOOR + 3.6, -1.5, 45, 22);
+			this.shot("wall", 0.5, FLOOR + 3.2, -3.5, 0, 24);
+			this.shot("water", -12.0, FLOOR + 3.6, -1.0, -40, 24);
+		});
+		this.scene("roof", () -> {
+			this.build(level -> {
+				// A small hut of poles with a thatch roof, and a wall of poles that is too high.
+				for (BlockPos pos : BlockPos.betweenClosed(at(4, 3), at(8, 6).above(2))) {
+					boolean wall = pos.getX() == 4 || pos.getX() == 8 || pos.getZ() == 3 || pos.getZ() == 6;
+					boolean door = pos.getX() == 4 && pos.getZ() == 5;
+					if (pos.getY() == FLOOR + 2) {
+						level.setBlockAndUpdate(pos, Plants.THATCH.defaultBlockState());
+					} else if (wall && !door) {
+						level.setBlockAndUpdate(pos, YoungTrees.POLES.defaultBlockState().setValue(PoleBlock.TWO, true));
+					}
+				}
+
+				for (BlockPos pos : BlockPos.betweenClosed(at(-7, 3), at(-3, 3).above(3))) {
+					level.setBlockAndUpdate(pos, YoungTrees.POLES.defaultBlockState().setValue(PoleBlock.TWO, true));
+				}
+
+				stand(level, at(6, 0), YoungTree.OAK, 4, Strain.THIN);
+				stand(level, at(-5, 0), YoungTree.OAK, 4, Strain.THIN);
+			});
+			this.shot("roof_before", 11.5, FLOOR + 4.2, -2.5, 45, 22);
+			this.push(at(6, 0), Direction.SOUTH);
+			for (int frame = 0; frame < 6; frame++) {
+				TreeScreenshots.shot(this.context, "young_roof_fall_" + frame);
+				this.context.waitTicks(4);
+			}
+
+			this.push(at(-5, 0), Direction.SOUTH);
+			this.context.waitTicks(40);
+			this.shot("roof", 11.5, FLOOR + 4.2, -2.5, 45, 22);
+			this.shot("roof_above", 6.5, FLOOR + 5.5, -1.0, 0, 42);
+			this.shot("wall_strong", -1.5, FLOOR + 3.0, -2.5, 45, 22);
+		});
+		this.scene("worn", () -> {
+			this.build(level -> {
+				stand(level, at(0, 2), YoungTree.OAK, 4, Strain.NOTCHED);
+				ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
+				ItemStack shard = ToolItems.SHARD.of(level.registryAccess().lookupOrThrow(Materials.REGISTRY).getOrThrow(Materials.key("flint")), 3);
+				for (int i = 0; i < 40; i++) {
+					CuttingTools.stroke(shard, helper(level), false);
+				}
+
+				player.getInventory().setItem(0, shard);
+			});
+			this.world.getServer().runCommand("gamemode adventure @a[gamemode=spectator]");
+			Screenshots.showHud(this.context, true);
+			this.shot("worn", 0.5, FLOOR + 1.62, -0.5, 0, 25);
+			Screenshots.showHud(this.context, false);
+			this.world.getServer().runCommand("gamemode spectator @a[gamemode=adventure]");
+		});
+	}
+}

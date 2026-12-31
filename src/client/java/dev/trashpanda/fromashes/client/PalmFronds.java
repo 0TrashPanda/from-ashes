@@ -52,6 +52,16 @@ final class PalmFronds {
 		return true;
 	}
 
+	/** The crown of a young one that lies on the ground, spread out from the end of its trunk. */
+	static void lying(final QuadEmitter emitter, final Vector3f end, final Vector3f ahead, final int hash) {
+		TextureAtlasSprite sprite = BushyLeaves.sprite(Ashes.id("block/palm_frond"));
+		for (int i = 0; i < YOUNG; i++) {
+			float turn = (i - (YOUNG - 1) / 2.0F) * 0.62F + BushyLeaves.part(hash, i * 3) * 0.3F;
+			Vector3f tip = new Vector3f(ahead).rotateY(turn).mul(1.25F).add(end).add(0.0F, 0.15F, 0.0F);
+			frond(emitter, sprite, end, tip, 0.35F + 0.3F * BushyLeaves.part(hash, 8 + i), -1);
+		}
+	}
+
 	/** Leaves count their steps to the wood, so it is found by walking down. */
 	private static BlockPos trunk(final BlockAndTintGetter level, final BlockPos from) {
 		BlockPos at = from;

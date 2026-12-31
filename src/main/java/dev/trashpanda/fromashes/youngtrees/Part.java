@@ -6,8 +6,8 @@ import java.util.Locale;
 
 /** Of a young tree, from the ground up. */
 public enum Part implements StringRepresentable {
-	/** What a cut hazel leaves in the ground. */
-	STUMP(6.0, 4.0),
+	/** The torn end that stays in the ground when it is cut. */
+	STUMP(6.0, 6.0),
 	FOOT(5.0, 16.0),
 	STEM(4.0, 16.0),
 	TOP(3.0, 16.0);

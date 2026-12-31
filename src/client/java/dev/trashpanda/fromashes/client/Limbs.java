@@ -55,17 +55,17 @@ final class Limbs {
 	}
 
 	/** Lighter from above, as every block. */
-	private static int shade(final float x, final float y, final float z) {
+	static int shade(final float x, final float y, final float z) {
 		return BushyLeaves.grey(0.6F * x * x + 0.8F * z * z + (y > 0.0F ? 1.0F : 0.5F) * y * y);
 	}
 
-	private static void corner(final QuadEmitter emitter, final int corner, final float x, final float y, final float z, final TextureAtlasSprite sprite, final float u, final float v, final int color) {
+	static void corner(final QuadEmitter emitter, final int corner, final float x, final float y, final float z, final TextureAtlasSprite sprite, final float u, final float v, final int color) {
 		emitter.pos(corner, x, y, z);
 		emitter.uv(corner, sprite.getU(Math.clamp(u, 0.0F, 1.0F)), sprite.getV(Math.clamp(v, 0.0F, 1.0F)));
 		emitter.color(corner, color);
 	}
 
-	private static void done(final QuadEmitter emitter) {
+	static void done(final QuadEmitter emitter) {
 		BushyLeaves.finish(emitter, -1);
 		emitter.emit();
 	}
@@ -191,6 +191,12 @@ final class Limbs {
 		}
 	}
 
+	/** The same log without its bark. */
+	static Block stripped(final Block log) {
+		Identifier id = BuiltInRegistries.BLOCK.getKey(log);
+		return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(id.getNamespace(), "stripped_" + id.getPath()));
+	}
+
 	static TextureAtlasSprite rings(final BlockState log) {
 		List<BlockStateModelPart> parts = new ArrayList<>();
 		BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(log);
@@ -308,12 +314,7 @@ final class Limbs {
 		private Wood(final BlockStateModel model, final BlockState wood) {
 			super(model);
 			Block kind = wood.getValue(LivingWood.KIND).log();
-			if (wood.is(Trunks.STRIPPED)) {
-				Identifier id = BuiltInRegistries.BLOCK.getKey(kind);
-				kind = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(id.getNamespace(), "stripped_" + id.getPath()));
-			}
-
-			this.log = kind.defaultBlockState();
+			this.log = (wood.is(Trunks.STRIPPED) ? stripped(kind) : kind).defaultBlockState();
 		}
 
 		@Override

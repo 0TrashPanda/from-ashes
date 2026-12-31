@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes.tools;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesCreativeTab;
 import dev.trashpanda.fromashes.core.AshesModule;
+import dev.trashpanda.fromashes.core.CuttingTools;
 import dev.trashpanda.fromashes.material.Material;
 import dev.trashpanda.fromashes.material.MaterialItem;
 import dev.trashpanda.fromashes.material.Materials;
@@ -34,7 +35,7 @@ public final class ToolItems implements AshesModule {
 		new DataComponentType.Builder<ToolParts>().persistent(ToolParts.CODEC).networkSynchronized(ToolParts.STREAM_CODEC).cacheEncoding().build()
 	);
 
-	public static final MaterialItem SHARD = Ashes.item("rock_shard", MaterialItem::new, new Item.Properties().stacksTo(32));
+	public static final MaterialItem SHARD = Ashes.item("rock_shard", ShardItem::new, new Item.Properties().stacksTo(32));
 	public static final MaterialItem KNIFE_BLADE = Ashes.item("knife_blade", MaterialItem::new, new Item.Properties().stacksTo(16));
 	public static final MaterialItem CELT_HEAD = Ashes.item("celt_head", MaterialItem::new, new Item.Properties().stacksTo(16));
 	public static final MaterialItem HAMMER_HEAD = Ashes.item("hammer_head", MaterialItem::new, new Item.Properties().stacksTo(16));
@@ -60,6 +61,7 @@ public final class ToolItems implements AshesModule {
 
 	@Override
 	public void initialize() {
+		CuttingTools.register();
 		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Ashes.id("tool_assembly"), AssemblyRecipe.SERIALIZER);
 		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Ashes.id("tool_crafting"), ToolCraftingRecipe.SERIALIZER);
 		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Ashes.id("mending"), MendingRecipe.SERIALIZER);

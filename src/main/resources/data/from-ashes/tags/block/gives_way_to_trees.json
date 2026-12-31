@@ -1,0 +1,20 @@
+{
+  "values": [
+    "#minecraft:leaves",
+    "#minecraft:crops",
+    "#minecraft:saplings",
+    "#minecraft:small_flowers",
+    "minecraft:sunflower",
+    "minecraft:lilac",
+    "minecraft:peony",
+    "minecraft:rose_bush",
+    "minecraft:pink_petals",
+    "minecraft:wildflowers",
+    "minecraft:bush",
+    "minecraft:firefly_bush",
+    "minecraft:snow",
+    "#from-ashes:spreads_in_spring",
+    "#from-ashes:spreads_in_autumn",
+    "#from-ashes:loose_rocks"
+  ]
+}

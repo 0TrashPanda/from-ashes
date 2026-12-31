@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.youngtrees;
 
+import dev.trashpanda.fromashes.harvest.Harvesting;
 import dev.trashpanda.fromashes.plants.ForestTree;
 import dev.trashpanda.fromashes.plants.FruitTree;
 import dev.trashpanda.fromashes.plants.Plants;
@@ -8,6 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -207,6 +209,21 @@ public enum YoungTree implements StringRepresentable {
 	/** A stump of these sends up new shoots. Conifers, palms and mangroves die when they are cut. */
 	public boolean sproutsFromStump() {
 		return this.crown != Crown.CONE && this.crown != Crown.PALM && this != MANGROVE;
+	}
+
+	/** Whether its branches begin at the ground, as those of a young spruce. */
+	public boolean isGreenToTheGround() {
+		return this.crown == Crown.CONE;
+	}
+
+	/** What peels off it. The same as from its log. */
+	public Item bark() {
+		return switch (this) {
+			case BIRCH -> Woods.BIRCH_BARK;
+			case LIME -> Woods.LIME_BAST;
+			case WILLOW -> Plants.WILLOW_BARK;
+			default -> Harvesting.BARK;
+		};
 	}
 
 	@Override

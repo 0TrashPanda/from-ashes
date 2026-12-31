@@ -63,9 +63,9 @@ record Grove(long seen, List<Tree> wild, List<Tree> planted) {
 			return this.great ? List.of(this.foot, this.foot.east(), this.foot.south(), this.foot.east().south()) : List.of(this.foot);
 		}
 
-		/** Young or tall. */
+		/** Young or tall. The stump of a young one that rots is no tree any more. */
 		boolean stands(final ServerLevel level) {
-			return this.feet().stream().anyMatch(pos -> isWood(at(level, pos)));
+			return this.feet().stream().map(pos -> at(level, pos)).anyMatch(state -> Trunks.is(state) || YoungTrunkBlock.lives(state));
 		}
 
 		boolean isTall(final ServerLevel level) {
