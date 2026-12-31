@@ -202,6 +202,8 @@ public final class WeatherSheets {
 			return;
 		}
 
+		// Not left to the clouds: there may be none, as just after the player has switched a shader pack on or off.
+		RenderSystem.bindDefaultUniforms(pass);
 		pass.pushDebugGroup(() -> "Weather sheets");
 		Matrix4f view = RenderSystem.getModelViewMatrixCopy();
 		if (CloudDrawing.isLitByPack()) {

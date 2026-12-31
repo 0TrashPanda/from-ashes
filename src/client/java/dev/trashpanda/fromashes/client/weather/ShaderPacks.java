@@ -4,6 +4,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.trashpanda.fromashes.core.Ashes;
 import net.fabricmc.loader.api.FabricLoader;
+import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 
 import java.lang.invoke.MethodHandle;
@@ -18,6 +19,7 @@ final class ShaderPacks {
 	/** Not a part of what Iris promises to others, so it may be gone one day. Then far mountains do not hide the clouds behind them. */
 	private static @Nullable MethodHandle farLand;
 	private static @Nullable MethodHandle farLandDepth;
+	private static @Nullable MethodHandle farLandProjection;
 
 	static {
 		if (FabricLoader.getInstance().isModLoaded("iris")) {
@@ -36,6 +38,7 @@ final class ShaderPacks {
 				Class<?> compat = Class.forName("net.irisshaders.iris.compat.dh.DHCompatInternal");
 				MethodHandles.Lookup lookup = MethodHandles.publicLookup();
 				farLandDepth = lookup.findVirtual(compat, "getDepthTexture", MethodType.methodType(GpuTextureView.class, boolean.class));
+				farLandProjection = lookup.findStatic(Class.forName("net.irisshaders.iris.compat.dh.DHCompat"), "getProjection", MethodType.methodType(Matrix4f.class));
 				farLand = lookup.findStatic(compat, "current", MethodType.methodType(compat));
 			} catch (ReflectiveOperationException | LinkageError e) {
 				Ashes.LOGGER.info("Iris does not say how deep the land of Distant Horizons is: {}", e.toString());
@@ -72,6 +75,21 @@ final class ShaderPacks {
 			return depth == null || depth.isClosed() ? null : depth;
 		} catch (Throwable e) {
 			Ashes.LOGGER.warn("Could not ask Iris for the far land", e);
+			farLand = null;
+			return null;
+		}
+	}
+
+	/** From a place in that picture, 0 to 1 to each side, and the depth there, to a place before the eyes. Or null when Iris does not say. */
+	static @Nullable Matrix4f fromFarLandPicture() {
+		if (farLand == null || farLandProjection == null) {
+			return null;
+		}
+
+		try {
+			return PackDepth.fromPicture((Matrix4f) farLandProjection.invoke());
+		} catch (Throwable e) {
+			Ashes.LOGGER.warn("Could not ask Iris how it looks at the far land", e);
 			farLand = null;
 			return null;
 		}

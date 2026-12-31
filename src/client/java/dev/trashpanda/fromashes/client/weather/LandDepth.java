@@ -69,12 +69,17 @@ public final class LandDepth {
 		land = main.getDepthTextureView();
 		boolean pack = ShaderPacks.inUse();
 		GpuTextureView far = pack ? FarLand.depthForPack() : null;
+		Matrix4f fromFar = far != null ? ShaderPacks.fromFarLandPicture() : null;
+		if (fromFar == null) {
+			far = null;
+		}
+
 		picture = (picture + NEXT) % 1.0F;
 		// Where Distant Horizons goes on with the land, nothing fades.
 		Vector3f fades = FarLand.isDrawn() ? new Vector3f() : pack
 			? new Vector3f(0.0F, Minecraft.getInstance().options.getEffectiveRenderDistance() * 16.0F, picture)
 			: new Vector3f(fog.renderDistanceStart, fog.renderDistanceEnd, 0.0F);
-		transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), WHITE, fades, far != null ? FarLand.fromPicture() : new Matrix4f());
+		transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), WHITE, fades, fromFar != null ? fromFar : new Matrix4f());
 		fill(only ? ONLY_FADED : !pack ? LAND : far != null ? LAND_AND_FAR_LAND_FOR_PACK : LAND_FOR_PACK, oursView, transforms, land, far);
 		if (pack) {
 			RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(ours, before, 0, 0, 0, 0, 0, main.width, main.height);
