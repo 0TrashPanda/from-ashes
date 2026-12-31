@@ -29,6 +29,22 @@ class KnappedShapeTest {
 		return shape;
 	}
 
+	/** Untouched pieces become a plain shard again, so work that does not show would be lost. */
+	@Test
+	void everyBlowLeavesAMark() {
+		RandomSource random = RandomSource.create(5L);
+		for (int i = 0; i < 5_000; i++) {
+			KnappedShape raw = KnappedShape.raw(random.nextInt(62_800));
+			int x = KnappedShape.WIDTH - 1;
+			while (!raw.isEdge(x, 20)) {
+				x--;
+			}
+
+			KnappedShape.Struck struck = Flaker.STICK.strike(raw, x, 20, 0.5F, 0.85F, i % 4 == 0, random);
+			assertTrue(!struck.shape().isUntouched(), "no mark after blow " + i);
+		}
+	}
+
 	@Test
 	void oneSideIsAKnifeAndAllOfItASpear() {
 		for (int seed = 0; seed < SHARDS; seed++) {

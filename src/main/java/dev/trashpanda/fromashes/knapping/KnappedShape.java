@@ -307,7 +307,28 @@ public final class KnappedShape {
 			flattenBase(after);
 		}
 
+		if (new KnappedShape(after).isUntouched()) {
+			scarNearest(after, atX, atY, scar);
+		}
+
 		return fallApart(after);
+	}
+
+	/** A flake that took only the old skin still leaves its mark where the stone now ends, or the piece would count as untouched. */
+	private static void scarNearest(final byte[] cells, final int atX, final int atY, final byte scar) {
+		int nearest = -1;
+		double least = Double.MAX_VALUE;
+		for (int cell = 0; cell < cells.length; cell++) {
+			double distance = Math.hypot(cell % WIDTH - atX, cell / WIDTH - atY);
+			if (cells[cell] != GONE && distance < least) {
+				nearest = cell;
+				least = distance;
+			}
+		}
+
+		if (nearest >= 0) {
+			cells[nearest] = scar;
+		}
 	}
 
 	/** A stub under a small piece comes off with the next flake, so that it stands on a flat base. */
