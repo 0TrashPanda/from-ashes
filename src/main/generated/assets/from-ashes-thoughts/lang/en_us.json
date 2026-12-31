@@ -30,6 +30,7 @@
   "thought.from-ashes.dying_fire": "The fire is dying down. It needs wood, or it goes out.",
   "thought.from-ashes.fat": "Fat. It burns, and it makes hides soft.",
   "thought.from-ashes.feather": "This would keep a thrown stick flying straight.",
+  "thought.from-ashes.felled_tree": "Branches first. Then the bark, then poles.",
   "thought.from-ashes.fibre": "Tough stems. Twisted together, these could make cord.",
   "thought.from-ashes.fire": "Warm at last. It will need more wood, and no rain.",
   "thought.from-ashes.first_bed": "Leaves, grass or needles in a heap. Softer than bare ground.",
@@ -61,6 +62,7 @@
   "thought.from-ashes.knife": "A blade with a grip. It will outlast any loose shard.",
   "thought.from-ashes.lamp": "A small flame could live on fat in this.",
   "thought.from-ashes.lap": "Flakes flew everywhere. Leather over my legs would catch them.",
+  "thought.from-ashes.last_flowers": "Soon the flowers are gone. Hung up dry, they keep their colour.",
   "thought.from-ashes.lava": "Even the rock burns here. Not one step closer.",
   "thought.from-ashes.leaf_bed": "Good for one night. It will not keep out much cold.",
   "thought.from-ashes.leather": "Leather. Light clothes, or something that holds water.",
@@ -124,8 +126,11 @@
   "thought.from-ashes.wild_flax": "Blue flowers on long stems. There is fine thread in those.",
   "thought.from-ashes.wild_food": "Food grows here by itself. It could grow near home too.",
   "thought.from-ashes.willow": "Thin and bending. Baskets could be woven from this.",
+  "thought.from-ashes.winter_flower": "A flower, in this cold. Not everything sleeps.",
+  "thought.from-ashes.withered_flowers": "Only dry stalks. The roots are asleep, the colours will come back.",
   "thought.from-ashes.wolves": "Wolves. They will smell any blood on me.",
   "thought.from-ashes.wooden_spoon": "Holes in it. The liquid runs out, and the rest stays.",
   "thought.from-ashes.woodpile": "Buried under earth, wood would only smoulder.",
-  "thought.from-ashes.wool": "Soft and greasy. Turned on a stick, it could become thread."
+  "thought.from-ashes.wool": "Soft and greasy. Turned on a stick, it could become thread.",
+  "thought.from-ashes.young_tree": "It only bends. A sharp stone would bite into the foot."
 }

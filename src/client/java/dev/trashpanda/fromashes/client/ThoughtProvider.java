@@ -38,6 +38,8 @@ public class ThoughtProvider implements DataProvider {
 		// The first hour
 		this.thought("start", "Empty hands. The stones lying around could be a start.", always()).unless(has("#from-ashes:hammerstones"));
 		this.thought("tree", "This trunk laughs at bare hands. An axe would not.", sees("#minecraft:logs")).unless(has("from-ashes:celt_head", "from-ashes:axe"));
+		this.thought("young_tree", "It only bends. A sharp stone would bite into the foot.", told()).unless(has("from-ashes:pole"));
+		this.thought("felled_tree", "Branches first. Then the bark, then poles.", sees("from-ashes:felled_young_tree")).unless(has("from-ashes:pole"));
 		this.thought("twigs", "Dry twigs between the leaves. Good for a fire, or a handle.", sees("#minecraft:leaves")).unless(has("minecraft:stick"));
 		this.thought("grass", "Tough grass. My hands only tear it. Something sharp would cut.", sees("#from-ashes:fibre_plants")).unless(has("from-ashes:plant_fibre"));
 		this.thought("tough_stone", "Heavy and hard. Good for striking other stones.", has("#from-ashes:tough_stones")).unless(has("from-ashes:rock_shard"));
@@ -148,6 +150,9 @@ public class ThoughtProvider implements DataProvider {
 
 		// The year
 		this.thought("leaves_turn", "The leaves are turning. I need food that keeps.", notice("'leaves':'turning'"));
+		this.thought("last_flowers", "Soon the flowers are gone. Hung up dry, they keep their colour.", notice("'flowers':'last'")).unless(has("#from-ashes:dried_flowers"));
+		this.thought("withered_flowers", "Only dry stalks. The roots are asleep, the colours will come back.", notice("'flowers':'gone'"));
+		this.thought("winter_flower", "A flower, in this cold. Not everything sleeps.", notice("'flowers':'in_the_cold'"));
 		this.thought("bare_trees", "Bare trees. Little grows now, and the nights are cold.", notice("'leaves':'bare'"));
 		this.thought("snow", "Snow. In this cold, food will keep for a long time.", sees("minecraft:snow", "minecraft:snow_block"));
 		this.thought("bitter_cold", "My breath freezes. Without fur I will not go far.", notice("'air':{'max':-5.0}")).urgent().unless(has("from-ashes:fur_hat", "from-ashes:fur_coat", "from-ashes:fur_trousers", "from-ashes:fur_boots"));
@@ -202,6 +207,11 @@ public class ThoughtProvider implements DataProvider {
 		}
 
 		return thought;
+	}
+
+	/** The code brings it up, because no trigger knows about it. */
+	static String told() {
+		return trigger("minecraft:impossible", "");
 	}
 
 	/** As soon as you are in the world. */

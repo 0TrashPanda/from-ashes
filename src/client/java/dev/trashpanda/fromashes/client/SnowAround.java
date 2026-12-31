@@ -5,6 +5,7 @@ import dev.trashpanda.fromashes.climate.SnowCover;
 import dev.trashpanda.fromashes.climate.SnowCover.Layers;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier;
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableQuadView;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
@@ -19,6 +20,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -48,12 +50,13 @@ final class SnowAround {
 			chunk.onAttachedSet(SnowCover.COVERS).register((before, now) -> show(level, chunk, before, now));
 		});
 		ClientChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> CHUNKS.remove(chunk.getPos().pack()));
-		ModelLoadingPlugin.register(context -> context.modifyBlockModelAfterBake().register((model, baking) -> mayLieIn(baking.state()) ? new InSnow(model) : model));
+		// After all others, also those that draw something of their own instead of the model.
+		ModelLoadingPlugin.register(context -> context.modifyBlockModelAfterBake().register(ModelModifier.WRAP_LAST_PHASE, (model, baking) -> mayLieIn(baking.state()) ? new InSnow(model) : model));
 	}
 
-	/** The tags are not known yet when models are made. Everything that could ever lie in the snow gets the model that asks. */
+	/** The tags are not known yet when models are made. Everything that could ever lie in the snow gets the model that asks. Leaves are too thick for it. */
 	private static boolean mayLieIn(final BlockState state) {
-		return !state.isAir() && !state.isSolidRender() && state.getFluidState().isEmpty() && state.getRenderShape() == RenderShape.MODEL && !state.is(Blocks.SNOW);
+		return !state.isAir() && !state.isSolidRender() && state.getFluidState().isEmpty() && state.getRenderShape() == RenderShape.MODEL && !state.is(Blocks.SNOW) && !(state.getBlock() instanceof LeavesBlock);
 	}
 
 	private static void show(final ClientLevel level, final LevelChunk chunk, final @Nullable Layers before, final @Nullable Layers now) {
@@ -74,7 +77,8 @@ final class SnowAround {
 		return here > 0 && SnowCover.holds(state) ? here : 0;
 	}
 
-	private static int height(final BlockAndTintGetter level, final BlockPos pos) {
+	/** In layers. */
+	static int height(final BlockAndTintGetter level, final BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
 		return state.is(Blocks.SNOW) ? state.getValue(SnowLayerBlock.LAYERS) : around(pos, state);
 	}
@@ -128,7 +132,8 @@ final class SnowAround {
 
 		@Override
 		public void emitQuads(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random, final Predicate<@Nullable Direction> cull) {
-			int layers = around(pos, state);
+			// The snow stays where it is when a tree falls out of it.
+			int layers = level instanceof FallingTreeRenderer.Falling ? 0 : around(pos, state);
 			if (layers == 0) {
 				super.emitQuads(emitter, level, pos, state, random, cull);
 				return;

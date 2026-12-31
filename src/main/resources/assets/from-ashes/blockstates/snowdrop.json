@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=resting": {
+      "model": "from-ashes:block/resting_herb"
+    },
+    "stage=young": {
+      "model": "from-ashes:block/snowdrop"
+    },
+    "stage=bloom": {
+      "model": "from-ashes:block/snowdrop_ripe"
+    },
+    "stage=green": {
+      "model": "from-ashes:block/snowdrop"
+    },
+    "stage=ripe": {
+      "model": "from-ashes:block/snowdrop_ripe"
+    },
+    "stage=picked": {
+      "model": "from-ashes:block/snowdrop"
+    }
+  }
+}

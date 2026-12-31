@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:snowdrop",
+        "state": {
+          "stage": "ripe"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:snowdrop"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/snowdrop"
+}

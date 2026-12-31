@@ -99,6 +99,16 @@ public final class Plants implements AshesModule {
 	public static final YearlyPlantBlock ICELAND_MOSS = yearly("iceland_moss", 5.0, POOR_GROUND,
 		Rhythm.of(from(0.0, Stage.GREEN), from(0.3, Stage.RIPE)).between(-30.0F, 11.0F));
 
+	// What blooms when nothing else does. Each can be picked for its colour or planted elsewhere.
+	/** Up before the snow is gone, and gone itself when spring has come. */
+	public static final YearlyPlantBlock SNOWDROP = yearly("snowdrop", 12.0,
+		Rhythm.of(from(0.35, Stage.RESTING), from(3.0, Stage.GREEN), from(3.4, Stage.RIPE)).between(-2.0F, 14.0F));
+	public static final YearlyPlantBlock WINTER_ACONITE = yearly("winter_aconite", 8.0,
+		Rhythm.of(from(0.4, Stage.RESTING), from(3.2, Stage.GREEN), from(3.6, Stage.RIPE)).between(3.0F, 16.0F));
+	/** Green all year, and in bloom from the first frost to the thaw. */
+	public static final YearlyPlantBlock CHRISTMAS_ROSE = yearly("christmas_rose", 10.0,
+		Rhythm.of(from(0.3, Stage.GREEN), from(2.9, Stage.RIPE)).between(1.0F, 15.0F));
+
 	// The hot land. The prickly pear is vanilla's cactus flower in summer.
 	public static final YearlyPlantBlock ALOE = yearly("aloe", 12.0, BlockTags.SUPPORTS_DRY_VEGETATION,
 		Rhythm.of(from(0.0, Stage.GREEN), from(0.2, Stage.RIPE)).between(10.0F, 100.0F));
@@ -258,6 +268,7 @@ public final class Plants implements AshesModule {
 		Refining.crushes(TARO_ROOT, new Strike(3, 2, Cooking.FLOUR, 2));
 		Refining.crushes(CATTAIL_ROOTS, new Strike(3, 2, Cooking.FLOUR, 2));
 		Preserving.dries("dries/peas", DRIED_PEAS, DRIED_PEAS);
+		CutFlowers.initialize();
 		Planting.initialize();
 		Planting.grows(ACORN, Blocks.OAK_SAPLING);
 		Planting.grows(Items.APPLE, APPLE.sapling());

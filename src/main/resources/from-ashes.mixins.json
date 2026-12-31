@@ -5,6 +5,7 @@
 	"mixins": [
 		"AnimalMixin",
 		"BeehiveBlockMixin",
+		"BeeMixin",
 		"BiomeMixin",
 		"BlockMixin",
 		"BlockPropertiesAccessor",

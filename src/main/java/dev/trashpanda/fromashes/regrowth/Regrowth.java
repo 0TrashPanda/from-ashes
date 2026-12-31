@@ -239,7 +239,7 @@ public final class Regrowth implements AshesModule {
 
 			// By now the old one has rotted away.
 			for (BlockPos pos : tree.feet()) {
-				if (level.getBlockState(pos).is(STUMP)) {
+				if (isStump(level.getBlockState(pos))) {
 					level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
 				}
 			}
@@ -263,7 +263,8 @@ public final class Regrowth implements AshesModule {
 
 	private static boolean isCrowded(final ServerLevel level, final BlockPos foot) {
 		for (BlockPos pos : BlockPos.betweenClosed(foot.offset(-STRAYS, 0, -STRAYS), foot.offset(STRAYS, 1, STRAYS))) {
-			if (level.getBlockState(pos).is(BlockTags.PREVENTS_NEARBY_LEAF_DECAY)) {
+			BlockState state = level.getBlockState(pos);
+			if (state.is(BlockTags.PREVENTS_NEARBY_LEAF_DECAY) && !isStump(state)) {
 				return true;
 			}
 		}
@@ -271,9 +272,14 @@ public final class Regrowth implements AshesModule {
 		return false;
 	}
 
+	/** Of a tall tree, or of a young one that does not sprout by itself. Another tree may take its place. */
+	private static boolean isStump(final BlockState state) {
+		return state.is(STUMP) || state.is(YoungTrees.TRUNK) && !YoungTrunkBlock.lives(state);
+	}
+
 	private static boolean isClear(final ServerLevel level, final BlockPos pos, final YoungTree kind) {
 		BlockState state = level.getBlockState(pos);
-		return (state.is(STUMP) || state.canBeReplaced() && state.getFluidState().isEmpty()) && kind.sapling().defaultBlockState().canSurvive(level, pos);
+		return (isStump(state) || state.canBeReplaced() && state.getFluidState().isEmpty()) && kind.sapling().defaultBlockState().canSurvive(level, pos);
 	}
 
 	/** Somebody's sapling grew. It counts, but it is no part of what nature has here. */

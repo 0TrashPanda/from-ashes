@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.trashpanda.fromashes.climate.Sun;
 import dev.trashpanda.fromashes.weather.LocalWeather;
+import dev.trashpanda.fromashes.growing.Flowers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.attribute.EnvironmentAttributeSystem;
 import net.minecraft.world.attribute.EnvironmentAttributes;
@@ -24,9 +25,10 @@ public abstract class EnvironmentAttributeSystemMixin {
 
 	/** Bees ask here whether to stay in their hive. */
 	@Inject(method = "addDynamicLayers", at = @At("TAIL"))
-	private static void fromAshes$rainKeepsBeesHome(final EnvironmentAttributeSystem.Builder builder, final Level level, final CallbackInfo info) {
+	private static void fromAshes$weatherKeepsBeesHome(final EnvironmentAttributeSystem.Builder builder, final Level level, final CallbackInfo info) {
 		if (level.dimension() == Level.OVERWORLD) {
-			builder.addPositionalLayer(EnvironmentAttributes.BEES_STAY_IN_HIVE, (stay, pos, biomes) -> stay || LocalWeather.isRaining(level, BlockPos.containing(pos)));
+			builder.addPositionalLayer(EnvironmentAttributes.BEES_STAY_IN_HIVE, (stay, pos, biomes) -> stay || LocalWeather.isRaining(level, BlockPos.containing(pos))
+				|| Flowers.isTooColdForBees(level, BlockPos.containing(pos)));
 		}
 	}
 }

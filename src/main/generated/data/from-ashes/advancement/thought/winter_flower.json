@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "noticed": {
+      "conditions": {
+        "flowers": "in_the_cold"
+      },
+      "trigger": "from-ashes:notice"
+    }
+  },
+  "requirements": [
+    [
+      "noticed"
+    ]
+  ]
+}

@@ -13,8 +13,11 @@
     "from-ashes:cattail_fluff",
     "from-ashes:birch_bark",
     "from-ashes:bark",
+    "from-ashes:wood_chips",
     "from-ashes:willow_bark",
     "from-ashes:lime_bast",
-    "from-ashes:reeds"
+    "from-ashes:reeds",
+    "from-ashes:dry_stalks",
+    "#from-ashes:dried_flowers"
   ]
 }

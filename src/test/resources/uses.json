@@ -258,6 +258,10 @@
   "whitewashed_sandstone_cobble": "building: walls, floors and roofs",
   "wild_barley": "field crop: food and straw",
   "wild_boar_spawn_egg": "for creative only",
+  "snowdrop": "white dye; bees visit it before anything else blooms; dried; planted elsewhere",
+  "winter_aconite": "yellow dye; poison for arrows; bees visit it; dried",
+  "dry_stalks": "tinder; bedding; compost",
+  "christmas_rose": "pink dye; poison for arrows; bees visit it; dried",
   "wild_garlic": "plant: gathered for food, fibre or dye, and it grows again",
   "wild_lentils": "field crop: food and straw",
   "wild_millet": "field crop: food and straw",
@@ -278,5 +282,7 @@
   "atlatl": "throws spears: hunting and defence; spearing fish",
   "yew_bow": "hunting and defence",
   "yew_sapling": "grows into a tree: wood, leaves and shade",
+  "felled_young_tree": "sticks and leaves, bark, and poles",
+  "leaning_young_tree": "sticks and leaves, bark, and poles, as on flat ground",
   "young_trunk": "poles and fuel"
 }

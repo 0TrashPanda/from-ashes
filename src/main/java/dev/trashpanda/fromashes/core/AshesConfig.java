@@ -34,7 +34,7 @@ public final class AshesConfig {
 	public boolean localWeather = true;
 	/** With Distant Horizons: the far land shows the season too, instead of the one in which it was first seen. */
 	public boolean seasonalFarLand = true;
-	/** Crops and trees stand still in the cold, and tender crops freeze. */
+	/** Crops and trees stand still in the cold, tender crops freeze, and flowers wither until spring. */
 	public boolean seasonalGrowth = true;
 	/** Trees that are gone come back where a forest was, near others of their kind, and never more than there were. Cut trees leave stumps. */
 	public boolean forestsGrowBack = true;

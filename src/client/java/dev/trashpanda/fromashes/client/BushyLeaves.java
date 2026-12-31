@@ -124,6 +124,14 @@ public final class BushyLeaves {
 					return new YoungTrunkModel(model, baking.state());
 				}
 
+				if (baking.state().is(YoungTrees.FELLED)) {
+					return new FelledTrunkModel(model, baking.state());
+				}
+
+				if (baking.state().is(YoungTrees.LEANING)) {
+					return new LeaningTreeModel(model, baking.state());
+				}
+
 				if (baking.state().is(Regrowth.STUMP)) {
 					return new StumpModel(model, baking.state());
 				}
@@ -312,6 +320,24 @@ public final class BushyLeaves {
 
 		@Override
 		public void emitQuads(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random, final Predicate<@Nullable Direction> cull) {
+			Vector3f sway = YoungTrunkModel.sway(level, pos, state);
+			if (sway == null) {
+				this.emit(emitter, level, pos, state, random, cull);
+				return;
+			}
+
+			emitter.pushTransform(quad -> {
+				for (int corner = 0; corner < 4; corner++) {
+					quad.pos(corner, quad.x(corner) + sway.x, quad.y(corner) + sway.y, quad.z(corner) + sway.z);
+				}
+
+				return true;
+			});
+			this.emit(emitter, level, pos, state, random, cull);
+			emitter.popTransform();
+		}
+
+		private void emit(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random, final Predicate<@Nullable Direction> cull) {
 			String wood = LeafSeasons.bareWood(state, pos);
 			if (state.is(Plants.WILLOW.leaves()) && AshesConfig.get().bushyLeaves && (wood != null || isOn())) {
 				int open = openSides(level, pos, new BlockPos.MutableBlockPos());
@@ -448,6 +474,19 @@ public final class BushyLeaves {
 					emit(emitter, layer, middles.get(i), new Vector3f(tuft[spray * 2]).mul(size), new Vector3f(tuft[spray * 2 + 1]).mul(size), hash >>> i, grey(1.0F), grey(0.8F));
 				}
 			}
+		}
+	}
+
+	/** A bare twig with its side twigs, from its root to its tip. Drawn as two pictures through each other. */
+	static void twig(final QuadEmitter emitter, final Vector3f root, final Vector3f tip, final String wood, final int hash) {
+		Vector3f up = new Vector3f(tip).sub(root).mul(0.5F);
+		Vector3f along = new Vector3f(up).normalize();
+		Vector3f across = new Vector3f(up).cross(Math.abs(along.y) > 0.8F ? new Vector3f(1.0F, 0.0F, 0.0F) : new Vector3f(0.0F, 1.0F, 0.0F)).normalize(up.length());
+		across.rotateAxis(part(hash, 4) * Mth.PI, along.x, along.y, along.z);
+		Layer twigs = new Layer(sprite(Ashes.id("block/twigs_" + wood)), -1);
+		for (int side = 0; side < 2; side++) {
+			emit(emitter, twigs, new Vector3f(root).add(up), across, up, hash >>> side & 4, grey(1.0F), grey(0.85F));
+			across = new Vector3f(across).rotateAxis(Mth.HALF_PI, along.x, along.y, along.z);
 		}
 	}
 
