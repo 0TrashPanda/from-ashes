@@ -13,7 +13,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * Where snow comes first and stays longest, so that it goes in patches and layers and not square by square. The game picks a random place, and
  * from there this looks for the next place in the order: a few steps along the ground, always to where the snow should go or come sooner.
  */
-final class Drifts {
+public final class Drifts {
 	/** First far, then near, so that a few looks are enough to find the edge of a patch. */
 	private static final int[] STEPS = {5, 5, 3, 2, 1, 1, 1};
 	/** How many layers deeper the best place for snow is than an average one, when there is enough snow. */
@@ -28,7 +28,7 @@ final class Drifts {
 	}
 
 	/** How well snow keeps on this ground, around 0: badly on slopes to the sun, under trees, by water and by fires, and well in hollows and shade. */
-	static float keeps(final ServerLevel level, final BlockPos pos) {
+	public static float keeps(final ServerLevel level, final BlockPos pos) {
 		int north = above(level, pos, 0, -4);
 		int south = above(level, pos, 0, 4);
 		int around = north + south + above(level, pos, -4, 0) + above(level, pos, 4, 0);

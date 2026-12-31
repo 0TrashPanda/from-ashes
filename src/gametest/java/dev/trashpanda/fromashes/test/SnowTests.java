@@ -1,5 +1,6 @@
 package dev.trashpanda.fromashes.test;
 
+import dev.trashpanda.fromashes.climate.Drifts;
 import dev.trashpanda.fromashes.climate.SeasonEvents;
 import dev.trashpanda.fromashes.climate.SnowAndIce;
 import dev.trashpanda.fromashes.climate.SnowCover;
@@ -27,6 +28,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Snow that lies around things instead of leaving a hole there. */
@@ -112,9 +114,9 @@ public class SnowTests {
 		helper.succeed();
 	}
 
-	/** Half a thaw leaves patches with few edges, not a board of squares. */
+	/** Half a thaw leaves the snow where it keeps best. That those places form patches is in DriftsTest. */
 	@GameTest(environment = SUMMER, skyAccess = true)
-	public void thawGoesInPatches(final GameTestHelper helper) {
+	public void thawLeavesTheBestPlaces(final GameTestHelper helper) {
 		helper.setBiome(Biomes.PLAINS);
 		ServerLevel level = helper.getLevel();
 		int size = 8;
@@ -135,18 +137,24 @@ public class SnowTests {
 			}
 		}
 
-		int edges = 0;
-		for (int x = 0; x < size - 1; x++) {
-			for (int z = 0; z < size - 1; z++) {
-				boolean white = layers(helper, new BlockPos(x, 1, z)) > 0;
-				edges += white != layers(helper, new BlockPos(x + 1, 1, z)) > 0 ? 1 : 0;
-				edges += white != layers(helper, new BlockPos(x, 1, z + 1)) > 0 ? 1 : 0;
+		List<Float> white = new ArrayList<>();
+		List<Float> bare = new ArrayList<>();
+		for (int i = 0; i < size * size; i++) {
+			BlockPos pos = new BlockPos(i % size, 1, i / size);
+			(layers(helper, pos) > 0 ? white : bare).add(Drifts.keeps(level, helper.absolutePos(pos)));
+		}
+
+		int inOrder = 0;
+		for (float kept : white) {
+			for (float lost : bare) {
+				inOrder += kept > lost ? 1 : 0;
 			}
 		}
 
+		int pairs = white.size() * bare.size();
 		helper.assertTrue(left > 0 && left <= size * size / 2, "the snow did not melt: " + left);
-		// Squares at random would have about 45.
-		helper.assertTrue(edges < 34, edges + " edges between snow and bare ground");
+		// Squares at random would have about half.
+		helper.assertTrue(inOrder > 0.8F * pairs, "snow left where it keeps worse: only " + inOrder + " of " + pairs + " pairs in order");
 		helper.succeed();
 	}
 
