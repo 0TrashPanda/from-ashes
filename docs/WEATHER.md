@@ -97,4 +97,3 @@ There is no text and no sign on the screen. Looking is enough.
 - At the edge of the drawn land, trees fade into the colour of the sky, also without a shader pack. Before a dark cloud they stand out white. With Distant Horizons there is no such edge.
 - With a shader pack, far lightning can hardly be seen by day.
 - With a shader pack the sun still shines on the land below closed clouds that bring no rain, because clouds throw no shadow in it.
-- `aStormOverheadIsDarkEnoughToSleep` failed once in two runs: "the wanted sky never comes".

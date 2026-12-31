@@ -366,6 +366,11 @@ public final class LocalWeather implements AshesModule {
 		level.setAttached(CLOCK, clock.at(level, clock.pace(), now));
 	}
 
+	/** For tests: the weather of a wanted land. */
+	static void over(final ServerLevel level, final RainLand land) {
+		level.setAttached(WEATHER, new LevelWeather(level.getAttachedOrThrow(CLOCK), land));
+	}
+
 	/** For tests: a world whose weather has not started. */
 	static void forget(final ServerLevel level) {
 		level.removeAttached(CLOCK);

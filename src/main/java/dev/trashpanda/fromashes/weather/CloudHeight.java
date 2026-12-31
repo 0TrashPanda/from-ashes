@@ -24,7 +24,7 @@ public final class CloudHeight {
 	private static final float CLOSED_THICK = 14.0F;
 	private static final float RAIN_THICK = 110.0F;
 	private static final float THUNDER_THICK = 120.0F;
-	/** The share of it that a rain cloud has at its edge. It grows towards its heart. */
+	/** The share of it that a rain cloud has at its edge. It grows towards its heart. What thunder adds starts at nothing, or a storm would have a wall around it. */
 	private static final float EDGE = 0.45F;
 
 	/** The tops of a rain cloud are never lower than this share of the thickness, so the last drops end inside of it. */
@@ -58,7 +58,7 @@ public final class CloudHeight {
 	/** From the underside to the highest tower. */
 	static float thickness(final float cover, final float rain, final float thunder, final float grown) {
 		return THIN + CLOSED_THICK * WeatherPattern.smooth((cover - 0.5F) / 0.5F)
-			+ (EDGE + (1.0F - EDGE) * grown) * (RAIN_THICK * WeatherPattern.smooth(rain / 0.6F) + THUNDER_THICK * Math.clamp(thunder, 0.0F, 1.0F));
+			+ (EDGE + (1.0F - EDGE) * grown) * RAIN_THICK * WeatherPattern.smooth(rain / 0.6F) + grown * THUNDER_THICK * Math.clamp(thunder, 0.0F, 1.0F);
 	}
 
 	/** How much of the rain or snow of a place falls at a height: all of it below the cloud and nothing above. */

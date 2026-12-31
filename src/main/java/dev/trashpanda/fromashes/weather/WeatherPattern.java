@@ -92,8 +92,8 @@ public final class WeatherPattern {
 		double storms = 0.8 * smooth((air - 9.0) / 16.0) * wet * rising * rising * (1.0 + 0.6 * restless);
 
 		// Wobbles that every edge follows, so that no front is a straight line and no shower a circle.
-		double wobbleX = 140.0 * this.edges.get(x / 560.0, z / 560.0, time / 9_000.0) + 70.0 * this.edges.get(x / 210.0, z / 210.0);
-		double wobbleZ = 140.0 * this.edges.get(x / 560.0 + 91.0, z / 560.0, time / 9_000.0) + 70.0 * this.edges.get(x / 210.0, z / 210.0 + 57.0);
+		double wobbleX = 130.0 * this.edges.get(x / 620.0, z / 620.0, time / 9_000.0) + 53.0 * this.edges.get(x / 210.0, z / 210.0);
+		double wobbleZ = 130.0 * this.edges.get(x / 620.0 + 91.0, z / 620.0, time / 9_000.0) + 53.0 * this.edges.get(x / 210.0, z / 210.0 + 57.0);
 
 		double rain = 0.0;
 		double thunder = 0.0;
@@ -133,7 +133,7 @@ public final class WeatherPattern {
 				grown = Math.max(grown, strength * ends * Math.max(line, steady * (0.6 + 0.4 * patches)));
 				// The high clouds come long before the rain, and behind the last shower the sky opens.
 				cover = strength * ends * smooth((ahead + 700.0) / 700.0) * (1.0 - smooth((ahead - depth) / 1_700.0));
-				thunder = Math.max(thunder, strength * ends * line * smooth((warm - 0.6) / 0.3) * smooth((patches + 0.1) / 0.5));
+				thunder = Math.max(thunder, strength * ends * line * smooth((warm - 0.6) / 0.3) * smooth((patches + 0.225) / 0.75));
 				gusts = Math.max(gusts, strength * ends * (0.35 * steady + 0.6 * (1.0 - smooth((Math.abs(ahead - 330.0) - 100.0) / 420.0))));
 			} else {
 				double radius = Math.sqrt(along * along / (system.width() * system.width()) + across * across / (system.length() * system.length()));

@@ -2,6 +2,7 @@ package dev.trashpanda.fromashes.weather;
 
 import dev.trashpanda.fromashes.climate.Drying;
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.fire.Fires;
 import dev.trashpanda.fromashes.hides.Hides;
 import dev.trashpanda.fromashes.test.TestPlayers;
@@ -45,6 +46,7 @@ public class WeatherTests {
 	private static final BlockPos PLACE = new BlockPos(3, 1, 3);
 	private static final int HOUR = 1_000;
 
+	/** Green lowland on the mild line. The tests stand somewhere else in every run, also in deserts and ice where hardly anything falls. */
 	private static void naturally(final GameTestHelper helper, final Consumer<ServerLevel> test) {
 		ServerLevel level = helper.getLevel();
 		helper.setBiome(Biomes.PLAINS);
@@ -54,10 +56,14 @@ public class WeatherTests {
 		// A test before this one may have ordered rain, which takes a while to fade.
 		LocalWeather.forget(level);
 		advances(level, true);
+		int hotToCold = AshesConfig.get().blocksFromHotToCold;
+		AshesConfig.get().blocksFromHotToCold = Integer.MAX_VALUE;
 		try {
 			LocalWeather.advance(level);
+			LocalWeather.over(level, (x, z) -> RainLand.UNKNOWN);
 			test.accept(level);
 		} finally {
+			AshesConfig.get().blocksFromHotToCold = hotToCold;
 			advances(level, false);
 			level.getServer().setWeatherParameters(0, 0, false, false);
 			level.setRainLevel(0.0F);
@@ -331,7 +337,7 @@ public class WeatherTests {
 				now += 10 * HOUR;
 			}
 
-			helper.assertTrue(dark > 0 && kept * 2 >= dark, "rain after " + kept + " of " + dark + " dark skies");
+			helper.assertTrue(dark == 20 && kept * 2 >= dark, "rain after " + kept + " of " + dark + " dark skies");
 		});
 	}
 
