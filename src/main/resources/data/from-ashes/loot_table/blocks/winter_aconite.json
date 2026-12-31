@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:winter_aconite",
+        "state": {
+          "stage": "ripe"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:winter_aconite"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/winter_aconite"
+}

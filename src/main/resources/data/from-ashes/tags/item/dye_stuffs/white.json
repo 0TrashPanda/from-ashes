@@ -1,5 +1,7 @@
 {
   "values": [
-    "minecraft:lily_of_the_valley"
+    "minecraft:lily_of_the_valley",
+    "from-ashes:snowdrop",
+    "from-ashes:dried_white_flowers"
   ]
 }

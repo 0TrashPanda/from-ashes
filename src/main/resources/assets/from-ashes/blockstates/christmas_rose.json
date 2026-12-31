@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "stage=resting": {
+      "model": "from-ashes:block/christmas_rose"
+    },
+    "stage=young": {
+      "model": "from-ashes:block/christmas_rose"
+    },
+    "stage=bloom": {
+      "model": "from-ashes:block/christmas_rose_ripe"
+    },
+    "stage=green": {
+      "model": "from-ashes:block/christmas_rose"
+    },
+    "stage=ripe": {
+      "model": "from-ashes:block/christmas_rose_ripe"
+    },
+    "stage=picked": {
+      "model": "from-ashes:block/christmas_rose"
+    }
+  }
+}

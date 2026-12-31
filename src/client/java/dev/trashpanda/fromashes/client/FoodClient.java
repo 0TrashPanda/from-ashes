@@ -15,6 +15,7 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -56,10 +57,10 @@ final class FoodClient {
 			case ALMOST_ROTTEN, ROTTEN -> ChatFormatting.RED;
 		};
 		int line = Math.min(1, lines.size());
-		lines.add(line, Component.translatable("tooltip.from-ashes.food." + stage.name().toLowerCase(Locale.ROOT)).withStyle(color));
+		lines.add(line, Component.translatable((stack.has(DataComponents.FOOD) || stage == Freshness.Stage.FRESH ? "tooltip.from-ashes.food." : "tooltip.from-ashes.wilting.") + stage.name().toLowerCase(Locale.ROOT)).withStyle(color));
 		if (stage != Freshness.Stage.ROTTEN) {
 			String keeps = Freshness.keeps(life - (freshness == null ? 0 : freshness.spent()), AshesConfig.get().daysPerSeason);
-			lines.add(line + 1, Component.translatable("tooltip.from-ashes.food.keeps." + keeps).withStyle(ChatFormatting.GRAY));
+			lines.add(line + 1, Component.translatable((keeps.equals("today") && !stack.has(DataComponents.FOOD) ? "tooltip.from-ashes.wilting.keeps." : "tooltip.from-ashes.food.keeps.") + keeps).withStyle(ChatFormatting.GRAY));
 		}
 	}
 

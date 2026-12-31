@@ -42,6 +42,8 @@ public final class Spoiling {
 	/** Lies between the food in a chest or a basket. */
 	private static final TagKey<Item> KEEPS_PESTS_AWAY = Ashes.itemTag("keeps_pests_away");
 	private static final float WITHOUT_PESTS = 0.65F;
+	/** What becomes of things that do not rot like food. */
+	private static final Map<TagKey<Item>, Item> ENDS = new LinkedHashMap<>();
 	private static final int OTHER_FOOD_DAYS = 4;
 	private static final int INTERVAL = 20;
 	/** Newly gathered food joins food of the same kind that is at most this far gone, and becomes as old. */
@@ -76,6 +78,16 @@ public final class Spoiling {
 		int days = DAYS.entrySet().stream().filter(entry -> stack.is(entry.getKey())).findFirst().map(Map.Entry::getValue)
 			.orElse(stack.has(DataComponents.FOOD) ? OTHER_FOOD_DAYS : 0);
 		return days * Freshness.DAY;
+	}
+
+	/** For things that are no food, but do not last either. How long is in the tags {@code keeps/days_<number>}. */
+	public static void becomes(final TagKey<Item> things, final Item end) {
+		ENDS.put(things, end);
+	}
+
+	private static ItemStack end(final ItemStack stack) {
+		Item end = ENDS.entrySet().stream().filter(entry -> stack.is(entry.getKey())).findFirst().map(Map.Entry::getValue).orElse(Foods.ROTTEN_FOOD);
+		return new ItemStack(end, Math.min(stack.getCount(), end.getDefaultMaxStackSize()));
 	}
 
 	/** For food that is older than the moment you get it. */
@@ -199,7 +211,7 @@ public final class Spoiling {
 
 		Freshness after = before.after(place.now(), place.rate(before.period()));
 		if (after.stage(life) == Freshness.Stage.ROTTEN) {
-			return new ItemStack(Foods.ROTTEN_FOOD, Math.min(stack.getCount(), Foods.ROTTEN_FOOD.getDefaultMaxStackSize()));
+			return end(stack);
 		}
 
 		stack.set(FRESHNESS, after);

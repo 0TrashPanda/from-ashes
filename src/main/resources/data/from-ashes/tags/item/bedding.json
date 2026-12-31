@@ -8,6 +8,8 @@
     "from-ashes:heather_twigs",
     "from-ashes:wood_chips",
     "from-ashes:cattail_fluff",
-    "minecraft:feather"
+    "minecraft:feather",
+    "from-ashes:dry_stalks",
+    "#from-ashes:dried_flowers"
   ]
 }

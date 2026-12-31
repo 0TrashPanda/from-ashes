@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "from-ashes:christmas_rose",
+        "state": {
+          "stage": "ripe"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "from-ashes:christmas_rose"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "from-ashes:blocks/christmas_rose"
+}

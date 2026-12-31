@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.trashpanda.fromashes.climate.Climate;
 import dev.trashpanda.fromashes.climate.Seasons;
 import dev.trashpanda.fromashes.fire.Campfires;
+import dev.trashpanda.fromashes.growing.Flowers;
 import dev.trashpanda.fromashes.growing.Foliage;
 import dev.trashpanda.fromashes.thirst.Thirst;
 import dev.trashpanda.fromashes.thirst.WaterQuality;
@@ -94,6 +95,36 @@ public final class NoticeTrigger extends SimpleCriterionTrigger<NoticeTrigger.In
 		}
 	}
 
+	/** How a flower is doing that a player looks at. */
+	public enum Colours implements StringRepresentable {
+		/** It is autumn, and this one has not withered yet. */
+		LAST,
+		GONE,
+		/** A flower while the others are withered. */
+		IN_THE_COLD;
+
+		public static final Codec<Colours> CODEC = StringRepresentable.fromEnum(Colours::values);
+
+		private boolean at(final ServerLevel level, final BlockPos pos) {
+			BlockState state = level.getBlockState(pos);
+			if (this == IN_THE_COLD) {
+				return state.is(Flowers.BLOOMS_IN_WINTER) && Flowers.isOpen(state);
+			}
+
+			if (!state.is(Flowers.WITHERS)) {
+				return false;
+			}
+
+			Flowers.Bloom bloom = Flowers.at(level, state, pos);
+			return this == GONE ? bloom == Flowers.Bloom.WITHERED : bloom == Flowers.Bloom.FADING || bloom == Flowers.Bloom.FULL && Flowers.isSoonOver(level, pos);
+		}
+
+		@Override
+		public String getSerializedName() {
+			return this.name().toLowerCase(Locale.ROOT);
+		}
+	}
+
 	/**
 	 * Everything that is given has to be true.
 	 *
@@ -101,11 +132,12 @@ public final class NoticeTrigger extends SimpleCriterionTrigger<NoticeTrigger.In
 	 * @param thirst 20 is not thirsty at all
 	 * @param asleep vanilla only tells of beds that you wake up in after dying
 	 * @param dyingFire whether a fire near the player is about to go out
+	 * @param flowers how a flower looks that the player looks at
 	 * @param darkening whether the player stands under the open sky and heavy rain is on its way
 	 */
 	public record Instance(Optional<Holder<LootItemCondition>> player, Optional<BlockPredicate> seen, Optional<WaterQuality> water, Optional<Leaves> leaves,
 		MinMaxBounds.Doubles air, List<Feeling.Level> feeling, MinMaxBounds.Ints thirst, Optional<Boolean> dark, Optional<Boolean> asleep,
-		Optional<Boolean> dyingFire, Optional<Boolean> darkening) implements SimpleCriterionTrigger.SimpleInstance {
+		Optional<Boolean> dyingFire, Optional<Boolean> darkening, Optional<Colours> flowers) implements SimpleCriterionTrigger.SimpleInstance {
 		static final Codec<Instance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			LootItemCondition.CODEC.optionalFieldOf("player").forGetter(Instance::player),
 			BlockPredicate.CODEC.optionalFieldOf("looking_at").forGetter(Instance::seen),
@@ -117,7 +149,8 @@ public final class NoticeTrigger extends SimpleCriterionTrigger<NoticeTrigger.In
 			Codec.BOOL.optionalFieldOf("dark").forGetter(Instance::dark),
 			Codec.BOOL.optionalFieldOf("asleep").forGetter(Instance::asleep),
 			Codec.BOOL.optionalFieldOf("dying_fire").forGetter(Instance::dyingFire),
-			Codec.BOOL.optionalFieldOf("darkening").forGetter(Instance::darkening)
+			Codec.BOOL.optionalFieldOf("darkening").forGetter(Instance::darkening),
+			Colours.CODEC.optionalFieldOf("flowers").forGetter(Instance::flowers)
 		).apply(instance, Instance::new));
 
 		/** Whether it is still true a while later. What was seen counts for as long as the player stays near it, and sleep is only thought of afterwards. */
@@ -133,11 +166,12 @@ public final class NoticeTrigger extends SimpleCriterionTrigger<NoticeTrigger.In
 		}
 
 		private boolean sees(final ServerLevel level, final @Nullable BlockPos pos) {
-			if (this.seen.isEmpty() && this.water.isEmpty() && this.leaves.isEmpty()) {
+			if (this.seen.isEmpty() && this.water.isEmpty() && this.leaves.isEmpty() && this.flowers.isEmpty()) {
 				return true;
 			}
 
 			return pos != null && (this.seen.isEmpty() || this.seen.get().matches(level, pos)) && (this.leaves.isEmpty() || this.leaves.get().at(level, pos))
+				&& (this.flowers.isEmpty() || this.flowers.get().at(level, pos))
 				&& (this.water.isEmpty() || level.getFluidState(pos).is(FluidTags.WATER) && WaterQuality.at(level, pos, level.getFluidState(pos)) == this.water.get());
 		}
 	}

@@ -73,6 +73,20 @@ class FoliageTest {
 		assertEquals(1.0F, GrowthMath.speedOfHeatLoving(32.0F));
 	}
 
+	/** They go one after the other at the end of autumn, and are all back after the first days of spring. */
+	@Test
+	void flowersWitherInTheColdOnly() {
+		int withered = 0;
+		for (float tender = 0.0F; tender <= 1.0F; tender += 0.1F) {
+			assertEquals(Flowers.Bloom.WITHERED, Flowers.at(START - 12.0F, false, tender), "blooms in midwinter");
+			assertEquals(Flowers.Bloom.FULL, Flowers.at(START, true, tender), "withers too early");
+			assertEquals(Flowers.Bloom.FULL, Flowers.at(START, false, tender), "withers in mid spring");
+			withered += Flowers.at(5.0F, true, tender) == Flowers.Bloom.WITHERED ? 1 : 0;
+		}
+
+		assertTrue(withered > 2 && withered < 9, withered + " of 11 on the same day");
+	}
+
 	@Test
 	void missedTimeIsLimited() {
 		assertEquals(17, GrowthMath.missedTicks(24_000L, 3, 400));

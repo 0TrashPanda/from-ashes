@@ -16,9 +16,6 @@ The user approved all of this but wants to save tokens: start nothing here until
 2. More animals after bats/bees, desert/savanna and jungle: crow, reindeer, seal, otter, heron, dragonflies, crab, gull, owl, eagle; a pond fished every day gives less until it rests.
 3. Forests keep growing back at the present speed.
 4. Falling trees: cut the foot, it leans a second and falls away from the player, lies as logs with sticks and poles; can hurt. It breaks by weight against strength, as young trees do now: a heavy tree may damage a house of twigs and thatch, stone and thick wood stop it. `Fall` and `Weight` in `youngtrees` are ready for it, with a tag of its own beside `crushed_by/young_trees`. So is the crack over an edge (`Fall.cracks`): speed there, times what hangs behind it, against the thickness three times over.
-5. Most flowers wither in winter and return in spring, a few real winter flowers; pick and dry dye flowers before winter.
-6. Glowing cracks on burning logs darker and thinner.
-7. Pole walls keep the wind out.
 
 ## Running jobs that were parked
 - Animals: red deer 3 hides; counts with the real north-south setting; bats, bees, droppings with guano as a real material; desert and savanna; jungle; shared tags `eaten_by/...` with the plants; `grazers` tag with deer.

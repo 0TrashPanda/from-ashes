@@ -54,7 +54,7 @@ Every package under `dev.trashpanda.fromashes` is a module with one class that i
 | `plants` | Wild plants to gather and to start a field with | core |
 | `hauling` | Taking hold of heavy things and walking them along: who holds what, and where they walk. The load itself decides how it moves, by implementing `Hauled` | core |
 | `carts` | Mine carts, trains and rails | core, geology, hauling |
-| `plants` | Wild plants to gather and to start a field with, field crops, and planting trees from their fruit | core, growing, cooking, refining, preserving |
+| `plants` | Wild plants to gather and to start a field with, field crops, and planting trees from their fruit; what cut flowers become (`CutFlowers`) | core, growing, food, cooking, refining, preserving |
 | `woods` | The wood of trees that vanilla does not have, and all that is made of it | core, material |
 | `youngtrees` | Thin young trees between the sapling and the tall tree, felling them step by step (`Chopping`, all numbers in `Labour`), where they fall, what breaks, and how they lean or crack (`Fall` and `Pose`, without the game; `LeaningTree` is what every block of one that does not lie flat knows), and the poles they give | core, harvest, plants, woods |
 | `regrowth` | A trial: forests grow back to what they were and never further, stumps and their shoots, pastures that wear out | core, climate, growing, trunks, youngtrees |
@@ -144,6 +144,8 @@ Splitting is worth it once a second mod really exists. Until then one project is
 **Something picked high up:** give it with `HandPicked.drop`, not `popResource`, so that it does not stay in the tree. For blocks whose drops come from vanilla's code there are the block tags `comes_to_hand_when_used` and `comes_to_hand_when_broken`.
 
 **A plant with its own season:** the same, but with a `Rhythm` in `Plants`: which `Stage` it has from which moment of the year. Only the date decides, so it needs no catching up. The blockstate gives each stage a model and the loot table each pickable stage its harvest. List it in `grows_in_warmth` too. Its feature places it with the state provider `from-ashes:of_the_year`, so that it looks right in new land at once. Loot can ask for a season with the condition `from-ashes:season`. For one that can be sown, use `sown`, whose item is its seeds. `Rhythm.between` sets the climate it can bear in. A fruit or nut that grows into a tree is one line `Planting.grows`.
+
+**A flower that withers in winter:** list it in the block tag `withers_in_winter`, also one of another mod. `Flowers` works out from the date and the place whether it is withered; the block never changes. `FlowerSeasons` shows dry stalks instead, `FarSeasons` colours them in the far land, and `CutFlowers` replaces what the block would drop. When only flowers change, `LeafSeasons` draws only the chunk sections again that hold such flowers and where the cold can have reached them, six chunks per tick. An item tag `dries/<colour>_flowers` says what a flower becomes on the drying rack, the item tag `wilts` that it wilts to dry stalks when its days are over, and the block tag `blooms_in_winter` lists those that bloom in the cold.
 
 **A field crop:** one line `crop` in `Plants`, whose harvest is also its seed. It grows by warmth like wheat; the block tags `grows_in_cold` and `grows_in_heat` move that to a colder or a warmer climate, and `killed_by_frost` makes it tender. Its wild form is a wild plant of its own. `art/crop_textures.py` draws the stages.
 

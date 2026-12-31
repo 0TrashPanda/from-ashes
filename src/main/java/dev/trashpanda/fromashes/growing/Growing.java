@@ -152,7 +152,7 @@ public final class Growing implements AshesModule {
 		}
 	}
 
-	/** An empty hand feels how a crop is doing. Bone meal and compost tell what came of them. */
+	/** An empty hand feels how a crop or a flower is doing. Bone meal and compost tell what came of them. */
 	private static InteractionResult look(final Player player, final Level level, final InteractionHand hand, final BlockHitResult hit) {
 		BlockPos pos = hit.getBlockPos();
 		BlockState state = level.getBlockState(pos);
@@ -168,6 +168,14 @@ public final class Growing implements AshesModule {
 			}
 
 			return InteractionResult.PASS;
+		}
+
+		if (held.isEmpty() && Flowers.isWithered(level, state, pos)) {
+			if (level instanceof ServerLevel) {
+				player.sendOverlayMessage(Component.translatable("message.from-ashes.growing.withered"));
+			}
+
+			return InteractionResult.SUCCESS;
 		}
 
 		if (!held.isEmpty() || !state.is(BlockTags.CROPS)) {

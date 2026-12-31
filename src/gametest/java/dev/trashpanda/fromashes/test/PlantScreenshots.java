@@ -56,6 +56,7 @@ public class PlantScreenshots implements FabricClientGameTest {
 		new Find(Plants.WILD_LENTILS, "wild_lentils", SUMMER, SOUTH), new Find(Plants.WILD_YAM, "wild_yam", SUMMER, SOUTH), new Find(Plants.KALE, "kale", WINTER),
 		new Find(Plants.BILBERRY, "bilberry", LATE_SUMMER), new Find(Plants.LINGONBERRY, "lingonberry", AUTUMN), new Find(Plants.HEATHER, "heather", LATE_SUMMER),
 		new Find(Plants.ICELAND_MOSS, "iceland_moss", WINTER), new Find(Plants.ALOE, "aloe", SUMMER, SOUTH), new Find(Plants.CATTAIL, "cattail", AUTUMN),
+		new Find(Plants.SNOWDROP, "snowdrop", WINTER), new Find(Plants.WINTER_ACONITE, "winter_aconite", WINTER), new Find(Plants.CHRISTMAS_ROSE, "christmas_rose", WINTER),
 		new Find(Plants.COMMON_REED, "common_reed", WINTER), new Find(Plants.HOLM_OAK.leaves(), "holm_oak_trees", AUTUMN, SOUTH), new Find(Plants.LAUREL.leaves(), "laurel_trees", AUTUMN, SOUTH),
 		new Find(Plants.BANANA_PLANT, "banana_plant", SUMMER, 9000), new Find(Plants.TARO, "taro", SUMMER, 9000), new Find(Plants.RATTAN, "rattan", SUMMER, 9000), new Find(Plants.EBONY.leaves(), "ebony_trees", SUMMER, 9000),
 		new Find(Plants.APPLE.leaves(), "apple_trees", AUTUMN), new Find(Plants.HAZEL.leaves(), "hazel_trees", AUTUMN),
