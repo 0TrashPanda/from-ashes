@@ -56,16 +56,16 @@ A share of the year with rain at one place, over 40 places and four seasons: des
 
 **Speed.** A look at the sky takes about 0.6 µs, and rules reuse one for a chunk for a second. A new part of the land takes some milliseconds for each 4,096 blocks and is worked out beside the game.
 
-Measured on 31 December 2026: milliseconds for a picture at 1280 × 720 with 12 chunks to see, vsync off, a Radeon 7900 XTX, `/weather` over the whole sky, no other game running. The clouds before `CloudBody` in brackets, where they were measured:
+Measured on 31 December 2026: milliseconds for a picture at 1280 × 720 with 12 chunks to see, vsync off, a Radeon 7900 XTX, `/weather` over the whole sky, no other game running. In brackets the version before land that has faded, far mountains, mist and lightning came out right with a shader pack. Two runs of the same version differ by up to 0.1:
 
 | | Clear | Rain | Thunder |
 |---|---|---|---|
-| Without other mods | 0.49 (0.44) | 0.52 (0.55) | 0.58 (0.75) |
-| Complementary Reimagined | 2.52 (2.58) | 2.77 (2.65) | 2.84 (2.66) |
-| Distant Horizons | 1.49 | 1.57 | 1.61 |
-| Both, one round | 4.18 | 4.29 | 4.31 |
+| Without other mods | 0.45 (0.42) | 0.54 (0.49) | 0.58 (0.59) |
+| Complementary Unbound | 2.64 (2.56) | 2.84 (2.86) | 2.85 (2.78) |
+| Distant Horizons | 1.48 (1.48) | 1.56 (1.56) | 1.67 (1.60) |
+| Both | 4.31 (4.40) | 4.54 (4.55) | 4.70 (4.58) |
 
-The last row was measured while a mistake still hid the clouds, so it only shows the cost of everything else.
+A pack takes long for each curtain of rain that covers the picture, so with one there are fewer of them (`CURTAINS_FOR_PACK`).
 
 The time of a server tick changes less than it does from one run to the next. The rules for 22 players at different places take 0.01 ms a tick, once the land around them is known.
 
@@ -85,7 +85,7 @@ There is no text and no sign on the screen. Looking is enough.
 
 **Distant Horizons** draws its own clouds and takes away the fog of the game. So its clouds are switched off while ours are there, and mist is made of walls. It also turns the clouds of the game off; ours are drawn all the same, unless the player turned off its clouds too. Its land hides sheets and clouds point by point, by its own depth picture (`FarLand`). At the end of the world pass it fades everything farther than the chunks into its land, clouds too. That is one more reason why ours and the falling rain are drawn after all land (`LevelRendererMixin`).
 
-**Shader packs** (Iris). There is one sky, with one shape and one height, and two ways to draw it. Iris lets a mod say which program of the pack draws its things. The clouds go through the program for plain coloured things: it lights them with the sun, the moon and the sky, and has no haze that would hide what is beyond the chunks. It knows only corners, colours and one direction, so `CloudBody` makes other corners for a pack: turned by side, with the tones worked out beforehand and the light of the sky but of no torch. Far rain, mist and the grey inside of a cloud go the same way. A pack does not ask the game for its fog, so mist is made of walls here too. Lightning is drawn the way vanilla draws its own, so it goes through the program of the pack for lightning: its light is added to what is behind, several times for the core, with a glow under the cloud.
+**Shader packs** (Iris). There is one sky, with one shape and one height, and two ways to draw it. Iris lets a mod say which program of the pack draws its things. The clouds go through the program for plain coloured things: it lights them with the sun, the moon and the sky, and has no haze that would hide what is beyond the chunks. It knows only corners, colours and one direction, so `CloudBody` makes other corners for a pack: turned by side, with the tones worked out beforehand and the light of the sky but of no torch. Far rain, mist and the grey inside of a cloud go the same way. The pack gives each face one colour, so the curtains of rain are cut into pieces and each is turned a bit against the next, and mist has more and thinner layers. A pack does not ask the game for its fog, so mist is made of walls here too. Lightning is drawn the way vanilla draws its own, so it goes through the program of the pack for lightning: its light is added to what is behind, several times for the core, with a glow under the cloud.
 
 With the programs of a pack nothing can be drawn half over faded land, so `LandDepth` lets it go point by point, others in every picture, by the formula of Complementary (Unbound and Reimagined share it); its smoothing over time makes an even fade of that. A pack that fades the land in another way, or does not smooth, may show fine grains there. The land of Distant Horizons is hidden from the depth of the game when a pack draws it. Iris keeps it in a picture of its own (`ShaderPacks.farLandDepth`), and `LandDepth` puts both together, only for our clouds, rain and mist. Afterwards the depth of the clouds, and of nothing else, goes back to the game, so the haze and water of the pack come out as before. That picture is not a part of what Iris promises to other mods; if it is gone one day, clouds cover far mountains again and nothing else happens.
 

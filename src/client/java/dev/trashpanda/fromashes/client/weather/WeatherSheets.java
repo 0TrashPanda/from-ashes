@@ -53,6 +53,8 @@ public final class WeatherSheets {
 
 	/** Closer than the first, the falling rain itself is drawn. */
 	private static final float[] CURTAINS = {70, 105, 150, 205, 270, 350, 445, 560, 695, 855, 1_045, 1_270, 1_540, 1_860, 2_240, 2_700};
+	/** A pack takes much longer for each of them, and its clouds end sooner. */
+	private static final float[] CURTAINS_FOR_PACK = {70, 110, 165, 235, 325, 440, 580, 760, 980, 1_250, 1_600};
 	private static final float[] MIST_RINGS = {0, 25, 55, 90, 130, 180, 240, 310, 390, 480, 600, 740, 900, 1_100, 1_350};
 	private static final float[] MIST_LAYERS = {-3.0F, 0.0F, 3.0F, 6.0F};
 	/** Every layer ends in a line on a slope. With a pack there are more and thinner ones, or the mist would look like a pond. */
@@ -65,7 +67,9 @@ public final class WeatherSheets {
 	/** Curtains reach a bit into the cloud, so no gap shows between them. */
 	private static final float INTO_CLOUD = 8.0F;
 	/** So far curtains go on below the land where Distant Horizons draws it. Where it has none yet, they fade out there instead of ending in a line. */
-	private static final float BELOW_LAND = 260.0F;
+	private static final float BELOW_LAND = 80.0F;
+	/** Close by they would cover much of the picture, so they never look longer than this part of the distance. */
+	private static final float LOOKS_BELOW_LAND = 0.09F;
 	/** Balls of grey around the eyes inside of a cloud. The fog of the game does not hide the sky, and Distant Horizons takes it away. */
 	private static final float[] INSIDE = {90, 55, 32, 18};
 	private static final int INSIDE_BANDS = 8;
@@ -276,6 +280,8 @@ public final class WeatherSheets {
 		private final float farthest;
 		private final boolean flashes;
 		private final SkyMap.Spot spot = new SkyMap.Spot();
+		/** How far away the curtains are. */
+		private final float[] rings;
 		/** For each side and ring of curtains, how steeply one has to look up to see over the far land in front of it. */
 		private final float[] horizon;
 		/** Whether the graphics card compares every point with the far land. */
@@ -306,7 +312,8 @@ public final class WeatherSheets {
 			this.byGame = byGame;
 			this.exact = exact;
 			this.lit = lit;
-			this.horizon = FarLand.isThere() && !exact ? new float[(SIDES + 1) * CURTAINS.length] : null;
+			this.rings = lit ? CURTAINS_FOR_PACK : CURTAINS;
+			this.horizon = FarLand.isThere() && !exact ? new float[(SIDES + 1) * this.rings.length] : null;
 			this.map = map;
 			this.camera = camera;
 			this.time = level.getGameTime() + partialTicks;
@@ -465,15 +472,16 @@ public final class WeatherSheets {
 		}
 
 		private void curtains(final PoseStack.Pose pose, final VertexConsumer vertices) {
-			for (int i = CURTAINS.length - 1; i >= 0; i--) {
-				float radius = CURTAINS[i];
-				float depth = (i + 1 < CURTAINS.length ? CURTAINS[i + 1] : radius * 1.2F) - radius;
+			for (int i = this.rings.length - 1; i >= 0; i--) {
+				float radius = this.rings[i];
+				float depth = (i + 1 < this.rings.length ? this.rings[i + 1] : radius * 1.2F) - radius;
+				float below = Math.min(BELOW_LAND, LOOKS_BELOW_LAND * radius);
 				float thinning = this.lit ? CloudBody.reachesForPack(radius) : 1.0F - FarSky.smooth((radius - 0.7F * FAR) / (0.3F * FAR));
 				if (thinning <= 0.0F) {
 					continue;
 				}
 
-				float turned = this.lit ? radius * (float) (Math.PI * 2.0 / SIDES) * (i * 7 % CURTAINS.length) / CURTAINS.length : 0.0F;
+				float turned = this.lit ? radius * (float) (Math.PI * 2.0 / SIDES) * (i * 7 % this.rings.length) / this.rings.length : 0.0F;
 				for (int side = 0; side <= SIDES; side++) {
 					// A pack shows the faces of a curtain as stripes. If each curtain is turned a bit, they do not lie upon each other.
 					float x = COS[side] * radius - SIN[side] * turned;
@@ -494,15 +502,15 @@ public final class WeatherSheets {
 
 					float lean = 0.4F * (top - bottom);
 					this.corner(this.last, side, x, bottom, z, shade * 0.95F, shade * 0.99F, shade * 1.06F, alpha * (0.85F - (this.lit ? 0.85F : 0.75F) * gone), radius);
-					if (this.exact && radius > 0.6F * this.land) {
-						float deep = 0.4F * BELOW_LAND;
-						this.corner(this.deep, side, x + deep * WeatherClient.leanX(), bottom - BELOW_LAND, z + deep * WeatherClient.leanZ(), shade * 0.95F, shade * 0.99F, shade * 1.06F, 0.0F, radius);
+					if (this.exact && radius > this.land) {
+						float deep = 0.4F * below;
+						this.corner(this.deep, side, x + deep * WeatherClient.leanX(), bottom - below, z + deep * WeatherClient.leanZ(), shade * 0.95F, shade * 0.99F, shade * 1.06F, 0.0F, radius);
 					}
 
 					this.corner(this.next, side, x - lean * WeatherClient.leanX(), top, z - lean * WeatherClient.leanZ(), shade * 0.92F, shade * 0.96F, shade * 1.02F, alpha, radius);
 				}
 
-				if (this.exact && radius > 0.6F * this.land) {
+				if (this.exact && radius > this.land) {
 					float[] top = this.next;
 					this.next = this.last;
 					this.last = this.deep;
@@ -520,8 +528,8 @@ public final class WeatherSheets {
 		private void findHorizon() {
 			for (int side = 0; side <= SIDES; side++) {
 				float steepest = Float.NEGATIVE_INFINITY;
-				for (int i = 0; i < CURTAINS.length; i++) {
-					float radius = CURTAINS[i];
+				for (int i = 0; i < this.rings.length; i++) {
+					float radius = this.rings[i];
 					this.horizon[i * (SIDES + 1) + side] = steepest;
 					if (radius > 0.8F * this.real) {
 						this.look(COS[side] * radius, SIN[side] * radius);
