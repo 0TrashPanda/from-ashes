@@ -163,6 +163,32 @@ public class FlowerScreenshots implements FabricClientGameTest {
 				server.runCommand("gamemode spectator @a");
 			}
 
+			if (part("snowdrop")) {
+				server.runCommand("gamemode spectator @a");
+				server.runOnServer(minecraft -> snowdrops(minecraft.overworld()));
+				this.day(world, 47);
+				for (String ground : List.of("grass", "snow")) {
+					server.runOnServer(minecraft -> snow(minecraft.overworld(), ground.equals("snow") ? 1 : 0));
+					server.runCommand("tp @a 0.5 " + (Y - 0.2) + " 3.4 0 26");
+					this.shot(context, world, "snowdrop_" + ground + "_close");
+					server.runCommand("tp @a 0.5 " + (Y + 0.2) + " -2.5 0 12");
+					this.shot(context, world, "snowdrop_" + ground + "_8_blocks");
+				}
+
+				server.runOnServer(minecraft -> snow(minecraft.overworld(), 0));
+			}
+
+			if (part("count")) {
+				// One at a time, so that the chunks of one place can go before those of the next come.
+				server.runOnServer(minecraft -> count(minecraft.overworld(), "flower forest", new BlockPos(1840, 0, 613)));
+				context.waitTicks(200);
+				server.runOnServer(minecraft -> count(minecraft.overworld(), "east of it", new BlockPos(2144, 0, 613)));
+				context.waitTicks(200);
+				server.runOnServer(minecraft -> count(minecraft.overworld(), "meadow", nearest(minecraft.overworld(), Biomes.MEADOW, new BlockPos(-3000, 64, -1000))));
+				context.waitTicks(200);
+				server.runOnServer(minecraft -> count(minecraft.overworld(), "forest", nearest(minecraft.overworld(), Biomes.FOREST, new BlockPos(-1500, 64, 2500))));
+			}
+
 			if (part("forest")) {
 				// Land as it is made, first seen near the end of winter, when all three bloom.
 				this.day(world, 47);
@@ -192,7 +218,7 @@ public class FlowerScreenshots implements FabricClientGameTest {
 		}
 	}
 
-	/** {@code ASHES_FLOWERS} names one part: meadow, rows, winter or forest. */
+	/** {@code ASHES_FLOWERS} names one part: meadow, rows, winter, snowdrop, count or forest. */
 	private static boolean part(final String name) {
 		String only = System.getenv("ASHES_FLOWERS");
 		return only == null || only.isEmpty() || only.equals(name);
@@ -278,6 +304,56 @@ public class FlowerScreenshots implements FabricClientGameTest {
 		set(level, 3, 9, "short_grass");
 		set(level, -5, 7, "from-ashes:christmas_rose[stage=green]");
 		set(level, 5, 8, "from-ashes:snowdrop[stage=green]");
+	}
+
+	private static void snowdrops(final ServerLevel level) {
+		ground(level);
+		for (int[] place : new int[][]{{0, 6}, {1, 6}, {-1, 7}, {2, 8}, {0, 8}, {-3, 6}, {4, 7}, {-4, 9}}) {
+			set(level, place[0], place[1], "from-ashes:snowdrop[stage=ripe]");
+		}
+
+		set(level, -2, 8, "short_grass");
+		set(level, 3, 6, "oxeye_daisy");
+		set(level, 2, 6, "short_grass");
+	}
+
+	private static BlockPos nearest(final ServerLevel level, final net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> biome, final BlockPos from) {
+		return Objects.requireNonNull(level.findClosestBiome3d(holder -> holder.is(biome), from, 9000, 32, 64), "no " + biome).getFirst();
+	}
+
+	/** How many winter flowers there are, in how many patches, and how much of the land is right for each. */
+	private static void count(final ServerLevel level, final String name, final BlockPos middle) {
+		int reach = 9;
+		for (var kind : List.of(Plants.SNOWDROP, Plants.WINTER_ACONITE, Plants.CHRISTMAS_ROSE)) {
+			var land = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BIOME, net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(kind));
+			List<BlockPos> patches = new java.util.ArrayList<>();
+			int plants = 0;
+			int right = 0;
+			for (int cx = -reach; cx <= reach; cx++) {
+				for (int cz = -reach; cz <= reach; cz++) {
+					var chunk = level.getChunk((middle.getX() >> 4) + cx, (middle.getZ() >> 4) + cz);
+					BlockPos center = chunk.getPos().getMiddleBlockPosition(chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 8, 8) + 1);
+					right += level.getBiome(center).is(land) ? 1 : 0;
+					for (int i = 0; i < chunk.getSections().length; i++) {
+						if (!chunk.getSections()[i].maybeHas(state -> state.is(kind))) {
+							continue;
+						}
+
+						int bottom = level.getSectionYFromSectionIndex(i) * 16;
+						for (BlockPos pos : BlockPos.betweenClosed(chunk.getPos().getMinBlockX(), bottom, chunk.getPos().getMinBlockZ(), chunk.getPos().getMaxBlockX(), bottom + 15, chunk.getPos().getMaxBlockZ())) {
+							if (chunk.getBlockState(pos).is(kind)) {
+								plants++;
+								if (patches.stream().noneMatch(patch -> patch.closerThan(pos, 12.0))) {
+									patches.add(pos.immutable());
+								}
+							}
+						}
+					}
+				}
+			}
+
+			Ashes.LOGGER.info("COUNT {} at {}: {} plants, {} patches of {}, {} of 361 chunks are its land", name, middle.toShortString(), plants, patches.size(), kind, right);
+		}
 	}
 
 	private static void snow(final ServerLevel level, final int layers) {

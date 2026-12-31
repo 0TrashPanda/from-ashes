@@ -101,7 +101,7 @@ public final class Plants implements AshesModule {
 
 	// What blooms when nothing else does. Each can be picked for its colour or planted elsewhere.
 	/** Up before the snow is gone, and gone itself when spring has come. */
-	public static final YearlyPlantBlock SNOWDROP = yearly("snowdrop", 8.0,
+	public static final YearlyPlantBlock SNOWDROP = yearly("snowdrop", 12.0,
 		Rhythm.of(from(0.35, Stage.RESTING), from(3.0, Stage.GREEN), from(3.4, Stage.RIPE)).between(-2.0F, 14.0F));
 	public static final YearlyPlantBlock WINTER_ACONITE = yearly("winter_aconite", 8.0,
 		Rhythm.of(from(0.4, Stage.RESTING), from(3.2, Stage.GREEN), from(3.6, Stage.RIPE)).between(3.0F, 16.0F));
