@@ -5,6 +5,7 @@ import dev.trashpanda.fromashes.climate.SeasonTime;
 import dev.trashpanda.fromashes.climate.Seasons;
 import dev.trashpanda.fromashes.core.Ashes;
 import dev.trashpanda.fromashes.core.AshesConfig;
+import dev.trashpanda.fromashes.growing.Flowers;
 import dev.trashpanda.fromashes.growing.Foliage;
 import dev.trashpanda.fromashes.growing.Stage;
 import dev.trashpanda.fromashes.growing.YearlyPlant;
@@ -23,8 +24,6 @@ import dev.trashpanda.fromashes.regrowth.StumpBlock;
 import net.fabricmc.fabric.api.client.model.loading.v1.SimpleUnbakedExtraModel;
 import dev.trashpanda.fromashes.regrowth.Regrowth;
 import dev.trashpanda.fromashes.regrowth.StumpBlock;
-import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
-import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorResolverRegistry;
 import net.minecraft.client.Minecraft;
@@ -34,15 +33,14 @@ import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.block.state.properties.Property;
 import org.jspecify.annotations.Nullable;
 
@@ -53,14 +51,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Predicate;
 
 /**
  * Autumn colours, bare trees and faded grass. All of it is looks: no block changes, so nothing has to be saved, sent or undone.
  * The date moves in steps of half a day, and with each step the world around the player is drawn again, a few chunks per tick.
  */
 public final class LeafSeasons {
-	private static final int STEP = SeasonTime.TICKS_PER_DAY / 2;
+	private static final int STEP = Flowers.STEP;
 	private static final int CHUNKS_PER_TICK = 6;
 
 	private static final int GOLD = 0xFFE0B040;
@@ -90,6 +87,8 @@ public final class LeafSeasons {
 	private static long step;
 	/** Chunks still to draw again, as a position in a square around the player. */
 	private static int redraw = Integer.MAX_VALUE;
+	/** What was shown before, when only flowers can have changed since. */
+	private static @Nullable SeasonTime onlyFlowersSince;
 
 	private LeafSeasons() {
 	}
@@ -133,6 +132,11 @@ public final class LeafSeasons {
 			if (shown != null && (arrived || before == null || changes(before) || changes(shown) || before.season() != shown.season())) {
 				now.clearTintCaches();
 				redraw = 0;
+				onlyFlowersSince = null;
+			} else if (shown != null && redraw == Integer.MAX_VALUE) {
+				// On cold mountains the flowers come back later than the leaves.
+				redraw = 0;
+				onlyFlowersSince = before;
 			}
 		}
 
@@ -141,7 +145,31 @@ public final class LeafSeasons {
 		for (int i = 0; i < CHUNKS_PER_TICK && redraw < width * width; i++, redraw++) {
 			int x = SectionPos.blockToSectionCoord(client.player.getBlockX()) + redraw % width - radius;
 			int z = SectionPos.blockToSectionCoord(client.player.getBlockZ()) + redraw / width - radius;
-			now.setSectionRangeDirty(x, now.getMinSectionY(), z, x, now.getMaxSectionY(), z);
+			if (onlyFlowersSince != null && shown != null) {
+				redrawFlowers(now, x, z, onlyFlowersSince, shown);
+			} else {
+				now.setSectionRangeDirty(x, now.getMinSectionY(), z, x, now.getMaxSectionY(), z);
+			}
+		}
+
+		if (redraw >= width * width) {
+			redraw = Integer.MAX_VALUE;
+		}
+	}
+
+	/** Looks at the temperature and the kinds of blocks of each section, which is much less work than drawing it. */
+	private static void redrawFlowers(final ClientLevel now, final int x, final int z, final SeasonTime before, final SeasonTime after) {
+		LevelChunk chunk = now.getChunkSource().getChunk(x, z, false);
+		if (chunk == null) {
+			return;
+		}
+
+		for (int i = 0; i < chunk.getSections().length; i++) {
+			int y = now.getSectionYFromSectionIndex(i);
+			BlockPos corner = SectionPos.of(x, y, z).origin();
+			if (Flowers.mayChange(before, after, corner, SectionPos.SECTION_SIZE) && chunk.getSections()[i].maybeHas(state -> state.is(Flowers.WITHERS))) {
+				now.setSectionRangeDirty(x, y, z, x, y, z);
+			}
 		}
 	}
 
@@ -351,11 +379,12 @@ public final class LeafSeasons {
 	}
 
 	/** Leaves that know the date. */
-	static final class Leaves extends WrapperBlockStateModel {
+	static final class Leaves extends SeasonalModel {
 		private Leaves(final BlockStateModel leaves) {
 			super(leaves);
 		}
 
+		@Override
 		BlockStateModel now(final BlockState state, final BlockPos pos) {
 			SeasonTime time = shown;
 			var models = Minecraft.getInstance().getModelManager();
@@ -367,26 +396,6 @@ public final class LeafSeasons {
 			}
 
 			return other == null ? this.wrapped : other;
-		}
-
-		@Override
-		public void emitQuads(final QuadEmitter emitter, final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random, final Predicate<@Nullable Direction> cull) {
-			this.now(state, pos).emitQuads(emitter, level, pos, state, random, cull);
-		}
-
-		@Override
-		public @Nullable Object createGeometryKey(final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random) {
-			return this.now(state, pos).createGeometryKey(level, pos, state, random);
-		}
-
-		@Override
-		public int materialFlags(final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random) {
-			return this.now(state, pos).materialFlags(level, pos, state, random);
-		}
-
-		@Override
-		public boolean hasMaterialFlag(final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random, final int flag) {
-			return this.now(state, pos).hasMaterialFlag(level, pos, state, random, flag);
 		}
 	}
 }

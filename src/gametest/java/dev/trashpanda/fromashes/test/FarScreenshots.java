@@ -11,12 +11,14 @@ import net.minecraft.client.CloudStatus;
 import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
@@ -53,6 +55,10 @@ public class FarScreenshots implements FabricClientGameTest {
 		if (only == null || only.equals("summer")) {
 			this.year(context, "from_summer", List.of(FIRST_SUMMER, WINTER));
 		}
+
+		if (only == null || only.equals("flowers")) {
+			this.year(context, "flowers", List.of(FIRST_SUMMER, new Moment("late_autumn", 32L * DAY + 6_000), new Moment("first_winter", 40L * DAY + 6_000), new Moment("spring", 53L * DAY + 6_000)));
+		}
 	}
 
 	private void year(final ClientGameTestContext context, final String name, final List<Moment> moments) {
@@ -84,7 +90,7 @@ public class FarScreenshots implements FabricClientGameTest {
 			server.runCommand("weather clear");
 			server.runCommand("time set " + moments.getFirst().clock());
 			BlockPos[] found = new BlockPos[1];
-			server.runOnServer(minecraft -> found[0] = viewpoint(minecraft.overworld()));
+			server.runOnServer(minecraft -> found[0] = name.equals("flowers") ? flowers(minecraft.overworld()) : viewpoint(minecraft.overworld()));
 			BlockPos view = found[0];
 			long start = System.nanoTime();
 			// A strip that someone walked through, to the right of the view.
@@ -142,6 +148,14 @@ public class FarScreenshots implements FabricClientGameTest {
 		} catch (IOException e) {
 			return -1;
 		}
+	}
+
+	/** North of a flower forest, so that most of it lies behind the real chunks. */
+	private static BlockPos flowers(final ServerLevel level) {
+		BlockPos forest = Objects.requireNonNull(level.findClosestBiome3d(biome -> biome.is(Biomes.FLOWER_FOREST), new BlockPos(0, 64, 0), 9000, 32, 64), "no flower forest").getFirst();
+		var generator = level.getChunkSource().getGenerator();
+		int y = generator.getFirstFreeHeight(forest.getX(), forest.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
+		return new BlockPos(forest.getX(), y, forest.getZ() - 130);
 	}
 
 	/** South of a high mountain, with low land in front of it. The view is to the south, so it stands to the north. */

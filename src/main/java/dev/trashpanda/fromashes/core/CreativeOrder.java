@@ -41,6 +41,8 @@ public enum CreativeOrder {
 		heather bilberry lingonberry wild_rose yarrow aloe prickly_pear iceland_moss moss_handful
 		cattail common_reed reeds nettles rattan banana_plant taro
 		wild_wheat wild_barley wild_millet wild_flax wild_peas wild_lentils wild_carrots wild_potatoes wild_beetroot wild_garlic wild_yam
+		snowdrop winter_aconite christmas_rose dry_stalks
+		dried_white_flowers dried_light_gray_flowers dried_yellow_flowers dried_orange_flowers dried_red_flowers dried_pink_flowers dried_magenta_flowers dried_blue_flowers
 		barley millet flax_seeds kale_seeds madder_seeds weld_seeds woad_seeds
 		madder_roots weld_stalks woad_leaves walnut_hulls
 		plant_fibre bark birch_bark lime_bast willow_shoots hazel_rods heather_twigs conifer_needles cattail_fluff flax retted_flax dried_flax flax_fibre

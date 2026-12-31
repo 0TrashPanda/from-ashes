@@ -30,6 +30,9 @@
     "from-ashes:wild_flax",
     "from-ashes:nettle_tops",
     "from-ashes:yarrow_flowers",
+    "from-ashes:snowdrop",
+    "from-ashes:winter_aconite",
+    "from-ashes:christmas_rose",
     "from-ashes:acorn",
     "from-ashes:willow_bark",
     "from-ashes:woad_leaves",
@@ -71,6 +74,8 @@
     "from-ashes:banana_leaves",
     "from-ashes:taro_root",
     "from-ashes:taro_leaves",
-    "from-ashes:rattan"
+    "from-ashes:rattan",
+    "from-ashes:dry_stalks",
+    "#from-ashes:dried_flowers"
   ]
 }

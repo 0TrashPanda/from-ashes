@@ -10,6 +10,7 @@ import dev.trashpanda.fromashes.climate.SeasonTime;
 import dev.trashpanda.fromashes.climate.SnowAndIce;
 import dev.trashpanda.fromashes.climate.SnowCover;
 import dev.trashpanda.fromashes.core.AshesConfig;
+import dev.trashpanda.fromashes.growing.Flowers;
 import dev.trashpanda.fromashes.growing.Foliage;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
@@ -61,7 +62,7 @@ final class FarSeasons extends DhApiBlockColorOverrideEvent {
 		LEAVES, TRUNK, WATER, ICE, GROUND, PLANT, OTHER
 	}
 
-	private record Look(Kind kind, boolean sheds, boolean poplar, @Nullable BlockTintSource tint, boolean ours) {
+	private record Look(Kind kind, boolean sheds, boolean withers, boolean poplar, @Nullable BlockTintSource tint, boolean ours) {
 	}
 
 	private FarSeasons() {
@@ -129,7 +130,7 @@ final class FarSeasons extends DhApiBlockColorOverrideEvent {
 			: state.isSolidRender() || state.is(Blocks.FARMLAND) || state.is(Blocks.DIRT_PATH) ? Kind.GROUND
 			: SnowCover.holds(state) ? Kind.PLANT : Kind.OTHER;
 		BlockTintSource tint = Minecraft.getInstance().getBlockColors().getTintSource(state, 0);
-		return new Look(kind, state.is(Foliage.SHEDS), LeafSeasons.isPoplar(block), tint, LeafSeasons.isOurs(tint));
+		return new Look(kind, state.is(Foliage.SHEDS), state.is(Flowers.WITHERS), LeafSeasons.isPoplar(block), tint, LeafSeasons.isOurs(tint));
 	}
 
 	/** What is known about the column of blocks that one thread is working on, from the top down. Also stands in for the world when a block asks for its tint. */
@@ -172,6 +173,10 @@ final class FarSeasons extends DhApiBlockColorOverrideEvent {
 			if (look.tint != null && look.kind != Kind.WATER && (look.ours || place.getTintColorAsInt() != -1)) {
 				int tint = look.tint.colorInWorld(state, this, this.pos);
 				color = ARGB.color(ARGB.alpha(color), ARGB.multiply(ARGB.opaque(place.getBaseColorAsInt()), ARGB.opaque(tint)));
+			}
+
+			if (look.withers) {
+				color = FlowerSeasons.far(color, Flowers.at(time, state, this.pos));
 			}
 
 			boolean open = this.open;

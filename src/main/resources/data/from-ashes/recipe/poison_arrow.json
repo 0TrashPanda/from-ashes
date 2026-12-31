@@ -2,7 +2,11 @@
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [
-    "minecraft:lily_of_the_valley",
+    [
+      "minecraft:lily_of_the_valley",
+      "from-ashes:christmas_rose",
+      "from-ashes:winter_aconite"
+    ],
     "minecraft:arrow",
     "minecraft:arrow",
     "minecraft:arrow",

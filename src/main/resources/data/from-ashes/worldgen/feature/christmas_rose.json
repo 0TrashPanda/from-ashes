@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "from-ashes:of_the_year",
+    "state": {
+      "id": "from-ashes:christmas_rose"
+    }
+  }
+}

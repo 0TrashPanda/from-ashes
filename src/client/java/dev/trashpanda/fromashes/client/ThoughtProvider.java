@@ -148,6 +148,9 @@ public class ThoughtProvider implements DataProvider {
 
 		// The year
 		this.thought("leaves_turn", "The leaves are turning. I need food that keeps.", notice("'leaves':'turning'"));
+		this.thought("last_flowers", "Soon the flowers are gone. Hung up dry, they keep their colour.", notice("'flowers':'last'")).unless(has("#from-ashes:dried_flowers"));
+		this.thought("withered_flowers", "Only dry stalks. The roots are asleep, the colours will come back.", notice("'flowers':'gone'"));
+		this.thought("winter_flower", "A flower, in this cold. Not everything sleeps.", notice("'flowers':'in_the_cold'"));
 		this.thought("bare_trees", "Bare trees. Little grows now, and the nights are cold.", notice("'leaves':'bare'"));
 		this.thought("snow", "Snow. In this cold, food will keep for a long time.", sees("minecraft:snow", "minecraft:snow_block"));
 		this.thought("bitter_cold", "My breath freezes. Without fur I will not go far.", notice("'air':{'max':-5.0}")).urgent().unless(has("from-ashes:fur_hat", "from-ashes:fur_coat", "from-ashes:fur_trousers", "from-ashes:fur_boots"));

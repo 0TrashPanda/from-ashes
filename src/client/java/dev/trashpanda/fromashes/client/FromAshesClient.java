@@ -82,6 +82,7 @@ public class FromAshesClient implements ClientModInitializer {
 		ThoughtClient.register();
 		Squint.register();
 		LeafSeasons.register();
+		FlowerSeasons.register();
 		BushyLeaves.register();
 		SnowAround.register();
 		Waterfalls.register();
