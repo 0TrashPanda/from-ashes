@@ -5,7 +5,7 @@ Transcripts, screenshots, mockups and scripts named here ("in this folder", `*.t
 The user approved all of this but wants to save tokens: start nothing here until they say so. First a playtest.
 
 ## Asked for by the user themselves (first)
-- Lakes on the rivers; beaver ponds in new land; dams that raise the water, breakable, also buildable by hand, limited, never flooding what a player built. Branch `rivers`. Lakes: from mountain pond to very large, bays, islands, calm water, out at the lowest rim.
+- Lakes on the rivers; beaver ponds in new land; dams that raise the water, breakable, also buildable by hand, limited; the water may flood what a player built, but slowly, over days (user, 2026-12-31, see "Floods"). Branch `rivers`. Lakes: from mountain pond to very large, bays, islands, calm water, out at the lowest rim.
 - Beavers that build and mend dams and a lodge, gnaw thin trees, tail slap; without them the dam decays into a meadow. Branch `deer-boar`, needs the dam interface of `rivers`.
 - Willow with real hanging strands: fountain crown, separate strands 4 to 8 blocks, gaps, bare strands in winter (see `wild-plants` or `wild-plants-wip`).
 - Banana plant is too flat: thick round stem, 8 to 10 broad bent leaves with depth all around, 3 to 5 blocks; check taro and date palm.
@@ -40,7 +40,11 @@ Ask what bothers them first. Known weak spots: foam seam where two rivers meet, 
 Blood on the coat where it was hit, by the kind of wound (scratch, cut, deep wound), a limp with a fracture. The bandaged or healed wound fades. Goes well with the spears of the atlatl: a thrown spear could stay stuck in the animal.
 
 ## Better corpse dragging and butchering (user, 2026-12-26: "later")
-"improve corpse dragging and butchering". No details given yet: ask what feels wrong before starting.
+"improve corpse dragging and butchering". What is wrong with the dragging (user, 2026-12-31): "it looks wrong, the body just slides while you just hold your arms out without tuching it like your fucking yoda".
+Wanted: the hands really hold the animal, by a leg or the antlers, and the body hangs on that grip: the held part lifted, the rest trailing and turning behind, legs and head loose, bending over steps and slopes. The player leans into it and walks backwards or half turned with a heavy one. Right in first person, third person and for other players.
+**Over the shoulders** (user, 2026-12-31): "if it not to big you can hold it over your sholders". The body lies across the neck, legs hanging down in front, the hands holding them. Which animals, how much it slows you and whether you can still use your hands: not decided.
+**Too big to drag** (user, 2026-12-31): "i dont know if you should be able to drag somthing as big as a moose or bear without a cart or somthing". So a whole moose, bear or cow stays where it died: take it apart there and carry the parts, or use something with poles or wheels. What that is (cart, drag frame of poles), and whether several players may drag together: not decided.
+A drag mark in snow, grass and mud, with some blood, is an idea. Comes with the butchery job, after its look is approved.
 
 ## Harvested items get stuck in fruit trees (user, 2026-12-26: "future")
 "items get stuck in fruit trees when harvesting". The picked fruit drops inside or on top of the leaves and stays there. Idea: drop it at the side the player picked from, moving towards the player. Check all plants picked by hand high up, not only fruit trees.
@@ -51,8 +55,10 @@ Wanted: higher above the land (also above high land near it) and thick, with tow
 User also wants ("that would be really cool"): rain, snow, dark sky and grey light only UNDER the cloud. Fly up through it: grey and thick inside, then above it sun, blue sky and a white cloud top below you, no rain. Also counts for mountain tops that stick out above the cloud (no rain or snow falls there). Check rain sound, thunder (bolts and rumble from below), snow building up, wet/fire rules and Distant Horizons.
 User also wants clouds at different heights, "changing with time and location and maybe even terrain". Ideas: several layers (low rain cloud, middle fair-weather heaps, thin high veils); base height drifts slowly with the weather, hour and season (low in the wet and in the morning, higher on a dry afternoon) and with the place (low by the sea and in cold wet land, high over dry land); clouds rise and pile up on the windward side of mountains, with more rain there and a drier lee side; valley fog in the morning. Rain and "above the cloud" must use the cloud height at that place. All smooth, no steps or borders; same answer on server and client; fast enough with Distant Horizons.
 
-## Iris, Sodium and Complementary Unbound (2026-12-26)
+## Iris, Sodium and Complementary Unbound (2026-12-26, goal set 2026-12-31)
+**Goal (user, 2026-12-31):** the mod must be compatible with Complementary Unbound: everything we draw ourselves is there and looks right with it. The clouds are done with the clouds job. Still to do: one pass over the whole mod with the pack on, with pictures with and without it: river water, snow, see-through things, moving things (falling trees, animals), fire and lamp light. Complementary Reimagined was the goal for a few hours; the user changed it to Unbound the same day.
 In the playtest since the user asked for it. Open: Sodium draws water itself, so the river water (`RiverWater`: foam lines, falls) is ordinary water with it, also without shaders; needs a hook into Sodium's fluid renderer. Clouds, far rain, valley mist and far lightning of our weather work with the pack now, see docs/WEATHER.md.
+Clouds, small things left (the user on 2026-12-31: "its fine, just merge"): bright white edges on the steps under dark storm clouds, and no shade on the land under thick clouds that bring no rain.
 
 ## Spyglass: zoom further than squinting (user, 2026-12-28: "add the rest to backlog")
 Holding C squints: a small zoom without a tool (`Squint.java`, 0.7 of the view). Wanted later:
@@ -81,6 +87,7 @@ Ideas, not agreed: with no empty page the sketch waits and is drawn as soon as a
 More page types (user, 2026-12-28: "even more pages if possible / realistic, like treated bark"). Ideas, not agreed:
 raw bark (cracks, small sketch); boiled and oiled birch bark (bends, bigger); bark paper (inner bark boiled with ash and beaten thin); palm leaf strips (scratched, soot rubbed in); papyrus-like sheets of reed; linen (flax, painted); rawhide; leather; parchment (skin limed, stretched, scraped); thin wooden boards; wax boards (can be wiped and reused); clay tablets (fired: permanent, too heavy for the book, so for a shelf or wall); pottery sherds and flat slate (loose notes); rag paper much later.
 Rule proposed: a few qualities (rough, good, fine) decide how much fits on a page, so every region has a page of its own and no material is needed for progress.
+- **Diagrams of cutting up an animal** (user, 2026-12-31): "add like diagrams on how to cut (after you have cut open the animal)". Details are a proposal: drawings in charcoal on bark, one page for each kind of animal, with the lines where the blade goes: along the belly, at hip and shoulder, between the ribs. A part is only drawn after you have cut it yourself, so the page fills up while you learn. It shows where, not how fast or how steady: the hand still has to do it.
 
 ## Knapping by hand: what is left (user, 2026-12-28: "add to backlog")
 Knapping itself is built and in `stone-age` and `playtest` (`HandKnapping`, `KnappedShape`, `KnappingScreen`; mockup: `knapping-mockup.html`). Still open:
@@ -246,3 +253,21 @@ Path: scrape the tree -> melt slowly over embers -> take the dirt out -> mix int
 - **Torch**: resin on the stick burns longer and survives light rain.
 - **Fire starter** (04 to 06): the leftover dirt mixed with dry grass or shavings into a clump, lit by sparks.
 - Left out: rabbit droppings.
+
+## Floods (user, 2026-12-31: "yes add floods and volcanoes to the backlog")
+Not built; everything below except the rule is an idea. Goes with the lakes, dams and beavers at the top of this file.
+Rule from the user, for the whole mod: "do dumb shit win stupid prices", such as a tree felled onto your own house, or building in a flood zone or at the bottom of a volcano. The world does not protect what you build from a bad choice. But the danger can be read in the land beforehand, how strong you build counts, and nobody who chose a good place loses a house to pure chance.
+- **When**: high water in spring when the snow melts, after days of heavy rain upstream, and above or below a dam that is built or breaks.
+- **How**: the river rises slowly, over a day or more, and only over its own flood plain; then it goes back. A dam that breaks is the quick one, and you can hear and see that it is weak.
+- **Signs**: a line of silt and dead reeds on the banks, driftwood in the bushes, wet flat ground with willows and alders, water turning brown and rising before it comes over the edge. A thought when you put a house or bed there.
+- **What it does**: puts out fires, wets food and beds, carries off loose light things, softens clay and thatch. Thick logs and stone stay; a floor on poles keeps dry.
+- **Why live there anyway**: silt makes the fields there the best, driftwood and clay lie around after it, fish are left in the pools.
+- Open: how the water level can change in land that is already there, fast enough and also right in Distant Horizons. Animals must get out of the way.
+
+## Volcanoes: MUCH LATER, a big job (user, 2026-12-31)
+Not built; ideas only. Same rule as "Floods".
+- **Land**: rare, seen from far away: a tall cone with a crater, old lava fields of basalt with obsidian, black sand, hot springs, and very green old slopes, because the ash feeds the plants.
+- **Most of the time quiet.** Before it wakes: more smoke, small quakes, warm ground, dead trees, animals that leave. Days of warning, so you can pack up.
+- **When it erupts**: lava runs down the valleys, slow enough to walk away from; ash falls over a wide area, darkens the sky, covers fields and can bring down a weak roof; stones fly close to the crater. New rock stays behind.
+- **Why go there anyway**: obsidian, basalt, sulphur for fire making, warm ground in winter, hot springs, rich soil.
+- Open: how often, and whether it can happen while nobody is near. It must fit the terrain, the weather, the regrowth and Distant Horizons.
