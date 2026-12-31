@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes.test;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.trashpanda.fromashes.client.weather.WeatherClient;
 import dev.trashpanda.fromashes.core.Ashes;
+import dev.trashpanda.fromashes.core.AshesConfig;
 import dev.trashpanda.fromashes.weather.LocalWeather;
 import dev.trashpanda.fromashes.weather.Sky;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -18,7 +19,6 @@ import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
 
-
 import java.io.IOException;
 import java.io.Reader;
 import java.io.UncheckedIOException;
@@ -28,7 +28,7 @@ import java.util.Properties;
 
 /**
  * Looks at clouds from the ground, from the side, from inside and from above. Searches the first years of a world for the wanted sky, at any
- * place some kilometres around. {@code ASHES_SCENES} picks scenes by name.
+ * place some kilometres around. {@code ASHES_SCENES} picks scenes by name, {@code ASHES_TRANSPARENCY} turns improved transparency on.
  */
 public class CloudScreenshots implements FabricClientGameTest {
 	private static final int DAY = 24_000;
@@ -39,6 +39,12 @@ public class CloudScreenshots implements FabricClientGameTest {
 	private static final int WINTER = 3;
 	/** Heights below this mean: so many blocks above the ground. */
 	private static final double FROM_GROUND = 60.0;
+
+	/** {@code ASHES_VANILLA_WEATHER} shows the same places with the weather of the game. */
+	private static final boolean VANILLA = System.getenv("ASHES_VANILLA_WEATHER") != null;
+
+	/** How far the high mountains are from the valley that everything is looked at from with Distant Horizons. */
+	private static final int MOUNTAINS = Integer.parseInt(System.getenv().getOrDefault("ASHES_MOUNTAINS", "1600"));
 
 	private double[] valley;
 
@@ -79,8 +85,12 @@ public class CloudScreenshots implements FabricClientGameTest {
 		context.runOnClient(client -> {
 			client.options.renderDistance().set(12);
 			client.options.cloudStatus().set(CloudStatus.FANCY);
+			if (System.getenv("ASHES_TRANSPARENCY") != null) {
+				client.options.improvedTransparency().set(true);
+			}
 		});
 		context.getInput().resizeWindow(1280, 720);
+		AshesConfig.get().localWeather = !VANILLA;
 		try (var world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(settings -> {
 			settings.setSeed("42");
 			settings.setAllowCommands(true);
@@ -109,7 +119,7 @@ public class CloudScreenshots implements FabricClientGameTest {
 			this.scene(context, server, "sunset", AUTUMN, 12_300, 13_000, -3.0F, looks -> 25.0, looks -> looks.dirX > -0.9 ? -1.0 : looks.at(0, 0).rain > 0.0F ? -1.0 : looks.at(1_300, 0).rain + 0.3 - Math.abs(looks.at(0, 0).cover - 0.4));
 			this.scene(context, server, "sunset_lit", AUTUMN, 12_300, 13_000, 2.0F, looks -> 0.6 * looks.at(1_000, 0).cloudBase() + 0.4 * looks.at(1_000, 0).cloudTop(), looks -> looks.dirX < 0.7 ? -1.0 : alone.fits(looks));
 			this.scene(context, server, "sunrise", SUMMER, 23_200, 23_800, -3.0F, looks -> 25.0, looks -> looks.dirX < 0.9 ? -1.0 : 0.4 - Math.abs(looks.at(0, 0).cover - 0.5) - looks.at(0, 0).rain);
-			this.scene(context, server, "night", SUMMER, 17_000, 19_000, -10.0F, looks -> 25.0, looks -> looks.at(0, 0).rain > 0.0F ? -1.0 : looks.at(1_100, 0).rain + 0.3 - Math.abs(looks.at(0, 0).cover - 0.4));
+			this.scene(context, server, "night", SUMMER, 17_000, 19_000, -10.0F, looks -> 25.0, looks -> looks.at(0, 0).rain > 0.0F || looks.ground(0) > looks.at(0, 0).cloudBase() - 80.0F ? -1.0 : looks.at(1_100, 0).rain + 0.3 - Math.abs(looks.at(0, 0).cover - 0.4));
 			Scene storm = looks -> looks.at(0, 0).rain > 0.05F ? -1.0 : looks.at(1_300, 0).thunder - 0.5 - looks.at(500, 0).rain;
 			this.scene(context, server, "thunder_from_ground", SUMMER, 6_000, 10_000, -6.0F, looks -> 25.0, storm);
 			this.scene(context, server, "thunder_from_side", SUMMER, 6_000, 10_000, 0.0F, looks -> 0.6 * looks.at(1_300, 0).cloudBase() + 0.4 * looks.at(1_300, 0).cloudTop(), storm);
@@ -122,6 +132,15 @@ public class CloudScreenshots implements FabricClientGameTest {
 			this.scene(context, server, "snow_under", WINTER, 5_000, 8_000, -5.0F, looks -> 2.0, rainy);
 			// A mountain that stands out above the rain around it.
 			this.scene(context, server, "mountain_top", AUTUMN, 5_000, 9_000, 10.0F, looks -> 12.0, looks -> looks.at(500, 0).rain < 0.4F ? -1.0 : looks.ground(0) - looks.at(0, 0).cloudBase() + 150.0 - Math.max(0.0, looks.ground(500) - 150.0) * 0.5);
+			// The clouds behind it must not cover it.
+			this.scene(context, server, "far_mountain", SUMMER, 5_000, 9_000, -4.0F, looks -> 0.5 * looks.at(0, 0).cloudBase() + 0.5 * looks.ground(0), looks -> {
+				float over = looks.ground(MOUNTAINS) - looks.at(MOUNTAINS, 0).cloudBase();
+				return over < -20.0 || looks.at(0, 0).cover > 0.6F ? -1.0 : 1.0 + over / 60.0 + looks.at(MOUNTAINS + 200, 0).cover + looks.at(MOUNTAINS + 400, 0).cover + looks.at(MOUNTAINS + 300, 300).cover + looks.at(MOUNTAINS + 300, -300).cover;
+			});
+			Scene misty = looks -> looks.at(0, 0).mist + looks.at(150, 0).mist + looks.at(400, 0).mist - 1.2 - looks.at(0, 0).cover - Math.abs(looks.ground(0) - looks.ground(150)) / 40.0 - Math.abs(looks.ground(0) - looks.ground(400)) / 40.0;
+			this.scene(context, server, "mist_at_dawn", SPRING, 23_700, 23_900, 0.0F, looks -> 3.0, misty);
+			this.scene(context, server, "mist_from_ground", SPRING, 24_100, 24_500, 0.0F, looks -> 3.0, misty);
+			this.scene(context, server, "mist_from_above", SPRING, 24_100, 24_500, 12.0F, looks -> 30.0, misty);
 			// A shower on its way: the same view all along.
 			Scene comes = looks -> looks.at(0, 0).rain > 0.0F ? -1.0 : looks.at(900, 0).rain - 0.4 + looks.at(900, 0).windX * -looks.dirX + looks.at(900, 0).windZ * -looks.dirZ;
 			this.scene(context, server, "series", SUMMER, 6_000, 8_000, -10.0F, looks -> 20.0, comes);
@@ -131,6 +150,7 @@ public class CloudScreenshots implements FabricClientGameTest {
 		}
 	}
 
+	/** A single step of the series is picked as series_2. */
 	private static boolean wanted(final String name) {
 		String only = System.getenv("ASHES_SCENES");
 		if (only == null) {
@@ -138,7 +158,7 @@ public class CloudScreenshots implements FabricClientGameTest {
 		}
 
 		for (String part : only.split(",")) {
-			if (name.startsWith(part)) {
+			if (name.startsWith(part) || name.equals("series") && part.startsWith(name)) {
 				return true;
 			}
 		}
@@ -164,6 +184,10 @@ public class CloudScreenshots implements FabricClientGameTest {
 		boolean flashes = name.contains("thunder");
 		boolean series = name.equals("series");
 		for (int step = 0; step < (series ? 10 : 1); step++) {
+			if (series && !wanted("series_" + step)) {
+				continue;
+			}
+
 			long time = found.time + step * 700L;
 			this.look(context, server, name, found, time, pitch, height);
 			for (int shot = 0; shot < (flashes ? 3 : 1); shot++) {
@@ -210,7 +234,7 @@ public class CloudScreenshots implements FabricClientGameTest {
 				for (int z = -6_000; z <= 6_000; z += 500) {
 					float highest = 0.0F;
 					for (int side = 0; side < 8; side++) {
-						highest = Math.max(highest, view.ground(x + 1_600 * Math.cos(side * Math.PI / 4), z + 1_600 * Math.sin(side * Math.PI / 4)));
+						highest = Math.max(highest, view.ground(x + MOUNTAINS * Math.cos(side * Math.PI / 4), z + MOUNTAINS * Math.sin(side * Math.PI / 4)));
 					}
 
 					float ground = view.ground(x, z);
@@ -280,9 +304,24 @@ public class CloudScreenshots implements FabricClientGameTest {
 			Ashes.LOGGER.info("{}: time {} at {} {} {}, ground {}. Here rain {} cover {} thunder {} clouds {} to {}. Ahead rain {} cover {} thunder {} clouds {} to {}", name, time, found.x, y, found.z, ground,
 				sky.rain, sky.cover, sky.thunder, sky.cloudBase(), sky.cloudTop(), ahead.rain, ahead.cover, ahead.thunder, ahead.cloudBase(), ahead.cloudTop());
 		});
+		if (VANILLA) {
+			// Which part is ours, and which would be there anyway.
+			server.runCommand("weather rain");
+		}
+
 		context.waitFor(client -> Math.abs(client.level.getOverworldClockTime() - time) < 400, 6_000);
 		// The land around a new place takes its time.
-		context.waitTicks(30);
+		int chunks = 0;
+		for (int waited = 0; waited < 1_200; waited += 30) {
+			context.waitTicks(30);
+			int now = context.computeOnClient(client -> client.level.getChunkSource().getLoadedChunksCount());
+			if (now == chunks) {
+				break;
+			}
+
+			chunks = now;
+		}
+
 		try {
 			context.waitFor(client -> client.levelRenderer.hasRenderedAllSections(), 1_200);
 		} catch (AssertionError e) {
@@ -290,6 +329,11 @@ public class CloudScreenshots implements FabricClientGameTest {
 		}
 
 		server.runOnServer(minecraft -> setTime(minecraft.overworld(), time - 60));
+		if (VANILLA) {
+			context.waitTicks(200);
+			return;
+		}
+
 		int maps = context.computeOnClient(client -> WeatherClient.mapsOfTheSky());
 		context.waitFor(client -> WeatherClient.mapsOfTheSky() >= maps + 3, 6_000);
 		context.waitTicks(25);

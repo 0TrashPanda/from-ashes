@@ -10,6 +10,7 @@ layout(location = 2) in vec4 Color;
 
 layout(location = 0) out float trueDistance;
 layout(location = 1) out vec4 vertexColor;
+layout(location = 2) out vec3 place;
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
@@ -17,4 +18,5 @@ void main() {
     // Far sheets are drawn closer than they are, so the real distance comes along.
     trueDistance = UV0.x;
     vertexColor = Color;
+    place = Position;
 }

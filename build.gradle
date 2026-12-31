@@ -67,6 +67,7 @@ dependencies {
 	gametestCompileOnly "maven.modrinth:distanthorizonsapi:${project.dh_api_version}"
 
 	// Rules that work without the game, in src/test.
+	testImplementation sourceSets.client.output
 	testImplementation platform("org.junit:junit-bom:5.13.4")
 	testImplementation "org.junit.jupiter:junit-jupiter"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"

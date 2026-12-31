@@ -74,6 +74,16 @@ final class FarLand {
 		return THERE && !ShaderPacks.inUse() && hasDepth();
 	}
 
+	/** Whether it draws land behind the end of that of the game, so that no end shows. */
+	static boolean isDrawn() {
+		return THERE && Clouds.landWanted();
+	}
+
+	/** How deep that land is when a shader pack draws it, or null when it does not. Read it only between two passes of drawing. */
+	static @Nullable GpuTextureView depthForPack() {
+		return THERE && Depth.seen ? ShaderPacks.farLandDepth() : null;
+	}
+
 	static void bind(final RenderPass pass) {
 		TextureHandle depth = Minecraft.getInstance().getTextureManager().getTexture(DEPTH);
 		pass.setUniform("Sampler0", depth.textureView(), depth.sampler());
@@ -91,6 +101,10 @@ final class FarLand {
 
 	/** Loaded only when the mod is there. */
 	private static final class Clouds {
+		static boolean landWanted() {
+			return DhApi.Delayed.configs != null && DhApi.Delayed.configs.graphics().renderingEnabled().getValue();
+		}
+
 		static boolean wanted() {
 			return DhApi.Delayed.configs != null && DhApi.Delayed.configs.graphics().genericRendering().cloudRenderingEnabled().getTrueValue();
 		}

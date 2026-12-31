@@ -52,9 +52,11 @@ final class CloudBody {
 	/** A pack gives each face one colour, so tall walls are cut into storeys. */
 	private static final int STOREY = 20;
 	/** The game draws nothing farther than this, and a pack does not let us move things closer. */
-	private static final double LIT_REACH = 2_000.0;
-	/** How far the edge of a rain cloud is bent aside. */
+	private static final float LIT_REACH = 2_000.0F;
+	/** How far the edge of a rain cloud and its dark parts are bent aside. */
 	private static final double BENDS = 85.0;
+	/** From how far around an underside takes its shade. */
+	private static final double SOFT = 80.0;
 
 	private static final SimplexNoise SHAPES = new SimplexNoise(new LegacyRandomSource(51));
 	private static final SimplexNoise FRINGES = new SimplexNoise(new LegacyRandomSource(52));
@@ -115,6 +117,11 @@ final class CloudBody {
 		}
 	}
 
+	/** With a pack the clouds end sooner, and with them the rain below. From 1 to 0. */
+	static float reachesForPack(final float away) {
+		return 1.0F - FarSky.smooth((away / LIT_REACH - 0.6F) / 0.4F);
+	}
+
 	/** @param driftX how far the wind has carried the clouds */
 	CloudBody(final SkyMap map, final double x, final double y, final double z, final double driftX, final double driftZ, final double time, final boolean lit) {
 		this.lit = lit;
@@ -124,6 +131,7 @@ final class CloudBody {
 		this.originZ = Math.floor(airZ);
 		SkyMap.Spot spot = new SkyMap.Spot();
 		SkyMap.Spot beside = new SkyMap.Spot();
+		SkyMap.Spot shade = new SkyMap.Spot();
 		Grid finer = null;
 		for (int k = 0; k < WIDTHS.length; k++) {
 			Grid grid = new Grid(WIDTHS[k], airX, airZ);
@@ -140,7 +148,8 @@ final class CloudBody {
 
 					Box box = new Box();
 					bent(map, middleX, middleZ, driftX, driftZ, beside);
-					shape(spot, beside, middleX, middleZ, grid.width, time, box);
+					bentGently(map, middleX, middleZ, driftX, driftZ, shade);
+					shape(spot, beside, shade, middleX, middleZ, grid.width, time, box);
 					if (box.isThere()) {
 						int at = j * Grid.SIZE + i;
 						grid.boxes[at] = box;
@@ -156,19 +165,51 @@ final class CloudBody {
 		}
 	}
 
-	/** The sky a bit to the side, by bends that the map is too coarse for. Rain clouds take their edge and their dark parts from there. */
+	/** The sky a bit to the side, by bends that the map is too coarse for. Rain clouds take their edge from there. */
 	static void bent(final SkyMap map, final double x, final double z, final double driftX, final double driftZ, final SkyMap.Spot out) {
-		map.at(x + driftX + BENDS * TOWERS.get(x / 95.0, z / 95.0 + 200.0), z + driftZ + BENDS * TOWERS.get(x / 95.0 + 200.0, z / 95.0), out);
+		map.at(x + driftX + BENDS * (TOWERS.get(x / 95.0, z / 95.0 + 200.0) + 0.8 * TOWERS.get(x / 300.0, z / 300.0 + 400.0)),
+			z + driftZ + BENDS * (TOWERS.get(x / 95.0 + 200.0, z / 95.0) + 0.8 * TOWERS.get(x / 300.0 + 400.0, z / 300.0)), out);
+	}
+
+	/**
+	 * The same for how dark the underside is. These bends are as wide but much longer, so that two boxes side by side never take their shade from
+	 * places far apart: light and dark flow into each other.
+	 */
+	static void bentGently(final SkyMap map, final double x, final double z, final double driftX, final double driftZ, final SkyMap.Spot out) {
+		double bentX = x + driftX + BENDS * TOWERS.get(x / 290.0, z / 290.0 + 60.0);
+		double bentZ = z + driftZ + BENDS * TOWERS.get(x / 290.0 + 60.0, z / 290.0);
+		// The mean of four places around, because a small shower begins within a few boxes.
+		float cover = 0.0F;
+		float rain = 0.0F;
+		float thunder = 0.0F;
+		for (int side = 0; side < 4; side++) {
+			map.at(bentX + (side < 2 ? SOFT : -SOFT), bentZ + (side % 2 == 0 ? SOFT : -SOFT), out);
+			cover += 0.25F * out.cover;
+			rain += 0.25F * out.rain;
+			thunder += 0.25F * out.thunder;
+		}
+
+		out.cover = cover;
+		out.rain = rain;
+		out.thunder = thunder;
+	}
+
+	/** How bright the underside is: dark where it rains, in large patches without a pattern. */
+	static float under(final SkyMap.Spot shade, final double x, final double z, final double time, final float rags) {
+		float patches = (float) (0.78 * TOWERS.get(x / 230.0 + 20.0, z / 230.0, time / 7_000.0) + 0.22 * TOWERS.get(x / 100.0, z / 120.0 + 20.0, time / 5_000.0));
+		// What hangs down is a bit darker, or nobody would see it from below.
+		return FarSky.shade(shade, 0.75F * patches) * (1.0F - 0.08F * rags - 0.08F * patches * FarSky.smooth(shade.rain / 0.3F));
 	}
 
 	/**
 	 * The box over one place.
 	 *
 	 * @param beside what {@link #bent} found
+	 * @param shade  what {@link #bentGently} found
 	 * @param x     the middle of the box, in the air that drifts
 	 * @param width the wider, the fewer details
 	 */
-	static void shape(final SkyMap.Spot spot, final SkyMap.Spot beside, final double x, final double z, final int width, final double time, final Box out) {
+	static void shape(final SkyMap.Spot spot, final SkyMap.Spot beside, final SkyMap.Spot shade, final double x, final double z, final int width, final double time, final Box out) {
 		float detail = width <= 24 ? 1.0F : width <= 48 ? 0.7F : 0.35F;
 		double fringe = FRINGES.get(x / 44.0, z / 38.0, time / 1_800.0);
 		double noise = 0.62 * SHAPES.get(x / 132.0, z / 96.0, time / 4_000.0) + 0.38 * detail * fringe;
@@ -176,7 +217,9 @@ final class CloudBody {
 		float rank = (float) (0.5 + 0.5 * Math.tanh(noise * 2.1));
 		// Rain never falls out of a gap, so the bends only add to the cloud.
 		float closed = Math.max(FarSky.closed(spot), FarSky.closed(beside));
-		float inside = Math.max(spot.cover * 1.08F - 0.04F, 1.1F * closed) - rank;
+		// Around it hang loose pieces, the fewer the farther, or a small shower would be one compact lump.
+		float loose = 0.85F * FarSky.smooth((shade.rain - 0.01F) / 0.3F);
+		float inside = Math.max(Math.max(spot.cover * 1.08F - 0.04F, loose), 1.1F * closed) - rank;
 		out.bottom = out.top = 0;
 		if (inside <= 0.0F) {
 			return;
@@ -189,7 +232,6 @@ final class CloudBody {
 		float bottom = spot.base;
 		float high = heap;
 		float rags = 0.0F;
-		float patches = 0.0F;
 		if (heavy > 0.0F) {
 			// The map says that the heart is the highest. The noise only breaks it up into heaps, or it could make a hole there.
 			float broad = 0.5F + 0.5F * (float) Math.tanh(1.8 * TOWERS.get(x / 170.0, z / 170.0, time / 7_000.0));
@@ -197,17 +239,14 @@ final class CloudBody {
 			float share = CloudHeight.LOWEST_TOP + (1.0F - CloudHeight.LOWEST_TOP) * ((0.45F + 0.55F * broad) * (0.55F + 0.45F * lumps * lumps) + 0.16F * detail * (float) fringe);
 			high = Mth.lerp(heavy, heap, thick * Math.clamp(share, CloudHeight.LOWEST_TOP, 1.0F));
 			// Flat, with rags here and there.
-			rags = heavy * FarSky.smooth((float) (0.6 * TOWERS.get(x / 70.0, z / 70.0 + 80.0, time / 3_000.0) + 0.4 * fringe - 0.12) / 0.5F);
+			rags = heavy * FarSky.smooth((float) (0.75 * TOWERS.get(x / 95.0, z / 95.0 + 80.0, time / 4_000.0) + 0.25 * fringe - 0.05) / 0.6F);
 			bottom -= CloudHeight.RAGS * rags;
-			// Where it is darkest has no smooth edge either.
-			patches = (float) (0.72 * TOWERS.get(x / 150.0 + 20.0, z / 150.0, time / 5_000.0) + 0.28 * TOWERS.get(x / 55.0, z / 70.0 + 20.0, time / 3_000.0));
 		}
 
 		out.bottom = Math.round(bottom / STEP) * STEP;
 		out.top = Math.max(out.bottom + STEP, Math.round((spot.base + high) / STEP) * STEP);
 		out.dense = Math.max(closed, FarSky.smooth((spot.cover - 0.5F) / 0.5F));
-		// What hangs down is darker, or nobody would see it from below.
-		out.under = FarSky.shade(beside, 0.7F * patches) * (1.0F - 0.18F * rags - 0.07F * patches);
+		out.under = under(shade, x, z, time, rags);
 	}
 
 	private ByteBuffer build(final Grid grid, final Grid finer, final double x, final double y, final double z, final int[] kinds) {
@@ -349,7 +388,7 @@ final class CloudBody {
 		protected void face(final int kind, final float... corners) {
 			float middleY = (corners[1] + corners[4] + corners[7] + corners[10]) / 4.0F - this.base;
 			double away = Math.hypot((corners[0] + corners[6]) / 2.0 - this.x, (corners[2] + corners[8]) / 2.0 - this.z);
-			float alpha = Mth.lerp(this.box.dense, 0.88F, 1.0F) * (1.0F - FarSky.smooth((float) (away / LIT_REACH - 0.6) / 0.4F));
+			float alpha = Mth.lerp(this.box.dense, 0.88F, 1.0F) * reachesForPack((float) away);
 			if (alpha < 0.02F) {
 				return;
 			}

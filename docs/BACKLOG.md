@@ -21,7 +21,7 @@ The user approved all of this but wants to save tokens: start nothing here until
 - Animals: red deer 3 hides; counts with the real north-south setting; bats, bees, droppings with guano as a real material; desert and savanna; jungle; shared tags `eaten_by/...` with the plants; `grazers` tag with deer.
 - Plants: steps 3 to 8 of docs/PLANTS_BY_BIOME.md; calmer yew planks; differences between woods.
 - Far view: soft thaw without a checkerboard (if not done), rivers in the far view, dotted holes where near land ends.
-- Clouds, later ideas: several layers, clouds that pile up on the windward side of mountains, a dry lee, fog in valleys as real cloud. The rest of the mod with Complementary Reimagined.
+- Clouds, later ideas: several layers, clouds that pile up on the windward side of mountains, a dry lee, fog in valleys as real cloud. The rest of the mod with Complementary Unbound.
 - Thoughts from the animals thread: see GUIDE.md. New words for the first campfire.
 - Boat on the cart/boat branch, after the user likes the cart. Cave paintings: later.
 
@@ -52,7 +52,7 @@ User also wants ("that would be really cool"): rain, snow, dark sky and grey lig
 User also wants clouds at different heights, "changing with time and location and maybe even terrain". Ideas: several layers (low rain cloud, middle fair-weather heaps, thin high veils); base height drifts slowly with the weather, hour and season (low in the wet and in the morning, higher on a dry afternoon) and with the place (low by the sea and in cold wet land, high over dry land); clouds rise and pile up on the windward side of mountains, with more rain there and a drier lee side; valley fog in the morning. Rain and "above the cloud" must use the cloud height at that place. All smooth, no steps or borders; same answer on server and client; fast enough with Distant Horizons.
 
 ## Iris, Sodium and Complementary Unbound (2026-12-26)
-In the playtest since the user asked for it. Open: Sodium draws water itself, so the river water (`RiverWater`: foam lines, falls) is ordinary water with it, also without shaders; needs a hook into Sodium's fluid renderer. With the pack on: no far rain curtains, no valley mist walls, no far flashes, and the clouds are the pack's. The clouds plan above has to work with the pack too.
+In the playtest since the user asked for it. Open: Sodium draws water itself, so the river water (`RiverWater`: foam lines, falls) is ordinary water with it, also without shaders; needs a hook into Sodium's fluid renderer. Clouds, far rain, valley mist and far lightning of our weather work with the pack now, see docs/WEATHER.md.
 
 ## Spyglass: zoom further than squinting (user, 2026-12-28: "add the rest to backlog")
 Holding C squints: a small zoom without a tool (`Squint.java`, 0.7 of the view). Wanted later:

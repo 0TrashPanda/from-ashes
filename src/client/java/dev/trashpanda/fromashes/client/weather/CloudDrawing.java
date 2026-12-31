@@ -3,6 +3,7 @@ package dev.trashpanda.fromashes.client.weather;
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
@@ -16,12 +17,15 @@ import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.UniformType;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.trashpanda.fromashes.core.Ashes;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.MappableRingBuffer;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.ARGB;
@@ -31,13 +35,14 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
-import org.joml.Vector4f;
 import org.joml.Vector4fc;
 import org.jspecify.annotations.Nullable;
 
 import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.function.Consumer;
 
 /**
  * Draws all clouds in the place of vanilla's renderer, which knows one height and one colour. The boxes of a {@link CloudBody} stay on the
@@ -49,9 +54,10 @@ public final class CloudDrawing {
 	private static final int FLASHES = 4;
 	private static final int UNIFORM_BYTES = new Std140SizeCalculator().putVec4().putVec4().putVec4().putVec4().putVec4().putVec4().putVec4().putVec4().putVec4().putVec4().get();
 	private static final BindGroupLayout INFO = BindGroupLayout.builder().withUniform("WeatherClouds", UniformType.UNIFORM_BUFFER).build();
-	private static final RenderPipeline DEPTH = pipeline("clouds_depth", false, false);
-	private static final RenderPipeline COLOUR = pipeline("clouds", true, false);
-	private static final RenderPipeline COLOUR_BEFORE_FAR_LAND = pipeline("clouds_before_far_land", true, true);
+	private static final RenderPipeline DEPTH = pipeline("clouds_depth", false, null);
+	private static final RenderPipeline COLOUR = pipeline("clouds", true, null);
+	private static final RenderPipeline COLOUR_BEFORE_FAR_LAND = pipeline("clouds_before_far_land", true, "FAR_LAND");
+	private static final RenderPipeline COLOUR_OVER_FADED_LAND = pipeline("clouds_over_faded_land", true, "FADED_LAND");
 	private static final RenderPipeline LIT_DEPTH = forPack("clouds_depth_for_pack", new BlendFunction(BlendFactor.ZERO, BlendFactor.ONE));
 	private static final RenderPipeline LIT_COLOUR = forPack("clouds_for_pack", BlendFunction.TRANSLUCENT);
 	/** The program of a pack for coloured things without a picture: it lights them, and leaves the haze out that would hide what is farther than the chunks. */
@@ -85,9 +91,48 @@ public final class CloudDrawing {
 		return PACK_CAN && FarSky.isThere() && ShaderPacks.inUse();
 	}
 
-	/** Whether they are only drawn when Distant Horizons is done with its land. */
-	public static boolean comesAfterFarLand() {
-		return FarSky.isThere() && FarLand.isReadable();
+	/** Draws clouds, sheets and what else is wanted after all land, that of Distant Horizons too, and lets the right land hide them. */
+	public static void drawLast(final RenderTarget main, final FogData fog, final Consumer<RenderPass> rain) {
+		if (FarLand.isReadable()) {
+			try (RenderPass pass = pass(main, main.getDepthTextureView())) {
+				draw(pass, COLOUR_BEFORE_FAR_LAND);
+				WeatherSheets.draw(pass, false);
+				rain.accept(pass);
+			}
+
+			return;
+		}
+
+		LandDepth.with(main, fog, false, depth -> {
+			try (RenderPass pass = pass(main, depth)) {
+				draw(pass, COLOUR_OVER_FADED_LAND);
+				WeatherSheets.draw(pass, true);
+			}
+		});
+		try (RenderPass pass = pass(main, main.getDepthTextureView())) {
+			rain.accept(pass);
+		}
+	}
+
+	/**
+	 * Improved transparency mixes the clouds with water and smoke, so they are drawn before all land, which then covers them. What has faded of
+	 * the land needs them once more.
+	 */
+	public static void drawOverFadedLand(final RenderTarget main, final FogData fog) {
+		if (shown.body == null || ShaderPacks.inUse() || FarLand.isDrawn()) {
+			return;
+		}
+
+		LandDepth.with(main, fog, true, depth -> {
+			try (RenderPass pass = pass(main, depth)) {
+				draw(pass, COLOUR_OVER_FADED_LAND);
+			}
+		});
+	}
+
+	private static RenderPass pass(final RenderTarget main, final GpuTextureView depth) {
+		return RenderSystem.getDevice().createCommandEncoder()
+			.createRenderPass(() -> "Weather clouds", RenderPassLayouts.COLOR_DEPTH, main.getColorTextureView(), Optional.empty(), depth, OptionalDouble.empty());
 	}
 
 	/**
@@ -219,7 +264,12 @@ public final class CloudDrawing {
 		return Math.max(depthFar * 0.9F, real * 1.2F);
 	}
 
+	/** Into a picture of their own, for improved transparency. */
 	public static void draw(final RenderPass pass) {
+		draw(pass, COLOUR);
+	}
+
+	private static void draw(final RenderPass pass, final RenderPipeline colour) {
 		if (shown.body == null || uniform == null) {
 			return;
 		}
@@ -229,17 +279,19 @@ public final class CloudDrawing {
 			return;
 		}
 
-		boolean farLand = FarLand.isReadable();
 		RenderSystem.bindDefaultUniforms(pass);
-		GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), farLand ? FarLand.fromPicture() : new Matrix4f());
+		GpuBufferSlice transforms = colour == COLOUR_OVER_FADED_LAND ? LandDepth.transforms()
+			: RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), colour == COLOUR_BEFORE_FAR_LAND ? FarLand.fromPicture() : new Matrix4f());
 		RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
 		pass.pushDebugGroup(() -> "Weather clouds");
-		for (RenderPipeline pipeline : new RenderPipeline[]{DEPTH, farLand ? COLOUR_BEFORE_FAR_LAND : COLOUR}) {
+		for (RenderPipeline pipeline : new RenderPipeline[]{DEPTH, colour}) {
 			pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
 			pass.setUniform("DynamicTransforms", transforms);
 			pass.setUniform("WeatherClouds", uniform.currentBuffer());
 			if (pipeline == COLOUR_BEFORE_FAR_LAND) {
 				FarLand.bind(pass);
+			} else if (pipeline == COLOUR_OVER_FADED_LAND) {
+				LandDepth.bind(pass);
 			}
 
 			pass.setIndexBuffer(indices.getBuffer(), indices.type());
@@ -313,7 +365,7 @@ public final class CloudDrawing {
 			.build();
 	}
 
-	private static RenderPipeline pipeline(final String name, final boolean colour, final boolean farLand) {
+	private static RenderPipeline pipeline(final String name, final boolean colour, final @Nullable String hiddenBy) {
 		RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
 			.withLocation(Ashes.id("pipeline/" + name))
 			.withVertexShader(Ashes.id("core/weather_clouds"))
@@ -326,8 +378,8 @@ public final class CloudDrawing {
 			.withColorTargetState(colour ? new ColorTargetState(BlendFunction.TRANSLUCENT) : new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_NONE))
 			.withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true))
 			.withCull(true);
-		if (farLand) {
-			builder.withBindGroupLayout(BindGroupLayouts.SAMPLER0).withShaderDefine("FAR_LAND");
+		if (hiddenBy != null) {
+			builder.withBindGroupLayout(BindGroupLayouts.SAMPLER0).withShaderDefine(hiddenBy);
 		}
 
 		return builder.build();

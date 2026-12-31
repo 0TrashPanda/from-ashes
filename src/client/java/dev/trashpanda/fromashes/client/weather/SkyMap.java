@@ -41,7 +41,22 @@ final class SkyMap {
 		float top;
 	}
 
+	/** Whoever knows the sky over a place. */
+	@FunctionalInterface
+	interface Source {
+		void at(double x, double z, Sky out);
+	}
+
+	@FunctionalInterface
+	interface Land {
+		float height(double x, double z);
+	}
+
 	SkyMap(final LocalWeather.View view, final double aroundX, final double aroundZ) {
+		this(view::at, view::ground, aroundX, aroundZ);
+	}
+
+	SkyMap(final Source view, final Land land, final double aroundX, final double aroundZ) {
 		this.west = (Mth.floor(aroundX / STEP) - SIZE / 2) * STEP;
 		this.north = (Mth.floor(aroundZ / STEP) - SIZE / 2) * STEP;
 		Sky sky = new Sky();
@@ -57,7 +72,7 @@ final class SkyMap {
 				this.values[at + RAIN] = sky.rain;
 				this.values[at + THUNDER] = sky.thunder;
 				this.values[at + MIST] = sky.mist;
-				this.values[at + GROUND] = view.ground(this.west + x * STEP, this.north + z * STEP);
+				this.values[at + GROUND] = land.height(this.west + x * STEP, this.north + z * STEP);
 				this.values[at + BASE] = sky.cloudBase();
 				this.values[at + TOP] = sky.cloudTop();
 				at += VALUES;

@@ -56,9 +56,19 @@ public final class WeatherClient {
 		return FarSky.isThere() ? inside : 0.0F;
 	}
 
-	/** Whether there is lightning in a storm far away at this moment. */
+	/** For tests: whether there is lightning far away at this moment, about where the player looks. */
 	public static boolean flashesFarAway() {
-		return !FarThunder.flashes().isEmpty();
+		var camera = Minecraft.getInstance().gameRenderer.mainCamera();
+		var ahead = camera.forwardVector();
+		for (FarThunder.Flash flash : FarThunder.flashes()) {
+			double x = flash.x() - camera.position().x;
+			double z = flash.z() - camera.position().z;
+			if (x * ahead.x() + z * ahead.z() > 0.8 * Math.hypot(x, z) * Math.hypot(ahead.x(), ahead.z())) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/** For tests: how many ticks ago the sky around the player was worked out. */
@@ -116,7 +126,9 @@ public final class WeatherClient {
 		double z = camera.z - FarSky.driftZ(1.0F);
 		SkyMap.Spot beside = new SkyMap.Spot();
 		CloudBody.bent(map, x, z, FarSky.driftX(1.0F), FarSky.driftZ(1.0F), beside);
-		CloudBody.shape(spot, beside, x, z, 12, level.getGameTime(), CLOUD);
+		SkyMap.Spot shade = new SkyMap.Spot();
+		CloudBody.bentGently(map, x, z, FarSky.driftX(1.0F), FarSky.driftZ(1.0F), shade);
+		CloudBody.shape(spot, beside, shade, x, z, 12, level.getGameTime(), CLOUD);
 		float deep = (float) Math.min(camera.y - CLOUD.bottom, CLOUD.top - camera.y);
 		return FarSky.smooth(deep / Math.min(FRINGE, 0.5F * (CLOUD.top - CLOUD.bottom) + 0.01F));
 	}

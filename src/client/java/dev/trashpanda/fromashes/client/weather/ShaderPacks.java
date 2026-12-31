@@ -1,6 +1,7 @@
 package dev.trashpanda.fromashes.client.weather;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.trashpanda.fromashes.core.Ashes;
 import net.fabricmc.loader.api.FabricLoader;
 import org.jspecify.annotations.Nullable;
@@ -14,6 +15,9 @@ final class ShaderPacks {
 	private static @Nullable MethodHandle inUse;
 	private static @Nullable MethodHandle assign;
 	private static @Nullable Class<?> programs;
+	/** Not a part of what Iris promises to others, so it may be gone one day. Then far mountains do not hide the clouds behind them. */
+	private static @Nullable MethodHandle farLand;
+	private static @Nullable MethodHandle farLandDepth;
 
 	static {
 		if (FabricLoader.getInstance().isModLoaded("iris")) {
@@ -26,6 +30,15 @@ final class ShaderPacks {
 				assign = lookup.findVirtual(api, "assignPipeline", MethodType.methodType(void.class, RenderPipeline.class, programs)).bindTo(iris);
 			} catch (Throwable e) {
 				Ashes.LOGGER.warn("Iris is there but cannot be asked", e);
+			}
+
+			try {
+				Class<?> compat = Class.forName("net.irisshaders.iris.compat.dh.DHCompatInternal");
+				MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+				farLandDepth = lookup.findVirtual(compat, "getDepthTexture", MethodType.methodType(GpuTextureView.class, boolean.class));
+				farLand = lookup.findStatic(compat, "current", MethodType.methodType(compat));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				Ashes.LOGGER.info("Iris does not say how deep the land of Distant Horizons is: {}", e.toString());
 			}
 		}
 	}
@@ -44,6 +57,23 @@ final class ShaderPacks {
 			Ashes.LOGGER.warn("Could not ask Iris for its shader pack", e);
 			inUse = null;
 			return false;
+		}
+	}
+
+	/** The land of Distant Horizons as the pack has drawn it, its water left out. */
+	static @Nullable GpuTextureView farLandDepth() {
+		if (farLand == null || farLandDepth == null || !inUse()) {
+			return null;
+		}
+
+		try {
+			Object compat = farLand.invoke();
+			GpuTextureView depth = compat == null ? null : (GpuTextureView) farLandDepth.invoke(compat, true);
+			return depth == null || depth.isClosed() ? null : depth;
+		} catch (Throwable e) {
+			Ashes.LOGGER.warn("Could not ask Iris for the far land", e);
+			farLand = null;
+			return null;
 		}
 	}
 

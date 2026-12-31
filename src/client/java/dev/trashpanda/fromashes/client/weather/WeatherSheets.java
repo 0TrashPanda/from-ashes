@@ -55,14 +55,17 @@ public final class WeatherSheets {
 	private static final float[] CURTAINS = {70, 105, 150, 205, 270, 350, 445, 560, 695, 855, 1_045, 1_270, 1_540, 1_860, 2_240, 2_700};
 	private static final float[] MIST_RINGS = {0, 25, 55, 90, 130, 180, 240, 310, 390, 480, 600, 740, 900, 1_100, 1_350};
 	private static final float[] MIST_LAYERS = {-3.0F, 0.0F, 3.0F, 6.0F};
+	/** Every layer ends in a line on a slope. With a pack there are more and thinner ones, or the mist would look like a pond. */
+	private static final float[] MIST_LAYERS_FOR_PACK = {-4.5F, -3.0F, -1.5F, 0.0F, 1.5F, 3.0F, 4.5F, 6.0F, 7.5F, 9.0F};
 	private static final float[] MIST_WALLS = {14, 24, 36, 52, 72, 98, 130, 170, 220, 285, 370, 480, 620, 800, 1_020, 1_300};
-	/** A pack gives each face one colour. So that a curtain still fades to its ends, its faces are cut into so many. */
-	private static final int PIECES_ACROSS = 3;
-	private static final int PIECES_UP = 6;
 	/** How high the mist reaches above the land. */
 	private static final float MIST_TOP = 11.0F;
+	/** With a pack there is no other fog than these walls, not even around the eyes. So they are thicker, and as high as a small tree. */
+	private static final float MIST_TOP_FOR_PACK = 17.0F;
 	/** Curtains reach a bit into the cloud, so no gap shows between them. */
 	private static final float INTO_CLOUD = 8.0F;
+	/** So far curtains go on below the land where Distant Horizons draws it. Where it has none yet, they fade out there instead of ending in a line. */
+	private static final float BELOW_LAND = 260.0F;
 	/** Balls of grey around the eyes inside of a cloud. The fog of the game does not hide the sky, and Distant Horizons takes it away. */
 	private static final float[] INSIDE = {90, 55, 32, 18};
 	private static final int INSIDE_BANDS = 8;
@@ -72,14 +75,25 @@ public final class WeatherSheets {
 	/** Colour and nothing else. Drawn from far to near, so it needs no sorting. */
 	private static final RenderType SHEETS = RenderType.create("from_ashes_weather",
 		RenderSetup.builder(stage -> RenderPipelines.debugPrimitive(new RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.QUADS, stage))).createRenderSetup());
-	private static final RenderPipeline AFTER_CLOUDS = pipeline(false);
-	private static final RenderPipeline BEFORE_FAR_LAND = pipeline(true);
+	private static final RenderPipeline BEFORE_FAR_LAND = pipeline("before_far_land", null);
+	private static final RenderPipeline OVER_FADED_LAND = pipeline("over_faded_land", "FADED_LAND");
 	private static final RenderPipeline LIT_BY_PACK = forPack();
+	/** That of vanilla for lightning, because Iris knows which program of the pack belongs to it. */
+	private static final RenderPipeline LIGHT_BY_PACK = RenderPipelines.additiveVisualEffect(new RenderPipelines.AdditiveVisualEffectParameters(PrimitiveTopology.QUADS, null));
 	private static final boolean PACK_CAN = ShaderPacks.draws(LIT_BY_PACK, "BASIC");
 	private static final Matrix4f FROM_BELOW = CloudBody.turn(CloudBody.DOWN);
 	/** For each corner: x, y, z, red, green, blue, alpha and the real distance. */
 	private static final int VALUES = 8;
 	private static final float FAR = 3_100.0F;
+	/** With a pack: how often the core of a bolt is drawn, and how far its light reaches along the cloud. */
+	private static final int CORES = 5;
+	/** How bright mist is with a pack. */
+	private static final float MIST_SHINES = 1.3F;
+	/** Drops of water take all colours alike, so mist is greyer than the sky. */
+	private static final float MIST_GREY = 0.6F;
+	/** How much of its colour mist takes from a low sun. */
+	private static final float MIST_WARM = 0.8F;
+	private static final float[] GLOWS = {0, 45, 100, 170, 260};
 	private static final float SEEN = 0.004F;
 
 	/** What one draw needs, and how much of it there is in this frame. */
@@ -117,6 +131,8 @@ public final class WeatherSheets {
 			pass.setUniform("DynamicTransforms", transforms);
 			if (pipeline == BEFORE_FAR_LAND) {
 				FarLand.bind(pass);
+			} else if (pipeline == OVER_FADED_LAND) {
+				LandDepth.bind(pass);
 			}
 
 			RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
@@ -127,6 +143,8 @@ public final class WeatherSheets {
 	}
 
 	private static final Batch ALL = new Batch();
+	/** With a pack only: what is added to the picture. */
+	private static final Batch LIGHT = new Batch();
 	private static final ByteBufferBuilder BYTES = new ByteBufferBuilder(1 << 18);
 
 	static {
@@ -149,7 +167,7 @@ public final class WeatherSheets {
 		Minecraft minecraft = Minecraft.getInstance();
 		boolean clouds = CloudDrawing.wanted(minecraft.options.getCloudStatus()) != CloudStatus.OFF;
 		if (minecraft.gameRenderer.useImprovedTransparency() || !clouds) {
-			Drawing drawing = drawing(false, context.levelState().cameraRenderState);
+			Drawing drawing = drawing(true, context.levelState().cameraRenderState);
 			if (drawing != null) {
 				context.submitNodeCollector().submitCustomGeometry(context.poseStack(), SHEETS, drawing::draw);
 			}
@@ -158,20 +176,25 @@ public final class WeatherSheets {
 
 	/** Before the frame is drawn: brings the sheets to the graphics card. */
 	public static void prepare(final CameraRenderState camera) {
-		ALL.corners = 0;
-		boolean farLand = FarLand.isReadable();
-		Drawing drawing = Minecraft.getInstance().gameRenderer.useImprovedTransparency() ? null : drawing(farLand, camera);
+		ALL.corners = LIGHT.corners = 0;
+		Drawing drawing = Minecraft.getInstance().gameRenderer.useImprovedTransparency() ? null : drawing(false, camera);
 		if (drawing == null) {
 			return;
 		}
 
-		BufferBuilder builder = new BufferBuilder(BYTES, PrimitiveTopology.QUADS, farLand ? DefaultVertexFormat.POSITION_TEX_COLOR : drawing.lit ? DefaultVertexFormat.POSITION_COLOR_LIGHTMAP : DefaultVertexFormat.POSITION_COLOR);
+		BufferBuilder builder = new BufferBuilder(BYTES, PrimitiveTopology.QUADS, drawing.lit ? DefaultVertexFormat.POSITION_COLOR_LIGHTMAP : DefaultVertexFormat.POSITION_TEX_COLOR);
 		drawing.draw(new PoseStack().last(), builder);
 		ALL.fill(builder);
+		if (drawing.lit) {
+			BufferBuilder light = new BufferBuilder(BYTES, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_COLOR);
+			drawing.drawLight(new PoseStack().last(), light);
+			LIGHT.fill(light);
+		}
 	}
 
-	public static void draw(final RenderPass pass) {
-		if (ALL.corners == 0) {
+	/** @param faded whether the land of the game fades, or that of Distant Horizons goes on behind it */
+	static void draw(final RenderPass pass, final boolean faded) {
+		if (ALL.corners + LIGHT.corners == 0) {
 			return;
 		}
 
@@ -179,15 +202,16 @@ public final class WeatherSheets {
 		Matrix4f view = RenderSystem.getModelViewMatrixCopy();
 		if (CloudDrawing.isLitByPack()) {
 			ALL.draw(pass, LIT_BY_PACK, RenderSystem.getDynamicUniforms().writeTransform(view.mul(FROM_BELOW, new Matrix4f())));
+			LIGHT.draw(pass, LIGHT_BY_PACK, RenderSystem.getDynamicUniforms().writeTransform(view));
 		} else {
-			boolean farLand = FarLand.isReadable();
-			ALL.draw(pass, farLand ? BEFORE_FAR_LAND : AFTER_CLOUDS, RenderSystem.getDynamicUniforms().writeTransform(view, farLand ? FarLand.fromPicture() : new Matrix4f()));
+			ALL.draw(pass, faded ? OVER_FADED_LAND : BEFORE_FAR_LAND, faded ? LandDepth.transforms() : RenderSystem.getDynamicUniforms().writeTransform(view, FarLand.fromPicture()));
 		}
 
 		pass.popDebugGroup();
 	}
 
-	private static @Nullable Drawing drawing(final boolean exact, final CameraRenderState camera) {
+	/** @param byGame whether the game draws it, which knows places and colours only */
+	private static @Nullable Drawing drawing(final boolean byGame, final CameraRenderState camera) {
 		Minecraft minecraft = Minecraft.getInstance();
 		ClientLevel level = minecraft.level;
 		SkyMap map = FarSky.shown();
@@ -196,24 +220,26 @@ public final class WeatherSheets {
 			return null;
 		}
 
-		return new Drawing(exact, pack, level, map, camera.pos, camera.depthFar, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		boolean exact = !byGame && (FarLand.isReadable() || FarLand.depthForPack() != null);
+		return new Drawing(byGame, exact, pack, level, map, camera.pos, camera.depthFar, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
 	}
 
-	/** Colour and nothing else, drawn over the clouds. Or only before the land of Distant Horizons, which the game itself knows nothing about. */
-	private static RenderPipeline pipeline(final boolean farLand) {
+	/** Colour and nothing else, drawn over the clouds. Only before the land of Distant Horizons, which the game itself knows nothing about, or over land that has faded. */
+	private static RenderPipeline pipeline(final String name, final @Nullable String hiddenBy) {
 		RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
-			.withLocation(Ashes.id("pipeline/weather_sheet" + (farLand ? "_before_far_land" : "")))
+			.withLocation(Ashes.id("pipeline/weather_sheet_" + name))
 			.withBindGroupLayout(BindGroupLayouts.PROJECTION)
 			.withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-			.withVertexBinding(0, farLand ? DefaultVertexFormat.POSITION_TEX_COLOR : DefaultVertexFormat.POSITION_COLOR)
+			.withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+			.withVertexShader(Ashes.id("core/weather_sheet"))
+			.withFragmentShader(Ashes.id("core/weather_sheet"))
+			.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
 			.withPrimitiveTopology(PrimitiveTopology.QUADS)
 			.withCull(false)
 			.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
 			.withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false));
-		if (farLand) {
-			builder.withVertexShader(Ashes.id("core/weather_sheet")).withFragmentShader(Ashes.id("core/weather_sheet")).withBindGroupLayout(BindGroupLayouts.SAMPLER0);
-		} else {
-			builder.withVertexShader("core/position_color").withFragmentShader("core/position_color");
+		if (hiddenBy != null) {
+			builder.withShaderDefine(hiddenBy);
 		}
 
 		return builder.build();
@@ -254,21 +280,30 @@ public final class WeatherSheets {
 		private final float[] horizon;
 		/** Whether the graphics card compares every point with the far land. */
 		private final boolean exact;
+		private final boolean byGame;
 		/** Whether a shader pack draws it. It gives each face one colour, so the corners of a face agree on one. */
 		private final boolean lit;
 		private final float[] mean = new float[4];
-		/** How much a pack lights by itself what is drawn now, like torches do. */
-		private int shine;
-		/** Whether what is drawn now ends softly. */
-		private boolean fading;
+		/** A pack gives each face one colour. So that a sheet still fades to its ends, its faces are cut into so many. */
+		private int across = 1;
+		private int up = 1;
+		/** Whether lightning is drawn, with a pack. Its program takes the colour of each corner. */
+		private boolean shining;
+		/** The light of mist for a pack: the brightest colour is 1, as it takes dark ones for a bolt, and how much of it. */
+		private final float[] shine = new float[4];
+		/** For each side and wall of mist, how much is seen through the walls before it. */
+		private float[] hiddenBefore;
 		/** The last ring and this one. */
 		private float[] last = new float[(SIDES + 1) * VALUES];
 		private float[] next = new float[(SIDES + 1) * VALUES];
+		/** The end of a curtain far below the land. */
+		private float[] deep = new float[(SIDES + 1) * VALUES];
 
-		private Drawing(final boolean exact, final boolean lit, final ClientLevel level, final SkyMap map, final Vec3 camera, final float depthFar, final float partialTicks) {
+		private Drawing(final boolean byGame, final boolean exact, final boolean lit, final ClientLevel level, final SkyMap map, final Vec3 camera, final float depthFar, final float partialTicks) {
 			Minecraft minecraft = Minecraft.getInstance();
 			var probe = minecraft.gameRenderer.mainCamera().attributeProbe();
 			Vector4fc clouds = probe.getValue(EnvironmentAttributes.CLOUD_COLOR, partialTicks);
+			this.byGame = byGame;
 			this.exact = exact;
 			this.lit = lit;
 			this.horizon = FarLand.isThere() && !exact ? new float[(SIDES + 1) * CURTAINS.length] : null;
@@ -279,6 +314,31 @@ public final class WeatherSheets {
 			// The game makes all clouds darker when it rains on the player. The sheets are dark by themselves, and twice is night at noon. A pack has its own light.
 			this.light = lit ? 1.0F : (0.3F * clouds.x() + 0.55F * clouds.y() + 0.15F * clouds.z()) * CloudDrawing.light();
 			this.haze = probe.getValue(EnvironmentAttributes.FOG_COLOR, partialTicks);
+			if (lit) {
+				// A pack counts light as it is, and not as the eye sees it. A low sun colours the haze.
+				Vector4fc glow = probe.getValue(EnvironmentAttributes.SUNRISE_SUNSET_COLOR, partialTicks);
+				float warm = 0.45F * glow.w();
+				// Its haze stays warm for longer than the sky of the game does.
+				float sun = Mth.cos(probe.getValue(EnvironmentAttributes.SUN_ANGLE, partialTicks) * Mth.DEG_TO_RAD);
+				float low = MIST_WARM * FarSky.smooth((sun + 0.1F) / 0.15F) * (1.0F - FarSky.smooth((sun - 0.1F) / 0.4F));
+				float red = Mth.lerp(warm, this.haze.x(), glow.x());
+				float green = Mth.lerp(warm, this.haze.y(), glow.y());
+				float blue = Mth.lerp(warm, this.haze.z(), glow.z());
+				float bright = Math.max(red, Math.max(green, blue));
+				red = Mth.lerp(low, red, bright);
+				green = Mth.lerp(low, green, 0.86F * bright);
+				blue = Mth.lerp(low, blue, 0.74F * bright);
+				float grey = (red + green + blue) / 3.0F;
+				this.shine[0] = (float) Math.pow(Mth.lerp(MIST_GREY, red, grey), 2.2);
+				this.shine[1] = (float) Math.pow(Mth.lerp(MIST_GREY, green, grey), 2.2);
+				this.shine[2] = (float) Math.pow(Mth.lerp(MIST_GREY, blue, grey), 2.2);
+				float most = Math.max(0.001F, Math.max(this.shine[0], Math.max(this.shine[1], this.shine[2])));
+				this.shine[0] /= most;
+				this.shine[1] /= most;
+				this.shine[2] /= most;
+				this.shine[3] = MIST_SHINES * Math.min(1.0F, most);
+			}
+
 			// Above the clouds nothing falls, but below them it still does.
 			this.snow = level.getPrecipitationAt(BlockPos.containing(camera.x, Math.min(camera.y, this.spot.base - 1.0), camera.z)) == Biome.Precipitation.SNOW;
 			// A pack draws the clouds where they are, and the game nothing beyond its end.
@@ -294,43 +354,91 @@ public final class WeatherSheets {
 			}
 
 			if (this.map.mostRain > 0.02F) {
-				this.fading = true;
+				this.cut(3, 6);
 				this.curtains(pose, vertices);
-				this.fading = false;
 			}
 
-			// With a pack the fog of the game is still there, and flat sheets of one colour are no mist.
-			if (this.map.mostMist > 0.02F && !this.lit) {
-				for (float layer : MIST_LAYERS) {
+			if (this.map.mostMist > 0.02F) {
+				this.cut(1, 3);
+				for (float layer : this.lit ? MIST_LAYERS_FOR_PACK : MIST_LAYERS) {
 					this.mist(pose, vertices, layer);
 				}
 
-				if (FarLand.isThere()) {
+				// A pack does not ask the game for its fog either.
+				if (FarLand.isThere() || this.lit) {
 					this.mistWalls(pose, vertices);
 				}
 			}
 
-			this.bolts(pose, vertices);
+			this.cut(1, 1);
+			// A pack has a program of its own for lightning.
+			if (!this.lit) {
+				this.bolts(pose, vertices);
+			}
 
 			if (WeatherClient.inside() > 0.0F) {
 				this.inside(pose, vertices);
 			}
 		}
 
+		/**
+		 * With a pack. Its program for lightning takes the colour of each corner and adds it to what is behind. Mist needs that too: by itself a pack
+		 * gives it only the light from above, and before a red morning sky it would be black smoke.
+		 */
+		private void drawLight(final PoseStack.Pose pose, final VertexConsumer vertices) {
+			this.shining = true;
+			if (this.map.mostMist > 0.02F) {
+				this.hiddenBefore = new float[(SIDES + 1) * MIST_WALLS.length];
+				for (int side = 0; side <= SIDES; side++) {
+					float through = 1.0F;
+					for (int i = 0; i < MIST_WALLS.length; i++) {
+						this.hiddenBefore[i * (SIDES + 1) + side] = through;
+						this.look(COS[side] * MIST_WALLS[i], SIN[side] * MIST_WALLS[i]);
+						through *= 1.0F - this.mistAlpha(i);
+					}
+				}
+
+				for (float layer : this.lit ? MIST_LAYERS_FOR_PACK : MIST_LAYERS) {
+					this.mist(pose, vertices, layer);
+				}
+
+				this.mistWalls(pose, vertices);
+			}
+
+			this.bolts(pose, vertices);
+		}
+
+		/** How much of a wall one does not see through. Look at the place first. */
+		private float mistAlpha(final int wall) {
+			float depth = (wall + 1 < MIST_WALLS.length ? MIST_WALLS[wall + 1] : MIST_WALLS[wall] * 1.2F) - MIST_WALLS[wall];
+			return (1.0F - (float) Math.exp(-this.spot.mist * depth / (this.lit ? 85.0F : 150.0F))) * (1.0F - this.above()) * this.mistReaches(MIST_WALLS[wall]);
+		}
+
+		/** Where a pack draws no land any more, mist would lie on the bare sky. */
+		private float mistReaches(final float radius) {
+			return this.lit && !FarLand.isDrawn() ? 1.0F - FarSky.smooth((radius - 0.55F * this.land) / (0.4F * this.land)) : 1.0F;
+		}
+
+		private void cut(final int across, final int up) {
+			this.across = across;
+			this.up = up;
+		}
+
 		private void bolts(final PoseStack.Pose pose, final VertexConsumer vertices) {
-			this.shine = 240;
 			if (this.flashes) {
 				for (FarThunder.Flash flash : FarThunder.flashes()) {
 					this.bolt(pose, vertices, flash);
 				}
 			}
-
-			this.shine = 0;
 		}
 
 		private void four(final PoseStack.Pose pose, final VertexConsumer vertices) {
-			System.arraycopy(this.next, 3, this.mean, 0, 4);
 			for (int corner = 0; corner < 4; corner++) {
+				vertex(pose, vertices, this.next, corner);
+			}
+
+			// The way that vanilla draws lightning shows one side only.
+			for (int corner = 3; this.shining && corner >= 0; corner--) {
 				vertex(pose, vertices, this.next, corner);
 			}
 		}
@@ -360,10 +468,16 @@ public final class WeatherSheets {
 			for (int i = CURTAINS.length - 1; i >= 0; i--) {
 				float radius = CURTAINS[i];
 				float depth = (i + 1 < CURTAINS.length ? CURTAINS[i + 1] : radius * 1.2F) - radius;
-				float thinning = 1.0F - FarSky.smooth((radius - 0.7F * FAR) / (0.3F * FAR));
+				float thinning = this.lit ? CloudBody.reachesForPack(radius) : 1.0F - FarSky.smooth((radius - 0.7F * FAR) / (0.3F * FAR));
+				if (thinning <= 0.0F) {
+					continue;
+				}
+
+				float turned = this.lit ? radius * (float) (Math.PI * 2.0 / SIDES) * (i * 7 % CURTAINS.length) / CURTAINS.length : 0.0F;
 				for (int side = 0; side <= SIDES; side++) {
-					float x = COS[side] * radius;
-					float z = SIN[side] * radius;
+					// A pack shows the faces of a curtain as stripes. If each curtain is turned a bit, they do not lie upon each other.
+					float x = COS[side] * radius - SIN[side] * turned;
+					float z = SIN[side] * radius + COS[side] * turned;
 					this.look(x, z);
 					float alpha = thinning * (1.0F - (float) Math.exp(-this.spot.rain * depth / RAIN_HIDES));
 					float shade = this.light * (this.snow ? 0.95F : 0.68F - 0.12F * this.spot.rain) + 0.7F * this.flash(x, z);
@@ -380,7 +494,22 @@ public final class WeatherSheets {
 
 					float lean = 0.4F * (top - bottom);
 					this.corner(this.last, side, x, bottom, z, shade * 0.95F, shade * 0.99F, shade * 1.06F, alpha * (0.85F - (this.lit ? 0.85F : 0.75F) * gone), radius);
+					if (this.exact && radius > 0.6F * this.land) {
+						float deep = 0.4F * BELOW_LAND;
+						this.corner(this.deep, side, x + deep * WeatherClient.leanX(), bottom - BELOW_LAND, z + deep * WeatherClient.leanZ(), shade * 0.95F, shade * 0.99F, shade * 1.06F, 0.0F, radius);
+					}
+
 					this.corner(this.next, side, x - lean * WeatherClient.leanX(), top, z - lean * WeatherClient.leanZ(), shade * 0.92F, shade * 0.96F, shade * 1.02F, alpha, radius);
+				}
+
+				if (this.exact && radius > 0.6F * this.land) {
+					float[] top = this.next;
+					this.next = this.last;
+					this.last = this.deep;
+					this.join(pose, vertices, true);
+					// Now the edge on the land is the last ring again, and the deep one is free.
+					this.deep = this.next;
+					this.next = top;
 				}
 
 				this.join(pose, vertices, true);
@@ -406,16 +535,16 @@ public final class WeatherSheets {
 		private void mistWalls(final PoseStack.Pose pose, final VertexConsumer vertices) {
 			for (int i = MIST_WALLS.length - 1; i >= 0; i--) {
 				float radius = MIST_WALLS[i];
-				float depth = (i + 1 < MIST_WALLS.length ? MIST_WALLS[i + 1] : radius * 1.2F) - radius;
 				for (int level = 0; level < 2; level++) {
+					this.cut(level == 0 ? 1 : 2, level == 0 ? 1 : 4);
 					for (int side = 0; side <= SIDES; side++) {
 						float x = COS[side] * radius;
 						float z = SIN[side] * radius;
 						this.look(x, z);
 						float ground = (float) (this.spot.ground - this.camera.y);
-						float alpha = (1.0F - (float) Math.exp(-this.spot.mist * depth / 150.0F)) * (1.0F - this.above());
+						float alpha = this.mistAlpha(i) * (this.shining ? this.hiddenBefore[i * (SIDES + 1) + side] : 1.0F);
 						this.mistCorner(this.last, side, x, ground + (level == 0 ? -14.0F : 0.0F), z, alpha);
-						this.mistCorner(this.next, side, x, ground + (level == 0 ? 0.0F : MIST_TOP), z, level == 0 ? alpha : 0.0F);
+						this.mistCorner(this.next, side, x, ground + (level == 0 ? 0.0F : this.lit ? MIST_TOP_FOR_PACK : MIST_TOP), z, level == 0 ? alpha : 0.0F);
 					}
 
 					this.join(pose, vertices, true);
@@ -429,13 +558,24 @@ public final class WeatherSheets {
 		}
 
 		private void mistCorner(final float[] ring, final int side, final float x, final float y, final float z, final float alpha) {
+			if (this.lit) {
+				// One half hides what is behind, the other shines like the haze.
+				if (this.shining) {
+					this.corner(ring, side, x, y, z, this.shine[0], this.shine[1], this.shine[2], alpha * this.shine[3], 0.0F);
+				} else {
+					this.corner(ring, side, x, y, z, 0.1F, 0.1F, 0.1F, alpha, 0.0F);
+				}
+
+				return;
+			}
+
 			this.corner(ring, side, x, y, z, this.haze.x() * 0.9F + 0.08F, this.haze.y() * 0.9F + 0.08F, this.haze.z() * 0.9F + 0.08F, alpha, 0.0F);
 		}
 
 		private void mist(final PoseStack.Pose pose, final VertexConsumer vertices, final float layer) {
 			for (int ring = 0; ring < MIST_RINGS.length; ring++) {
 				float radius = MIST_RINGS[ring];
-				float thinning = 1.0F - FarSky.smooth((radius - 700.0F) / 650.0F);
+				float thinning = (1.0F - FarSky.smooth((radius - 700.0F) / 650.0F)) * this.mistReaches(radius);
 				for (int side = 0; side <= SIDES; side++) {
 					float x = COS[side] * radius;
 					float z = SIN[side] * radius;
@@ -445,7 +585,7 @@ public final class WeatherSheets {
 					float flat = FarSky.smooth((Math.abs(y) - 0.5F) / 6.0F);
 					// Close by, the air itself is misty, and a sheet would cut through the grass.
 					float near = FarSky.smooth((float) (Math.hypot(radius, 3.0 * y) - 45.0) / 100.0F);
-					float alpha = 0.34F * near * this.spot.mist * thinning * flat * (1.0F - 0.6F * this.above());
+					float alpha = (this.lit ? 0.15F : 0.34F) * near * this.spot.mist * thinning * flat * (1.0F - 0.6F * this.above());
 					this.mistCorner(this.next, side, x, y, z, alpha);
 				}
 
@@ -467,14 +607,44 @@ public final class WeatherSheets {
 			float top = (float) (this.spot.base - this.camera.y);
 			float acrossX = -z / distance;
 			float acrossZ = x / distance;
-			float alpha = bright * (1.0F - 0.5F * distance / FAR);
+			float alpha = bright * (1.0F - 0.5F * distance / FAR) * (this.lit ? CloudBody.reachesForPack(distance) : 1.0F);
+			if (this.lit) {
+				this.boltForPack(pose, vertices, flash, x, z, top, bottom, acrossX, acrossZ, distance, alpha);
+				return;
+			}
+
 			// The air around it glows, and the bolt itself is never thinner than a pixel or two.
-			this.jag(pose, vertices, flash, x, z, top, bottom, acrossX, acrossZ, 6.0F + distance * 0.009F, 0.22F * alpha);
-			this.jag(pose, vertices, flash, x, z, top, bottom, acrossX, acrossZ, 0.8F + distance * 0.0017F, alpha);
+			this.jag(pose, vertices, flash, x, z, top, bottom, acrossX, acrossZ, 6.0F + distance * 0.009F, 1.0F, 0.22F * alpha);
+			this.jag(pose, vertices, flash, x, z, top, bottom, acrossX, acrossZ, 0.8F + distance * 0.0017F, 1.0F, alpha);
+		}
+
+		/** Its light is added to what is behind, more than once for the core, as white alone is not brighter than the clouds of a pack by day. */
+		private void boltForPack(final PoseStack.Pose pose, final VertexConsumer vertices, final FarThunder.Flash flash, final float x, final float z, final float top, final float bottom,
+			final float acrossX, final float acrossZ, final float distance, final float alpha) {
+			this.glow(pose, vertices, x, z, top - 10.0F, acrossX, acrossZ, alpha);
+			this.jag(pose, vertices, flash, x, z, top, bottom, acrossX, acrossZ, 9.0F + distance * 0.016F, 1.0F, 0.18F * alpha);
+			this.jag(pose, vertices, flash, x, z, top, bottom, acrossX, acrossZ, 3.0F + distance * 0.006F, 1.0F, 0.4F * alpha);
+			// The pack knows a bolt by such a grey, gives it a colour of its own that does not fade, and does not smooth it away over time.
+			for (int i = Math.round(CORES * alpha); i > 0; i--) {
+				this.jag(pose, vertices, flash, x, z, top, bottom, acrossX, acrossZ, 0.9F + distance * 0.0028F, 0.42F, 1.0F);
+			}
+		}
+
+		/** Lights up the cloud where the bolt comes out of it. */
+		private void glow(final PoseStack.Pose pose, final VertexConsumer vertices, final float x, final float z, final float y, final float acrossX, final float acrossZ, final float alpha) {
+			for (int ring = 0; ring < GLOWS.length; ring++) {
+				for (int side = 0; side <= SIDES; side++) {
+					float aside = COS[side] * GLOWS[ring];
+					float light = 1.0F - ring / (GLOWS.length - 1.0F);
+					this.corner(this.next, side, x + acrossX * aside, y + 0.45F * SIN[side] * GLOWS[ring], z + acrossZ * aside, 0.75F, 0.82F, 1.0F, 0.5F * alpha * light * light, 0.0F);
+				}
+
+				this.join(pose, vertices, ring > 0);
+			}
 		}
 
 		private void jag(final PoseStack.Pose pose, final VertexConsumer vertices, final FarThunder.Flash flash, final float x, final float z, final float top, final float bottom,
-			final float acrossX, final float acrossZ, final float width, final float alpha) {
+			final float acrossX, final float acrossZ, final float width, final float light, final float alpha) {
 			RandomSource random = RandomSource.create(flash.seed());
 			float aside = 0.0F;
 			int pieces = 9;
@@ -484,7 +654,7 @@ public final class WeatherSheets {
 				float then = aside + (random.nextFloat() - 0.5F) * (top - bottom) * 0.16F;
 				for (int corner = 0; corner < 4; corner++) {
 					float shift = (corner == 0 || corner == 1 ? aside : then) + (corner == 0 || corner == 3 ? -width : width);
-					this.corner(this.next, corner, x + acrossX * shift, corner == 0 || corner == 1 ? from : to, z + acrossZ * shift, 0.97F, 0.96F, 1.0F, alpha, 0.0F);
+					this.corner(this.next, corner, x + acrossX * shift, corner == 0 || corner == 1 ? from : to, z + acrossZ * shift, 0.97F * light, 0.96F * light, light, alpha, 0.0F);
 				}
 
 				this.four(pose, vertices);
@@ -531,12 +701,12 @@ public final class WeatherSheets {
 		private void join(final PoseStack.Pose pose, final VertexConsumer vertices, final boolean draw) {
 			for (int side = 0; draw && side < SIDES; side++) {
 				if (this.last[side * VALUES + 6] + this.last[side * VALUES + VALUES + 6] + this.next[side * VALUES + 6] + this.next[side * VALUES + VALUES + 6] > SEEN) {
-					if (this.lit && this.fading) {
+					if (this.lit && !this.shining && this.across * this.up > 1) {
 						this.pieces(pose, vertices, side);
 						continue;
 					}
 
-					if (this.lit) {
+					if (this.lit && !this.shining) {
 						this.agree(side, 0.5F, 0.5F);
 					}
 
@@ -544,6 +714,12 @@ public final class WeatherSheets {
 					vertex(pose, vertices, this.last, side + 1);
 					vertex(pose, vertices, this.next, side + 1);
 					vertex(pose, vertices, this.next, side);
+					if (this.shining) {
+						vertex(pose, vertices, this.next, side);
+						vertex(pose, vertices, this.next, side + 1);
+						vertex(pose, vertices, this.last, side + 1);
+						vertex(pose, vertices, this.last, side);
+					}
 				}
 			}
 
@@ -565,9 +741,9 @@ public final class WeatherSheets {
 		}
 
 		private void pieces(final PoseStack.Pose pose, final VertexConsumer vertices, final int side) {
-			for (int i = 0; i < PIECES_ACROSS; i++) {
-				for (int j = 0; j < PIECES_UP; j++) {
-					this.agree(side, (i + 0.5F) / PIECES_ACROSS, (j + 0.5F) / PIECES_UP);
+			for (int i = 0; i < this.across; i++) {
+				for (int j = 0; j < this.up; j++) {
+					this.agree(side, (i + 0.5F) / this.across, (j + 0.5F) / this.up);
 					if (this.mean[3] > SEEN) {
 						this.piece(pose, vertices, side, i, j);
 						this.piece(pose, vertices, side, i + 1, j);
@@ -579,25 +755,25 @@ public final class WeatherSheets {
 		}
 
 		private void piece(final PoseStack.Pose pose, final VertexConsumer vertices, final int side, final int i, final int j) {
-			float across = i / (float) PIECES_ACROSS;
-			float up = j / (float) PIECES_UP;
+			float across = i / (float) this.across;
+			float up = j / (float) this.up;
 			this.forPack(pose, vertices, this.between(side, 0, across, up), this.between(side, 1, across, up), this.between(side, 2, across, up));
 		}
 
 		/** Turned like the underside of a cloud, so the pack gives it the light of the sky and not that of the sun. */
 		private void forPack(final PoseStack.Pose pose, final VertexConsumer vertices, final float x, final float y, final float z) {
-			vertices.addVertex(pose, x, z, -y).setColor(this.mean[0], this.mean[1], this.mean[2], this.mean[3]).setUv2(this.shine, 240);
+			vertices.addVertex(pose, x, z, -y).setColor(this.mean[0], this.mean[1], this.mean[2], this.mean[3]).setUv2(0, 240);
 		}
 
 		private void vertex(final PoseStack.Pose pose, final VertexConsumer vertices, final float[] ring, final int side) {
 			int at = side * VALUES;
-			if (this.lit) {
+			if (this.lit && !this.shining) {
 				this.forPack(pose, vertices, ring[at], ring[at + 1], ring[at + 2]);
 				return;
 			}
 
 			VertexConsumer vertex = vertices.addVertex(pose, ring[at], ring[at + 1], ring[at + 2]);
-			if (this.exact) {
+			if (!this.byGame && !this.lit) {
 				vertex.setUv(ring[at + 7], 0.0F);
 			}
 

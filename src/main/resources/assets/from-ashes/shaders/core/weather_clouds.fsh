@@ -6,6 +6,10 @@
 #ifdef FAR_LAND
 #include <from-ashes:far_land.glsl>
 #endif
+#ifdef FADED_LAND
+#include <minecraft:projection.glsl>
+#include <from-ashes:over_faded_land.glsl>
+#endif
 
 layout(location = 0) in vec3 place;
 layout(location = 1) in vec2 height;
@@ -61,6 +65,9 @@ void main() {
     float alpha = mix(Light.a, 1.0, dense) * (1.0 - smoothstep(Distances.z, Distances.w, dist));
 #ifdef FAR_LAND
     alpha *= before_far_land(dist);
+#endif
+#ifdef FADED_LAND
+    alpha *= over_faded_land(place, ProjMat, ModelViewMat);
 #endif
     if (alpha <= 0.002) {
         discard;
