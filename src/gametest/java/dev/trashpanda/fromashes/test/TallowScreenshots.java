@@ -103,7 +103,9 @@ public class TallowScreenshots implements FabricClientGameTest {
 			shot(context, world, "clay_side", 202.0, -59.6, 3.5, 40, 32, 5.6);
 			shot(context, world, "clay_unfired", 222.0, -59.6, 4.5, 0, 38, 6.4);
 
-			// Fires of each size and a dead one.
+			// Fires of each size and a dead one. Blocks can only be put where somebody is near.
+			run(world, "tp @a 61 -60 0");
+			context.waitTicks(20);
 			String[] pots = {"content=fat,boiling=true]{" + FAT + ",progress:300}", "content=soft_fat,boiling=true]{" + FAT + ",progress:1000}", "content=melting_fat,boiling=true]{" + FAT + ",progress:1750}",
 				"content=golden_fat,boiling=true]{" + MELTED + ",scraps:4}"};
 			for (int i = 0; i < pots.length; i++) {
