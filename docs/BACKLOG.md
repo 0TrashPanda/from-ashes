@@ -281,3 +281,13 @@ Ideas, not agreed:
 - **Signs**: a round hollow or pond, yellow crumbly ground on top and blue-grey rock below, small red garnets in the soil and in the streams that come from it.
 - "Mainly": now and then one in the river gravel downstream, to be found with the washing pan. It shows the way to the pipe.
 - Open: what diamonds are for, and from which age. Every item needs at least two real uses.
+
+## Crude oil and natural gas: MUCH LATER (user, 2027-01-01: "definitely add natural gas and oil and crude oil to the backlog")
+Not built. Belongs with "Oil and electricity" in `ROADMAP.md`. The user liked how it works in real life: heat, time and the kind of rock decide, not only the depth.
+In real life: dead plankton in old mud is cooked into oil at about 60 to 120 degrees, often 2 to 4 km down; deeper and hotter it becomes gas. It creeps up through porous rock and stays under a tight lid, with gas on top, oil below it and salt water at the bottom.
+Ideas, not agreed:
+- **Where**: in sandstone and porous limestone of old basins, in the top of a fold under a tight layer. Never in granite or basalt. Our folded beds already have such shapes; a tight rock such as shale or salt would be new.
+- **Signs**: a black, sticky seep or a tar pit, gas bubbling up in a pond, a rainbow film on water.
+- **Early use**: tar from a seep for glue and for sealing boats and baskets, long before anybody can drill. It would stand beside the pitch of "Resin", not replace it.
+- **Late use**: a well, then fuel, light and heat, plastics. Gas in a closed space can explode, so a mine through such rock needs fresh air.
+- Open: whether oil is a fluid in the world or an amount that a well draws from, how a pocket runs dry, and how deep the world becomes.
