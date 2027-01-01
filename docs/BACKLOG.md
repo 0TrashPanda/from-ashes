@@ -620,4 +620,15 @@ Not decided. From the user: wants what makes Create good, that you can touch it 
 - **Proposal: our own, small and step by step**, each part with a real use in its age: a hand crank and a bow lathe; a potter's wheel; a water wheel in our rivers, whose current is known already; a millstone for grain; a trip hammer for ore and bark; bellows for the furnace. Shafts of wood that wear and creak, cord or leather as a belt, pegs as the teeth of a wheel.
 - Speed and strength follow from the river or the wind, and a load that is too heavy makes it stand still, which you can see.
 - Built on "What you build keeps working": the network is data from the first wheel on, and movement is only drawn where somebody looks.
+- **The mod goes far beyond the stone age** (user): up to water wheels, automation and electricity. So the look of the machines changes with the ages, from wood and rope to bronze, iron, brass and steel. The look of Create is no reason against it.
+- **Art is our own anyway** (user): that of Create is too simple beside ours.
+- **Many moving parts**: Create has its own library for drawing them, Flywheel, because drawing each part by itself is slow. A few wheels can do without; a large factory cannot. Check the licence of its present version, and whether it works with 26.4.1, Sodium and shader packs, before using it.
 - First piece to try: one water wheel, one shaft, one millstone.
+
+## Fewer items, and animals made from one line (user, 2027-01-01)
+Not built. The worry of the user: every animal gets its own parts, and with 30 animals planned the inventory, above all in creative, becomes a hassle.
+- **Rule (agreed): an item is only split where you would notice the difference. What works the same stays one item.** Duck meat and boar meat look and behave differently, so they are two; the bones of a duck and a goose are both a small bone.
+- Counted now: hide, fat, tendon and bone are one item for all animals, and meat comes in groups (venison for deer and moose, fowl for birds, small game). Good as it is. The new parts in "Taking a big animal apart" follow the same rule.
+- **Proposal: animals work like the woods**, one line for each with what it gives, and datagen and the scripts in `art/` make items, names, tags, recipes and pictures of it. Now the meat is registered by hand, and what each animal gives is a list in `Cuts`. To do before the next group of animals.
+- Later, for chemistry: what a part consists of can be kept with the item, as the rocks do, without an item of its own. Mind that only equal things stack.
+- **Creative tabs**: grouped by what belongs together, such as a tab for animals in order of the animal, and variants behind each other.
