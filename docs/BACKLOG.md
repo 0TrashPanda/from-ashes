@@ -471,3 +471,13 @@ Proposal:
 - Three or four, for example: *gentle*: a good start is promised, food keeps longer, the first winter comes later; *normal*: as the mod is meant; *harsh*: you start anywhere on dry land.
 - It changes how forgiving the world is, never what is true: the rocks, the recipes and how things work stay the same. So nothing special near the spawn, on any of them.
 - Open: names; what each one changes; whether it can be changed later for what is not fixed by the land; multiplayer, where the server decides.
+
+## Trails where you walk often (user, 2027-01-01: "yeah, sure")
+Not built, but half of it is there: `Traces` (regrowth) already counts steps for each column and lets no tree come up where people walk often. The details are a proposal.
+- **A way you take often wears down**: first the tall grass lies flat, then the grass gets thin and yellow, then a narrow strip of bare earth, uneven and not one block wide everywhere. Left alone it grows back within a season or so.
+- **Walking on it is faster and quieter** than through grass, leaves and brush, so animals notice you later. Small differences; nobody should have to walk on trails.
+- So trails come by themselves between home, water, field and hunting ground, and show where somebody lives, also to other players.
+- **Game trails**: herds make them too, to water and grazing land. A way to find both, and a good place for a snare or a pit.
+- **In wet land** a trail turns to mud and is slower. Later you can lay wood, gravel or stone on it: a real road, also good for carts and dragging.
+- Snow: a trodden path through deep snow, until new snow falls.
+- Watch out: fields, turf that a player laid and floors do not wear; running round the camp must not turn it all to dirt in two days; no blocks that flicker between two states; cheap for many players; what Distant Horizons shows.
