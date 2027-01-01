@@ -419,7 +419,7 @@ Proposals, not agreed:
 - Use it with the thing in your hand to put it in, with an empty hand on the thing you point at to take it out; sneak for a whole stack. You see what is there and how full it is. No screen.
 - Which group a thing belongs to is an item tag, so a new item needs no new storage.
 - **Where it stands counts** (food already keeps longer in the cold): damp ground spoils grain, a lid keeps it dry, a pit lined with bark in dry ground is cool and hidden, a small store on posts stays dry.
-- **Mice** that come to open grain: an idea only. They need a fair warning, such as droppings and gnawed baskets, and a jar with a lid must be a full answer.
+- **Mice** come to open grain (agreed, 2027-01-01), see "Mice and cats". A jar with a lid is a full answer.
 - **The gathering basket** stays as it is: that is for carrying.
 - **Food of different ages in one jar** (agreed, 2027-01-01): while all of it is still fresh, it gets the average age by amount, so nobody has to sort. **But fresh grain on grain that is spoiling spoils pretty fast too** (user): the bad infects the good.
   - Agreed: as soon as one part is "almost rotten" (`Freshness.Stage`), the whole jar takes nearly the age of the worst part, even if that is only a handful. So you cannot save old grain with new, and it pays to look first and empty the jar.
@@ -444,7 +444,7 @@ Not built. Now only the boar works this way (a piglet trusts you after four days
 - **Sheep and goats**: the easiest, they follow the herd. **Cattle**: slow, and the mother defends her calf.
 - **Wolves**: only a very young pup; a grown wolf stays wild. Dogs come after generations.
 - **Deer, moose, bears**: get used to you at most, never farm animals.
-- Open: days and generations for each kind; whether the cattle and sheep of vanilla count as wild forms (aurochs and wild sheep stand in `ROADMAP.md`), so that there is something to breed them from; horses, cats and foxes.
+- Open: days and generations for each kind; whether the cattle and sheep of vanilla count as wild forms (aurochs and wild sheep stand in `ROADMAP.md`), so that there is something to breed them from; horses and foxes. Cats: see "Mice and cats".
 - Shearing, milk and breeding wait for trust, so check that wool and milk do not come too late for the first winter.
 
 ## Tools: which stone, and edges that get dull (user, 2027-01-01)
@@ -762,3 +762,18 @@ Not built. **Condition of the user: only if they have a good side too, not just 
 - **Little work**: pull weeds once or twice a season, by hand or with a hoe of antler or stone. In a flooded rice field hardly any grow. A field left alone gives less, it is not lost, also while you are far away.
 - Seeds of weeds in the harvest: no, that is too much fuss.
 - A plant gets one item only where it does something of its own (see "Fewer items").
+
+## Mice and cats (user, 2027-01-01: yes, also to new looks and behaviour for cats)
+Not built. The cats of vanilla come from villages, which new land does not have, so there are hardly any now. The details are a proposal.
+**Mice**
+- Nibble a little in the field, but the real harm is in the store: grain and seeds in an open basket or a pile get less. A jar with a lid, a store on posts or hanging food keeps them out.
+- Warning first: droppings, a gnawed basket, rustling at night. They come slowly, and never take all.
+- Good side, as with weeds: they draw owls, foxes and wildcats, and food for a cat costs you nothing.
+- Against them: tight storage, a small trap of stone and stick, a cat.
+**Cats**
+- **Wildcats** live in the woods, shy, hunting alone at dusk. You do not tame one in the ordinary way: no fish, no sitting down, no teleporting after you.
+- **It moves in by itself**: where mice are, one begins to hang around. Leave it be, do not chase it, and have a dry, quiet place near the store, and over weeks it sleeps there. It stays half wild: it hunts, comes and goes, and does not follow you like a dog. Kittens born with you are calmer, and after generations house cats with coats in many colours.
+- **Looks of our own**, in the style of our other animals: a wildcat with a grey, striped coat, strong head and thick tail with rings and a blunt black tip; slimmer house cats later. Poses for stalking, the pounce, washing, sleeping curled up, a raised back. From the scripts in `art/` like the others.
+- **Behaviour of our own**: creeps up low and slow, waits still at a mouse hole, pounces; climbs trees and fences; sleeps on warm and high places, by the fire, on your bed or a basket; flees from dogs and wolves; brings a mouse now and then.
+- They also take small birds, so chicks need shelter.
+- To do with the next group of animals, after "Fewer items, and animals made from one line".
