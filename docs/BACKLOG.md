@@ -684,9 +684,9 @@ Not built. Now every field is the same farmland of vanilla; only compost, bone m
 - You see it: the field keeps the colour of its ground, wet is darker, dry is pale and cracked. An empty hand tells what is wrong.
 - **Rice**: for warm, wet land. Stands in a hand of shallow water for most of its time, and the water keeps weeds away. You make a low bank around a field on clay and let water in from a river or the rain; on sand it drains off. Before harvest you let it dry. Dry rice without water gives less. Terraces on slopes come by themselves that way.
 - The water in such a field is the same "level in a limited space" as in the ponds, dams and mines. Build it after that.
-- **Watering**: from rain, a bowl or jug, and later a ditch from the river.
+- **Watering**: see "Leading water".
 - Not a chore: no sowing by the day and no numbers; a poor field gives less, it does not die.
-- **Still missing**: work in the field that gets easier with time. See "Harvesting by the handful" and "Opening a field". Watering (ditches) is still to be worked out with the user.
+- **Still missing**: work in the field that gets easier with time. See "Harvesting by the handful" and "Opening a field". Watering is in "Leading water".
 
 ## Harvesting by the handful (user, 2027-01-01: yes)
 Not built. Now one blow takes a whole block of crop.
@@ -712,3 +712,18 @@ Proposals:
 - The blade can be of hard wood, then antler, stone or moose antler, later bronze and iron. Heavy soil (Red Clay Soil) needs a better blade than Sandy Soil.
 - An ox needs hay and rest, and can also draw a cart or a log.
 - Ground that is frozen or soaked does not open.
+
+## Leading water: ditches, weirs and mill races (user, 2027-01-01)
+Not built. The user said yes to watering, and asked how blocked rivers, channels, wheels and waterfalls made by people fit together. Belongs with lakes, dams and "Floods": one system for water.
+**Ditch for a field**
+- **Rule from the user: a ditch is never an item, and never a block that you can hold or place in survival.** You only get it by digging a groove into the ground with a digging stick, foot plough or spade, and breaking it or filling it in gives nothing but the dirt. No recipe, no drop, not by picking either; in creative it need not show as an item.
+- It is a narrow groove with a thin stream, not a trench of a full block deep and wide. Grooves join by themselves, also around corners and in branches, and wet the crops beside them.
+- Water runs only downhill: start upstream, where the river is higher than the field. If the far end is higher, it stays dry, and you see where it stops. A clod of earth or a board closes it.
+- **Dry spells**: in a dry summer a field gives less without water. Near water, or with a jug, a small field does well. It does not die at once.
+**Blocking and lifting a river**
+- Block a river and the water rises behind it over days, until it finds the lowest way out: over the top, around the ends, or through. Downstream it gets low for that time. Water that runs over loose earth cuts through it and washes it away; wood and stone hold.
+- **A waterfall of your own**: a weir, a low wall that the water spills over; or a channel that stays nearly level along the slope until it is high above the river, and then falls back. Both look like the waterfalls that rivers have already.
+**Water wheel** (see "Machines of our own")
+- In the river, pushed by the current: weak, but easy. With a channel from upstream that lets the water fall on top of the wheel: much stronger.
+- The power follows from the height of the fall and the amount of water. Ditches and channels get a stored current like the rivers (`Currents`), worked out from the height between beginning and end.
+- A full canal, for boats and large wheels, comes later.
