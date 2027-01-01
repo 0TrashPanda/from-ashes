@@ -581,7 +581,13 @@ Not built. Now only how hard a blow is for that animal counts, and whether it is
 - **Head**: kills when it is a clean hit, but it is small, and the skull of a large animal can stop a spear.
 - **Leg**: it limps, is slower and tires sooner, but can still flee.
 - **The angle matters**: from the side you reach the heart, straight from the front bone and muscle stop it.
-- **The player, simpler**: a hurt leg makes you slower, a hurt arm makes you work slower. Nothing more (no micromanaging).
+- **Wounds of the player have a place too** (user). What each does is a proposal:
+  - *Leg*: you walk slower and jump less high; climbing and running are bad. A fall breaks a leg, not an arm.
+  - *Arm*: you work, throw and draw a bow slower.
+  - *Head*: dizzy and blurred for a short while.
+  - *Chest and belly*: bleeds the most, and you are out of breath sooner.
+  - You see it on your own body: blood, a bandage or a splint on that arm or leg, also for others. No screen with body parts: a bandage goes to the worst wound by itself, so it stays without micromanaging.
+  - Clothes protect the place they cover, such as leather trousers the legs (they already keep flakes out while knapping).
 Proposals:
 - No text and no mark on the target: you learn it from the blood, the limp and how it falls. A light, frothy red for the lungs, dark for the gut. The guide may say once where to aim.
 - Zones are boxes in the animal's own shape that turn with its body, a few numbers for each kind in data, the same for spear, arrow and blows from close by. Hares and birds are too small: any good hit kills.
