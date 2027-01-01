@@ -531,3 +531,7 @@ Not built. Now `from-ashes:thread` holds cord, tendon and string (spun from flax
 - **Cotton** for hot land, as flax is for cooler land. Proposal: needs a long warm summer and dies in the frost; a thin wild form gives the first seeds, like the other crops. Pick the fluff when the pods open, take the seeds out by hand, spin it on the spindle; no soaking. Light cloth for the clothes in "Clothes for rain, snow and heat". More real uses: wicks for lamps, bandages, padding and tinder; oil from the seeds.
 - **From animals**, besides tendon (the user asked for more; a proposal): cleaned and twisted gut, thin strips of rawhide for heavy things such as shoes and snowshoes, long hair of horses.
 - As with the clothes: each thread has its own strong side, and any of them will do. Put them in the tag `thread`, so that no recipe asks for one kind.
+
+## Wounds and illness: new ideas (user, 2027-01-01)
+Not built. Only what the user said yes to; the details are a proposal.
+- **Wash a wound with clean water before you bandage it**: less chance of an infection. Boiled or river water from a bowl, jug or waterskin; pond water makes it worse. A bandage alone still works, as now, so a fight does not become harder. Heavy bleeding first needs pressure or a bandage, washing comes after.
