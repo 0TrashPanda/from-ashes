@@ -376,3 +376,16 @@ Not built. Belongs with the rule on raw blocks in "A base worth building", and m
 - **Swinging**: wanted perhaps, but no steering in the air (user: no air strafing). Proposal: a real pendulum, you only pump at the right moment, and after letting go nothing but momentum.
 - **Getting it loose**, proposal: lying over an edge, a flick of the rope frees it. Wedged in a crack or round a branch it holds better, but you have to climb up for it or leave it.
 - **Slipping** while you hang on it, liked by the user: never by chance. It depends on what it holds: wedged is safe, over an edge or on dirt and leaves it can slip, sooner when you swing. First a scrape, a jerk and some dust, so there is a second to act. Tug before you climb to test it.
+
+## Big things are built in steps (user, 2027-01-01: yes, the kiln first)
+Not built. **From the user: not like the multi-blocks of other mods, where it is just a combination of blocks. You build a frame, then you fill it, and so on, step by step.** So there is no pattern of whole blocks that suddenly "forms".
+As the large hide frame, the campfire and the hollowed boat already work: real parts, each step visible in the world, stop and go on later.
+Proposals, not agreed:
+- Every step is work with the hands (see "Playing is doing" in `CLAUDE.md`), and shows by itself what comes next. No wiki, no layout to learn.
+- Size counts where it makes sense: a larger kiln holds more and eats more fuel.
+- Damage is local: a broken wall is repaired there, the rest stays.
+- Only for big things. A workbench, basket or pot stays one block.
+- **Kiln, the first one** (now crafted as one block): lay a ring of stones as the foot, weave a frame of sticks over it, smash mud with straw into the frame from the bottom up, leave a hole for the fire and one at the top, let it dry, then a small first fire burns the sticks out and hardens it. Too hot while it is wet: it cracks, and you fill the cracks with mud.
+- After that: the smoke tent, a hearth with a chimney (takes the smoke out of a house), later a bloomery for iron, a gas well and the elevator.
+- The same steps of frame, mud and drying make the walls in "A base worth building": build them once, for both.
+- One at a time: each has its own shapes and half-finished states. A small piece first, to be played before the rest.
