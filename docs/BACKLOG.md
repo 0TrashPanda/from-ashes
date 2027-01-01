@@ -662,3 +662,11 @@ Not built. The bottle gourd is one of the oldest crops, grown for what you make 
 - **Good**: light and tight, earlier than the waterskin. **Bad**: cannot stand on the fire, and breaks when you fall hard or drop it; holds less than a waterskin.
 - **More uses**: a float for fishing nets and lines, a jar for seeds, a rattle (see "Music by the fire", put aside).
 - A reason to farm that is not food, and something for hot land. Not locked to it: bark and wood do the same elsewhere.
+
+## Salt licks (user, 2027-01-01: "yeah, sure")
+Not built. Plant eaters need salt and come to salty ground to lick it. The details are a proposal.
+- **Where**: bare, trampled, pale ground where a bed of rock salt comes near the surface, or a salty spring (see "Rock salt" in "Cool things under the ground"). Game trails lead to it, so you find it by following them, and it is also a sign of salt below.
+- **Who**: deer, moose, wild sheep, goats, aurochs, mostly in spring and summer, at dawn and dusk. Hunters know the place too. Not boars and birds.
+- **For hunting**: a good place to wait, with the wind against you. Hunted too often, they stay away for a while ("Animals in balance").
+- **A lick of your own**: lay salt on a stone or a stump. It draws animals over some days, and they get used to you there, which helps with "Taming takes time, not one meal". Rain washes it away slowly. Salt does not take the place of feeding by hand.
+- One more use for salt, besides keeping food.
