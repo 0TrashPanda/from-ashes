@@ -493,3 +493,12 @@ Already there: the hanging lodestone (north only, no way home), the sun in the s
 - **Names**: the character names a place by what it sees ("the split mountain"), to write in the bark handbook. Later a map that you draw yourself, in that book or on a hide, only of what you have seen.
 - **No coordinates and no direction on the F3 screen in survival** (agreed, 2027-01-01), with a setting to have them back. They stay in creative. Check what else gives them away: the chunk lines, the message where your body lies after death, `/fromashes here`. On a server the server decides.
 - Players without Distant Horizons see far less of the land, so nothing may depend on it alone.
+
+## Birds that find the dead (user, 2027-01-01)
+Not built. Wanted by the user as a way to find your body again when coordinates are gone, **but not a massive group of ravens every time you die**: it must stay natural and differ each time. The numbers are first guesses.
+- **Ravens and crows** in forests and the north do not circle: one sees the body, lands near it, hops around and calls, and the calls may bring others. **Vultures** in warm, open land circle high above it, to be seen from far away.
+- **How many** follows from the land and from time, not from the death: often none at first, mostly one or two, seldom more than four or five, and only after a day or so. None at night, in heavy rain, under a roof or in a cave, and few in thick forest.
+- They come to **every dead animal** as well, so birds mean "something dead lies there", not "your body". They belong to the scavengers and to "Animals in balance", and are not made for the occasion.
+- They eat of meat and of the food in your bag, like wolves and foxes do now, but take nothing else. They fly up when you come.
+- So birds help, but are no promise. Also: your own memory of the place in words instead of the message with the direction, and the marks you left.
+- Ravens also follow wolves and hunters: where they call, there may be prey or danger.
