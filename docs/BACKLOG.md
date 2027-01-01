@@ -402,3 +402,15 @@ Liked by the user as a whole; the details are a proposal:
 - Check: a player must still see enough to play on a normal screen, in multiplayer where one sleeps and one does not, in caves, and with Complementary Unbound, which makes its own nights. Turning up the brightness must not undo it.
 
 **Put aside by the user for now ("I'll put a pin in that")**: another sky than ours, with other planets or more than one moon. Mind the shadow post, the tally bone and the seasons, which a player can now learn from the real sky. One odd thing that is rare, such as a comet that returns, would be the small version.
+
+## Storage you can see and touch (user, 2027-01-01: "let's do the interactive storage for the early game")
+Not built. Now a jar (9 stacks) and a basket (18 stacks) open a chest screen.
+**From the user**: in the early game you put the things in yourself and see them go in, with dedicated pots, not everything dumped in one chest through a screen. Storage for the late game, with thousands of items, is decided later; do not build towards it yet.
+Proposals, not agreed:
+- **One container, one kind of thing**: grain in this jar, nuts in that one. Use it with the thing in your hand to put it in, with an empty hand to take it out; sneak for a whole stack. You see what it is and how full it is, up to the rim.
+- **Each thing has its place**: loose food and grain in jars, larger things in open baskets, meat and herbs on a cord under the roof, tools on pegs or against a wall, logs and poles in a stack, hides folded in a pile.
+- **Where it stands counts** (food already keeps longer in the cold): damp ground spoils grain, a lid keeps it dry, a pit lined with bark in dry ground is cool and hidden, a small store on posts stays dry.
+- **Mice** that come to open grain: an idea only. They need a fair warning, such as droppings and gnawed baskets, and a jar with a lid must be a full answer.
+- **The gathering basket** stays as it is: that is for carrying.
+- Open: food of different ages in one jar (now each stack has its own); what happens to odd small things that fill no jar, perhaps a basket for mixed things without a screen; and how many jars a normal home then needs, so that it does not become a chore.
+- First piece to try: the jar alone.
