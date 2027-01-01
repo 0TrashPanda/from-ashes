@@ -434,3 +434,15 @@ Not built. Already there: boars bred into pigs in three generations, trust by fe
 - **Not a daily chore**: they eat by themselves from a rack that you fill now and then.
 - Hay gives the grass a use (see "Too much boring grass"). Manure ties the animals to the fields, hay the summer to the winter.
 - **Dogs**: from wolf pups raised by hand, changing over generations like the pigs. They guard and help to follow a blood trail.
+
+## Taming takes time, not one meal (user, 2027-01-01: "yes")
+Not built. Now only the boar works this way (a piglet trusts you after four days of feeding by hand, a grown one after eight, a blow undoes it). Cattle, sheep and the other animals of vanilla trust you for good after one meal (`Animals`, `TRUSTS`), and a wolf is tamed with bones as in vanilla. Agreed: cattle, sheep and wolves lose that shortcut.
+1. **Get one**: a young one with a snare, pit or rope, or stand still and let a hungry one come in winter.
+2. **Keep it close**: a pen, or it walks off.
+3. **Win its trust**: food from your hand every day, no running, no blows. You see it relax: it flees, it watches, it eats near you, it eats from your hand.
+4. **Breed it**: trust makes a tame animal, generations make a farm animal. Only the young and their young change, as from boar to pig.
+- **Sheep and goats**: the easiest, they follow the herd. **Cattle**: slow, and the mother defends her calf.
+- **Wolves**: only a very young pup; a grown wolf stays wild. Dogs come after generations.
+- **Deer, moose, bears**: get used to you at most, never farm animals.
+- Open: days and generations for each kind; whether the cattle and sheep of vanilla count as wild forms (aurochs and wild sheep stand in `ROADMAP.md`), so that there is something to breed them from; horses, cats and foxes.
+- Shearing, milk and breeding wait for trust, so check that wool and milk do not come too late for the first winter.
