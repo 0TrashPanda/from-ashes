@@ -753,3 +753,12 @@ Not built; belongs with "Iron age" in `ROADMAP.md`, after copper and bronze.
 5. **Smelt**: layers of charcoal and ore, air from bellows for hours. The iron does not melt but becomes a spongy bloom full of slag.
 6. **Hammer the bloom** while it glows, to press the slag out, then into a bar. Needs tongs and an anvil of stone.
 7. **Forge** the tool. Quenching in water only hardens it if it took up carbon from the charcoal; plain iron stays soft. So good work in steps 5 and 6 makes the better tool. Proposal: you see it in the sparks and the colour, no numbers.
+
+## Weeds and visitors in the field (user, 2027-01-01)
+Not built. **Condition of the user: only if they have a good side too, not just negatives.** The details are a proposal.
+- **Weeds** creep slowly into an open field and take some of the harvest, never all of it. **Good side**: each can be used. Fat hen and chickweed are greens for the pot, nettles give fibre and soup, dandelion is food and medicine; the rest feeds animals or the compost. So weeding is a small harvest, above all in spring when there is little else.
+- **Visitors**: hares, pigeons and deer come to ripe grain and eat a little. **Good side**: the edge of the field is the best place for a snare, and game comes to you.
+- **Against it**: a fence or hedge keeps hares and deer out, a scarecrow works on birds for a while until they are used to it, and you move it. A dog or geese help too.
+- **Little work**: pull weeds once or twice a season, by hand or with a hoe of antler or stone. In a flooded rice field hardly any grow. A field left alone gives less, it is not lost, also while you are far away.
+- Seeds of weeds in the harvest: no, that is too much fuss.
+- A plant gets one item only where it does something of its own (see "Fewer items").
