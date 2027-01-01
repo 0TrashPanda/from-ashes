@@ -462,3 +462,12 @@ Proposals, not agreed:
 - **Breaking depends on the work**: obsidian is the best on hide and meat, and chips on wood and bone.
 - A good stone from far away is worth carrying home, and later worth trading.
 - Not measured yet: how rare each stone is in real land, and how long making each tool takes.
+
+## Settings and a difficulty of our own (user, 2027-01-01: still thinking)
+Not built, not decided. From the user: how good the place is where you start should probably be a setting, and the settings may follow a difficulty, either that of vanilla or a separate one of the mod, which changes things like this.
+Proposal:
+- **A difficulty of the mod, chosen when the world is made**, separate from vanilla's. That of vanilla can be changed in the game at any time, while the start is chosen once; and it is about monsters and hunger, which are different here.
+- It is only a set of values for the settings there are. Each can still be changed by itself, then it says "own settings".
+- Three or four, for example: *gentle*: a good start is promised, food keeps longer, the first winter comes later; *normal*: as the mod is meant; *harsh*: you start anywhere on dry land.
+- It changes how forgiving the world is, never what is true: the rocks, the recipes and how things work stay the same. So nothing special near the spawn, on any of them.
+- Open: names; what each one changes; whether it can be changed later for what is not fixed by the land; multiplayer, where the server decides.
