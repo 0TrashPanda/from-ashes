@@ -686,4 +686,17 @@ Not built. Now every field is the same farmland of vanilla; only compost, bone m
 - The water in such a field is the same "level in a limited space" as in the ponds, dams and mines. Build it after that.
 - **Watering**: from rain, a bowl or jug, and later a ditch from the river.
 - Not a chore: no sowing by the day and no numbers; a poor field gives less, it does not die.
-- **Still missing, asked for earlier and put off ("farming later")**: work in the field that gets easier with time, such as a sickle, a plough and ditches. To be worked out with the user.
+- **Still missing**: work in the field that gets easier with time. Harvesting is worked out in "Harvesting by the handful"; digging the field (a plough) and watering (ditches) are still to be worked out with the user.
+
+## Harvesting by the handful (user, 2027-01-01: yes)
+Not built. Now one blow takes a whole block of crop.
+**From the user**: with a small stone knife you do not cut a whole cubic metre of crop in one go, but in small bunches, about four cuts for a block.
+- You see the block get thinner with each cut: full, three quarters, half, a quarter, then stubble. Each cut gives its part of the harvest, and you can stop and go on later.
+- **Better tools mean fewer cuts for a block**, not magic: a shard or knife about four, a sickle about two, and much later a scythe several blocks in one sweep. Numbers are first guesses.
+Proposals:
+- **Sickle**: first of wood or antler with small flakes of flint set in a row with pitch (see "Resin"), later of copper and bronze. The flakes that fall out can be replaced.
+- By hand you pull out stalks or pick ears, slower still and with some loss.
+- Each cut is a stroke of the hand, not holding the button ("Playing is doing"), with the next bunch a little further on, so you move through the field.
+- Stubble stays: dig it under for the soil, let animals graze on it, or burn it. Straw and grain may come apart only later, by threshing. Open: whether that is wanted.
+- Also for reed, tall grass and hay. Not for plants that you pick or dig up, such as roots, peas and kale.
+- Watch out: a field for a whole winter must not become an evening of clicking. Count the cuts for the food of one player for a winter before fixing the numbers.
