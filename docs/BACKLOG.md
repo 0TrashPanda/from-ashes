@@ -696,7 +696,7 @@ Not built. Now one blow takes a whole block of crop.
 Proposals:
 - **Sickle**: first of wood or antler with small flakes of flint set in a row with pitch (see "Resin"), later of copper and bronze. The flakes that fall out can be replaced.
 - By hand you pull out stalks or pick ears, slower still and with some loss.
-- Each cut is a stroke of the hand, not holding the button ("Playing is doing"), with the next bunch a little further on, so you move through the field.
+- **Each tool has its own motion** (user): a stone edge saws to and fro through a bunch, which is slow; a sickle sweeps across it in one pull, which is fast. So the better tool feels different, and is not only a smaller number. Proposal: move the mouse to and fro for the stone, and once across for the sickle; the other hand holds the bunch. The next bunch is a little further on, so you move through the field with a rhythm.
 - Stubble stays: dig it under for the soil, let animals graze on it, or burn it. Straw and grain may come apart only later, by threshing. Open: whether that is wanted.
 - Also for reed, tall grass and hay. Not for plants that you pick or dig up, such as roots, peas and kale.
 - Watch out: a field for a whole winter must not become an evening of clicking. Count the cuts for the food of one player for a winter before fixing the numbers.
