@@ -538,6 +538,7 @@ Not built. Only what the user said yes to; the details are a proposal.
 
 ## More than one way to make things (user, 2027-01-01)
 Not built. **Rule from the user, for the whole mod: several materials for the same thing are preferred, but not everything needs them. If only one thing will do, there must be a logical reason, and that reason is explained.** Proposal: written in `DESIGN.md` beside the recipe, and a thought of the character when somebody tries the wrong thing.
+**Decided case by case, together with the user**: the lists below are only a start, do not build from them without asking.
 Each material keeps its own strong and weak side. Counted from the recipes: tinder takes 19 things, healing herbs 12, bedding at least 10, baskets 6. Good as it is.
 
 **Only one way now, without a good reason** (the other materials are proposals):
