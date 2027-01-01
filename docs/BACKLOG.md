@@ -667,6 +667,23 @@ Not built. The bottle gourd is one of the oldest crops, grown for what you make 
 Not built. Plant eaters need salt and come to salty ground to lick it. The details are a proposal.
 - **Where**: bare, trampled, pale ground where a bed of rock salt comes near the surface, or a salty spring (see "Rock salt" in "Cool things under the ground"). Game trails lead to it, so you find it by following them, and it is also a sign of salt below.
 - **Who**: deer, moose, wild sheep, goats, aurochs, mostly in spring and summer, at dawn and dusk. Hunters know the place too. Not boars and birds.
-- **For hunting**: a good place to wait, with the wind against you. Hunted too often, they stay away for a while ("Animals in balance").
+- **For hunting**: a good place to wait. Hunted too often, they stay away for a while ("Animals in balance").
 - **A lick of your own**: lay salt on a stone or a stump. It draws animals over some days, and they get used to you there, which helps with "Taming takes time, not one meal". Rain washes it away slowly. Salt does not take the place of feeding by hand.
 - One more use for salt, besides keeping food.
+
+## Rejected for now: wind carries your smell to animals (user, 2027-01-01: "let's skip it for now")
+
+## Fields: the ground counts, and rice (user, 2027-01-01: "yeah, that sounds good")
+Not built. Now every field is the same farmland of vanilla; only compost, bone meal, peas and lentils make it richer. There are four soils already, one for each rock. The details are a proposal.
+- **The soil decides what grows well**, never whether anything grows at all:
+  - *Sandstone*: sandy. Warm early and easy to dig, good for roots; dries out soon and loses what you feed it.
+  - *Limestone*: loam with chalk, the good middle; grain, peas, flax.
+  - *Basalt*: dark and rich, the best ground.
+  - *Granite*: thin and stony, poor; hardy crops, or compost first.
+  - *Clay and silt by rivers*: holds water and food, but stands under water after long rain. Good for rice.
+- You see it: the field keeps the colour of its ground, wet is darker, dry is pale and cracked. An empty hand tells what is wrong.
+- **Rice**: for warm, wet land. Stands in a hand of shallow water for most of its time, and the water keeps weeds away. You make a low bank around a field on clay and let water in from a river or the rain; on sand it drains off. Before harvest you let it dry. Dry rice without water gives less. Terraces on slopes come by themselves that way.
+- The water in such a field is the same "level in a limited space" as in the ponds, dams and mines. Build it after that.
+- **Watering**: from rain, a bowl or jug, and later a ditch from the river.
+- Not a chore: no sowing by the day and no numbers; a poor field gives less, it does not die.
+- **Still missing, asked for earlier and put off ("farming later")**: work in the field that gets easier with time, such as a sickle, a plough and ditches. To be worked out with the user.
