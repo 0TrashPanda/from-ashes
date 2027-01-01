@@ -686,7 +686,7 @@ Not built. Now every field is the same farmland of vanilla; only compost, bone m
 - The water in such a field is the same "level in a limited space" as in the ponds, dams and mines. Build it after that.
 - **Watering**: from rain, a bowl or jug, and later a ditch from the river.
 - Not a chore: no sowing by the day and no numbers; a poor field gives less, it does not die.
-- **Still missing**: work in the field that gets easier with time. Harvesting is worked out in "Harvesting by the handful"; digging the field (a plough) and watering (ditches) are still to be worked out with the user.
+- **Still missing**: work in the field that gets easier with time. See "Harvesting by the handful" and "Opening a field". Watering (ditches) is still to be worked out with the user.
 
 ## Harvesting by the handful (user, 2027-01-01: yes)
 Not built. Now one blow takes a whole block of crop.
@@ -700,3 +700,15 @@ Proposals:
 - Stubble stays: dig it under for the soil, let animals graze on it, or burn it. Straw and grain may come apart only later, by threshing. Open: whether that is wanted.
 - Also for reed, tall grass and hay. Not for plants that you pick or dig up, such as roots, peas and kale.
 - Watch out: a field for a whole winter must not become an evening of clicking. Count the cuts for the food of one player for a winter before fixing the numbers.
+
+## Opening a field: digging stick, foot plough, ox (user, 2027-01-01: "yeah, do it like that")
+Not built. Agreed order, each a clear step up, and all of it possible alone:
+1. **Digging stick**, as now: one spot at a time, slow.
+2. **Foot plough**, the good tool for one person: a long spade of wood with a step. Push it in with your foot, then lever the soil over. As the cas-chrom of Scotland and the chaki taklla of the Andes.
+3. **Ard with an ox**: a pointed beam that scratches a furrow, drawn by a tame ox while you steer. A whole strip at a walk. Waits for tame cattle ("Taming takes time, not one meal").
+- **No plough that the player pulls by hand**: it takes two people, one to pull and one to steer, so it does not fit "Solo friendly".
+Proposals:
+- Each has its own motion, as the sickle does: the stick pokes and turns; the foot plough goes down with a push and over with a pull of the mouse, and you step back for the next one; the ard you only steer.
+- The blade can be of hard wood, then antler, stone or moose antler, later bronze and iron. Heavy soil (Red Clay Soil) needs a better blade than Sandy Soil.
+- An ox needs hay and rest, and can also draw a cart or a log.
+- Ground that is frozen or soaked does not open.
