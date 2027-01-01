@@ -320,3 +320,45 @@ Not built. The user likes both; how they work below is a proposal, not agreed in
 - **Against it**: a second opening or a shaft so that air moves through. Fans in a later age.
 - Goes with smoke inside a house, if that is built: one system for the air in a closed space. Gas from "Crude oil and natural gas" comes on top much later.
 - Open: how to work this out fast enough, and from how deep or how long it counts.
+
+## Caves that follow the rock (user, 2027-01-01: "now we're getting somewhere")
+Not built. The user finds the caves of now not realistic, and liked underground streams and lava tubes. The rest is a proposal. No cave biomes of our own are needed: rock, water table and temperature decide. Whether we want them after all is open ("not sure yet").
+- **Limestone: wet caves.** Water dissolved them, along cracks and beds, in flat levels above each other, each at an old water table. Dripstone hangs where water still drips, most under warm, wet land with much growing on it.
+- **Streams in caves**: a river meets limestone, drops into a sinkhole, runs underground and comes out as a spring further down the valley. Still water blocks with the current kept beside them, as in our rivers, so nothing drains away. Hard part: where they run must be calculated like `RiverMap`, the same from every chunk.
+- **Basalt: lava tubes.** Long, round, gently winding pipes near the surface, down the old slope, with ledges on the walls. Dry, so a good early shelter. You find them by a line of fallen-in holes. Hot caves in active ground can come later (the user: keep the idea in mind).
+- **Granite**: hardly any, only narrow cracks. **Sandstone**: open.
+- **Ice**: a cave that slopes down in cold land keeps the cold air of winter and stays frozen all year: a natural freezer. Decide what happens to vanilla's ice caves then.
+- **Malachite** grows as green crusts and small stalactites where water drips through copper rock: a sign of copper.
+- Order: water table first (see "Water and bad air in mines"), then the caves, then the streams. Caves must still open to the surface often enough, and Distant Horizons must be right.
+
+## Cool things under the ground (user, 2027-01-01: "all of them")
+Not built. The user wants all five; how they work is a proposal. Salt first: it is useful in the stone age at once.
+- **Rock salt**: thick buried beds, here and there pushed up into a dome. Mined as chunks, for food and hides, far from the sea too. Signs: a salty spring, bare ground with salt plants, animals that come to lick. A salt dome is also the tight lid over oil and gas.
+- **Coal seams**: thin beds between sandstone layers, never in granite or basalt. A black band in a cliff or river bank shows one. Burns long and hot, but smokes. Later its gas can explode.
+- **Caves that breathe**: air moves through an entrance. On a cold day steam puffs out of a hidden crack, on a hot day cool air comes out. That is how you find a cave without a map.
+- **Fossils** in limestone, and in shale if that comes: shells, ammonites, fish, now and then a large bone. They need two real uses like everything else, for example an ornament and lime, and a page in the bark handbook.
+- **Mushrooms in a cave**: dark and always as cool, so they grow all year, but only on something that rots, such as dung, guano, compost or old wood (`PLANTS_BY_BIOME.md` says the same). A reason to have a cellar.
+
+## Gas (user, 2027-01-01: "sounds pretty feasible")
+Not built; a proposal. Belongs with "Water and bad air in mines" and "Crude oil and natural gas".
+- **Gas in a cave**: no gas that flows from block to block. A low pocket has one level, kept with the chunk, and below it the air is bad. CO2 is heavy and lies in dips, in limestone and in volcanic ground. Methane is light, gathers under the roof, and explodes near a flame. So: one system of "a level in a space" for water, heavy gas and, upside down, light gas.
+- **Gas in the rock**: no hollow full of gas, but rock with gas in its pores. A deposit is a few numbers: amount, pressure and mix. Where it lies comes from the seed like the minerals; only what was taken out is saved.
+- **Digging into it** by hand: the rock hisses and fills the tunnel, faster with more pressure. That is the blowout.
+- **A well**: it flows by itself through a wellhead with a valve, and the pressure falls with what you take. Later it needs a compressor. Without a cap it leaks.
+- **Uses**: natural gas as fuel; propane and butane from it for bottles; helium from some wells for cooling and balloons; CO2 for greenhouses and putting out fires; sour gas is poisonous, but gives sulphur.
+- **Early**: a seep that you can light, a flame that never goes out.
+
+## A base worth building (user, 2027-01-01)
+Not built. Wished for by the user: realistic, but in the world of Minecraft, so blocks keep floating. A proper home must be better than a box of dirt, and not only by its looks.
+From the user:
+- **Warmth**: a proper home keeps you warm in cold winter nights; the material counts.
+- **Loose dirt**: digging dirt gives loose dirt, which is not a good wall. The dirt of the world does not wash away.
+- **Rain comes through** a roof of dirt that is only a few blocks thick. A cave stays dry, because there is stone above.
+Proposals, not agreed:
+- Three numbers for each block: how warm it keeps, how well it stops rain, how well it stops wind. Thatch sheds rain even when thin. Loose dirt becomes a good wall when packed, or daubed on woven sticks.
+- A leak puts out the fire, wets food, hides and bed.
+- **Smoke**: a fire inside needs a hole in the roof, or the room fills with smoke. Shares the system for bad air.
+- **Floor**: bare ground is cold and damp; a raised floor or bedding helps.
+- **Door**: a closed house keeps wolves and bears out.
+- To fix with it: `Climate.underground` and `Surroundings.wind` only look at the height of the topmost block, so one plank 20 blocks up counts as a deep cave. Count what is really overhead.
+- Open: what loose dirt can still be used for, and whether it can be placed at all.
