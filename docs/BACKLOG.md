@@ -654,3 +654,11 @@ Not built. There already: the rod with a hook, the woven fish trap, and spears t
 
 ## Music by the fire: PUT ASIDE (user, 2027-01-01: "pin it")
 Not decided, only kept so that it is not lost. Bone flutes and hide drums; playing by the fire while you rest gives a small boost, such as healing a bit faster. Ask again before doing anything with it.
+
+## Gourds: bottles and bowls that you grow (user, 2027-01-01: "sounds pretty cool")
+Not built. The bottle gourd is one of the oldest crops, grown for what you make of it and not as food. It fills gaps of "More than one way to make things": a bottle without leather, a bowl without clay. The details are a proposal.
+- **Growing**: a vine that creeps over the ground or up a fence, in land with a warm, long summer. A thin wild form gives the first seeds, like the other crops. Green in summer, pale and hard in autumn.
+- **Making**: leave the fruit on the vine until it is dry and light and the seeds rattle. Cut the top off for a bottle, or cut it in half for a bowl or a scoop, take the seeds out, let it dry. Cut too early it shrivels and rots, and you can see that it is still green.
+- **Good**: light and tight, earlier than the waterskin. **Bad**: cannot stand on the fire, and breaks when you fall hard or drop it; holds less than a waterskin.
+- **More uses**: a float for fishing nets and lines, a jar for seeds, a rattle (see "Music by the fire", put aside).
+- A reason to farm that is not food, and something for hot land. Not locked to it: bark and wood do the same elsewhere.
