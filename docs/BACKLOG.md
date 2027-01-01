@@ -517,7 +517,7 @@ Not built. Spoiling, diet, stew, bread, drying, smoking and salting are there; b
 
 ## Clothes for rain, snow and heat (user, 2027-01-01)
 Not built. Each one was said yes to, except layers.
-**Rule from the user: never just one way to make something.** Shoes and a rain cloak can also be made of fur or hide. Not exactly the same: a coat of birch bark does not behave like one of fur, but they serve a similar purpose. So each material gives the piece its own strong and weak sides.
+**Wish of the user: preferably not just one way to make something** (see "More than one way to make things"). Shoes and a rain cloak can also be made of fur or hide. Not exactly the same: a coat of birch bark does not behave like one of fur, but they serve a similar purpose. So each material gives the piece its own strong and weak sides.
 - **Rain cloak**: of grass or reed in layers like a thatched roof, of bark, or of hide. Keeps you from getting soaked; little help against wind or real cold. Proposal: grass is cheap and soon worn, bark stiff, hide heavy but lasting and better in the wind, greased hide the best.
 - **Drying clothes**: hang them by the fire overnight and they are dry in the morning.
 - **Snowshoes**: bent branches and cord, or strips of rawhide; you walk on top of deep snow.
@@ -535,3 +535,22 @@ Not built. Now `from-ashes:thread` holds cord, tendon and string (spun from flax
 ## Wounds and illness: new ideas (user, 2027-01-01)
 Not built. Only what the user said yes to; the details are a proposal.
 - **Wash a wound with clean water before you bandage it**: less chance of an infection. Boiled or river water from a bowl, jug or waterskin; pond water makes it worse. A bandage alone still works, as now, so a fight does not become harder. Heavy bleeding first needs pressure or a bandage, washing comes after.
+
+## More than one way to make things (user, 2027-01-01)
+Not built. **Rule from the user, for the whole mod: several materials for the same thing are preferred, but not everything needs them. If only one thing will do, there must be a logical reason, and that reason is explained.** Proposal: written in `DESIGN.md` beside the recipe, and a thought of the character when somebody tries the wrong thing.
+Each material keeps its own strong and weak side. Counted from the recipes: tinder takes 19 things, healing herbs 12, bedding at least 10, baskets 6. Good as it is.
+
+**Only one way now, without a good reason** (the other materials are proposals):
+- **Bowl**: only clay. Also carved wood, folded birch bark, coconut, a large shell. First, because it is needed on the first day; but only clay can stand on the fire.
+- **Waterskin**: only leather. Also a washed stomach, a gourd, a tube of bamboo.
+- **Needle**: only bone. Also antler, fish bone, a thorn; copper later.
+- **Bandage**: only plant fibre or linen. Also moss, soft bark, soft leather.
+- Smaller: bows only of ash or yew, the flax comb only of bone, the weight of the spindle only of clay (a stone with a hole does it too), and only red ochre cures hides.
+
+**Only one way, with a reason:**
+- Hanging lodestone: only magnetite is magnetic by nature.
+- Hammer head and crushing stone: only granite and basalt, because flint and obsidian splinter, and limestone and sandstone crumble.
+- Fire by striking: needs pyrite, because that gives the sparks; flint on flint hardly does. Open: other hard stones in the place of flint, such as quartz.
+- Kiln and pots for the fire: clay, because it gets hard in the heat where wood burns.
+- Pemmican: tallow, because raw fat goes bad.
+- Arrows: feathers are light and stiff and spring back. Open: a split leaf as a poor replacement, or none at all and a worse flight.
