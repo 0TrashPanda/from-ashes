@@ -386,6 +386,7 @@ Proposals, not agreed:
 - Size counts where it makes sense: a larger kiln holds more and eats more fuel.
 - Damage is local: a broken wall is repaired there, the rest stays.
 - Only for big things. A workbench, basket or pot stays one block.
+- **Size** (user, 2027-01-01): the first kiln is one block wide and two high; two by two is too much. Later ages need bigger furnaces, built in the same way.
 - **Kiln, the first one** (now crafted as one block): set up a frame of woven sticks, which is the kiln from then on; lay stones in its foot, smash mud with straw into the frame from the bottom up, leave a hole for the fire and one at the top, let it dry, then a small first fire burns the sticks out and hardens it. Too hot while it is wet: it cracks, and you fill the cracks with mud.
 - After that: the smoke tent, a hearth with a chimney (takes the smoke out of a house), later a bloomery for iron, a gas well and the elevator.
 - The same steps of frame, mud and drying make the walls in "A base worth building": build them once, for both.
