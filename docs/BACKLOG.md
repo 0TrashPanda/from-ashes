@@ -422,7 +422,15 @@ Proposals, not agreed:
 - **Mice** that come to open grain: an idea only. They need a fair warning, such as droppings and gnawed baskets, and a jar with a lid must be a full answer.
 - **The gathering basket** stays as it is: that is for carrying.
 - **Food of different ages in one jar** (agreed, 2027-01-01): while all of it is still fresh, it gets the average age by amount, so nobody has to sort. **But fresh grain on grain that is spoiling spoils pretty fast too** (user): the bad infects the good.
-  - Proposal: as soon as one part is spoiling, the whole jar takes nearly the age of the worst part, even if that is only a handful. So you cannot save old grain with new, and it pays to look first and empty the jar.
-  - You must be able to see it before you pour: a darker colour, clumps, some mould on top. A thought the first time.
+  - Agreed: as soon as one part is "almost rotten" (`Freshness.Stage`), the whole jar takes nearly the age of the worst part, even if that is only a handful. So you cannot save old grain with new, and it pays to look first and empty the jar.
+  - Agreed: you can see it before you pour: a darker colour, clumps, some mould on top. A thought the first time.
 - Open: how much each type holds, so that a normal home does not need a wall full of them.
 - First piece to try: the jar and the rack, one that is poured and one where you point.
+
+## Animals near home (user, 2027-01-01: "yeah, that all sounds great")
+Not built. Already there: boars bred into pigs in three generations, trust by feeding, shearing, geese that warn, chicks that take you for their mother, droppings. New is a reason to live with them, and the work that comes with it.
+- **What they give**: manure for the fields; some warmth when they sleep under your roof; milk, only from a mother with young (see "Cheese"); eggs from nests that you make; dogs.
+- **What they ask**: hay, cut and dried in summer for the winter; a shelter out of wind and rain, closed at night against wolves; room, because too many on one piece of land wear out the grass.
+- **Not a daily chore**: they eat by themselves from a rack that you fill now and then.
+- Hay gives the grass a use (see "Too much boring grass"). Manure ties the animals to the fields, hay the summer to the winter.
+- **Dogs**: from wolf pups raised by hand, changing over generations like the pigs. They guard and help to follow a blood trail.
