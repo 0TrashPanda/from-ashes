@@ -361,4 +361,18 @@ Proposals, not agreed:
 - **Floor**: bare ground is cold and damp; a raised floor or bedding helps.
 - **Door**: a closed house keeps wolves and bears out.
 - To fix with it: `Climate.underground` and `Surroundings.wind` only look at the height of the topmost block, so one plank 20 blocks up counts as a deep cave. Count what is really overhead.
-- Open: what loose dirt can still be used for, and whether it can be placed at all.
+
+**Made blocks are placed whole, raw stuff never is** (user, 2027-01-01: "that seems pretty good"):
+- Raw dirt, gravel and sand cannot be placed as a block. Loose dirt can still be dumped to fill a hole or raise the ground, but it never becomes a wall. Layers like snow: rejected, "that's annoying". Open: how dumping looks, and how it is kept from being used as a wall or a pillar after all.
+- What was made is placed whole: logs, cut stone, mud bricks, rammed earth, workbenches.
+- **Walls of mud in a wooden frame** (the user's idea): a frame of woven sticks, then mud with leaves, straw or grass smashed into it, then it dries. Proposal: wet mud can wash off in the rain until it is dry. Rammed earth, packed between boards, is the heavier wall.
+- Other mods that want to place blocks do not matter (user).
+- Without pillars and bridges of dirt a player must have other ways up and across: see "Getting around".
+
+## Getting around: ledges and a grappling hook (user, 2027-01-01: yes to the backlog)
+Not built. Belongs with the rule on raw blocks in "A base worth building", and must be there before that rule, or people get stuck in holes.
+- **Ledges** (user): you can climb up a ledge of two blocks. Proposal: slower than a jump, costs effort (`core` `Effort`), not with something heavy in your arms or a broken arm.
+- **Grappling hook** (user): throw it, then climb up the rope. Proposal: a forked branch or an antler on a rope; it catches or falls back, depending on what it hits; the rope can stay hanging.
+- **Swinging**: wanted perhaps, but no steering in the air (user: no air strafing). Proposal: a real pendulum, you only pump at the right moment, and after letting go nothing but momentum.
+- **Getting it loose**, proposal: lying over an edge, a flick of the rope frees it. Wedged in a crack or round a branch it holds better, but you have to climb up for it or leave it.
+- **Slipping** while you hang on it, liked by the user: never by chance. It depends on what it holds: wedged is safe, over an edge or on dirt and leaves it can slip, sooner when you swing. First a scrape, a jerk and some dust, so there is a second to act. Tug before you climb to test it.
