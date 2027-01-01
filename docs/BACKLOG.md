@@ -481,3 +481,14 @@ Not built, but half of it is there: `Traces` (regrowth) already counts steps for
 - **In wet land** a trail turns to mud and is slower. Later you can lay wood, gravel or stone on it: a real road, also good for carts and dragging.
 - Snow: a trodden path through deep snow, until new snow falls.
 - Watch out: fields, turf that a player laid and floors do not wear; running round the camp must not turn it all to dirt in two days; no blocks that flicker between two states; cheap for many players; what Distant Horizons shows.
+
+## Finding your way without a map (user, 2027-01-01: "yeah, and mountains and stuff like that")
+Not built. The user wants to find the way by marked trees, piles of stones, the stars, and by mountains and other things in the land. The details are a proposal.
+Already there: the hanging lodestone (north only, no way home), the sun in the south at noon, rivers that always end in the sea, rock and soil that differ by region, colder to the north, far land with Distant Horizons.
+- **The land itself**: a mountain you can know again from every side, with its own shape: a broken top, a double peak, a white band, one dark tower of basalt. Rare single things on the way: a huge old tree, an odd rock, an arch, a waterfall. They follow from the rock, and are nowhere placed on purpose (see the rule on the spawn in "Tools").
+- **From high up** you see further, so climbing a hill is how you plan a journey.
+- **Marks you make**: a cut in the bark (a pale blaze that slowly darkens), a pile of stones that can be built higher and seen from further, an arrow of sticks or stones, a strip of hide on a branch, paint on a rock.
+- **Smoke** of your fire by day and its light by night show home from far away.
+- **Stars**: one point in the north around which the sky turns. Check how our leaning sky does that now; clouds hide it.
+- **Names**: the character names a place by what it sees ("the split mountain"), to write in the bark handbook. Later a map that you draw yourself, in that book or on a hide, only of what you have seen.
+- Open: the coordinates and the direction on the F3 screen give everything away. Hide them in survival, as a setting? Players without Distant Horizons see far less of the land, so nothing may depend on it alone.
