@@ -716,7 +716,7 @@ Proposals:
 ## Leading water: ditches, weirs and mill races (user, 2027-01-01)
 Not built. The user said yes to watering, and asked how blocked rivers, channels, wheels and waterfalls made by people fit together. Belongs with lakes, dams and "Floods": one system for water.
 **Ditch for a field**
-- **Rule from the user: a ditch is never an item, and never a block that you can hold or place in survival.** You only get it by digging a groove into the ground with a digging stick, foot plough or spade, and breaking it or filling it in gives nothing but the dirt. No recipe, no drop, not by picking either; in creative it need not show as an item.
+- **Rule from the user: a ditch is never an item, and never a block that you can hold or place in survival.** **Nor is it a special action** (user): it is simply where you dug, see "Digging and mining in small pieces". You dig with a digging stick, foot plough or spade, and breaking it or filling it in gives nothing but the dirt. No recipe, no drop, not by picking either; in creative it need not show as an item.
 - It is a narrow groove with a thin stream, not a trench of a full block deep and wide. Grooves join by themselves, also around corners and in branches, and wet the crops beside them.
 - Water runs only downhill: start upstream, where the river is higher than the field. If the far end is higher, it stays dry, and you see where it stops. A clod of earth or a board closes it.
 - **Dry spells**: in a dry summer a field gives less without water. Near water, or with a jug, a small field does well. It does not die at once.
@@ -727,3 +727,29 @@ Not built. The user said yes to watering, and asked how blocked rivers, channels
 - In the river, pushed by the current: weak, but easy. With a channel from upstream that lets the water fall on top of the wheel: much stronger.
 - The power follows from the height of the fall and the amount of water. Ditches and channels get a stored current like the rivers (`Currents`), worked out from the height between beginning and end.
 - A full canal, for boats and large wheels, comes later.
+
+## Digging and mining in small pieces: a BIG job (user, 2027-01-01: yes)
+Not built. **From the user**: no special action that makes a channel, but digging in general: you dig into the earth and it takes the shape of how you dig. Stone too. Layers like snow are not enough, because then a ditch is still a full block wide.
+Agreed:
+- **A block that you dig into is a grid of 4 by 4 by 4 pieces**; each stroke takes some away where you aim. So a ditch can be a quarter of a block wide and half a block deep.
+- **The tool decides the size of the bite**: a small tool takes one piece, for ditches and shaping; a heavy pick or a spade a large part or the whole block, so that a tunnel does not become endless.
+- Water runs to where the ground is lower (see "Leading water").
+- **Holes in rock**: drill or chisel a small hole. First a row of holes with wooden wedges that swell when wet, later iron wedges, and in a far age a charge of explosive in the hole (the user's idea). An explosion leaves a ragged hole, larger in soft rock than in hard, and rubble.
+How:
+- **Saving**: 64 pieces are 64 bits, so 8 bytes and its place for each block that was touched, kept with the chunk like `SnowCover`. Nothing for untouched blocks, and nothing any more when it is dug out. So saving is not the problem.
+- **The hard parts**: drawing many cut blocks fast, also with Sodium, shader packs and Distant Horizons; what you stand on and bump into; ways for animals; light; water in a part of a block; what the other blocks around do (grass, snow, plants, fields, torches); the network when several people dig; which minerals come out of a part of a block.
+- It touches nearly everything, so first a trial apart from the rest: one kind of soil, one tool, no water. Measure, play, then decide.
+- Pieces may only be taken away, not put back, or raw dirt could be built with after all (see "A base worth building").
+
+## Fire-setting: keep it as it is (talked about on 2027-01-01)
+It is built already (`FireSetting`) and much better than was said in that talk: a campfire cracks all natural rock up to three blocks around it at once, about 14 blocks at a straight wall, after a quarter of a day and a bowl of water. Hammer and chisel is the other way. The user found a quarter of a block for one fire "really slow", so do not make it weaker. With small pieces: the cracked rock may come loose with a ragged edge.
+
+## Iron, step by step (user, 2027-01-01: "sounds pretty good")
+Not built; belongs with "Iron age" in `ROADMAP.md`, after copper and bronze.
+1. **Ore**: bog iron, rusty lumps in marshes, as the easy start; hematite and magnetite from rock (both are there, hematite mostly in sandstone).
+2. **Roast** it in an open fire, which dries and cracks it, then crush it.
+3. **Charcoal**, several times the weight of the ore.
+4. **Bloomery**: a shaft of clay about chest high with a hole for air below, built as one frame in steps (see "Big things are built in steps").
+5. **Smelt**: layers of charcoal and ore, air from bellows for hours. The iron does not melt but becomes a spongy bloom full of slag.
+6. **Hammer the bloom** while it glows, to press the slag out, then into a bar. Needs tongs and an anvil of stone.
+7. **Forge** the tool. Quenching in water only hardens it if it took up carbon from the charcoal; plain iron stays soft. So good work in steps 5 and 6 makes the better tool. Proposal: you see it in the sparks and the colour, no numbers.
