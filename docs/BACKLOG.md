@@ -525,3 +525,9 @@ Not built. Each one was said yes to, except layers.
 - **Hot land**: light linen, a woven hat, and shade at noon keep you cooler.
 - **Holes and patches**: clothes wear and you mend them with needle and thread, also with what comes from an animal: tendon as thread, pieces of hide, fur or small pelts as patches. Mending furs with small pelts, and leather, is there already. Proposal: the patch stays visible.
 - **Rejected: clothes in layers** that you take on and off while you work, "too much micromanaging". That counts for other ideas as well.
+
+## Cotton, and more kinds of thread (user, 2027-01-01: yes)
+Not built. Now `from-ashes:thread` holds cord, tendon and string (spun from flax or wool).
+- **Cotton** for hot land, as flax is for cooler land. Proposal: needs a long warm summer and dies in the frost; a thin wild form gives the first seeds, like the other crops. Pick the fluff when the pods open, take the seeds out by hand, spin it on the spindle; no soaking. Light cloth for the clothes in "Clothes for rain, snow and heat". More real uses: wicks for lamps, bandages, padding and tinder; oil from the seeds.
+- **From animals**, besides tendon (the user asked for more; a proposal): cleaned and twisted gut, thin strips of rawhide for heavy things such as shoes and snowshoes, long hair of horses.
+- As with the clothes: each thread has its own strong side, and any of them will do. Put them in the tag `thread`, so that no recipe asks for one kind.
