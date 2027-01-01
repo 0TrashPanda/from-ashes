@@ -421,5 +421,6 @@ Proposals, not agreed:
 - **Where it stands counts** (food already keeps longer in the cold): damp ground spoils grain, a lid keeps it dry, a pit lined with bark in dry ground is cool and hidden, a small store on posts stays dry.
 - **Mice** that come to open grain: an idea only. They need a fair warning, such as droppings and gnawed baskets, and a jar with a lid must be a full answer.
 - **The gathering basket** stays as it is: that is for carrying.
-- Open: food of different ages in one jar (now each stack has its own); how much each type holds, so that a normal home does not need a wall full of them.
+- **Food of different ages in one jar** (agreed, 2027-01-01): poured together it gets the average age, by amount, so nobody has to sort. Proposal: what has already gone bad cannot be poured in.
+- Open: how much each type holds, so that a normal home does not need a wall full of them.
 - First piece to try: the jar and the rack, one that is poured and one where you point.
