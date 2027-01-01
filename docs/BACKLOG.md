@@ -555,3 +555,15 @@ Each material keeps its own strong and weak side. Counted from the recipes: tind
 - Kiln and pots for the fire: clay, because it gets hard in the heat where wood burns.
 - Pemmican: tallow, because raw fat goes bad.
 - Arrows: feathers are light and stiff and spring back. Open: a split leaf as a poor replacement, or none at all and a worse flight.
+
+## One can live in most kinds of land (user, 2027-01-01)
+Not built. **From the user: in at least most biomes and climates you can live, with all that is needed in the area itself**, such as cotton for thread and animals to eat in a hot, dry climate. Not by the same things everywhere, and not equally easy.
+Needed in each: water, food all year or something that keeps, meat or another source of fat, fibre or thread, wood or other fuel, a stone with an edge, something warm or shade, something for a bowl.
+Looked up in `PLANTS_BY_BIOME.md`, `ECOLOGY.md` and the biome tags, not tried in the game:
+- **Fine**: plains, all forests, meadows, taiga, river land, savanna (grain, flax, cattle, trees), jungle.
+- **Gaps**: desert (aloe, dates, rabbits and camels; no good fibre or grain), snowy plains (moss, lingonberries, some barley; few trees, so hardly any fuel, and little meat in winter), mangrove swamp (no animals to hunt), beach (kale and dates, little else).
+- **Almost nothing**: badlands, above all the eroded ones. Only aloe, cactus and armadillos.
+- **May stay empty**: high peaks and open sea. A place to cross, not to live.
+Proposals: cotton, a hardy grain and antelope for dry land, with dry dung as fuel; reindeer and seal for the far north, with fat and dung as fuel and low shrubs; crabs, shells and seabirds for the coast and mangroves. Many of these stand in `ROADMAP.md` already.
+- Desert and badlands are lived in along water: a river or an oasis within reach counts as the area itself.
+- **A test that counts it**: for each biome, whether each need has at least one source in reach, so that a gap shows by itself when something changes. It must also look at the stones (see "Tools") before flint gets rarer.
