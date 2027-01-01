@@ -651,3 +651,6 @@ Not built. There already: the rod with a hook, the woven fish trap, and spears t
 - **Hook and line**: bone and shell hooks are very old, so they may stay early.
 - A place that is fished every day gives less until it rests (agreed earlier, see "Yes to all", number 2).
 - Goes with more kinds of fish (eel, pike, trout in `ROADMAP.md`) and with the lakes. Works alone, and the trap and weir work while you are away.
+
+## Music by the fire: PUT ASIDE (user, 2027-01-01: "pin it")
+Not decided, only kept so that it is not lost. Bone flutes and hide drums; playing by the fire while you rest gives a small boost, such as healing a bit faster. Ask again before doing anything with it.
