@@ -449,12 +449,15 @@ Not built. Now only the boar works this way (a piglet trusts you after four days
 
 ## Tools: which stone, and edges that get dull (user, 2027-01-01)
 Not built. **Rule from the user: not every kind of rock has to be useful.** You use the rock that lies around in your area, because you have a lot of it, instead of searching for one that is a little better but far away. So do not give each rock its own job, and a rock may simply be worse than another.
+**Rule from the user, for the whole mod: nothing special is generated near the spawn.** The only thing that may be chosen is where you spawn: a place where one can live reasonably well. The land there is made by the same rules as everywhere. So the choice of the place must see to it that the first day works (water, wood, and stone with an edge within reach), not extra items.
 Counted from the code (axe, wooden handle, plant cord; speed and uses): obsidian 4.0 and 17, flint 3.6 and 41, basalt 2.4 and 84, granite 1.8 and 80, copper 2.9 and 98 and it can be sharpened.
 - Nothing gets dull: a tool works at full speed until it breaks (`ToolStats`). Hardness only counts while grinding.
 - Every shard lasts the same, 12 pieces of work, whatever its stone; an obsidian knife also lasts 12.
 - Against the rule now: flint is 12% of the loose stones everywhere (`LooseRocksFeature`), so nobody needs the stone of the place for a blade. Limestone and sandstone land has no tough stone at all for a hammer head.
 Proposals, not agreed:
-- **Flint** common in limestone, where it forms, and along rivers; rare elsewhere, but never none, so that the first day stays possible. Granite land then lives on quartz. Check that a start on sandstone or granite still works.
+- **Flint** common in limestone, where it forms, and along rivers; rare elsewhere. Granite land then lives on quartz.
+- **Obsidian** in a few places instead of evenly over all basalt: a black, shiny outcrop on old volcanic ground with pieces around it, and none elsewhere. In real life it comes from thick, light lava that cools fast, seldom from basalt.
+- **Rivers carry stones from upstream**: now a bank only has the rock of the place. With stones from upstream you can follow obsidian or copper to where it comes from.
 - **Dulling**: a tool gets slower as it wears; hard stone stays sharp longer. **A new edge** by a few taps, and the blade gets smaller each time; basalt and granite are ground again. Goes with "Sharpening on the wet boulder" and the blunt knife in "Taking a big animal apart".
 - **Breaking depends on the work**: obsidian is the best on hide and meat, and chips on wood and bone.
 - A good stone from far away is worth carrying home, and later worth trading.
