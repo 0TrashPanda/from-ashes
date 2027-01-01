@@ -514,3 +514,14 @@ Not built. Spoiling, diet, stew, bread, drying, smoking and salting are there; b
 - **Forgiving**: a bit burnt still fills you, only what is black is lost. Raw inside makes ill, as raw meat does now, and you can see it when you cut or bite it.
 - **Not a chore**: the pot stays the easy way for several people, and a campfire may still roast by itself, slower or a little worse, for who has no time. Open: whether that stays.
 - Warm and cold food, and different degrees of roasting, must not fill the bag with stacks that do not lie together.
+
+## Clothes for rain, snow and heat (user, 2027-01-01)
+Not built. Each one was said yes to, except layers.
+**Rule from the user: never just one way to make something.** Shoes and a rain cloak can also be made of fur or hide. Not exactly the same: a coat of birch bark does not behave like one of fur, but they serve a similar purpose. So each material gives the piece its own strong and weak sides.
+- **Rain cloak**: of grass or reed in layers like a thatched roof, of bark, or of hide. Keeps you from getting soaked; little help against wind or real cold. Proposal: grass is cheap and soon worn, bark stiff, hide heavy but lasting and better in the wind, greased hide the best.
+- **Drying clothes**: hang them by the fire overnight and they are dry in the morning.
+- **Snowshoes**: bent branches and cord, or strips of rawhide; you walk on top of deep snow.
+- **Shoes**: of bark, woven grass, hide or fur; against sharp stones and snow, stuffed with dry grass for warmth.
+- **Hot land**: light linen, a woven hat, and shade at noon keep you cooler.
+- **Holes and patches**: clothes wear and you mend them with needle and thread, also with what comes from an animal: tendon as thread, pieces of hide, fur or small pelts as patches. Mending furs with small pelts, and leather, is there already. Proposal: the patch stays visible.
+- **Rejected: clothes in layers** that you take on and off while you work, "too much micromanaging". That counts for other ideas as well.
