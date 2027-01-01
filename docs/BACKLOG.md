@@ -572,3 +572,18 @@ Proposals: cotton, a hardy grain and antelope for dry land, with dry dung as fue
 - Open: what the other poor areas do best, such as desert (salt pans, glass-like stone, dates), snowy plains (reindeer, seal), peaks (ibex, clear quartz), mangroves (crabs, tannin from the bark), beach (shells, driftwood, salt).
 - Desert and badlands are lived in along water: a river or an oasis within reach counts as the area itself.
 - **A test that counts it**: for each biome, whether each need has at least one source in reach, so that a gap shows by itself when something changes. It must also look at the stones (see "Tools") before flint gets rarer.
+
+## Where you hit an animal counts (user, 2027-01-01: "that's fine")
+Not built. Now only how hard a blow is for that animal counts, and whether it is sharp or blunt (`Wounds`). Agreed, and no more detailed than this:
+- **Heart and lungs**, just behind the front leg: the best shot. It bleeds badly and goes down soon.
+- **Gut**: a slow death and a long trail to follow, and some of the meat is spoilt.
+- **Neck or spine**: it drops on the spot. A small target.
+- **Head**: kills when it is a clean hit, but it is small, and the skull of a large animal can stop a spear.
+- **Leg**: it limps, is slower and tires sooner, but can still flee.
+- **The angle matters**: from the side you reach the heart, straight from the front bone and muscle stop it.
+- **The player, simpler**: a hurt leg makes you slower, a hurt arm makes you work slower. Nothing more (no micromanaging).
+Proposals:
+- No text and no mark on the target: you learn it from the blood, the limp and how it falls. A light, frothy red for the lungs, dark for the gut. The guide may say once where to aim.
+- Zones are boxes in the animal's own shape that turn with its body, a few numbers for each kind in data, the same for spear, arrow and blows from close by. Hares and birds are too small: any good hit kills.
+- Goes with "Wounded animals show it on their model" and the blood trails: both need to know where it was hit. Build the zones first.
+- Check that hunting does not become too easy with a bow, and that large animals can still be brought down by a group with spears.
