@@ -535,7 +535,7 @@ Not built. Now `from-ashes:thread` holds cord, tendon and string (spun from flax
 ## Wounds and illness: new ideas (user, 2027-01-01)
 Not built. Only what the user said yes to; the details are a proposal.
 - **Wash a wound with clean water before you bandage it**: less chance of an infection. Boiled or river water from a bowl, jug or waterskin; pond water makes it worse. A bandage alone still works, as now, so a fight does not become harder. Heavy bleeding first needs pressure or a bandage, washing comes after.
-- **Stitch a deep wound** with needle and thread, the same as for clothes: it heals faster, but it hurts, and in a dirty wound the infection is shut in, so wash it first. Proposal: only for deep wounds, never needed, because a bandage and time do it too; a friend does it better than you do yourself; also for animals of your own.
+- **Stitch a deep wound** with needle and thread, the same as for clothes: it heals faster, but it hurts, and in a dirty wound the infection is shut in, so wash it first. Proposal: only for deep wounds, never needed, because a bandage and time do it too; you can do it yourself just as well, a friend is only quicker; also for animals of your own.
 - **Rest when you are ill**: a warm bed, a fire and something hot to drink make you recover faster, running around makes it worse. Clean water and rest shorten an upset stomach already; extend that to fever and chill.
 
 ## More than one way to make things (user, 2027-01-01)
@@ -586,10 +586,17 @@ Not built. Now only how hard a blow is for that animal counts, and whether it is
   - *Arm*: you work, throw and draw a bow slower.
   - *Head*: dizzy and blurred for a short while.
   - *Chest and belly*: bleeds the most, and you are out of breath sooner.
-  - You see it on your own body: blood, a bandage or a splint on that arm or leg, also for others. No screen with body parts: a bandage goes to the worst wound by itself, so it stays without micromanaging.
+  - You see it on your own body: blood, a bandage or a splint on that arm or leg, also for others. **Alone you can find out everything yourself** (user: solo friendly): on your own hands in first person, by looking down, on the figure of yourself in the inventory, and by a thought ("My leg. I can hardly stand on it."). No screen with body parts: a bandage goes to the worst wound by itself, so it stays without micromanaging.
   - Clothes protect the place they cover, such as leather trousers the legs (they already keep flakes out while knapping).
 Proposals:
 - No text and no mark on the target: you learn it from the blood, the limp and how it falls. A light, frothy red for the lungs, dark for the gut. The guide may say once where to aim.
 - Zones are boxes in the animal's own shape that turn with its body, a few numbers for each kind in data, the same for spear, arrow and blows from close by. Hares and birds are too small: any good hit kills.
 - Goes with "Wounded animals show it on their model" and the blood trails: both need to know where it was hit. Build the zones first.
-- Check that hunting does not become too easy with a bow, and that large animals can still be brought down by a group with spears.
+- Check that hunting does not become too easy with a bow, and that one player alone can bring down a large animal with spears, a trap and patience.
+
+## Solo friendly (user, 2027-01-01: "we definitely want to make this mod solo friendly")
+**Rule for the whole mod: one player alone can do everything, and nothing needs a second person.** Friends may make work quicker or more fun, never possible in the first place.
+Check with each job: lifting, rolling over and dragging large animals, felling big trees, carrying a boat, treating your own wounds, climbing with the rope, keeping a fire or kiln going, guarding animals at night.
+- Work that takes long goes on by itself or waits for you, also while you sleep.
+- Nothing that you can only learn by seeing it on somebody else or asking them.
+- With several players it must not become too easy: balance it for one, and check it with four.
