@@ -817,3 +817,12 @@ Not built. Now arrows can be made of many things (shaft of stick, reed or hazel;
 **Wheel** (the user's idea)
 - Hold a key and the kinds of arrow in the quiver stand in a ring; flick to one and let go. It shows picture and number. A quick tap takes the kind you had before.
 - It can serve for other choices later, so build it as a part of its own. No choice to make with only one kind: then the wheel stays away.
+
+## Spears: more than one (user, 2027-01-01: "it all sounds pretty interesting")
+Not built. There already: one spear, a head of stone, antler or copper on two sticks with a binding; it reaches far, hits harder while you run, and the atlatl throws it. The user likes the kinds below; the details are a proposal.
+- **Sharpened stick**: the first weapon, before you have worked stone. Scrape a straight stick to a point and harden it in the fire. Weak and soon blunt, but sharpened again in a moment.
+- **Light spear or dart**: to throw, by hand or further with the atlatl. Poor at stabbing.
+- **Heavy spear**: to stab, long and strong, flies badly.
+- **Fishing spear**: three prongs that hold a slippery fish. Goes with "spear at night with a torch" under fishing. Not the harpoon: that one has a line, for large prey.
+- **Boar spear**: a crossbar behind the head, so that a charging animal cannot come up the shaft to you. Plant the end in the ground and aim: the animal's own run does the harm. Moment and aim count, holding alone is not enough.
+- The head and the shaft decide which spear it is, not five loose recipes ("Fewer items"). Each has its own use, so none is simply the best.
