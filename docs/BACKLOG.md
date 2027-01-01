@@ -391,3 +391,14 @@ Proposals, not agreed:
 - After that: the smoke tent, a hearth with a chimney (takes the smoke out of a house), later a bloomery for iron, a gas well and the elevator.
 - The same steps of frame, mud and drying make the walls in "A base worth building": build them once, for both.
 - One at a time: each has its own shapes and half-finished states. A small piece first, to be played before the rest.
+
+## Dark nights, and light that costs something (user, 2027-01-01: "the dark night seems good")
+Not built. Now: nights are as bright as in vanilla. Torches, campfires and the fat lamp already burn up.
+Liked by the user as a whole; the details are a proposal:
+- **A night without a moon is really black**; a full moon gives enough light to walk by. So the moon becomes something to plan by. Clouds take its light away.
+- **Your eyes get used to the dark slowly** and lose it at once when you look at a fire. An eye patch: rejected.
+- **Every light has its price**: a fire warms, but smokes out a house without a hole in the roof; a fat lamp is clean but weak and eats fat; a rushlight, a reed dipped in fat, is cheap and soon gone (new).
+- **Light is seen**: a fire in the doorway can be noticed from far away. Open: by whom. In real life fire keeps most animals away, and there are no monsters.
+- Check: a player must still see enough to play on a normal screen, in multiplayer where one sleeps and one does not, in caves, and with Complementary Unbound, which makes its own nights. Turning up the brightness must not undo it.
+
+**Put aside by the user for now ("I'll put a pin in that")**: another sky than ours, with other planets or more than one moon. Mind the shadow post, the tally bone and the seasons, which a player can now learn from the real sky. One odd thing that is rare, such as a comet that returns, would be the small version.
