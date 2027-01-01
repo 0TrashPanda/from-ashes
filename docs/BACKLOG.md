@@ -303,3 +303,20 @@ Why the world may get deeper: little reason to go down in the early ages, but wi
   - [Better Cubic Chunks](https://www.curseforge.com/minecraft/mc-mods/better-cubic-chunks): Minecraft 1.21.1 only, beta, all rights reserved. Has its own version of Distant Horizons.
 - **Measure first**: time to make new land, memory, size of the save and frame time, with Distant Horizons, at the present height and at a few deeper ones. Proposed first try: -512. Only if that is too slow are cubic chunks worth the trouble.
 - **Watch out**: our land, rivers, snow, weather and roofs ask for the height of a whole column, and Distant Horizons must keep working.
+
+## Water and bad air in mines (user, 2027-01-01: yes to both)
+Not built. The user likes both; how they work below is a proposal, not agreed in detail. Pressure that closes or bursts tunnels is left out: the user was not sure about it, and the rule in `DESIGN.md` is no cave-ins and no support beams.
+
+**Water that seeps in**
+- **Water table**: worked out from the land, like the rivers. High by rivers and in wet land, low under dry hills; higher in spring and after long rain.
+- Dig below it and some walls get damp and drip. Water slowly gathers at the lowest place, about a block or two a day, and rises no higher than the water table. Never a sudden burst.
+- **The same system as beaver ponds and dams**: water creeps up to a level inside a limited space. Build it once, with the dams; a wet cellar can use it too. The rule of "Floods" counts here as well: leave it alone and you lose what lies down there, slowly and with warning.
+- **Against it**: bail it out with a pot, line the walls with clay, or dig a drain that runs downhill out of the hillside. Pumps in a later age.
+- Open: which rocks let water through, and what happens to natural caves below the water table.
+
+**Bad air**
+- In deep or long dead ends the air gets used up, sooner with a fire or torches burning there.
+- **Signs before harm**: a flame gets small, then goes out; then heavy breath and a thought. Time enough to walk out.
+- **Against it**: a second opening or a shaft so that air moves through. Fans in a later age.
+- Goes with smoke inside a house, if that is built: one system for the air in a closed space. Gas from "Crude oil and natural gas" comes on top much later.
+- Open: how to work this out fast enough, and from how deep or how long it counts.
