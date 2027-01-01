@@ -674,13 +674,13 @@ Not built. Plant eaters need salt and come to salty ground to lick it. The detai
 ## Rejected for now: wind carries your smell to animals (user, 2027-01-01: "let's skip it for now")
 
 ## Fields: the ground counts, and rice (user, 2027-01-01: "yeah, that sounds good")
-Not built. Now every field is the same farmland of vanilla; only compost, bone meal, peas and lentils make it richer. There are four soils already, one for each rock. The details are a proposal.
+Not built. Now every field is the same farmland of vanilla; only compost, bone meal, peas and lentils make it richer. There are four soils already, one for each rock, with names and looks of their own, but under the grass and without any effect on crops. Use their names, not those of the rocks. The details are a proposal.
 - **The soil decides what grows well**, never whether anything grows at all:
-  - *Sandstone*: sandy. Warm early and easy to dig, good for roots; dries out soon and loses what you feed it.
-  - *Limestone*: loam with chalk, the good middle; grain, peas, flax.
-  - *Basalt*: dark and rich, the best ground.
-  - *Granite*: thin and stony, poor; hardy crops, or compost first.
-  - *Clay and silt by rivers*: holds water and food, but stands under water after long rain. Good for rice.
+  - *Sandy Soil* (on sandstone): warm early and easy to dig, good for roots; dries out soon and loses what you feed it.
+  - *Red Clay Soil* (on limestone, in real life terra rossa): the good middle; sticky, holds its food well; grain, peas, flax, olives and figs.
+  - *Dark Soil* (on basalt): volcanic and rich, the best ground.
+  - *Gritty Soil* (on granite): thin and poor; hardy crops, or compost first.
+  - *River silt* (new, on flat land by rivers, which now only have clay and mud in the bed): holds water and food, but stands under water after long rain. Good for rice.
 - You see it: the field keeps the colour of its ground, wet is darker, dry is pale and cracked. An empty hand tells what is wrong.
 - **Rice**: for warm, wet land. Stands in a hand of shallow water for most of its time, and the water keeps weeds away. You make a low bank around a field on clay and let water in from a river or the rain; on sand it drains off. Before harvest you let it dry. Dry rice without water gives less. Terraces on slopes come by themselves that way.
 - The water in such a field is the same "level in a limited space" as in the ponds, dams and mines. Build it after that.
