@@ -542,7 +542,7 @@ Not built. **Rule from the user, for the whole mod: several materials for the sa
 Each material keeps its own strong and weak side. Counted from the recipes: tinder takes 19 things, healing herbs 12, bedding at least 10, baskets 6. Good as it is.
 
 **Only one way now, without a good reason** (the other materials are proposals):
-- **Bowl**: only clay. Also carved wood, folded birch bark, coconut, a large shell. First, because it is needed on the first day; but only clay can stand on the fire.
+- **Bowl** (decided, 2027-01-01): now only clay. Carved wood and folded birch bark are added, and only clay can stand on the fire. First, because it is needed on the first day. Check what a bowl is used for now: boiling water, the fat lamp (no flame in wood or bark), stew, dough. Open: coconut and a large shell.
 - **Waterskin**: only leather. Also a washed stomach, a gourd, a tube of bamboo.
 - **Needle**: only bone. Also antler, fish bone, a thorn; copper later.
 - **Bandage**: only plant fibre or linen. Also moss, soft bark, soft leather.
