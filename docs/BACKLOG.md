@@ -536,6 +536,7 @@ Not built. Now `from-ashes:thread` holds cord, tendon and string (spun from flax
 Not built. Only what the user said yes to; the details are a proposal.
 - **Wash a wound with clean water before you bandage it**: less chance of an infection. Boiled or river water from a bowl, jug or waterskin; pond water makes it worse. A bandage alone still works, as now, so a fight does not become harder. Heavy bleeding first needs pressure or a bandage, washing comes after.
 - **Stitch a deep wound** with needle and thread, the same as for clothes: it heals faster, but it hurts, and in a dirty wound the infection is shut in, so wash it first. Proposal: only for deep wounds, never needed, because a bandage and time do it too; a friend does it better than you do yourself; also for animals of your own.
+- **Rest when you are ill**: a warm bed, a fire and something hot to drink make you recover faster, running around makes it worse. Clean water and rest shorten an upset stomach already; extend that to fever and chill.
 
 ## More than one way to make things (user, 2027-01-01)
 Not built. **Rule from the user, for the whole mod: several materials for the same thing are preferred, but not everything needs them. If only one thing will do, there must be a logical reason, and that reason is explained.** Proposal: written in `DESIGN.md` beside the recipe, and a thought of the character when somebody tries the wrong thing.
