@@ -291,3 +291,15 @@ Ideas, not agreed:
 - **Early use**: tar from a seep for glue and for sealing boats and baskets, long before anybody can drill. It would stand beside the pitch of "Resin", not replace it.
 - **Late use**: a well, then fuel, light and heat, plastics. Gas in a closed space can explode, so a mine through such rock needs fresh air.
 - Open: whether oil is a fluid in the world or an amount that a well draws from, how a pocket runs dry, and how deep the world becomes.
+
+## Cubic chunks: a possible answer to lag from a very tall or deep world (user, 2027-01-01)
+Not built, not decided. From the user: cubic chunks as a possible solution when terrain that is too large or too high causes lag, and the way to go if the world becomes really deep. Rejected by the user: a separate dimension under the world.
+Why the world may get deeper: little reason to go down in the early ages, but with electricity an elevator takes you down quickly.
+- **Now**: from -64 to 511, 576 blocks. The game loads each chunk over its full height, so every layer costs memory in every loaded chunk, also where nobody digs. Its own limit is -2032.
+- **With cubic chunks** the world is split into cubes of 16 blocks, and only those near a player are loaded.
+- **Looked at on 2027-01-01, from their pages only, nothing tried**:
+  - [Cubic BigInt](https://github.com/cloudandx/cubic_bigint): Fabric 26.4.1, beta, very young. Tested by its maker with Sodium, Lithium and Iris; no promise for Distant Horizons. AGPL.
+  - [CubicChunks Re:Make](https://github.com/javiercplus/cubicchunks-remake): 26.3, with a Fabric version. Its page could not be read in full.
+  - [Better Cubic Chunks](https://www.curseforge.com/minecraft/mc-mods/better-cubic-chunks): Minecraft 1.21.1 only, beta, all rights reserved. Has its own version of Distant Horizons.
+- **Measure first**: time to make new land, memory, size of the save and frame time, with Distant Horizons, at the present height and at a few deeper ones. Proposed first try: -512. Only if that is too slow are cubic chunks worth the trouble.
+- **Watch out**: our land, rivers, snow, weather and roofs ask for the height of a whole column, and Distant Horizons must keep working.
