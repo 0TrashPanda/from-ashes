@@ -800,3 +800,20 @@ Proposals:
 - Much later a bow of wood, horn and tendon: short, but as strong as a long one.
 - The string wears and gets slack in the rain, the bow itself lasts long.
 **The carving: NOT decided.** The user wants to think about it and work it out in more detail first. Do not build it. First idea: shave wood off a split stave until both arms bend evenly; too stiff on one side shoots badly, too thin breaks.
+
+## Arrows, the quiver and a wheel to choose (user, 2027-01-01: yes to all three)
+Not built. Now arrows can be made of many things (shaft of stick, reed or hazel; point of stone, tusk or claw), but all become the same arrow of vanilla; the material only changes how many you get. Poisoned ones are the exception.
+**Arrows: the parts count**
+- *Shaft*: hazel flies straight, reed is light and breaks soon, a rough stick flies badly.
+- *Point*: sharp stone bleeds more, bone is tougher and breaks less. A shaft hardened in the fire as the first, poor one (proposal).
+- *Blunt arrow*: a thick wooden end; stuns birds and small game and spoils no fur.
+- *Feathers*: without them it wobbles; good enough for close by. This settles the open question in "More than one way to make things".
+- You pick them up again. Now and then one is broken, and you use its point again.
+- **Only a few kinds, where you notice the difference** ("Fewer items"): what shaft and point are made of is kept with the arrow, and like arrows stack.
+**Quiver** (the user's idea)
+- Worn on the back or hip, and seen by others with the arrows sticking out. Takes one place and holds many arrows, so they no longer fill the bag. Several ways to make it: hide, birch bark, woven grass or reed.
+- Keeps feathers dry and makes the next arrow quicker to hand. Arrows that you pick up go into it by themselves.
+- It is no second bag: arrows only, perhaps also the darts of later ages.
+**Wheel** (the user's idea)
+- Hold a key and the kinds of arrow in the quiver stand in a ring; flick to one and let go. It shows picture and number. A quick tap takes the kind you had before.
+- It can serve for other choices later, so build it as a part of its own. No choice to make with only one kind: then the wheel stays away.
