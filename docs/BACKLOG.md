@@ -491,4 +491,5 @@ Already there: the hanging lodestone (north only, no way home), the sun in the s
 - **Smoke** of your fire by day and its light by night show home from far away.
 - **Stars**: one point in the north around which the sky turns. Check how our leaning sky does that now; clouds hide it.
 - **Names**: the character names a place by what it sees ("the split mountain"), to write in the bark handbook. Later a map that you draw yourself, in that book or on a hide, only of what you have seen.
-- Open: the coordinates and the direction on the F3 screen give everything away. Hide them in survival, as a setting? Players without Distant Horizons see far less of the land, so nothing may depend on it alone.
+- **No coordinates and no direction on the F3 screen in survival** (agreed, 2027-01-01), with a setting to have them back. They stay in creative. Check what else gives them away: the chunk lines, the message where your body lies after death, `/fromashes here`. On a server the server decides.
+- Players without Distant Horizons see far less of the land, so nothing may depend on it alone.
