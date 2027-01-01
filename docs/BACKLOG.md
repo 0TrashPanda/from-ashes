@@ -548,7 +548,7 @@ Each material keeps its own strong and weak side. Counted from the recipes: tind
 - **Waterskin**: only leather. Also a washed stomach, a gourd, a tube of bamboo.
 - **Needle**: only bone. Also antler, fish bone, a thorn; copper later.
 - **Bandage**: only plant fibre or linen. Also moss, soft bark, soft leather.
-- Smaller: bows only of ash or yew, the flax comb only of bone, the weight of the spindle only of clay (a stone with a hole does it too), and only red ochre cures hides.
+- Smaller: bows (see "Real bows"), the flax comb only of bone, the weight of the spindle only of clay (a stone with a hole does it too), and only red ochre cures hides.
 
 **Only one way, with a reason:**
 - Hanging lodestone: only magnetite is magnetic by nature.
@@ -786,3 +786,17 @@ Not built. There already: spear, atlatl, bows of ash and yew, arrows, knife. The
 - **Harpoon**: a barbed head of bone or antler that comes off and stays in the prey, on a line that you hold or tie to something. For large fish, seal and beaver. You then have to tire it, and it can pull you or tear loose.
 - Each has its own motion and its own prey, so none is simply the best. They use the places of "Where you hit an animal counts": a stone to the head stuns, a stone to the body does little.
 - Whirling should feel the same for sling and bola, so build it once.
+
+## Real bows: two sizes, and the wood counts (user, 2027-01-01: yes, except the carving)
+Not built. Now it is vanilla's bow: of sticks and string (would snap in real life), of an ash stave (the same, but lasts longer), of a yew stave (arrows a quarter faster). One size, and the wood hardly counts.
+Agreed:
+- **Short bow**: quick to draw, handy in a forest, shoots less far and less hard.
+- **Long bow**: about as tall as you; far and hard, but slow to draw and clumsy between trees.
+- **The wood decides the rest**: yew is the best, ash good, hazel enough for a first bow, weak wood breaks. (Elm would be good too; add it only if that tree comes.)
+- **The bow of sticks goes away.** So a first bow must be possible early: a hazel rod and a string of tendon.
+Proposals:
+- Wood with plain limbs, such as ash and hazel, wants a flat, wide bow; yew a narrow one. Only looks and numbers, no extra kinds.
+- Range as with hunters: good aim to 10 to 30 metres, further is luck. Holding a drawn bow makes your arm shake.
+- Much later a bow of wood, horn and tendon: short, but as strong as a long one.
+- The string wears and gets slack in the rain, the bow itself lasts long.
+**The carving: NOT decided.** The user wants to think about it and work it out in more detail first. Do not build it. First idea: shave wood off a split stave until both arms bend evenly; too stiff on one side shoots badly, too thin breaks.
