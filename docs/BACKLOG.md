@@ -777,3 +777,12 @@ Not built. The cats of vanilla come from villages, which new land does not have,
 - **Behaviour of our own**: creeps up low and slow, waits still at a mouse hole, pounces; climbs trees and fences; sleeps on warm and high places, by the fire, on your bed or a basket; flees from dogs and wolves; brings a mouse now and then.
 - They also take small birds, so chicks need shelter.
 - To do with the next group of animals, after "Fewer items, and animals made from one line".
+
+## More weapons: sling, throwing stick, bola, harpoon (user, 2027-01-01: "they all sound pretty fun")
+Not built. There already: spear, atlatl, bows of ash and yew, arrows, knife. The user wants all four, and liked most about the sling that it takes **skill: that of the player, not a number that goes up**. The details are a proposal. Sling first.
+- **Sling**: a strip of leather or woven cord and a stone, very cheap. Hold to whirl it, faster with each turn up to a limit; the stone flies where the sling points when you let go, so a little too early or late and it goes wide. You hear and see the rhythm, no aiming mark. Round pebbles from a river fly true, rough stones wobble, and balls of dried clay later. For birds and small game, and it can stun something larger. Needs room around you: not in a hut or thick wood.
+- **Throwing stick**: a heavy, bent stick that spins flat over the ground. For hares and birds in open land; wide, so it forgives a bad aim, but short. It does not come back. Pick it up again.
+- **Bola**: two or three stones on cords. Whirl and throw; it wraps around legs or wings and holds a deer or a large bird for some seconds, so you can catch up or take it alive ("Taming takes time, not one meal").
+- **Harpoon**: a barbed head of bone or antler that comes off and stays in the prey, on a line that you hold or tie to something. For large fish, seal and beaver. You then have to tire it, and it can pull you or tear loose.
+- Each has its own motion and its own prey, so none is simply the best. They use the places of "Where you hit an animal counts": a stone to the head stuns, a stone to the body does little.
+- Whirling should feel the same for sling and bola, so build it once.
