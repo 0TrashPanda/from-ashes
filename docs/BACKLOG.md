@@ -421,6 +421,8 @@ Proposals, not agreed:
 - **Where it stands counts** (food already keeps longer in the cold): damp ground spoils grain, a lid keeps it dry, a pit lined with bark in dry ground is cool and hidden, a small store on posts stays dry.
 - **Mice** that come to open grain: an idea only. They need a fair warning, such as droppings and gnawed baskets, and a jar with a lid must be a full answer.
 - **The gathering basket** stays as it is: that is for carrying.
-- **Food of different ages in one jar** (agreed, 2027-01-01): poured together it gets the average age, by amount, so nobody has to sort. Proposal: what has already gone bad cannot be poured in.
+- **Food of different ages in one jar** (agreed, 2027-01-01): while all of it is still fresh, it gets the average age by amount, so nobody has to sort. **But fresh grain on grain that is spoiling spoils pretty fast too** (user): the bad infects the good.
+  - Proposal: as soon as one part is spoiling, the whole jar takes nearly the age of the worst part, even if that is only a handful. So you cannot save old grain with new, and it pays to look first and empty the jar.
+  - You must be able to see it before you pour: a darker colour, clumps, some mould on top. A thought the first time.
 - Open: how much each type holds, so that a normal home does not need a wall full of them.
 - First piece to try: the jar and the rack, one that is poured and one where you point.
