@@ -502,3 +502,15 @@ Not built. Wanted by the user as a way to find your body again when coordinates 
 - They eat of meat and of the food in your bag, like wolves and foxes do now, but take nothing else. They fly up when you come.
 - So birds help, but are no promise. Also: your own memory of the place in words instead of the message with the direction, and the marks you left.
 - Ravens also follow wolves and hunters: where they call, there may be prey or danger.
+
+## Cooking that you do yourself (user, 2027-01-01: "all of them")
+Not built. Spoiling, diet, stew, bread, drying, smoking and salting are there; but cooking is only putting food in and waiting, and nothing can burn. The user wants all six; how they work is a proposal. Order: roasting and the pit first.
+1. **Roasting on a stick**: hold meat or fish over the fire and turn it yourself. Flames burn the outside while the inside stays raw, embers roast it evenly (the same split as in "Smoke tent"). You see the colour change and decide when it is done; no bar, no text. A large piece or a whole leg goes on a spit (see "Taking a big animal apart").
+2. **Without a pot**: a flat stone by the fire; fish in leaves or clay in the embers; a pit with hot stones, food in leaves, earth on top. Bury it, do something else, dig up dinner in the evening. For a large piece that would burn on a stick.
+3. **Bone broth**: cracked bones, long on a low fire. Good when cold or ill, and one more use for bones.
+4. **Herbs and salt** in a stew: wild garlic, berries, salt. A small bonus, never needed.
+5. **Clay oven**: built like the kiln, one frame in steps (see "Big things are built in steps"). For better bread, and for cookies, cake and pumpkin pie, which wait for an oven now.
+6. **Warm food** warms you in winter and cools down when you leave it. Warm again by the fire.
+- **Forgiving**: a bit burnt still fills you, only what is black is lost. Raw inside makes ill, as raw meat does now, and you can see it when you cut or bite it.
+- **Not a chore**: the pot stays the easy way for several people, and a campfire may still roast by itself, slower or a little worse, for who has no time. Open: whether that stays.
+- Warm and cold food, and different degrees of roasting, must not fill the bag with stacks that do not lie together.
