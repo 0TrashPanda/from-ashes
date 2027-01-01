@@ -799,6 +799,12 @@ Proposals:
 - Range as with hunters: good aim to 10 to 30 metres, further is luck. Holding a drawn bow makes your arm shake.
 - Much later a bow of wood, horn and tendon: short, but as strong as a long one.
 - The string wears and gets slack in the rain, the bow itself lasts long.
+**Drying the stave** (user, 2027-01-01: "yeah, add the drying")
+- A split stave dries for some days under a roof or on a rack. You never have to wait: carved wet it also becomes a bow, but a weaker one. So the first bow is quick and a good one takes patience.
+- Proposal: dry wood counts for more than bows, such as handles, arrow shafts and firewood. Case by case, not a state on every piece of wood.
+
+**The other steps**: being worked out with the user, one at a time. Order: split, dry, rough out, carve until it bends evenly, string, rub with fat or resin against damp.
+
 **The carving: NOT decided.** The user wants to think about it and work it out in more detail first. Do not build it. First idea: shave wood off a split stave until both arms bend evenly; too stiff on one side shoots badly, too thin breaks.
 
 ## Arrows, the quiver and a wheel to choose (user, 2027-01-01: yes to all three)
