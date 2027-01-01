@@ -631,4 +631,12 @@ Not built. The worry of the user: every animal gets its own parts, and with 30 a
 - Counted now: hide, fat, tendon and bone are one item for all animals, and meat comes in groups (venison for deer and moose, fowl for birds, small game). Good as it is. The new parts in "Taking a big animal apart" follow the same rule.
 - **Proposal: animals work like the woods**, one line for each with what it gives, and datagen and the scripts in `art/` make items, names, tags, recipes and pictures of it. Now the meat is registered by hand, and what each animal gives is a list in `Cuts`. To do before the next group of animals.
 - Later, for chemistry: what a part consists of can be kept with the item, as the rocks do, without an item of its own. Mind that only equal things stack.
-- **Creative tabs**: grouped by what belongs together, such as a tab for animals in order of the animal, and variants behind each other.
+- **Creative tabs**: see "A creative screen of our own". Until then the tabs of now.
+
+## A creative screen of our own: LOW priority (user, 2027-01-01: "not a high priority at all")
+Not built. Survival comes first. The mod is meant to go all the way up to rockets in the same detail as the stone age, so many times the items of now, and the tabs of vanilla will not hold that.
+Liked by the user ("sounds pretty good"); the details are a proposal:
+- One screen with a search field and filters: age, kind of thing (food, tools, stone), material, and where it comes from, such as an animal or a rock. Favourites for what you use often.
+- You narrow it down instead of scrolling. Built in, without another mod.
+- The filters follow from the data and tags that the items have, so a new animal or rock is in the right place by itself. So give new items those tags from now on.
+- Perhaps later the same screen in survival, showing only what you have found: see "The bark handbook becomes a guide / wiki".
