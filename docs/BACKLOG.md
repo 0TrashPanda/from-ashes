@@ -271,3 +271,13 @@ Not built; ideas only. Same rule as "Floods".
 - **When it erupts**: lava runs down the valleys, slow enough to walk away from; ash falls over a wide area, darkens the sky, covers fields and can bring down a weak roof; stones fly close to the crater. New rock stays behind.
 - **Why go there anyway**: obsidian, basalt, sulphur for fire making, warm ground in winter, hot springs, rich soil.
 - Open: how often, and whether it can happen while nobody is near. It must fit the terrain, the weather, the regrowth and Distant Horizons.
+
+## Diamonds in volcanic pipes (user, 2027-01-01: "definitely in the backlog")
+Not built. From the user: diamonds are mainly found in the chimneys of old volcanoes (kimberlite pipes), not at a certain depth. Rock decides what you find, as for everything else. `RESEARCH.md` says the same.
+Much later, also from the user: diamonds can be grown in a lab, "but that's a long way ahead". Belongs with the late ages in `ROADMAP.md`.
+Ideas, not agreed:
+- **Shape**: a rare, steep pipe of its own rock, wide at the top and narrowing downwards like a carrot, through whatever rock lies around it. The diamonds are thinly spread in it, so you dig a lot of rock for a few.
+- **Where**: real pipes are very old and long dead, and stand in old, quiet land such as granite, not under the active volcanoes of "Volcanoes". So they do not have to wait for those.
+- **Signs**: a round hollow or pond, yellow crumbly ground on top and blue-grey rock below, small red garnets in the soil and in the streams that come from it.
+- "Mainly": now and then one in the river gravel downstream, to be found with the washing pan. It shows the way to the pipe.
+- Open: what diamonds are for, and from which age. Every item needs at least two real uses.
