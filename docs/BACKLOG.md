@@ -613,3 +613,11 @@ How, a proposal:
 - **Later, for machines that feed each other**: catching up one by one goes wrong there. Then a network as data: machines, stores and the lines between them, with amounts in a second instead of each item. Decide this before the first machine is built, because it can hardly be added afterwards.
 - Animals, fire that spreads and water that rises stay tied to loaded land, or get a simple rule of their own. Open: which.
 - A setting for how much is worked out, for weak computers and busy servers. On a server it runs while somebody is online.
+
+## Machines of our own instead of Create (user, 2027-01-01: "on the fence")
+Not decided. From the user: wants what makes Create good, that you can touch it and see everything move. But would rather have no dependencies, and would have to change a lot: **the concept fits our mod, the implementation does not.** (`DESIGN.md` and `ROADMAP.md` still name Create as a possible part.)
+- **State of Create, looked up 2027-01-01**: the official mod is still being brought to 26.1. For Fabric 26.4.1 there are only unofficial ports. Its code is MIT, its textures, models and sounds are All Rights Reserved: never copy those, and write down any code that is taken over in `THIRD_PARTY.md`.
+- **Proposal: our own, small and step by step**, each part with a real use in its age: a hand crank and a bow lathe; a potter's wheel; a water wheel in our rivers, whose current is known already; a millstone for grain; a trip hammer for ore and bark; bellows for the furnace. Shafts of wood that wear and creak, cord or leather as a belt, pegs as the teeth of a wheel.
+- Speed and strength follow from the river or the wind, and a load that is too heavy makes it stand still, which you can see.
+- Built on "What you build keeps working": the network is data from the first wheel on, and movement is only drawn where somebody looks.
+- First piece to try: one water wheel, one shaft, one millstone.
