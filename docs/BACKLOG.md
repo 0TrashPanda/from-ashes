@@ -558,12 +558,15 @@ Each material keeps its own strong and weak side. Counted from the recipes: tind
 
 ## One can live in most kinds of land (user, 2027-01-01)
 Not built. **From the user: in at least most biomes and climates you can live, with all that is needed in the area itself**, such as cotton for thread and animals to eat in a hot, dry climate. Not by the same things everywhere, and not equally easy.
-Needed in each: water, food all year or something that keeps, meat or another source of fat, fibre or thread, wood or other fuel, a stone with an edge, something warm or shade, something for a bowl.
+**Not every area has to be liveable, or completely so** (user): most are, and you can always travel to land nearby for what you miss. **But every area has at least something unique**, so that nobody avoids it because there is nothing there.
+Needed to live: water, food all year or something that keeps, meat or another source of fat, fibre or thread, wood or other fuel, a stone with an edge, something warm or shade, something for a bowl.
 Looked up in `PLANTS_BY_BIOME.md`, `ECOLOGY.md` and the biome tags, not tried in the game:
 - **Fine**: plains, all forests, meadows, taiga, river land, savanna (grain, flax, cattle, trees), jungle.
 - **Gaps**: desert (aloe, dates, rabbits and camels; no good fibre or grain), snowy plains (moss, lingonberries, some barley; few trees, so hardly any fuel, and little meat in winter), mangrove swamp (no animals to hunt), beach (kale and dates, little else).
 - **Almost nothing**: badlands, above all the eroded ones. Only aloe, cactus and armadillos.
 - **May stay empty**: high peaks and open sea. A place to cross, not to live.
 Proposals: cotton, a hardy grain and antelope for dry land, with dry dung as fuel; reindeer and seal for the far north, with fat and dung as fuel and low shrubs; crabs, shells and seabirds for the coast and mangroves. Many of these stand in `ROADMAP.md` already.
+- **Badlands stay harsh** (agreed), with something of their own. Proposal: the rain has washed the ground open there, so you see what is hidden elsewhere. The best place for **fossils** and large old bones (as in real badlands), and layers of **clay and ochre in many colours** for pots, paint and dyes. Little water, so you go with a full waterskin and come back with a full bag.
+- Open: what is unique in the other poor areas, such as desert (salt pans, glass-like stone, dates), snowy plains (reindeer, seal), peaks (ibex, clear quartz), mangroves (crabs, tannin from the bark), beach (shells, driftwood, salt).
 - Desert and badlands are lived in along water: a river or an oasis within reach counts as the area itself.
 - **A test that counts it**: for each biome, whether each need has at least one source in reach, so that a gap shows by itself when something changes. It must also look at the stones (see "Tools") before flint gets rarer.
