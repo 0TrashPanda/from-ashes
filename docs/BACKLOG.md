@@ -803,7 +803,8 @@ Proposals:
 - A split stave dries for some days under a roof or on a rack. You never have to wait: carved wet it also becomes a bow, but a weaker one. So the first bow is quick and a good one takes patience.
 - Proposal: dry wood counts for more than bows, such as handles, arrow shafts and firewood. Case by case, not a state on every piece of wood.
 
-**The other steps**: being worked out with the user, one at a time. Order: split, dry, rough out, carve until it bends evenly, string, rub with fat or resin against damp.
+**The other steps: put aside by the user (2027-01-01), not decided.** Order: split, dry, rough out, carve until it bends evenly, string, rub with fat or resin against damp.
+- Idea for roughing out, no yes yet: lay the stave on a log or stump and chop along it with the axe; wood comes off where you aim, as with knapping but larger and hard to spoil. Middle thick, ends thin. Here you choose the size: leave it long, or chop the ends off.
 
 **The carving: NOT decided.** The user wants to think about it and work it out in more detail first. Do not build it. First idea: shave wood off a split stave until both arms bend evenly; too stiff on one side shoots badly, too thin breaks.
 
