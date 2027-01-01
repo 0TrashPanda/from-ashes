@@ -406,11 +406,20 @@ Liked by the user as a whole; the details are a proposal:
 ## Storage you can see and touch (user, 2027-01-01: "let's do the interactive storage for the early game")
 Not built. Now a jar (9 stacks) and a basket (18 stacks) open a chest screen.
 **From the user**: in the early game you put the things in yourself and see them go in, with dedicated pots, not everything dumped in one chest through a screen. Storage for the late game, with thousands of items, is decided later; do not build towards it yet.
+**Not a storage of its own for every item** (user): a few types of storage, such as a drawer or a rack, and each type takes a whole group of things.
 Proposals, not agreed:
-- **One container, one kind of thing**: grain in this jar, nuts in that one. Use it with the thing in your hand to put it in, with an empty hand to take it out; sneak for a whole stack. You see what it is and how full it is, up to the rim.
-- **Each thing has its place**: loose food and grain in jars, larger things in open baskets, meat and herbs on a cord under the roof, tools on pegs or against a wall, logs and poles in a stack, hides folded in a pile.
+- **A handful of types**, chosen by the shape of the thing:
+  - *Jar*: loose small things, such as grain, nuts, seeds, salt and flour.
+  - *Rack or pegs*: long things and tools, such as axes, spears, bows, poles.
+  - *Hanging cord or beam*: meat, fish, herbs, bunches of flax.
+  - *Shelf*: things that stand or lie by themselves, such as bowls, jugs, tallow and folded hides.
+  - *Open basket*: all odd bits together, such as feathers, bones and flints; you see them lie in it and take what you point at.
+  - *Drawer*: small things sorted in compartments. Needs planks and good tools, so a step later.
+- **Mixed is fine** on racks, shelves, in baskets and drawers: different things of the same group beside each other. Only a jar holds one kind at a time, because it is poured.
+- Use it with the thing in your hand to put it in, with an empty hand on the thing you point at to take it out; sneak for a whole stack. You see what is there and how full it is. No screen.
+- Which group a thing belongs to is an item tag, so a new item needs no new storage.
 - **Where it stands counts** (food already keeps longer in the cold): damp ground spoils grain, a lid keeps it dry, a pit lined with bark in dry ground is cool and hidden, a small store on posts stays dry.
 - **Mice** that come to open grain: an idea only. They need a fair warning, such as droppings and gnawed baskets, and a jar with a lid must be a full answer.
 - **The gathering basket** stays as it is: that is for carrying.
-- Open: food of different ages in one jar (now each stack has its own); what happens to odd small things that fill no jar, perhaps a basket for mixed things without a screen; and how many jars a normal home then needs, so that it does not become a chore.
-- First piece to try: the jar alone.
+- Open: food of different ages in one jar (now each stack has its own); how much each type holds, so that a normal home does not need a wall full of them.
+- First piece to try: the jar and the rack, one that is poured and one where you point.
