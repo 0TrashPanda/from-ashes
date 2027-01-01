@@ -640,3 +640,14 @@ Liked by the user ("sounds pretty good"); the details are a proposal:
 - You narrow it down instead of scrolling. Built in, without another mod.
 - The filters follow from the data and tags that the items have, so a new animal or rock is in the right place by itself. So give new items those tags from now on.
 - Perhaps later the same screen in survival, showing only what you have found: see "The bark handbook becomes a guide / wiki".
+
+## Fishing by knowing the water (user, 2027-01-01: "yeah, sounds good")
+Not built. There already: the rod with a hook, the woven fish trap, and spears thrown with the atlatl, also at fish. New is that the place and the time count, and more ways to catch. The user asked whether it is realistic: it is, in a simple form.
+- **Where the fish are** follows season and hour: in the shallows at dawn and dusk, deep and slow in winter, in the shade under a bank in the heat.
+- **Reading the water**: rings on the surface, a shadow, birds that dive, a still place behind a rock in a river. No marks on the screen.
+- **Spear at night with a torch**: the light draws fish up and lets you see them. By day from a rock, standing still.
+- **Trap**: put it in the right place and look each morning.
+- **Weir**: a fence of sticks or stones across a stream, built in steps like the other big things, with a narrow gap and a trap in it. Catches for days. The current is known from our rivers.
+- **Hook and line**: bone and shell hooks are very old, so they may stay early.
+- A place that is fished every day gives less until it rests (agreed earlier, see "Yes to all", number 2).
+- Goes with more kinds of fish (eel, pike, trout in `ROADMAP.md`) and with the lakes. Works alone, and the trap and weir work while you are away.
