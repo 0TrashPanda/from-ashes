@@ -597,6 +597,19 @@ Proposals:
 ## Solo friendly (user, 2027-01-01: "we definitely want to make this mod solo friendly")
 **Rule for the whole mod: one player alone can do everything, and nothing needs a second person.** Friends may make work quicker or more fun, never possible in the first place.
 Check with each job: lifting, rolling over and dragging large animals, felling big trees, carrying a boat, treating your own wounds, climbing with the rope, keeping a fire or kiln going, guarding animals at night.
-- Work that takes long goes on by itself or waits for you, also while you sleep.
+- Work that takes long goes on by itself, also while you sleep or are far away: see "What you build keeps working".
+- **A cut on your own head** (asked by the user): you can stitch it alone. You cannot see it, so it takes longer; still water or polished obsidian as a mirror makes it as quick as elsewhere. Proposal.
 - Nothing that you can only learn by seeing it on somebody else or asking them.
 - With several players it must not become too easy: balance it for one, and check it with four.
+
+## What you build keeps working (user, 2027-01-01: "yeah, that sounds good")
+Not built as a whole. **From the user:**
+- What you built keeps working, also where no chunk is loaded. That a computer cannot load everything is a limit of the game, so **the player pays no price for it**: no chunk loader, no anchor to build.
+- **Nothing happens while the game is closed.** Time outside the game does not count.
+- Example: Satisfactory, where the whole factory is always worked out and distance only changes what is drawn.
+How, a proposal:
+- **Logic and looks are apart.** What works is kept as data of the world, not of the chunk, and is worked out everywhere. A loaded chunk only shows it. What a player sees on coming back is where it really is.
+- **Now and for simple jobs**: remember when it began and catch up by the clock of the world when somebody comes (`CatchUp` does this for plants, and lamps, drying and spoiling go by the clock). That clock stands still while the game is closed, and jumps when you sleep. Good enough for the kiln, the smoke tent, hides and fields. The weather of the past can be worked out again from place and time.
+- **Later, for machines that feed each other**: catching up one by one goes wrong there. Then a network as data: machines, stores and the lines between them, with amounts in a second instead of each item. Decide this before the first machine is built, because it can hardly be added afterwards.
+- Animals, fire that spreads and water that rises stay tied to loaded land, or get a simple rule of their own. Open: which.
+- A setting for how much is worked out, for weak computers and busy servers. On a server it runs while somebody is online.
